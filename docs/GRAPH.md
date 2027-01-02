@@ -190,9 +190,17 @@ Then run:
 
 `node tools/graph_check.mjs` lists every place that writes the song without a command. `--loose` lists those that run one but do not say which.
 
-`--acts` lists what a page does to the machine by itself: a note sounded, the transport moved, a file kept, a list of changes it worked out. `tools/graph_acts.json` says how many each file still has. When you make one a command, run it again with `--write`.
+`--acts` lists what a page does to the machine by itself: a note sounded, the transport moved, a file kept, a list of changes it worked out.
 
-`tests/graph.test.mjs` fails when a file has more of the first than `tools/graph_exceptions.json` allows. Each file there has a reason. The list may only get shorter. The check reads the source for the known ways to write a song, so it can miss a new one.
+`--calls` lists the functions of the app (`S88App`) and the engine (`S88`) that a page calls and that `tools/graph_reads.json` does not name. That file has three parts:
+
+- `asks`: a function that only answers. It changes nothing and sounds nothing.
+- `told`: the few that do something, each with why no command is missing.
+- `machine`: the files that are the engine, or the hands of a command, and no page.
+
+`--doors` lists what a page opens by itself: the browser's sound, its store, a microphone, the clipboard, a file. `tools/graph_doors.json` says which file may, how often and why. Most keep how one page looks.
+
+`tests/graph.test.mjs` fails on any of these, and on a name or a door that is allowed and no longer there. It fails too when a command asks the host for something that no host has. When it does, give the act a command. Do not add a name to `asks` without reading what the function does. The check reads the source for the known ways, so it can miss a new one.
 
 ## The rules
 

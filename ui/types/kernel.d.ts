@@ -356,6 +356,8 @@ interface S88DocApi {
   rules: ((was: Song | null, is: Song, ops?: Op[], o?: { source?: string }) => Op[] | { no: string } | null)[]; onVideoNotice?: (message:string)=>void; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
   listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
+  /** those that only keep what is in front with the song: told of what is only tried too */
+  followers: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   readSong(input: unknown, quiet?: boolean, reportVideo?: boolean): Song | null;
   load(song: SongData | RawSong | string, o?: { name?: string | null | undefined; beforeLoad?: (() => void) | undefined; opening?: boolean | undefined; reportVideo?: boolean; undoable?: boolean; merge?: string | undefined; label?: string; keepHistory?: boolean; quiet?: boolean; source?: 'remote' }): boolean;

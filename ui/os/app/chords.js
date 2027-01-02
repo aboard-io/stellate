@@ -423,7 +423,7 @@ C.defs('global', [
   { id: 'tuning.set', whyNot: 'Select a track first', args: { t: 'obj?', where: 'str' }, label: 'A TUNING', noIcon: 'internal', when: (c, a) => a.where !== 'track' || !!c.tr, tip: (c, a) => a.t ? 'Set a tuning' : a.where === 'track' ? 'This track in the song\'s tuning' : 'The song in equal temperament', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song', t: {name:'X',scale:[700,1200],root:60} }),
     run: (c, a) => [O.set(a.where === 'track' ? ['tracks', c.t, 'tuning'] : ['tuning'], a.t || null)] },
   { id: 'tuning.export', outside: 'it hands over a file', args: { where: 'str' }, label: 'EXPORT SCALA', short: 'SCL', icon: 'export', tip: 'The tuning as a Scala file', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
-    run: (c, a) => { const t = (a.where === 'track' && c.tr.tuning) || c.s.tuning; Host.download(String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.scl', new TextEncoder().encode(A.scalaText(t)), 'text/plain'); } },
+    run: (c, a) => { const t = (a.where === 'track' && c.tr.tuning) || c.s.tuning, name = String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.scl'; if (!A.give(name, new TextEncoder().encode(A.scalaText(t)), 'text/plain')) return false; Host.say('Saved ' + name); return { name }; } },
   { id: 'tuning.import', outside: 'it reads a file', screen: 'It asks for a file', args: { where: 'str' }, label: 'IMPORT SCALA', short: 'SCL', icon: 'import', tip: 'A Scala file: a scale, or a keyboard map over the tuning there', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
     run: (c, a) => { A.importTuning(a.where); } },
   // the page's two views: SEQUENCE (the circle of fifths, the sequence drawn on it, and the table of its chords) and

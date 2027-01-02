@@ -84,7 +84,7 @@ C.defs('global', [
   { id: 'song.player', args: {}, label: 'SCORE PLAYER', short: 'PLAYER', noIcon: 'a number', tip: 'How much the players shape a score: the tune in front, phrases that rise and fall and end, long notes that live. 0 plays exactly what is written',
     when: c => !!c.s.play, whyNot: 'This song is not from a score', value: { path: () => ['play', 'amount'], def: 50, fmt: v => v + '%' }, gen: (c, r) => ({ value: Math.floor(r() * 101) }) },
   { id: 'song.meter', args: { den: 'int?', num: 'int?', groups: 'list?', unmetered: 'int?', cycleName: 'str?', step: 'int?' }, label: 'TIME SIGNATURE', noIcon: 'its label is the time', short: c => meterLabel(meterOf(c.s)), tip: 'How many beats a bar has, what note a beat is, optional cyclic groupings, or unmetered free pulse',
-    when: (c, a) => (a.num != null || a.den != null || a.groups != null || a.unmetered != null || a.cycleName != null)
+    when: (c, a) => (a.num != null || a.den != null || a.groups != null || a.unmetered != null || a.cycleName != null || a.step != null)
       && (a.num == null || (a.num >= 1 && a.num <= 32))
       && (a.den == null || [1, 2, 4, 8, 16].includes(a.den))
       && (a.groups == null || (Array.isArray(a.groups) && a.groups.length <= 16 && a.groups.every((/** @type {any} */ v) => Number.isInteger(v) && v >= 1 && v <= 16)))

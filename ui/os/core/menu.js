@@ -71,7 +71,7 @@ const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 's
 /** A FAMILY TOO BIG FOR ONE PLACE, by what its commands are for. What is not here stays at the family's own place, and is what is wanted most
  *  @type {Record<string, Record<string, string>>} */
 const SPLIT = {
-  song: { Keep: 'save saveAs keep versions restore put init edit zoom', 'Bring in': 'load recorded import openLink original hear audition auditionEnd', Share: 'link export exportStop', Key: 'modulate mode ref', Line: 'line lineExplain' },
+  song: { Keep: 'save saveAs keep versions restore put init edit zoom', 'Bring in': 'load recordings import openLink original hear audition auditionEnd', Share: 'link export exportStop', Key: 'modulate mode ref', Line: 'line lineExplain' },
   track: { Out: 'out phase sendPre send vca', Words: 'word lang vowel wordsFrom', Plays: 'step playsInto keyedBy capture hand drums para paraTrig lock role mode mic', Freeze: 'freeze unfreeze bounceInPlace', Instrument: 'instrument addPreset knob knobs dac tuning studio', 'Over the song': 'autoMode setTimeBase snap dynamics' },
   transport: { Loop: 'loop loopBars loopOff loopTurn from', Feel: 'metro quant fill' },
   section: { Order: 'move split append add copy remove', Own: 'ghost unlink own', Sound: 'pc vowel launch' },

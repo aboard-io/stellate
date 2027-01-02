@@ -35,7 +35,7 @@ module.exports = (H, assert) => {
   };
   T['a file in: a sample on a sound, on one of its layers, and on the pads from one on, one step of undo'] = () => sampling(async () => {
     const t = M.song.tracks.findIndex(x => x.mode < 3), d = M.song.tracks.findIndex(x => x.mode === 3), was = song(), steps = Doc.history.length, on = op => M.samples[op.sample]?.name ?? op.sample;
-    const host = window.S88Host, key = host.keep(new File([wav(.5)], 'Bell.wav'));
+    const host = window.S88Host, key = host.hold(new File([wav(.5)], 'Bell.wav'));
     await C.exec('sample.import', { file: key, t, alone: true }); const p = M.song.tracks[t].patch; assert.strictEqual(p.ops[0].type, 'SAMPLE'); assert.strictEqual(on(p.ops[0]), 'Bell'); assert(p.ops.slice(1).every(x => x.type === 'OFF'));
     host.letGo(key); assert.strictEqual(C.exec('sample.import', { file: key, t }), false); assert.strictEqual(C.exec('sample.import', { t: 90, data: 'x' }), false); assert.strictEqual(C.exec('sample.import', { t: d, pad: 90, data: 'x' }), false);
     const pads = M.song.tracks[d].kit.length, hit = (name) => ({ data: b64(wav(.2)), name }); await C.exec('sample.import', { t: d, pad: pads - 2, files: [hit('One.wav'), hit('Two.wav'), hit('Three.wav')], alone: true });
@@ -83,7 +83,7 @@ module.exports = (H, assert) => {
       await C.exec('sample.load', { t, files: [one, two, tone], entry: 'Piano/hard.sfz' }); assert.strictEqual(asked[0].parts.length, 2); assert.strictEqual(M.song.tracks[t].patch.sampler.regions.length, 1); assert.strictEqual(Doc.history.length, steps + 1); assert.deepStrictEqual(A.instrument.lines.slice(1), ['A note']);
       Doc.undo(); assert.strictEqual(song(), was);
       // a folder held as one; and what a layer is called
-      const key = host.keep([one, tone].map(x => new File([Buffer.from(x.data, 'base64')], x.name))); await C.exec('sample.load', { t, file: key }); assert.strictEqual(A.instrument.entry, 'Piano/soft.sfz'); assert(M.song.tracks[t].patch.sampler);
+      const key = host.hold([one, tone].map(x => new File([Buffer.from(x.data, 'base64')], x.name))); await C.exec('sample.load', { t, file: key }); assert.strictEqual(A.instrument.entry, 'Piano/soft.sfz'); assert(M.song.tracks[t].patch.sampler);
       const now = song(), no = await C.exec('sample.load', { t, file: key, layer: 'loud' }); host.letGo(key); assert(/loud/.test(no.lines[0])); assert.strictEqual(song(), now); Doc.undo(); assert.strictEqual(song(), was);
     } finally { I.load = load; }
   };

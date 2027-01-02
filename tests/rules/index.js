@@ -43,6 +43,8 @@ module.exports = (H, W, g) => {
     C.engine.faults.length = 0;
     const c = C.get(id), step = C.engine.trial(id, O.clone(args), { again: true });
     // (one that is not tried says why: `outside`. The engine finds what reaches outside, or waits, and is silent about it)
+    // (what it only tries is asked of the song once it is taken off: nothing of it may stay)
+    if (step?.ok && c.tries) { const after = C.engine.apart(() => { C.exec(id, O.clone(args), { confirmed: true }); C.exec(id, O.clone(c.tries), { confirmed: true }); return { ...step.after, song: M.song }; }); Object.assign(step, { after, changed: step.changed || step.before.song !== after.song }); }
     if (!step) { const f = C.engine.faults.find((/** @type {any} */ x) => x.code === 'command.outside'); return f ? { step: { ok: true }, broken: [{ id: 'says-what-it-reaches', why: f.found }] } : null; }
     if (step.ok) {
       if (step.steps) step.named = C.engine.apart(() => { C.exec(id, O.clone(args), { confirmed: true }); return String(Doc.history.at(-1)?.label ?? ''); });

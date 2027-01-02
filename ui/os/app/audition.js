@@ -202,8 +202,8 @@ function phraseOn(/** @type {any} */ tr, /** @type {string} */ type) {
   return sample(() => ops, { notes: [[0, 60, 6, 100], [8, 64, 6, 100], [16, 67, 12, 100]] }, { drums: tr?.mode === 3 });
 }
 /** the song to hear an effect in: this one, with the effect in it, where only what it is for plays, from a bar that has notes. What
- *  has none of its own yet plays a phrase. at: { t }, { t, pad }, { g: a bus, -1 the whole song }, or { t, bus } for one on a new bus
- *  that the track sends to. part: which of a lab's effects @param {string} type @param {{ t: number, pad?: number, g?: number, bus?: boolean, part?: number }} at */
+ *  has none of its own yet plays a phrase. at: { t }, { t, pad }, { g: a bus, -1 the whole song }, or { t, newBus } for one on a new bus
+ *  that the track sends to. part: which of a lab's effects @param {string} type @param {{ t: number, pad?: number, g?: number, newBus?: boolean, part?: number }} at */
 function withEffect(type, at) {
   const now = M.song, t = at.g != null ? now.tracks.findIndex(x => x.out === /** @type {number} */ (at.g) + 1) : at.t, bar = barWith(t, at.pad);
   const s = /** @type {any} */ (bar == null ? phraseOn(now.tracks[t], type) : Ops.clone(now)), one = s.tracks[bar == null ? 0 : t];
@@ -223,7 +223,7 @@ function withEffect(type, at) {
     x = A.userInsert(s, s.micro.length - 1);
   }
   const grid = /** @type {any} */ (M).gridOf;
-  if (at.bus) {
+  if (at.newBus) {
     const k = s.buses.push(/** @type {any} */ (M).newBus(s.buses.length, grid(null, [{ ...x, mix: 100 }]))) - 1;
     one.sends = s.buses.map((/** @type {unknown} */ _, /** @type {number} */ j) => (j === k ? 80 : one.sends?.[j] || 0));
   } else if (at.pad != null && one.kit?.[at.pad]) {

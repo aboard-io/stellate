@@ -364,7 +364,7 @@ const looks = desk => {
     if (!text) { Object.entries(A.replAliases()).forEach(([k, v]) => push('out', k + ' = ' + v)); return; }
     const m = text.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
     if (!m) { push('err', 'Usage: alias name=command'); return; }
-    Host.keep(KEEP, JSON.stringify({ ...made(), [m[1]]: m[2] }));
+    if (!Host.keep(KEEP, JSON.stringify({ ...made(), [m[1]]: m[2] }))) { push('err', 'There is no room here to keep it'); return; }
     push('out', 'Alias saved: ' + m[1] + ' = ' + m[2]);
   }
 

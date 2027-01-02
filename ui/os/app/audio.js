@@ -58,11 +58,12 @@ const place = (/** @type {CommandCtx} */ c, /** @type {number} */ id, /** @type 
 };
 // the takes the history points at (the song's, and every song an undo or a redo can bring back), the rest let go
 let importing = false, pending = false;
+/** the recordings of a song that came and is not open yet @type {number[]} */ let coming = [];
 A.audioGc = () => {
   if (importing) { pending = true; return; }
   if (!M.audioGc) return;
   pending = false;
-  const Doc = window.S88Doc, ids = new Set(L.mediaOf(M.song));
+  const Doc = window.S88Doc, ids = new Set([...L.mediaOf(M.song), ...coming]);
   if (A.clipboardAudio) ids.add(A.clipboardAudio.media);
   const re = /"(?:media|firstMedia|latestMedia|worn)":(\d+)/g;
   for (const e of Doc.history.concat(Doc.future)) {
@@ -78,10 +79,13 @@ A.audioGc = () => {
 };
 window.S88Doc?.listeners.push((why, ops) => {
   if (why === 'load') delete A.clipboardAudio;
+  if (why === 'load' && coming.length && L.mediaOf(M.song).some((/** @type {number} */ id) => coming.includes(id))) coming = [];
   if (why === 'load' || M.takes?.length && ops.some(op => !op.path.length)) setTimeout(A.audioGc, 0);
 });
 
 let imports = Promise.resolve(false);
+/** the recordings of a song kept, and the song that plays them: nothing is opened */
+A.keepRecorded = async came => { /** @type {any} */ let song = null; await A.openRecorded(came, () => true, (/** @type {any} */ s) => { coming = L.mediaOf(s); song = s; return true; }); return song; };
 A.openRecorded = ({ song, media }, current, open) => {
   if (!media?.length) return Promise.resolve(current() && open(song));
   const accept = async () => {
@@ -275,7 +279,7 @@ function turning(r) {
 }
 C.defs('audio', [
   { id: 'audio.import', outside: 'it reads a file', screen: 'It asks for a file', writes: ['tracks', 'scenes', 'sections'], needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { file: 'str?', data: 'str?', name: 'str?', files: 'list?', t: 'int?', add: 'bool?', at: 'num?', grid: 'int?', free: 'bool?' }, label: (c, a) => a.free ? 'ADD AUDIO' : 'IMPORT AUDIO', short: 'IMPORT', icon: 'import',
-    tip: 'Import a WAV, AIFF or FLAC as a take, a clip on the next bar. Its bytes in base 64 (data) and its name, or the key it is held by (file); several are a list of those (files), each on the next bar after the last, or the next GRID sixteenths. None: it asks for one. On this track, on track t, or on a new one (add), from AT, in sixteenths. Free: at its own speed, whatever the tempo',
+    tip: 'Import a WAV, AIFF or FLAC as a take, with a clip on the next bar. Several follow each other, each on a bar. With no file it asks for one',
     examples: [{ say: 'put these recordings on a row of their own, from bar 5', args: { files: [{ file: 'verse' }, { file: 'chorus' }], add: true, at: 64, free: true } }],
     when: (c, a) => !importNo(c, a) && (a.grid == null || a.grid > 0), whyNot: (c, a) => importNo(c, a) || 'The grid is a number of sixteenths, 16 a bar', gen: () => ({}), run: importTakes },
   { id: 'audio.hear', outside: 'it is heard, and may ask for a file', screen: 'It asks for a file', args: { media: 'int?', from: 'num?', len: 'num?', rev: 'bool?', file: 'str?', data: 'str?', name: 'str?', gain: 'num?', secs: 'num?' }, writes: [], goes: true,
@@ -294,8 +298,8 @@ C.defs('audio', [
   { id: 'audio.select', whyNot: 'Choose a clip first', writes: [], needs: audNeeds, args: { from: 'int', to: 'int' }, label: 'SELECT', icon: 'ruler', when: c => hasTake(c), tip: 'Drag across the waveform to select', gen: (c, r) => { const n = takeFrames(clipOf(c)); if (!n) return null; const a = rnd(r, n); return { from: a, to: Math.min(n, a + 1 + rnd(r, 48000)) }; },
     run: (c, a) => { const n = takeFrames(clipOf(c)), x = clamp(Math.min(a.from, a.to), 0, n), y = clamp(Math.max(a.from, a.to), 0, n); st().sel = y > x ? [x, y] : null; } },
   { id: 'audio.selectAll', whyNot: c => isAudio(c) ? 'Choose a clip first' : 'Choose an AUDIO track', writes: [], needs: audNeeds, args: {}, label: 'SELECT ALL', short: 'ALL', icon: 'check', when: c => hasTake(c), tip: 'Select the whole take', gen: () => ({}), run: c => { st().sel = [0, takeFrames(clipOf(c))]; } },
-  { id: 'audio.selectNone', whyNot: 'Nothing is selected', writes: [], needs: audNeeds, args: {}, label: 'SELECT NOTHING', short: 'NONE', icon: 'del', when: () => !!st().sel, tip: 'Clear the selection', gen: () => ({}), run: () => { st().sel = null; } },
-  { id: 'audio.edit', writes: ['tracks.*.clips', 'scenes', 'sections'], args: { op: 'str' }, label: (c, a) => a.op || 'EDIT', short: (c, a) => a.op, icon: (c, a) => (TOOLS.find(x => x.op === a.op) || { icon: 'pencil' }).icon,
+  { id: 'audio.selectNone', whyNot: 'Nothing is selected', writes: [], needs: c => audNeeds(c) || ['audio.selectAll', {}], args: {}, label: 'SELECT NOTHING', short: 'NONE', icon: 'del', when: () => !!st().sel, tip: 'Clear the selection', gen: () => ({}), run: () => { st().sel = null; } },
+  { id: 'audio.edit', outside: 'the engine works out the recording', writes: ['tracks.*.clips', 'scenes', 'sections'], args: { op: 'str' }, label: (c, a) => a.op || 'EDIT', short: (c, a) => a.op, icon: (c, a) => (TOOLS.find(x => x.op === a.op) || { icon: 'pencil' }).icon,
     when: (c, a) => { const t = TOOLS.find(x => x.op === a.op); return !!t && hasTake(c) && (!t.sel || selOk()); }, whyNot: 'Select part of the waveform first',
     tip: (c, a) => { const t = (TOOLS.find(x => x.op === a.op) || {}).tip; return typeof t === 'function' ? t() : t || ''; }, needs: () => ['audio.selectAll', {}], gen: (c, r) => ({ op: TOOLS[rnd(r, TOOLS.length)].op }), run: (c, a) => edit(c, a.op) },
   { id: 'audio.gain', writes: [], needs: audNeeds, args: { value: 'num' }, label: 'GAIN BY', noIcon: 'a field', tip: 'What GAIN changes the selection by, in dB', get: () => st().gain, gen: (c, r) => ({ value: -12 + rnd(r, 24) }), run: (c, a) => { st().gain = clamp(+a.value || 0, -48, 24); } },
@@ -304,7 +308,7 @@ C.defs('audio', [
     gen: (c, r) => ({ value: rnd(r, WINDOWS.length) }), run: (c, a) => { st().window = clamp(a.value | 0, 0, WINDOWS.length - 1); } },
   { id: 'audio.fx', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'THE EFFECT', noIcon: 'a choice', tip: 'What APPLY renders in: one of the track\'s inserts by its place, from 0, or -1, its EQ', get: () => st().fx | 0,
     gen: (c, r) => ({ value: rnd(r, (c.tr.inserts || []).length + 1) - 1 }), run: (c, a) => { st().fx = Math.max(-1, a.value | 0); } },
-  { id: 'audio.effect', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: c => audNeeds(c) || ['audio.fx', { value: -1 }], args: {}, label: 'APPLY THE EFFECT', short: 'APPLY', icon: 'bake', when: c => { const ins = (c.tr.inserts || [])[st().fx]; return hasTake(c) && (st().fx === -1 || !!(ins && ins.type !== 'OFF')); },
+  { id: 'audio.effect', outside: 'the engine works out the recording', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: c => audNeeds(c) || ['audio.fx', { value: -1 }], args: {}, label: 'APPLY THE EFFECT', short: 'APPLY', icon: 'bake', when: c => { const ins = (c.tr.inserts || [])[st().fx]; return hasTake(c) && (st().fx === -1 || !!(ins && ins.type !== 'OFF')); },
     whyNot: 'Set that insert on the track first (MIX), then apply it', tip: () => 'Render ' + fxSrc(st().fx | 0) + ' into the selection (or the take), as it sounds', gen: () => ({}),
     run: c => { const k = st().fx | 0, effect = k === -1 ? { eq: c.tr.eq || {} } : (c.tr.inserts || [])[k]; return edit(c, 'EFFECT', { effect }); } },
   { id: 'audio.trim', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: c => audNeeds(c) || (selOk() ? null : ['audio.selectAll', {}]), args: {}, label: 'TRIM TO THE SELECTION', short: 'TRIM', icon: 'ruler', when: c => hasTake(c) && selOk(), whyNot: 'Select part of the waveform first', tip: 'The clip plays the selection only (the take is kept whole)', gen: () => ({}),

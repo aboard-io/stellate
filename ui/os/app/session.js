@@ -120,7 +120,7 @@ C.defs('session', [
       return t >= 0 ? { t, p: 0 } : null;
     },
     run(c, a) {
-      const k = sectionAt(c.s, a.k), sc = E.sceneOf(c.s, k);
+      const k = sectionAt(c.s, a.k), sc = E.sceneOf(c.s, k) || c.s.scenes[c.s.curScene]; // (a song with no order has the part that is open)
       const si = sc ? c.s.scenes.indexOf(sc) : -1;
       if (si < 0) return null;
       const ops = [];
@@ -136,7 +136,7 @@ C.defs('session', [
         if (ops.length && !window.S88Doc.dispatch(ops,{label:msg('session-switch')})) return false;
         return C.exec('pattern.queue',args);
       }
-      return ops;
+      return ops.length ? ops : C.SAME;
     } },
 
   { id: 'session.record', args: { t: 'int?', name: 'str?', bars: 'int?' }, writes: ['tracks', 'scenes', 'sections', 'automation'], icon: 'rec',

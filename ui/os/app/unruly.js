@@ -77,7 +77,7 @@ const common = (/** @type {string} */ id) => [
   { id: id + '.use', act: 'use', args: { value: 'str?' }, ...words('unruly-do-use', 'unruly-do-use-tip'), noIcon: 'a list', choices: () => Store.get(id).presets.map((/** @type {any} */ p) => ({ label: msg(p.say), value: p.id })), get: () => st(id).preset || '', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ value: pick(r, Store.get(id).presets).id }) },
   { id: id + '.next', act: 'next', args: { by: 'int?' }, ...words('unruly-do-next', 'unruly-do-next-tip'), icon: 'noteLater' },
   { id: id + '.roll', act: 'roll', args: {}, ...words('unruly-do-roll', 'unruly-do-roll-tip'), icon: 'dice' },
-  { id: id + '.hear', args: { t: 'int?', to: 'str?', goes: 'bool?', on: 'bool?' }, writes: [], ...words('unruly-start', 'unruly-do-hear-tip'), icon: 'loop', on: () => now.id === id && A.playing(), gen: () => ({}),
+  { id: id + '.hear', args: { t: 'int?', to: 'str?', goes: 'bool?', on: 'bool?' }, writes: ['tracks.*.cur'], ...words('unruly-start', 'unruly-do-hear-tip'), icon: 'loop', on: () => now.id === id && A.playing(), gen: () => ({}),
     examples: [{ say: 'hear this machine go round', args: {} }, { say: 'let it move the filter too', args: { to: 'CUTOFF' } }],
     when: (/** @type {any} */ _c, /** @type {any} */ a) => a.on === false || !hearNo(a), whyNot: (/** @type {any} */ _c, /** @type {any} */ a) => hearNo(a),
     run: (/** @type {any} */ _c, /** @type {any} */ a) => {

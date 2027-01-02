@@ -54,7 +54,7 @@ A.patternIndex = t => {
   if (cell?.existing && U.page === 'notes' && U.track === t && cell.t === t) return cell.p;
   return M.song.tracks[t]?.cur || 0;
 };
-Doc.listeners.push((why,ops,recorded) => {
+Doc.followers.push((why,ops,recorded) => {
   const cell = U.roll.editCell;
   if (!cell) return;
   const copies=cell.copies;
@@ -188,7 +188,7 @@ const made = c => {
     own: c, page: c.scope === 'global' ? '' : c.scope, keys: c.keys || [], ...(c.shadows && { shadows: c.shadows }),
     get doc() { return doc() || c.id; }, get label() { return label(); }, get input() { return input(); },
     get words() { return c.words; }, get examples() { return c.examples; }, get next() { return c.next; }, get spares() { return c.spares; },
-    get goes() { return c.goes ?? GOES.test(c.id); }, get outside() { return c.outside; },
+    get goes() { return c.goes ?? (GOES.test(c.id) && !c.writes?.length); }, get outside() { return c.outside; },
     ...(c.on && { pressed: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => c.on?.(ctx, args) }),
     needs: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => { const n = c.needs?.(ctx, args); return /** @type {[string, CommandArgs][]} */ (!n ? [] : Array.isArray(n[0]) ? n : [n]); },
     can: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => able(c, ctx, args) || refusedFor(c, ctx, args),
@@ -409,7 +409,7 @@ const call = (f, ctx, args, d) => typeof f === 'function' ? f(ctx, args || {}) :
 C.tipOf = (id, args) => { const c = spec(id); if (!c) return ''; try { return call(c.tip, C.ctx(), args, '') + (c.keys && c.keys.length ? ' (' + c.keys.slice(0, 2).map(C.keyName).join(', ') + ')' : ''); } catch (e) { return typeof c.label === 'string' ? c.label : c.id; } };
 C.labelOf = (id, args) => { const c = spec(id); return c ? call(c.label, C.ctx(), args, '') : ''; };
 C.iconOf = (id, args) => { const c = spec(id); if (!c) return null; try { const ic = call(c.icon, C.ctx(), args, null); return typeof ic === 'string' ? ic : null; } catch (e) { return null; } };
-C.when = (id, args, ctx) => { const c = spec(id); if (!c) return false; try { return !c.when || !!c.when(ctx || C.ctx(), args || {}); } catch (e) { return false; } };
+C.when = (id, args, ctx) => { const c = spec(id); if (!c) return false; try { return !beyond(id, args, ctx) && (!c.when || !!c.when(ctx || C.ctx(), args || {})); } catch (e) { return false; } };
 // can it run now, for a control drawn this frame: C.when, kept for the frame (a page asks the same few commands for
 // many controls; the cache goes with the frame's regions, so a command run between two frames is seen by the next)
 /** @type {unknown} */
@@ -541,7 +541,32 @@ const wrote = (c, args, ops, o, ctx, late) => {
   if (why && late && window.S88L10n) Host.say(window.S88L10n.t('daw-that-can-t-be-done-here'));
   return ok ? '' : why || false;
 };
-C.whyNot = (id, args) => { const c = spec(id); if (!c) return ''; if (C.when(id, args)) return refusal && refusal.id === id && refusal.song === M.song && O.equal(refusal.args, O.ours(args || {})) ? refusal.why : ''; if (!c.whyNot) return ''; try { return call(c.whyNot, C.ctx(), args, '') || ''; } catch (e) { return ''; } };
+/** the one of what it was given that counts something there is not: the ninth scene of three. So no command need look by itself.
+ * (one past the last is let through: to some it is the end, and the others say their own no)
+ * @param {string} id @param {CommandArgs} [args] @param {CommandCtx} [ctx] @param {number} [least] only where the numbers go so high: 1, where there are two or more (of fewer the command's own words say more) */
+const beyond = (id, args, ctx, least = -Infinity) => {
+  for (const k in args) {
+    const v = args[k]; if (typeof v !== 'number') continue;
+    const about = countOf(id, k); if (!about) continue;
+    const max = typeof about.max === 'function' ? about.max(ctx ||= C.ctx(), args) : about.max;
+    if (typeof max === 'number' && max >= least && v > max + 1) return k;
+  }
+  return '';
+};
+/** @type {Map<string, CommandArgAbout | null>} */ const counts = new Map();
+/** what an argument counts, if it is a number of something in a list @param {string} id @param {string} k */
+const countOf = (id, k) => { const key = id + ' ' + k; let x = counts.get(key); if (x === undefined) { const a = aboutOf(id, k); counts.set(key, x = a && a.of && a.max != null ? a : null); } return x; };
+/** what was asked for by its number and is not there, of a command that has no words of its own for it @param {string} id @param {CommandArgs} [args] */
+const gone = (id, args) => {
+  for (const k in args) {
+    const v = args[k], x = typeof v === 'number' && countOf(id, k); if (!x) continue;
+    const at = (/** @type {any} */ y, /** @type {number} */ or) => { try { const n = typeof y === 'function' ? y(C.ctx(), args) : y; return typeof n === 'number' ? n : or; } catch { return or; } };
+    const max = at(x.max, Infinity), min = at(x.min, 0); if (v <= max && v >= min) continue;
+    return max > min ? `There is no number ${v} of the ${x.of}: they go from ${min} to ${max}` : `There is no number ${v} of the ${x.of}`;
+  }
+  return '';
+};
+C.whyNot = (id, args) => { const c = spec(id); if (!c) return ''; if (C.when(id, args)) return refusal && refusal.id === id && refusal.song === M.song && O.equal(refusal.args, O.ours(args || {})) ? refusal.why : ''; if (!c.whyNot) return gone(id, args); try { return (beyond(id, args, undefined, 1) ? '' : call(c.whyNot, C.ctx(), args, '')) || gone(id, args); } catch (e) { return gone(id, args); } };
 // what a command was given that its declaration does not allow ([] when all is well): a name it does not take, a
 // name it needs and lacks, a value of the wrong type. (Not a refusal: C.exec says so on the console, and the tests
 // fail on it.)
@@ -760,7 +785,7 @@ C.describe = (id, args = {}, at) => {
 // { tip, min, max, step, unit, choices, of } each a value or a function of (ctx, args); of: what an index counts, 'tracks'
 // (ui/os/app/args.js holds the shared ones; a page's own commands add theirs with C.about)
 /** @type {Map<string, CommandArgAbout | undefined>} */ const ABOUT = new Map();
-C.about = table => { for (const k in table) ABOUT.set(k, table[k]); };
+C.about = table => { counts.clear(); for (const k in table) ABOUT.set(k, table[k]); };
 const aboutOf = (/** @type {string} */ id, /** @type {string} */ k) => { later?.about(); const w = id.split('.'); for (let i = w.length; i >= 0; i--) { const x = ABOUT.get(w.slice(0, i).concat(k).join('.')); if (x) return x; } return null; };
 C.aboutArg = aboutOf;
 /** @type {S88CApi['argsOf']} */

@@ -477,7 +477,8 @@ const phrase = desk => {
   /** a kit's pads by name: the eight words, and pad9 to pad16 in a larger kit */
   const padWords = w => Array.from({ length: M.padsOf(w && w.tr) }, (_, k) => PADS[k] || 'pad' + (k + 1));
   const padOf = (t, w) => { const q = String(t).toLowerCase(); return padWords(w).findIndex((x, k) => x === q || (k < 8 && x[0] === q)); };
-  function showDrums(w) {
+  /** @param {any} w @param {number[]} [only] the rows that were just written */
+  function showDrums(w, only) {
     const sc = readScopedNotes(w);
     if (sc.error) { push('err', sc.error); return; }
     const used = [...new Set(sc.notes.map(x => M.padOf(w.tr, x.n)))].sort((a, b) => a - b);
@@ -485,6 +486,7 @@ const phrase = desk => {
     const steps = w.measures ? sc.steps : (w.pat ? w.pat.len : sc.steps);
     const words = padWords(w);
     for (const pad of used) {
+      if (only && !only.includes(pad)) continue;
       const row = Array(steps).fill('.');
       sc.notes.forEach(x => { if (M.padOf(w.tr, x.n) === pad && x.s < steps) row[x.s] = (x.v || 100) > 110 ? 'X' : 'x'; });
       push('out', words[pad].padEnd(6) + row.join('').replace(/(.{16})(?=.)/g, '$1|'));
@@ -500,7 +502,7 @@ const phrase = desk => {
     for (const t of args) {
       if (/^[xX.|-]+$/.test(t) && pad >= 0) { rows.set(pad, (rows.get(pad) || '') + t.replace(/\|/g, '')); continue; }
       pad = padOf(t, w);
-      if (pad < 0 || rows.has(pad)) { push('err', pad < 0 ? 'No pad "' + t + '". The pads: ' + words.join(' ') : words[pad] + ' is written twice.'); return; }
+      if (pad < 0 || rows.has(pad)) { push('err', pad < 0 ? 'No pad "' + t + '". The pads: ' + (words.length > 12 ? words.slice(0, 12).join(' ') + ' and ' + (words.length - 12) + ' more: drums shows them' : words.join(' ')) : words[pad] + ' is written twice.'); return; }
       rows.set(pad, '');
     }
     const empty = [...rows].find(([, r]) => !r);
@@ -517,7 +519,7 @@ const phrase = desk => {
     });
     if (!res.ok) { push('err', res.error); return; }
     if (res.forked) push('out', formatScope(where()) + ' (isolated)');
-    showDrums(where());
+    showDrums(where(), [...rows.keys()]);
     setLinks([['HEAR', 'hear'], ['PLAY', 'play'], ['UNDO', 'undo']]);
   }
 

@@ -154,7 +154,7 @@ C.defs('global', [
   { id: 'live.clip', args: { t: 'int', i: 'int' }, label: 'PLAY A CLIP', icon: 'play', words: ['launch', 'layer', 'bring in', 'take away'], tip: 'One track of a part comes at the next bar. Again: it goes. With nothing playing, it plays alone',
     when: (c, a) => !!c.s.tracks[a.t]?.patterns[own(a.i, a.t)], whyNot: (c, a) => (!c.s.tracks[a.t] ? `The song has ${c.s.tracks.length} tracks` : !c.s.scenes[a.i] ? `The song has ${c.s.scenes.length} parts` : 'The track rests in this part'),
     gen: (c, r) => { const t = Math.floor(r() * c.s.tracks.length), l = c.s.scenes.flatMap((_, i) => (own(i, t) >= 0 ? [i] : [])); return l.length ? { t, i: l[Math.floor(r() * l.length)] } : null; }, run: (c, a) => { clip(a.t, a.i); const l = /** @type {Live} */ (now()), how = state(a.t, a.i), who = nice(c.s.tracks[a.t].name); return reply(l.was && !how ? who + ' stays out' : l.was && how === 'on' ? who + ' stays in' : told(who + (how === 'off' ? ' out' : ' in'))); } },
-  { id: 'live.record', args: { on: 'bool?' }, label: () => (kept ? 'STOP AND KEEP IT' : 'RECORD A REMIX'), short: 'RECORD', icon: 'rec', words: ['remix', 'capture', 'keep what I play'], writes: ['scenes', 'sections', 'automation'],
+  { id: 'live.record', args: { on: 'bool?' }, label: () => (kept ? 'STOP AND KEEP IT' : 'RECORD A REMIX'), short: 'RECORD', icon: 'rec', words: ['remix', 'capture', 'keep what I play'], writes: ['scenes', 'sections', 'automation', 'tracks.*.cur'],
     tip: 'Keep what is played from here on, bar by bar. Again: it stops, and what was played is the arrangement',
     on: () => !!kept, when: c => !!kept || list().length > 0, whyNot: 'The song has no parts to play', gen: () => ({}),
     run: (c, a) => {

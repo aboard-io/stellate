@@ -243,11 +243,13 @@ A.moveTrack = (from, to) => {
 const messages = new WeakMap();
 /** a file handed to the person. Where nothing can take it, that is said, and it is false @param {string} name @param {Uint8Array} bytes @param {string} mime @returns {boolean} */
 A.give = (name, bytes, mime) => Host.download(name, bytes, mime) || (Host.say('Nothing here can take a file'), false);
+/** words copied, and said so only when they were. done: what to say then */
+A.copyText = async (text, done) => { const ok = await Host.copy(text); Host.say(ok ? done : 'Nothing here can copy for you: choose the words and copy them'); return ok && { copied: text.length }; };
 A.sayOnEdit = (ops, message) => {
   if (ops[0]) messages.set(ops[0], message);
   return ops;
 };
-Doc.listeners.push((_why, ops) => {
+Doc.followers.push((_why, ops) => {
   for (const op of ops) {
     // (a track that is moved, or moved back, is in front as it was, and so are the notes chosen on it)
     if (op.op === 'move' && op.path.length === 1 && op.path[0] === 'tracks') {

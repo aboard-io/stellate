@@ -798,6 +798,8 @@ function nextChord(notes, move) {
 }
 
 /** Execute a musical, stateful, or undo-safe song-writing SDK action @param {any} action @param {string} [flashId] */
+/** what a key of a studio can do */
+const DOES = ['all', 'set', 'toggle', 'cycle', 'note', 'scale_note', 'chord', 'chord_set', 'chord_move', 'transpose', 'param', 'cmd', 'write_note', 'write_chord', 'write_auto', 'clear_pat', 'commit_grid', 'evolve_grid'];
 function runAction(action, flashId) {
   if (!action) return;
   if (Array.isArray(action)) { for (const a of action) runAction(a, flashId); return; }
@@ -1460,15 +1462,14 @@ C.defs('studios', [
       if (!A.consoleList?.(names)) Host.say(COMPONENTS.length + ' parts to build pages of. The console lists them');
     } },
   { id: 'sdk.act', args: { action: 'any' }, label: 'DO WHAT A STUDIO SAYS', noIcon: 'a studio does it', words: ['button', 'pad'], tip: 'Do what a studio\u2019s script gives to one of its keys: { do: \'note\', track, midi }, { do: \'set\', key, value }, { do: \'cmd\', cmd, args }, or a list of them',
-    when: (_c, a) => !!a.action && typeof a.action === 'object', whyNot: 'Give it { do: ... }, as a studio writes it', examples: [{ say: 'play a note', args: { action: { do: 'note', track: 0, midi: 60 } } }],
-    gen: () => ({ action: { do: 'set', key: 'page', value: 1 } }), run: (_c, a) => { runAction(a.action); } },
+    when: (_c, a) => { const l = [a.action].flat(); return l.length > 0 && l.every(x => DOES.includes(x?.do)); }, whyNot: () => 'Give it { do: ... }, one of: ' + DOES.join(', '), examples: [{ say: 'play a note', args: { action: { do: 'note', track: 0, midi: 60 } } }],
+    gen: () => ({ action: { do: 'set', key: 'page', value: 1 } }), run: (_c, a) => { runAction(a.action); return { done: [a.action].flat().map(x => String(x?.do || '')) }; } },
   { id: 'sdk.copySpec', args: {}, label: 'LLM SPEC', icon: 'studyCode',
     tip: 'Copy the live single-page Stellate SDK prompt contract to clipboard for any LLM', gen: () => ({}),
-    run: () => {
+    run: async () => {
       const specText = llmSpec();
       state.lastSpecText = specText;
-      void Host.copy(specText);
-      Host.say('COPIED LIVE LLM SDK SPEC (' + COMPONENTS.length + ' WIDGETS, ' + PARAM_CATALOG.length + ' PARAMS) TO CLIPBOARD');
+      return A.copyText(specText, 'COPIED LIVE LLM SDK SPEC (' + COMPONENTS.length + ' WIDGETS, ' + PARAM_CATALOG.length + ' PARAMS) TO CLIPBOARD');
     } },
   { id: 'sdk.validate', args: {}, label: 'VALIDATE SDK', icon: 'check',
     tip: 'Check the studio being built and show how to mend what is wrong',
@@ -1489,13 +1490,11 @@ C.defs('studios', [
     whyNot: () => 'No SDK studio or builder open', gen: () => ({}),
     run: async () => {
       const cur = await currentSdkSource();
-      if (!cur || !cur.src) return null;
+      if (!cur || !cur.src) { Host.say('The studio has no script yet'); return false; }
       const hash = '#studios/code/' + encodeStudioUrl(cur.src);
       const full = (typeof location !== 'undefined' ? location.origin + location.pathname : 'https://stellate.app/') + hash;
       state.lastShareUrl = full;
-      void Host.copy(full);
-      Host.say('COPIED SHAREABLE STUDIO LINK (' + cur.title + ')');
-      return null;
+      return A.copyText(full, 'COPIED SHAREABLE STUDIO LINK (' + cur.title + ')');
     } },
   { id: 'sdk.exportFloppy', args: {}, label: 'FLOPPY PNG', icon: 'save',
     tip: 'Export this studio as a real drag-and-drop Studio Floppy PNG cartridge',

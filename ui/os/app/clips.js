@@ -20,7 +20,7 @@ const by = (/** @type {any} */ a, /** @type {any} */ b) => a.at - b.at || 0;
 // Follow the operation through grouping, undo and redo. An index alone
 // cannot identify a clip after a cut or a move across another clip.
 const picks = new WeakMap();
-window.S88Doc.listeners.push((why,applied,recorded)=>{
+window.S88Doc.followers.push((why,applied,recorded)=>{
   const undo=why==='undo', replay=undo||why==='redo', ops=replay?recorded:applied;
   for(let k=0;k<ops.length;k++) {
     const i=undo?ops.length-1-k:k, entry=picks.get(ops[i]);

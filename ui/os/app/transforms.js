@@ -1215,7 +1215,7 @@ C.defs('notes', [
     tip: 'Hear and see a transformation in the song without keeping it. off: take it away again. Apply keeps it',
     icon: 'tx:program',
     args: { id: 'str?', preset: 'str?', program: 'obj?', spl: 'str?', t: 'int?', p: 'int?', fromBar: 'int?', toBar: 'int?', notes: 'list?', live: 'bool?', separateVoices: 'bool?', seed: 'int?', off: 'bool?' },
-    writes: [],
+    writes: [], tries: { off: true },
     examples: [{ say: 'Try a fugue of four voices', args: { preset: 'fugue-4', live: true } }, { say: 'Take it off', args: { off: true } }],
     when: (c, a) => !!a.off || a.notes ? !!a.off || a.notes.length > 0 : !!c.s.tracks[a.t ?? c.t]?.patterns[a.p ?? c.s.tracks[a.t ?? c.t].cur]?.notes.length,
     whyNot: () => 'Choose a track with notes first',
@@ -1233,11 +1233,11 @@ C.defs('notes', [
     tip: 'Run a transformation program on notes, bars, or a clip and keep the original',
     icon: 'tx:program',
     args: { id: 'str?', preset: 'str?', program: 'obj?', spl: 'str?', t: 'int?', p: 'int?', fromBar: 'int?', toBar: 'int?', notes: 'list?', live: 'bool?', separateVoices: 'bool?', seed: 'int?' },
-    writes: ['tracks', 'scenes.*.pats', 'sections.*.bars', 'score', 'transformLinks'],
+    writes: ['tracks', 'scenes.*.pats', 'sections.*.bars', 'score', 'transformLinks', 'automation'],
     example: { preset: 'fugue-4', live: true },
     when: (c, a) => { const t = a.t ?? c.t, tr = c.s.tracks?.[t]; return !!tr?.patterns[a.p ?? (t === c.t ? c.p : tr.cur || 0)]?.notes.length; },
     whyNot: () => 'Choose a track with notes first',
-    needs: c => c.pat?.notes.length ? null : ['note.add', { notes: [{ s: 0, n: 60, l: 1 }] }],
+    needs: c => c.pat?.notes.length ? null : c.tr?.mode < 3 ? ['note.add', { notes: [{ s: 0, n: 60, l: 1 }] }] : c.s.tracks.some(x => x.mode < 3) ? ['track.select', { t: c.s.tracks.findIndex(x => x.mode < 3) }] : ['track.add', {}],
     gen: c => {
       for (const [t, tr] of c.s.tracks.entries()) {
         if (tr.mode >= 3 || tr.freeze) continue;

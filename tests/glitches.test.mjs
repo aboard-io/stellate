@@ -205,7 +205,7 @@ test('copy command and comment keep the table', async () => {
   let copied;
   const defs = [];
   w.window = w; w.S88App = {}; w.S88C = { defs: (_, d) => defs.push(...d) };
-  w.S88Host = { say() {} }; w.navigator = { clipboard: { writeText: s => { copied = s; } } };
+  w.S88Host = { say() {}, copy: s => { copied = s; return true; } };
   vm.runInContext(read('os/app/feedback.js'), w);
   const cmd = defs.find(d => d.id === 'glitches.copy');
   assert.ok(cmd.when() && cmd.tip && cmd.icon && cmd.whyNot);

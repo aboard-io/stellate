@@ -1398,6 +1398,7 @@ function build(M) {
       const pats = Array.isArray(tr.patterns) ? tr.patterns : [];
       const has = pats.some(p => (p.notes || []).some(n => n.w || n.ph) || (p.subs || []).some(u => (u.vars || []).some(v => (v.notes || []).some(n => n.w))));
       if (has) return;
+      if (!pats.some(p => p?.notes?.length)) return; // (no notes yet: the words wait for the first that are played, and stay)
       if (tr.lang == null && S.lyricIsLatin(tr.lyric)) tr.lang = 'LA';
       /** @type {number[]} */
       const order = [];

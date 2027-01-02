@@ -109,7 +109,7 @@ const genFor=id=>(c,r)=>{
 C.defs('optics',Object.entries(actions).map(([id,[label,args,tip]])=>({
  id:'optics.'+id,args,writes:id==='cable'?['optics','tracks']:['optics'],icon:'pVid',
  label:()=>label,tip:()=>tip,when:(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a)=>!!change(c.s,id,a),
- whyNot:()=> 'Check the source and control.',gen:genFor(id),run:(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a)=>change(c.s,id,a)
+ whyNot:(/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a)=> id==='move'&&a.by&&(a.track==null||a.deep==null) ? 'Say which track turns it, and how far: track, and deep from -100 to 100' : 'Check the source and control',gen:genFor(id),run:(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a)=>change(c.s,id,a)
 })));
 // A preset can reuse a camera slot. Its cables and motion belong to the old camera.
 /** @param {any} old @param {any} s @param {any[]} edits */

@@ -3137,7 +3137,7 @@
       "genre",
       "seed",
       "song",
-      "k",
+      "section",
       "track"
     ],
     "band.seed": [
@@ -3869,7 +3869,7 @@
     "chordHarp.erase": [],
     "chordHarp.keep": [
       "track",
-      "k"
+      "section"
     ],
     "chordHarp.pluck": [
       "value"
@@ -6070,7 +6070,7 @@
     "insert.compare": [
       "a",
       "b",
-      "on",
+      "side",
       "slot",
       "track",
       "pad",
@@ -6763,10 +6763,10 @@
       "id",
       "point",
       "track",
-      "k",
+      "pattern",
       "pad",
       "g",
-      "bus",
+      "newBus",
       "part",
       "sound",
       "phrase",
@@ -7625,7 +7625,7 @@
     "notes.put": [
       "notes",
       "parts",
-      "k",
+      "section",
       "chords"
     ],
     "notes.set": [
@@ -8267,7 +8267,7 @@
       "how",
       "oct",
       "track",
-      "k"
+      "section"
     ],
     "phrase.move": [
       "how",
@@ -9072,8 +9072,7 @@
     ],
     "room.air.mic": [
       "x",
-      "y",
-      "turn"
+      "y"
     ],
     "room.air.micLevel": [
       "mic",
@@ -10182,7 +10181,7 @@
       "cable"
     ],
     "session.name": [
-      "k",
+      "section",
       "value"
     ],
     "session.open": [
@@ -10195,8 +10194,8 @@
     ],
     "session.switch": [
       "track",
-      "progression",
-      "k"
+      "pattern",
+      "section"
     ],
     "shapes.choose": [
       "control",
@@ -10409,12 +10408,9 @@
     "song.put": [
       "value"
     ],
-    "song.recorded": [
+    "song.recordings": [
       "song",
-      "media",
-      "name",
-      "entry",
-      "still"
+      "media"
     ],
     "song.ref": [
       "note",
@@ -10494,13 +10490,13 @@
     "stage.canon": [
       "track",
       "pad",
-      "g",
+      "bus",
       "velocity"
     ],
     "stage.depth": [
       "track",
       "pad",
-      "g",
+      "bus",
       "velocity",
       "value"
     ],
@@ -10510,14 +10506,14 @@
     "stage.height": [
       "track",
       "pad",
-      "g",
+      "bus",
       "velocity",
       "value"
     ],
     "stage.leave": [
       "track",
       "pad",
-      "g",
+      "bus",
       "velocity"
     ],
     "stage.level": [
@@ -10526,7 +10522,7 @@
     "stage.lfo": [
       "track",
       "pad",
-      "g",
+      "bus",
       "velocity",
       "shape",
       "rate",
@@ -10542,7 +10538,7 @@
     "stage.place": [
       "track",
       "pad",
-      "g",
+      "bus",
       "velocity",
       "x",
       "depth",

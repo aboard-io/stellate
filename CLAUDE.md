@@ -53,6 +53,7 @@ Everything Stellate can do is a command in `ui/os/app`. Read docs/GRAPH.md befor
 - Look for a command that does nearly the same, and widen it, before adding one.
 - After adding, renaming or changing a command: `npm run -s spl:index`, then search docs, ui and tests for the old name.
 - Before saying that such work is done: `node tests/graph.test.mjs` (about 10 seconds).
-- Never raise a count in tools/graph_exceptions.json to get green. That list only gets shorter.
-- A new way to change something that has no command yet gets a row in docs/MAP.md.
+- Never raise a count in tools/graph_exceptions.json or tools/graph_doors.json, or add a name to tools/graph_reads.json, to get green. What acts is a command; only what answers is named there.
+- A command that reaches outside (a sound, a file, a wait) says so in `outside`, and says it was done only when it was.
+- What must hold for every command is a rule in `tests/rules`, not a test of one.
 - Never edit ui/lib/command-graph, ui/lib/atlas or ui/os/core/command-graph.js. Mend the library in its own repository, then run tools/atlas-vendor.mjs.

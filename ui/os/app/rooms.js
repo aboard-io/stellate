@@ -1318,7 +1318,7 @@ C.defs('studios', [
   // (ui/room-learn.js: a course's lesson, its example or what is written in it, on the course's own sounds or the song's)
   { id: 'lesson.hear', outside: 'it waits for the lesson to come, and is heard beside the song', args: { course: 'str', n: 'int?', which: 'str?', t: 'int?' }, label: 'HEAR THE LESSON', icon: 'play', writes: [],
     examples: [{ say: 'hear the example of the second harmony lesson', args: { course: 'harmony', n: 2 } }, { say: 'play what I wrote in the first drum lesson', args: { course: 'drums', n: 1, which: 'mine' } }],
-    tip: 'Hear a lesson of a course: its example, or mine, what is written in it. In counterpoint also given, the tune alone, and line, what is written alone. t: on that track of the song and those after it, and not on the lesson\'s own sounds. library.hush stops it',
+    tip: 'Hear a lesson of a course: its example, or what you wrote in it. library.hush stops it',
     when: (c, a) => !lessonWhy(c, a), whyNot: lessonWhy, next: () => [{ command: 'library.hush', why: 'Stop hearing it' }], gen: () => ({ course: 'harmony', n: 1 }),
     run: async (c, a) => {
       const E = window.S88Course, L = window.S88Learn, id = a.course, which = a.which || 'example', i = (a.n || 1) - 1, name = ['lesson', id, i + 1, which].join(':');
@@ -1366,7 +1366,7 @@ C.defs('studios', [
       }
       return null;
     } },
-  { id: 'studio.part', args: { t: 'int' }, label: (c, a) => { const q = spec && (spec.parts || []).find((/** @type {{ track: number }} */ o) => o.track === a.t); return q ? String(q.label).toUpperCase() : 'A PART'; }, noIcon: 'its name',
+  { id: 'studio.part', goes: true, args: { t: 'int' }, label: (c, a) => { const q = spec && (spec.parts || []).find((/** @type {{ track: number }} */ o) => o.track === a.t); return q ? String(q.label).toUpperCase() : 'A PART'; }, noIcon: 'its name',
     tip: (c, a) => { const tr = M.song.tracks[a.t | 0]; return tr && tr.mode === 3 ? 'The drum machine and its sixteen steps' : 'This bass box, its line and its own knobs'; },
     when: (c, a) => !!spec && (spec.parts || []).some((/** @type {{ track: number }} */ o) => o.track === a.t), whyNot: () => 'This studio has no such part', on: (c, a) => U.room.track === a.t,
     gen: () => { const ps = (spec && spec.parts) || []; return ps.length ? { t: ps[ps.length - 1].track } : null; }, run: (c, a) => { setPart(a.t | 0); } },

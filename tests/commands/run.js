@@ -37,7 +37,7 @@ process.on('beforeExit', () => { process.stdout.write('HARNESS the test never fi
     { const r0 = Date.now(); try { H.reset(); } catch (e) { results.push([name, 'FAIL', 'the reset before it threw: ' + (e && e.stack || e)]); continue; } resetMs += Date.now() - r0; }
     const before = H.errors.length, t0 = Date.now();
     try { await fn(); if (H.errors.length > before) throw new Error('errors: ' + H.errors.slice(before, before + 3).join(' | ')); results.push([name, 'ok']); }
-    catch (e) { results.push([name, 'FAIL', e && e.message ? e.message.slice(0, 1500) + (process.env.STACK ? '\n' + e.stack : '') : String(e)]); }
+    catch (e) { results.push([name, 'FAIL', e && e.message ? e.message.slice(0, +(process.env.LONG || 1500)) + (process.env.STACK ? '\n' + e.stack : '') : String(e)]); }
     times.push([Date.now() - t0, name]);
   }
   let fails = 0;

@@ -87,7 +87,10 @@ C.defs('global', [
   { id: 'tuning.carry', args: { back: 'bool?', t: 'int?' }, writes: ['tracks.*.patterns'], label: (c, a) => a.back ? 'TO TWELVE KEYS' : 'MATCH NEAREST PITCHES', icon: 'noteQuantise',
     tip: (c, a) => a.back ? 'Move each note to the nearest pitch on a keyboard with twelve keys per octave' : 'To keep the melody you wrote on twelve keys, move each note to the nearest pitch in this tuning',
     words: ['retune the notes', 'convert', 'keep the tune', 'transpose to the tuning', 'edo'], examples: [{ say: 'adapt a melody written for twelve keys to 31 equal steps', args: {} }],
-    when: (c, a) => tuned(c, a).length > 0, whyNot: 'No notes to move. Choose a track with notes and a tuning that uses more or fewer than twelve keys per octave.', needs: () => ['tuning.write', { text: '31 equal' }],
+    when: (c, a) => tuned(c, a).length > 0, whyNot: 'No notes to move. Choose a track with notes and a tuning that uses more or fewer than twelve keys per octave.', needs: (c, a) => {
+      const ok = (/** @type {any} */ x) => x.mode < 3, t = a?.t ?? (ok(c.tr) ? c.t : c.s.tracks.findIndex(ok)), tr = c.s.tracks[t];
+      return tuned(c, a || {}).length || !tr || !ok(tr) ? null : !tr.patterns.some(p => p.notes.length) ? t === c.t ? ['note.add', { notes: [{ s: 0, n: 60, l: 4 }] }] : ['track.select', { t }] : ['tuning.write', { text: '31 equal' }];
+    },
     gen: (c, r) => ({ back: r() < 0.3 }),
     run: (c, a) => { const ops = /** @type {Op[]} */ ([]);
       for (const { t, o } of tuned(c, a)) { const move = (/** @type {Note[]} */ ns) => ns.map(n => ({ ...n, n: a.back ? o.toTwelve(n.n) : o.fromTwelve(n.n) }));
@@ -96,7 +99,7 @@ C.defs('global', [
           (q.subs || []).forEach((/** @type {Sub} */ sb, /** @type {number} */ j) => ops.push(O.set(T1.concat('subs', j, 'vars'), sb.vars.map(v => ({ ...v, notes: move(v.notes) }))))); })); }
       return ops; } },
   { id: 'tuning.kbm', outside: 'it hands over a file', args: { where: 'str?' }, label: 'EXPORT KEYBOARD MAP', short: 'KBM', icon: 'export', tip: 'Save the note each key plays and the reference pitch in a Scala keyboard map', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
-    run: (c, a) => { const tr = a.where === 'track' ? c.tr : null, t = tr && tr.tuning || c.s.tuning; Host.download(String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.kbm', new TextEncoder().encode(A.keyMapText(c.s, tr)), 'text/plain'); } },
+    run: (c, a) => { const tr = a.where === 'track' ? c.tr : null, t = tr && tr.tuning || c.s.tuning, name = String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.kbm'; if (!A.give(name, new TextEncoder().encode(A.keyMapText(c.s, tr)), 'text/plain')) return false; Host.say('Saved ' + name); return { name }; } },
   { id: 'song.ref', args: { n: 'int?', hz: 'num?' }, writes: ['ref'], label: 'TUNE FROM', icon: 'scale', short: 'PITCH',
     tip: 'Set the song’s reference pitch. Pitched instruments follow it. Drums and recorded audio stay the same.', words: ['concert pitch', 'reference', 'a 440', 'a 432', 'a 415', 'root tuning', 'master tune', 'tune to'],
     examples: [{ say: 'baroque pitch', args: { n: 69, hz: 415 } }, { say: 'middle C at 256', args: { n: 60, hz: 256 } }, { say: 'as it was: A at 440', args: {} }],

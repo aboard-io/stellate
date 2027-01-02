@@ -228,8 +228,8 @@ const exportSong = async o => { try { say(msg('daw-making-the-file')); const r =
 /** a song opened. False when it was refused: it has been said why, and the song that was here stays */
 /** another song in place of this one. entry: the one under Songs, Yours that it is saved in */
 const open = (song, name, entry) => { if (C.exec('song.load', { song, name: name || undefined, entry: entry || undefined }) === false) { paint(); return false; } LENT.songCame(); return true; };
-/** a song that may have recordings with it: { song, media } */
-const openRecorded = async ({ song, media }, name, o = {}) => { if (!media?.length) return open(song, name, o.entry); if (!await C.exec('song.recorded', { song, media, name: name || undefined, entry: o.entry || undefined, still: o.still })) return false; LENT.songCame(); return true; };
+/** a song that may have recordings with it: { song, media }. still: asked when they are in, so that a page which was closed meanwhile opens nothing */
+const openRecorded = async ({ song, media }, name, o = {}) => { const got = media?.length ? await C.exec('song.recordings', { song, media }) : { song }; return !!got && (!o.still || o.still()) && open(got.song, name, o.entry); };
 /** the page at the start of a song that has come */
 const songCame = () => { Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); C.exec('transport.loopOff', { forget: true }); C.front({ section: 0 }); home(); setTimeout(home, 200); paint(); };
 /** back to bar 1, once the engine has stopped */

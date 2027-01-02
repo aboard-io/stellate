@@ -112,6 +112,8 @@ interface S88AppApi {
   toArrange(): void; // (audio.js)
   AUDIO_TOOLS: AudioTool[]; // (audio.js)
   /** the takes no song in the history points at, let go */
+  /** the recordings of a song kept, and the song that plays them: nothing is opened */
+  keepRecorded(result: { song: SongData | RawSong, media?: TakeFile[] }): Promise<any>;
   openRecorded(result: { song: SongData | RawSong, media?: TakeFile[] }, current: () => boolean,
     open: (song: SongData | RawSong) => boolean): Promise<boolean>;
   audioGc(): Promise<unknown> | void; // (audio.js)

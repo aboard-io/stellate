@@ -98,7 +98,7 @@ C.defs('sample',[
     gen:()=>({map:{regions:[{sample:0}]}}),
     run:(c,a)=>mapped(c,a,a.map,a.name)},
   {id:'sample.load',outside:'it may ask for a file',label:'LOAD AN INSTRUMENT',icon:'piano',writes:['tracks.*.patch','tracks.*.mode','tracks.*.host'],args:{t:'int?',file:'str?',data:'str?',name:'str?',files:'list?',entry:'str?',layer:'str?'},
-    tip:'An SFZ or SF2 instrument on this track, or on track t, with its recordings. Its files: bytes in base 64 (data) and the path of each in its folder (name), or the key that the folder is held by (file); a zip of it is one file. None: it asks for one. Of several instruments, entry is the path of one. Too large, it takes one layer of it. It gives what there is to choose from',
+    tip:'An SFZ or SF2 instrument on this track, with its recordings, from its files or a zip of them. Too large, it takes one layer of it. With no file it asks for one. It gives what there is to choose from',
     examples:[{say:'load the soft layer of this piano',args:{file:'piano',entry:'Piano/piano.sfz',layer:'soft'}}],
     when:(c,a)=>melodic(c,a) && !window.S88L.notHanded(a),whyNot:(c,a)=>!melodic(c,a) ? msg('sampler-choose-pitched-track') : window.S88L.notHanded(a),noGen:'it needs the files of an instrument',run:load},
   {id:'sample.region',label:'EDIT REGION',noIcon:'drag',args:{t:'int?',i:'int',values:'obj'},

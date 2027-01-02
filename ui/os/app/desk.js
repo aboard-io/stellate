@@ -186,7 +186,7 @@ function visitMixInserts(m, visit) {
 }
 /** @param {Op} op */
 const changesSlots = op => op.path.length === 1 && (op.path[0] === 'tracks' || op.path[0] === 'micro') && op.op !== 'set';
-Doc.listeners.push((why, applied, recorded) => {
+Doc.followers.push((why, applied, recorded) => {
   if (why !== 'undo' && why !== 'redo') applied.forEach((op, k) => { const map = busMoves.get(op); if (map && recorded[k]) busMoves.set(recorded[k], map); });
   const ab = U.mix.ab;
   if (!ab) return;

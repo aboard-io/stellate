@@ -165,7 +165,7 @@ const hand = (name, args, says) => ({ id: 'room.' + name, args: { ...args, t: 'i
 const plays_ = (/** @type {any} */ t) => !!T.kind(t.kind).roll, rolled_ = (/** @type {any} */ t) => plays_(t) && !!t.roll;
 const players = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c, undefined, rolled_) ? ['room.use', { preset: 'ruin' }] : null) };
 const repairs = { needs: (/** @type {any} */ c) => !wornOut(c, {}) ? ['room.use', { preset: 'recital' }] : null };
-const wornOut = (/** @type {any} */ c, /** @type {any} */ a) => wheelOf(c, a.t, (/** @type {any} */ x) => T.hurts(T.kind(x.kind)) && (a.slot == null || x.slot === a.slot));
+const wornOut = (/** @type {any} */ c, /** @type {any} */ a) => wheelOf(c, a.t, (/** @type {any} */ x) => T.hurts(T.kind(x.kind)) && (a.slot == null || x.slot === (typeof a.slot === 'string' ? T.slotFor(read(c.s, trackOf(c.s, a.t)), a.slot) : a.slot)));
 /** a roll cut for a piano: of a track's notes, all through the song, or of notes as they are given ([at, note, long, how hard, ...] in
  *  sixteenths). { t, next } or { why } */
 const cutting = (/** @type {any} */ c, /** @type {any} */ a) => {
@@ -297,7 +297,7 @@ C.defs('tabletop', [
       // (some tables bring something to play. A track that has notes of its own keeps them)
       const bare = !c.s.tracks[t].patterns?.some((/** @type {any} */ q) => q.notes?.length), riff = p.riff && bare ? [O.set(['tracks', t, 'patterns'], [{ ...E.newPattern('A', p.riff.steps), notes: p.riff.notes.map((/** @type {number[]} */ q) => M.note({ s: q[0], n: q[1], l: q[2], v: q[3], o: q[4] || 0 })) }])] : [];
       // (and the time and the key it is made for, to a song in which nothing plays yet)
-      const empty = p.brings && c.s.tracks.every((/** @type {any} */ x) => !x.patterns?.some((/** @type {any} */ q) => q.notes?.length)), brings = empty ? Object.entries(p.brings).map(([k, v]) => (k === 'patch' ? O.replaceSound(['tracks', t, 'patch'], M.patch(v)) : O.set(k === 'bars' ? ['sections', 0, 'bars'] : [k], v))) : []; // (bars: how long its first section is; patch: what the track plays into it)
+      const empty = p.brings && c.s.tracks.every((/** @type {any} */ x) => !x.patterns?.some((/** @type {any} */ q) => q.notes?.length)), brings = empty ? Object.entries(p.brings).filter(([k]) => k !== 'bars' || c.s.sections.length).map(([k, v]) => (k === 'patch' ? O.replaceSound(['tracks', t, 'patch'], M.patch(v)) : O.set(k === 'bars' ? ['sections', 0, 'bars'] : [k], v))) : []; // (bars: how long its first section is; patch: what the track plays into it)
       const note = p.note ? [O.set(['note'], String(p.note).slice(0, 2000))] : [];
       const crowd = p.players?.length || 0, ops = [...laid_out, ...strung({ ...c, s: S }, state), ...riff, ...brings, ...note, hosted(t, state)];
       // (one table in a song: it is moved here, not made twice)

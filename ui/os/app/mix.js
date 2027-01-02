@@ -34,7 +34,7 @@ A.versionOps = (s, a, version) => {
 const compared = A.compared = { at: null, says: '', watch: f => { watchers.add(f); return () => { watchers.delete(f); }; } };
 const watchers = /** @type {Set<(says: string) => void>} */ (new Set());
 const tell = (/** @type {string} */ text) => { compared.says = text; for (const f of watchers) f(text); };
-const compareNo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.on != null && !['a', 'b', 'none'].includes(a.on) ? 'on is a, b or none'
+const compareNo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.side != null && !['a', 'b', 'none'].includes(a.side) ? 'The side is a, b or none'
   : a.on === 'none' ? '' : !a.a && !a.b ? compared.at ? '' : 'Give it two versions first, a and b' : !Array.isArray(a.a?.p) || !Array.isArray(a.b?.p) ? 'Each version has its settings (p)'
     : (a.whole ? c.s.tracks[a.t ?? c.t] : ins(c, a)) ? '' : 'There is no such effect';
 const editSlot = (/** @type {CommandArgs} */ a, /** @type {(x: Insert) => Insert} */ fn) => A.insOps(M.song, a, list => { list[a.slot] = fn(Object.assign({}, list[a.slot])); return list; });
@@ -748,13 +748,13 @@ C.defs('mix', [
   { id: 'insert.settings', args: { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?', set: 'obj' }, label: 'SETTINGS OF THE INSERT', noIcon: 'a script', writes: ['tracks', 'buses', 'mix', 'loss'], tip: 'Several things of an insert in one step: ' + INS_SET.join(', '),
     examples: [{ say: 'The first insert of track 2 half wet, its first setting low', args: { t: 1, slot: 0, set: { p: [10], mix: 50 } } }], when: (c, a) => !insSetNo(c, a), whyNot: insSetNo, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { set: { mix: rnd(r, 101) } }) : null; },
     run: (c, a) => editSlot(a, x => ({ ...x, ...O.clone(a.set), ...(a.set.p && { p: /** @type {number[]} */ (x.p).map((v, k) => a.set.p[k] ?? v).concat(a.set.p.slice(x.p.length)) }) })) },
-  { id: 'insert.compare', args: { a: 'obj?', b: 'obj?', on: 'str?', slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?', whole: 'bool?' }, writes: [], goes: true, label: () => msg('fxface-compare'), noIcon: 'two buttons, A and B',
-    tip: 'Hear two versions of an effect in turn while the song plays, as loud as each other: a and b are its settings (p, mix, on), on is which one is heard. Only on: the other one. on none: no more. The song is not changed. whole: the settings are the instrument\u2019s',
-    examples: [{ say: 'compare this delay with half of it', args: { t: 0, slot: 0, a: { p: [50, 50, 50, 50], mix: 100 }, b: { p: [50, 50, 50, 50], mix: 50 }, on: 'a' } }, { say: 'now the other one', args: { on: 'b' } }],
-    when: (c, a) => !compareNo(c, a), whyNot: compareNo, gen: () => ({ on: 'none' }),
+  { id: 'insert.compare', outside: 'the two are heard, by turns', args: { a: 'obj?', b: 'obj?', side: 'str?', slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?', whole: 'bool?' }, writes: [], goes: true, label: () => msg('fxface-compare'), noIcon: 'two buttons, A and B',
+    tip: 'Hear two versions of an effect in turn while the song plays, as loud as each other. With a side alone it goes to the other one, and none ends it. The song is not changed',
+    examples: [{ say: 'compare this delay with half of it', args: { t: 0, slot: 0, a: { p: [50, 50, 50, 50], mix: 100 }, b: { p: [50, 50, 50, 50], mix: 50 }, side: 'a' } }, { say: 'now the other one', args: { side: 'b' } }],
+    when: (c, a) => !compareNo(c, a), whyNot: compareNo, gen: () => ({ side: 'none' }),
     run: (c, a) => {
-      if (a.on === 'none') { compared.at = null; tell(''); Host.compare(null); return true; }
-      const on = a.on === 'b' ? 1 : 0;
+      if (a.side === 'none') { compared.at = null; tell(''); Host.compare(null); return true; }
+      const on = a.side === 'b' ? 1 : 0;
       if (!a.a) return Host.compare({ on });
       try {
         const songs = [a.a, a.b].map(v => M.songForEngine(O.applyAll(c.s, A.versionOps(c.s, a, v))));

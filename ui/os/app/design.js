@@ -98,6 +98,8 @@ A.designDraft = (p, source, statements) => {
   }
   return { controls };
 };
+/** what a design will not take, said @param {unknown} done true, or why not @returns {void} */
+const told = done => { if (done === false) Host.say('The design has no such jack, side or line'); else if (typeof done === 'string' && done) Host.say(done); };
 // a graph edited: fn changes a copy; the design written back, compiled again
 /** @type {(c: CommandCtx, fn: (g: MicroGraph) => void) => Op[]} */
 const editGraph = (c, fn) => {
@@ -622,18 +624,18 @@ C.defs('design', [
   // (THE RACKS' matrix switches, os/core/rack-matrix.js) sliders that join a module's jacks to lines, in place of cords
   { id: 'design.matrix', args: {}, label: 'MATRIX', noIcon: 'script declaration', tip: 'Give the rack its matrix lines', when: okPatch, whyNot: NO_PATCH, gen: () => ({}), run: c => editGraph(c, g => X88().start(g)) },
   { id: 'design.side', whyNot: 'The design has no such part', args: { id: 'str', dir: 'str', port: 'int', side: 'str' }, label: 'SLIDER SIDE', noIcon: 'script declaration', tip: 'Where a jack has its slider: above, below or both', when: okNode,
-    gen: () => null, run: (c, a) => editGraph(c, g => { X88().side(g, a); }) },
+    gen: () => null, run: (c, a) => editGraph(c, g => told(X88().side(g, a))) },
   { id: 'design.slider', args: { id: 'str', dir: 'str', port: 'int', side: 'str', line: 'int' }, label: 'SLIDER', icon: 'link', tip: 'Move a slider to a line: 1 to 10, 0 off', when: (c, a) => okNode(c, a) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
-    gen: () => null, run: (c, a) => editGraph(c, g => { X88().slider(g, a); }) },
+    gen: () => null, run: (c, a) => editGraph(c, g => told(X88().slider(g, a))) },
   { id: 'design.link', args: { row: 'int', side: 'str', line: 'int', on: 'bool?' }, label: 'LINK LINES', icon: 'link', tip: 'Join a line to the same one in the cabinet below', when: c => okPatch(c) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
-    gen: () => null, run: (c, a) => editGraph(c, g => { X88().link(g, a); }) },
+    gen: () => null, run: (c, a) => editGraph(c, g => told(X88().link(g, a))) },
   // (A EURORACK CASE, os/core/rack-case.js) its size, where a module stands and what it takes, a module's own source
   { id: 'design.case', args: { rows: 'int?', hp: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?' }, label: 'CASE', noIcon: 'script declaration', tip: 'Give the rack a Eurorack case: rows, HP, depth and supply', when: okPatch, whyNot: NO_PATCH, gen: () => ({ rows: 2, hp: 84 }), run: (c, a) => editGraph(c, g => { K88().start(g, a); }) },
   { id: 'design.place', args: { mod: 'str', row: 'int?', x: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?', group: 'str?', plate: 'str?' }, label: 'PLACE', noIcon: 'script declaration', tip: 'Where a module stands in its case, and the depth and current it takes', when: okPatch, whyNot: NO_PATCH,
-    gen: () => null, run: (c, a) => editGraph(c, g => { K88().place(g, a); }) },
+    gen: () => null, run: (c, a) => editGraph(c, g => told(K88().place(g, a))) },
   { id: 'design.own', args: { value: 'str' }, label: 'OWN MODULE', noIcon: 'script declaration', tip: 'Keep the script of a module of your own with the rack', when: c => okPatch(c) && !!patchOf(c)?.case, whyNot: 'This rack has no case', gen: () => null, run: (c, a) => editGraph(c, g => { K88().keep(g, a.value); }) },
   { id: 'design.dial', whyNot: 'The design has no such part', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?', curve: 'str?', size: 'str?', cap: 'str?' }, label: 'DIAL', noIcon: 'script declaration', tip: 'The unit and reach a knob of a module shows, its size and its cap', when: okNode,
-    gen: () => null, run: (c, a) => editGraph(c, g => { K88().setDial(g, a); }) },
+    gen: () => null, run: (c, a) => editGraph(c, g => told(K88().setDial(g, a))) },
   // (A RACK AMONG THE MODELS, os/core/rack-net.js) a module that is one of the engine's models: its knobs and jacks are the unit's own
   { id: 'design.model', args: { unit: 'str', mod: 'str', id: 'str', patch: 'int?', config: 'obj?', x: 'int?', y: 'int?', face: 'str?', row: 'int?' }, label: 'MODEL', noIcon: 'script declaration', tip: 'A module that is a model: a bow, a string, a whole patch', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && knownModel(c, String(a.unit)), whyNot: c => !okPatch(c) ? NO_PATCH : toolNow() === 'VOICE' ? 'There is no such model' : 'A model goes in a voice', gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackNet.add(g, a); if (why) Host.say(why); }) },
@@ -819,7 +821,7 @@ A.effectTargets = () => {
 
 // Follow a private insert through undo and redo while it is still selected.
 const forks = /** @type {WeakMap<Op,{from:number,to:number,where:EffectTarget['where']}>} */ (new WeakMap());
-window.S88Doc.listeners.push((why, applied, recorded) => {
+window.S88Doc.followers.push((why, applied, recorded) => {
   const undo = why === 'undo', replay = undo || why === 'redo';
   (replay ? recorded : applied).forEach((op,k)=>{
     const fork = forks.get(op);

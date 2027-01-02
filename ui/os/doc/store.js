@@ -92,6 +92,9 @@ const kept = ops => ops.map(copyOp);
 Doc.history = history; Doc.future = future;
 Doc.errors = []; // ops refused, for the tests and the status line
 Doc.listeners = [];
+// Those that only keep what is in front (S88State.U) with the song: which notes are chosen once some are gone. They are told of what is
+// only tried too (Doc.apart), since it all goes back; the listeners are not, for they are the engine, the pages and the world
+Doc.followers = [];
 // What must hold of a part of the song whoever changed it (nothing on the Tape Table stands in anything else): each rule is
 // given the song before (null: a song just loaded), after, and the ops between, and says nothing, the ops that put it right, or {no: why not}
 Doc.rules = []; Doc.onRefused = null; // (who says why not)
@@ -106,11 +109,12 @@ Doc.noted = new WeakSet();
 // when it is kept.
 /** @param {string} why @param {Op[]} ops @param {Op[]} recorded @param {DocNews} [more] */
 const changed = (why, ops = [], recorded = ops, more = {}) => {
-  if (aside) return;
+  if (aside) { for (const f of Doc.followers) f(why, ops, recorded, more); return; }
   called(why, ops);
   // (what is done to a song that is only borrowed is nobody else's)
   if (away) more = { ...more, others: [] };
   if (M.commit) M.commit();
+  for (const f of Doc.followers) f(why, ops, recorded, more);
   for (const f of Doc.listeners) f(why, ops, recorded, more);
 };
 
@@ -338,7 +342,7 @@ function ownStep(was, ops, inv) {
 Doc.dispatch = (ops, o = {}) => dispatch(o.source === 'remote' ? O.clone(ops) : O.ours(ops), o);
 
 /** WORK, done to the song only to see what comes of it, and all of it put back: the song, undo and redo, what is looked at and what is
- * tried. Nobody is told, and the engine hears nothing (the commands' own engine tries them so: ui/os/core/commands.js)
+ * tried. Nobody is told but Doc.followers, and the engine hears nothing (the commands' own engine tries them so: ui/os/core/commands.js)
  * @template T @param {() => T} work @returns {T} */
 Doc.apart = work => {
   Doc.ensure(); Doc.sync();

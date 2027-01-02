@@ -732,8 +732,18 @@ function project(s,t,visit=(_k,_id,_by,_i,_list,_start,_mark)=>{}) {
   });
   // A gesture can extend beyond the paper. Keep its handles outside
   // the song, with no owner and no notes to revive when the song grows.
-  for (const q of of(tr).strokes) if (!q.id && q.m[0]>=start*div*FINE)
-    sheet.strokes.push(q);
+  // A line that was cut out there keeps what it was, and can be one again.
+  const own=of(tr), cut=new Map();
+  for (const q of own.strokes) if (!q.id && q.m[0]>=start*div*FINE) {
+    const line=q.sid && own.lines.find(l=>l.id===q.sid);
+    if (line && !cut.has(q.sid)) {
+      let id=q.sid;
+      while (sheet.lines.some(l=>l.id===id)) ++id;
+      cut.set(q.sid,id);
+      sheet.lines.push(id===line.id ? line : {...line,id});
+    }
+    sheet.strokes.push(line && cut.get(q.sid)!==q.sid ? {...q,sid:cut.get(q.sid)} : q);
+  }
   return boundsOf({...of(tr),...sheet},hits,div);
 }
 

@@ -1,58 +1,50 @@
-# The ledger: what changes the song or makes sound with no command
+# The ledger: what changes the song or makes sound, and the command that does it
 
-Everything Stellate can do should be a command (docs/GRAPH.md). This is the list of what is not one yet, as it
-stood on 1 January 2027, at `db20b97ce`, with 2323 commands. Rows are changed as the work is done.
-A new way to change something that has no command gets a row here. A row that is done says `map`.
+Everything Stellate can do is a command (docs/GRAPH.md). On 1 January 2027 the pages were searched for what was not: 219 ways
+were found, and 155 of them had no command, or went round the one there was. **None is left.** This is the list, with the command
+that does each, for whoever moves a page to another platform. `tests/graph.test.mjs` keeps it so.
 
-**219 ways were looked at. 155 are `todo`.** Of those, 73 go round a command that exists already, though some of
-these commands must take a little more first. 82 need a new command, or a clearly wider one.
-Another 17 are `out`: they are to have no command. 31 are done by a command (`map`) and 16 only look (`view`).
-
-| Section | Rows | Goes round a command | Needs one | `out` | `map` | `view` |
-| --- | --- | --- | --- | --- | --- | --- |
-| [1. Opening and replacing the song](#1-opening-and-replacing-the-song) | 23 | 2 | 4 |  | 17 |  |
-| [2. Changes to the song that the page works out](#2-changes-to-the-song-that-the-page-works-out) | 30 | 17 | 13 |  |  |  |
-| [3. The console's words](#3-the-consoles-words) | 9 | 9 |  |  |  |  |
-| [4. Keys and notes played by hand](#4-keys-and-notes-played-by-hand) | 18 | 9 | 9 |  |  |  |
-| [5. Hearing something beside the song](#5-hearing-something-beside-the-song) | 22 | 2 | 20 |  |  |  |
-| [6. Sounds that the page makes by itself](#6-sounds-that-the-page-makes-by-itself) | 8 |  | 8 |  |  |  |
-| [7. Recording, the microphone and MIDI](#7-recording-the-microphone-and-midi) | 10 | 3 | 7 |  |  |  |
-| [8. Files and recordings coming in](#8-files-and-recordings-coming-in) | 9 | 4 | 5 |  |  |  |
-| [9. Things that are kept](#9-things-that-are-kept) | 13 | 4 | 7 | 2 |  |  |
-| [10. Going out: export](#10-going-out-export) | 10 | 7 | 3 |  |  |  |
-| [11. Transport, undo, plug-ins and devices](#11-transport-undo-plug-ins-and-devices) | 22 | 16 | 6 |  |  |  |
-| [12. Counted by a check, and done by a command already](#12-counted-by-a-check-and-done-by-a-command-already) | 14 |  |  |  | 14 |  |
-| [13. It only looks, or is the other side of a command](#13-it-only-looks-or-is-the-other-side-of-a-command) | 16 |  |  |  |  | 16 |
-| [14. The world: nobody presses anything here](#14-the-world-nobody-presses-anything-here) | 15 |  |  | 15 |  |  |
-| **All** | **219** | **73** | **82** | **17** | **31** | **16** |
+| Section | Rows | `map` | `view` | `out` |
+| --- | --- | --- | --- | --- |
+| [1. Opening and replacing the song](#1-opening-and-replacing-the-song) | 23 | 23 |  |  |
+| [2. Changes to the song that the page works out](#2-changes-to-the-song-that-the-page-works-out) | 30 | 30 |  |  |
+| [3. The console's words](#3-the-consoles-words) | 9 | 9 |  |  |
+| [4. Keys and notes played by hand](#4-keys-and-notes-played-by-hand) | 18 | 18 |  |  |
+| [5. Hearing something beside the song](#5-hearing-something-beside-the-song) | 22 | 22 |  |  |
+| [6. Sounds that the page makes by itself](#6-sounds-that-the-page-makes-by-itself) | 8 | 8 |  |  |
+| [7. Recording, the microphone and MIDI](#7-recording-the-microphone-and-midi) | 10 | 10 |  |  |
+| [8. Files and recordings coming in](#8-files-and-recordings-coming-in) | 9 | 9 |  |  |
+| [9. Things that are kept](#9-things-that-are-kept) | 13 | 11 |  | 2 |
+| [10. Going out: export](#10-going-out-export) | 10 | 10 |  |  |
+| [11. Transport, undo, plug-ins and devices](#11-transport-undo-plug-ins-and-devices) | 22 | 22 |  |  |
+| [12. Counted by a check, and done by a command already](#12-counted-by-a-check-and-done-by-a-command-already) | 14 | 14 |  |  |
+| [13. It only looks, or is the other side of a command](#13-it-only-looks-or-is-the-other-side-of-a-command) | 16 |  | 16 |  |
+| [14. The world: nobody presses anything here](#14-the-world-nobody-presses-anything-here) | 15 |  |  | 15 |
+| **All** | **219** | **186** | **16** | **17** |
 
 ## How to read it
 
-- `map`: that command does it. `view`: it only looks. `todo`: not yet. `out`: the owner has said that it never will be.
+- `map`: that command does it. `view`: it only looks, or is the other side of a command. `out`: the owner has said that it is to have none.
 - Two places that do the same thing get two rows and one command. A family of like controls in one place is one row.
-- "Goes round X" means that X exists and does this, and the page does not run it.
-- A line number is the place where it happens. Lines move, so search for the words around it if it is not there.
+- A line number is the place where it happened when it was found. Lines move, so search for the words around it if it is not there.
+- A new way to change something begins with its command, so it gets no row here.
 
-## How it was found, and what the check cannot see
+## What holds it, and what it cannot see
 
-It began from `node tools/graph_check.mjs` (4 places), `--loose` (11) and `--acts` (52). Every place they name is
-in a row below. Then the pages were read by hand, the code was searched for other ways to the store and the engine, and
-the ways in from outside were followed. It was read in the code and not tried in a browser.
+`tests/graph.test.mjs` fails on a page that does any of these by itself (docs/GRAPH.md, The check):
 
-Most of the rows are not in the check's numbers, because the check knows only some names:
+- it writes the song, or what is in front, whatever name it has for the store;
+- it sounds a note, moves the transport, or tells the engine, the host or the store of files to do something;
+- it calls a function of the app or of the engine that nobody has said only answers;
+- it opens the browser's sound or its store, a microphone, the clipboard or a file, where no reason is written down.
 
-- A store that is called `doc()` or `d`, and not `Doc`. **Stellate 85 and the instrument picker write to the store this way,
-  so the count of pages that write to it is not really nought.**
-- `song.edit`, when a page runs it with a list of its own. It counts as a command, and the act has no name.
-- The engine, when it is reached through `M()` and not `M`.
-- Web Audio, and what is kept with `localStorage` or IndexedDB.
-
-What may be missing: a knob drawn by a shared control was followed to the shared control, and not to each place that
-draws one.
+It reads the code, so it can miss what the code does not say: a function that is handed on and called under another name, and an
+act of some other object on `window`. It believes what `tools/graph_reads.json` says of a name. And it does not read what is the
+machine itself, which that file lists.
 
 ## 1. Opening and replacing the song
 
-Nearly all of these run `song.load` since 1 January 2027, most of them through `open` in `ui/daw.js`. What is left is reading a file or an address, and three places that are not an open.
+These all end in `song.load`, most of them through `open` in `ui/daw.js`.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
@@ -370,11 +362,3 @@ On 1 January 2027 the owner left these to be chosen, and asked for what is simpl
 2. **A page that keeps its own draft, or the song, by itself is out.** Keeping something by name, on purpose, is not.
 3. **Stellate 85 gets one command, `s85.put`,** which writes the whole piece as the page does now. No family.
 4. **Hearing something that is not in the song is one command, `song.hear`,** which is given a song. The pages do not each get their own.
-
-## An order that would pay
-
-1. A key that is played on a given track and recorded. Most of section 4.
-2. `song.hear`. About half of section 5.
-3. `transport.rec`, which should do the count and the loop that the page does now.
-4. The 73 rows that only go round a command: mostly small, and one file at a time.
-5. Teach the check the other names it does not know, so that none of this comes back.

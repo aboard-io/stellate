@@ -556,7 +556,7 @@ C.defs('studios', [
       const chs = ensureChords(), notes = chordMidis(chs[PS.solar.chordIdx % chs.length], 3);
       const octShift = orbitShift(pl.radius);
       playNote(t, c.s.tracks[t].mode === 3 ? (pl.steps % 6) : clamp(notes[t % notes.length] + octShift, 30, 96), 96, 200);
-      return [O.set(['tracks', t, 'sends', 0], sendVal)];
+      return c.s.buses?.length ? [O.set(['tracks', t, 'sends', 0], sendVal)] : { radius: pl.radius, steps: pl.steps }; // (no bus: there is no room to send it to)
     } },
   { id: 'play.solarCommit', args: {}, label: 'COMMIT TO SONG', icon: 'check',
     tip: 'Stamp the active planetary orbits as Euclidean patterns in the song', gen: () => ({}),
@@ -667,7 +667,7 @@ C.defs('studios', [
     gen: () => ({ k: 0, text: 'Warm light over the drums' }),
     run: (c, a) => {
       const k = clamp(a.k | 0, 0, 3);
-      if (a.text != null) { PS.story.cards[k].caption = String(a.text).slice(0, 64); return; }
+      if (a.text != null) { const said = PS.story.cards[k].caption = String(a.text).slice(0, 64); return { caption: said }; }
       if (Host.prompt) {
         Host.prompt({ title: 'SCENE ' + (k + 1) + ' CAPTION', text: 'Lyric or mood line for ' + PS.story.cards[k].title + ':', value: PS.story.cards[k].caption, max: 64 },
           val => { if (val != null && String(val).trim()) PS.story.cards[k].caption = String(val).trim().slice(0, 64); });

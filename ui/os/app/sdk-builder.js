@@ -1053,9 +1053,7 @@ function buildPrompt() {
 function copyPrompt() {
   const prompt = buildPrompt();
   state.lastPrompt = prompt;
-  void Host.copy(prompt);
-  Host.say('COPIED LLM PROTOTYPING PROMPT (SPEC + CURRENT SPL' + (state.codeIssues.length || state.codeError ? ' + DIAGNOSTICS' : '') + ')');
-  return prompt;
+  return A.copyText(prompt, 'COPIED LLM PROTOTYPING PROMPT (SPEC + CURRENT SPL' + (state.codeIssues.length || state.codeError ? ' + DIAGNOSTICS' : '') + ')');
 }
 
 /** Paste SPL from clipboard (or explicit text) and immediately live-compile it into CODE + LIVE mode
@@ -1698,7 +1696,7 @@ C.defs('studios', [
     run: async () => { await autoFixCode(); return null; } },
   { id: 'sdk.builder.prompt', args: {}, label: 'LLM PROMPT', icon: 'studyCode', tip: 'Copy complete LLM prototyping prompt (live spec + current SPL + diagnostics)',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
-    run: () => { copyPrompt(); } },
+    run: () => copyPrompt() },
   { id: 'sdk.builder.paste', args: { src: 'str?' }, label: 'PASTE SPL', icon: 'open', tip: 'Paste SPL code from clipboard (or LLM reply) and live-compile it immediately',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: async (c, a) => { await pasteCode(a.src != null ? String(a.src) : undefined); return null; } },

@@ -404,6 +404,10 @@ interface S88AppApi {
   compared: { at: { bar: number; secs: number } | null; says: string; watch(f: (says: string) => void): () => void };
   referenceMath?: any;
   give(name: string, bytes: Uint8Array, mime: string): boolean;
+  /** words copied, and said so only when they were */
+  /** what a command needs first that a drum cannot have: a track with notes, and some chosen */
+  tuneNeeds(c: CommandCtx): [string, object] | null;
+  copyText(text: string, done: string): Promise<false | { copied: number }>;
   effectIcon(program?: MicroProg | null): string;
   userInsert(song: Song, prog: number, defaults?: number[]): Insert;
   insModes(type: string | undefined): { label: string; group?: string; tip?: string }[];

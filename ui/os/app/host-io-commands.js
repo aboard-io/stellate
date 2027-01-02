@@ -266,6 +266,7 @@ const deviceNo = a => {
 };
 /** why there is no plug-in to do it to, or '' @param {CommandCtx} c @param {CommandArgs} a */
 const pluginNo = (c, a) => !trackOk(c.s, a.t) ? 'There is no such track' : !pluginAt(/** @type {Track} */ (c.s.tracks[a.t]), a) ? 'There is no plug-in in that place' : '';
+/** @param {CommandCtx} c @param {CommandArgs} a */ const pluginIn = (c, a) => !pluginNo(c, a);
 /** the plug-ins that are being frozen, by where the host has them (M.pluginAddress) @type {Set<string>} */
 A.freezing = new Set();
 /** why it cannot be frozen, or '' @param {CommandCtx} c @param {CommandArgs} a */
@@ -649,13 +650,13 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.param', whyNot: (c, a) => trackOk(c.s, a.t) ? 'The plug-in has no such setting' : 'The song has tracks 1 to ' + c.s.tracks.length,
+    id: 'plugin.param', whyNot: (c, a) => trackOk(c.s, a.t) ? !pluginIn(c, a) ? 'There is no plug-in in that place' : 'The plug-in has no such setting' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, paramId: 'int', value: 'num', name: 'str?' },
     label: 'PLUGIN PARAM',
     short: 'PARAM',
     noIcon: 'a knob',
     tip: 'Set a hosted plugin parameter (0..1) keyed by stable ParamID, coalesced per gesture',
-    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot) && Number.isInteger(a.paramId) && a.paramId >= 0 && Number.isFinite(a.value),
+    when: (c, a) => pluginIn(c, a) && Number.isInteger(a.slot) && Number.isInteger(a.paramId) && a.paramId >= 0 && Number.isFinite(a.value),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, paramId: rnd(r, 4), value: rnd(r, 11) / 10 }; },
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
@@ -670,13 +671,13 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.macro', whyNot: (c, a) => trackOk(c.s, a.t) ? 'There are knobs 1 to 8' : 'The song has tracks 1 to ' + c.s.tracks.length,
+    id: 'plugin.macro', whyNot: (c, a) => trackOk(c.s, a.t) ? !pluginIn(c, a) ? 'There is no plug-in in that place' : 'There are knobs 1 to 8' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, index: 'int', value: 'num' },
     label: 'PLUGIN MACRO',
     short: 'MACRO',
     noIcon: 'a knob',
     tip: 'Set one of the 8 learnable macro knobs on a hosted plugin',
-    when: (c, a) => trackOk(c.s, a.t) && a.index >= 0 && a.index < 8 && Number.isFinite(a.value),
+    when: (c, a) => pluginIn(c, a) && a.index >= 0 && a.index < 8 && Number.isFinite(a.value),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, index: rnd(r, 8), value: rnd(r, 11) / 10 }; },
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
@@ -691,13 +692,13 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.macroMap', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose one of the eight knobs, and a setting of the plug-in' : 'The song has tracks 1 to ' + c.s.tracks.length,
+    id: 'plugin.macroMap', whyNot: (c, a) => trackOk(c.s, a.t) ? !pluginIn(c, a) ? 'There is no plug-in in that place' : 'Choose one of the eight knobs, and a setting of the plug-in' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, index: 'int', paramId: 'int', name: 'str?', lo: 'num?', hi: 'num?' },
     label: 'MAP PLUGIN MACRO',
     short: 'MAP',
     noIcon: 'a knob',
     tip: 'Bind macro 0..7 to a stable plugin ParamID',
-    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot) && a.index >= 0 && a.index < 8 && Number.isInteger(a.paramId) && a.paramId >= 0,
+    when: (c, a) => pluginIn(c, a) && Number.isInteger(a.slot) && a.index >= 0 && a.index < 8 && Number.isInteger(a.paramId) && a.paramId >= 0,
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, index: rnd(r, 8), paramId: rnd(r, 4), name: 'Cutoff' }; },
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
@@ -741,13 +742,13 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.bypass', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
+    id: 'plugin.bypass', whyNot: (c, a) => trackOk(c.s, a.t) ? !pluginIn(c, a) ? 'There is no plug-in in that place' : 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, value: 'bool|int?' },
     label: 'BYPASS PLUGIN',
     short: 'BYPASS',
     noIcon: 'a toggle',
     tip: 'Bypass or enable a hosted plugin slot',
-    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
+    when: (c, a) => pluginIn(c, a) && Number.isInteger(a.slot),
     gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
@@ -759,13 +760,13 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.state', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
+    id: 'plugin.state', whyNot: (c, a) => trackOk(c.s, a.t) ? !pluginIn(c, a) ? 'There is no plug-in in that place' : 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, state: 'str?', stateRef: 'str?', latencySamples: 'int?', frozenHash: 'str?' },
     label: 'PLUGIN STATUS',
     short: 'STATE',
     noIcon: 'status',
     tip: 'Update hosted plugin stateRef (undoable), latency, or runtime health (Live, Frozen, Crashed, Missing)',
-    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot) && (a.state == null || ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(String(a.state))),
+    when: (c, a) => pluginIn(c, a) && Number.isInteger(a.slot) && (a.state == null || ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(String(a.state))),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, state: ['Live', 'Frozen', 'Missing'][rnd(r, 3)] ?? 'Live' }; },
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
@@ -816,13 +817,13 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.remove', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
+    id: 'plugin.remove', whyNot: (c, a) => trackOk(c.s, a.t) ? !pluginIn(c, a) ? 'There is no plug-in in that place' : 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: slotArgs,
     label: 'REMOVE PLUGIN',
     short: 'REMOVE',
     noIcon: 'a button',
     tip: 'Remove a hosted plugin slot from the track',
-    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
+    when: (c, a) => pluginIn(c, a) && Number.isInteger(a.slot),
     gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
       const tr = c.s.tracks[a.t];

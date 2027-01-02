@@ -232,11 +232,11 @@ C.defs('fm', [
       const file = own ? (name || 'sextant').replace(/[^\w-]+/g, '-').toLowerCase() + '.syx' : safe(name) + '.syx';
       if (!Host.download(file, own ? F.single6(fm) : F.single(/** @type {Operator} */ (o).type, fm), 'application/octet-stream')) { Host.say('The file could not be saved here'); return false; }
       Host.say('Saved ' + name); return { name: file }; } },
-  { id: 'fm.exportBank', whyNot: 'Choose an FM6 operator', screen: 'The file is saved by a page', args: { k: 'int' }, label: 'SAVE BANK', short: 'BANK', icon: 'save', when: kOk, needs: needFm,
+  { id: 'fm.exportBank', outside: 'it hands over a file', whyNot: 'Choose an FM6 operator', screen: 'The file is saved by a page', args: { k: 'int' }, label: 'SAVE BANK', short: 'BANK', icon: 'save', when: kOk, needs: needFm,
     tip: 'Save a bank of 32 (.syx): the user presets of this kind in this sound\'s category', gen: genK,
     run: (c, a) => { const o = /** @type {Operator} */ (opOf(c, a.k | 0)), pt = /** @type {Patch} */ (A.patch()), b = userBank(o.type, pt.name);
       const list = b.list.length ? b.list : [A.fmVoice(o)];
-      if (!Host.download(safe(b.cat) + '.syx', F.bank(o.type, list), 'application/octet-stream')) Host.say('The file could not be saved here'); else Host.say('Saved a bank of ' + list.length + (list.length < 32 ? ', the rest INIT' : '')); } },
+      if (!Host.download(safe(b.cat) + '.syx', F.bank(o.type, list), 'application/octet-stream')) { Host.say('The file could not be saved here'); return false; } Host.say('Saved a bank of ' + list.length + (list.length < 32 ? ', the rest INIT' : '')); } },
   { id: 'fm.import', outside: 'it reads a file', screen: 'It asks for a file', args: {}, label: 'LOAD BANK', short: 'LOAD', icon: 'folder', tip: 'Read a six- or four-operator bank or voice (.syx) into your presets', gen: () => ({}),
     run: () => Host.pickFile(['syx']).then(f => { if (f) return A.fmImport(f.name, f.bytes).then(r => (r.ok ? null : false)); return null; }) },
   { id: 'fm.send', outside: 'it sends to a machine over MIDI', whyNot: 'Choose an FM6 operator', args: { k: 'int' }, label: 'SEND VOICE', short: 'SEND', icon: 'play', when: kOk, needs: needFm, tip: 'Send the voice out over MIDI, to a synth that reads it', gen: genK,
@@ -269,7 +269,7 @@ C.defs('fm', [
     run: (c, a) => { const b = A.fmBankNow(c), v = bankVoice(/** @type {Operator} */ (opOf(c, fmK(c)))); b.voices[a.i | 0] = v.slice(); Host.say(F.name(b.kind, v) + ' in slot ' + ((a.i | 0) + 1)); } },
   { id: 'fm.bankSave', outside: 'it hands over a file', screen: 'The file is saved by a page', args: {}, label: 'SAVE BANK', short: 'SAVE', icon: 'save', tip: 'Save the bank of 32 as a file (.syx), its performances with it', gen: () => ({}),
     run: c => { const b = A.fmBankNow(c);
-      if (!Host.download(safe(b.name) + '.syx', F.bankFile(b.kind, b.voices, b), 'application/octet-stream')) Host.say('The file could not be saved here'); else Host.say('Saved ' + b.name); } },
+      if (!Host.download(safe(b.name) + '.syx', F.bankFile(b.kind, b.voices, b), 'application/octet-stream')) { Host.say('The file could not be saved here'); return false; } Host.say('Saved ' + b.name); } },
   { id: 'fm.listen', args: {}, label: 'LISTEN', icon: 'rec', on: () => !!U.fmListen, tip: () => U.fmListen ? 'Stop waiting for a voice over MIDI' : 'Wait for a voice or a bank sent over MIDI, and read it in', gen: () => ({}),
     run: () => { U.fmListen = !U.fmListen; if (U.fmListen) { M.enableMidi(); Host.say('Waiting for a voice over MIDI'); } } },
 ]);

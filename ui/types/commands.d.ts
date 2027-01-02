@@ -13,7 +13,7 @@ type CommandArgs = Record<string, any>;
 /** a field of a command that is a constant or a function of the context */
 type Lazy<T> = T | ((ctx: CommandCtx, args: CommandArgs) => T);
 /** what running a command gives back: ops (one undo step), a promise of them, or an effect's result */
-type CommandResult = { tracks: number[] } | { right?: string; left?: string } | { bpm:number; first:number } | TransformProgram | { program: TransformProgram; spl: string } | { notes: Note[] } | { ok: boolean; issues: unknown[] } | { original: boolean } | Op[] | Promise<unknown> | { files: string[] } | { name: string } | boolean | string | null | undefined | void;
+type CommandResult = { tracks: number[] } | { done: string[] } | { stopped: boolean } | { caption: string } | { radius: number; steps: number } | { right?: string; left?: string } | { bpm:number; first:number } | TransformProgram | { program: TransformProgram; spl: string } | { notes: Note[] } | { ok: boolean; issues: unknown[] } | { original: boolean } | Op[] | Promise<unknown> | { files: string[] } | { name: string } | boolean | string | null | undefined | void;
 
 /** a command (C.def): every action a person can take */
 interface CommandSpec {
@@ -64,6 +64,8 @@ interface CommandSpec {
   screen?: string;
   /** it reaches what cannot be put back (a sound, a file, a network, a dialog): what, in words. The engine does not try it aside */
   outside?: string;
+  /** what it does to the song is only tried (the window hears and shows it, undo and the file have nothing): what it is given to take it off */
+  tries?: CommandArgs;
   /** the argument that is the value put there, where it is not `value` */
   placeArg?: string;
   /** it takes no value: it turns its place over (its `on` tells which way it is) */

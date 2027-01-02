@@ -579,7 +579,7 @@ C.defs('chalk', [
       if (over) { window.S88Host.say(whyNot = over); return false; }
       return edit(c.s,t,out,lines);
     } },
-  { id: 'chalk.unslice', args: { id: 'int?', list: 'list?', t: 'int?' }, writes: WRITES, icon: 'undo', needs: (c, a) => needsLine(c, a) || ['chalk.slice', { t: tOf(c, a || {}) }],
+  { id: 'chalk.unslice', args: { id: 'int?', list: 'list?', t: 'int?' }, writes: WRITES, icon: 'undo', needs: (c, a) => (inkOf(c.s.tracks[tOf(c, a || {})]).lines || []).length ? null : needsLine(c, a) || ['chalk.slice', { t: tOf(c, a || {}) }],
     label: () => msg('chalk-unslice'), tip: () => msg('chalk-unslice-tip'),
     when: (c, a) => !onTrack(c, a) && (inkOf(c.s.tracks[tOf(c, a)]).lines || []).length > 0,
     whyNot: (c, a) => onTrack(c, a) || msg((inkOf(c.s.tracks[tOf(c, a)]).strokes || []).length ? 'chalk-none-cut' : 'chalk-none'),

@@ -72,7 +72,7 @@ module.exports = (H, assert) => {
     assert.strictEqual(await C.exec('library.hear', { id: 'effect:VERBLAB', t }), true);
     const on = (s, i = t) => s.tracks[i].inserts.filter(x => x && x.type !== 'OFF').map(x => x.type);
     assert.deepStrictEqual(on(ear.song.song), [...on(M.song), 'VERBLAB']); assert.strictEqual(ear.song.song.tracks[t].solo, 1); assert.strictEqual(A.beside.on, 'effect:VERBLAB');
-    await C.exec('library.hear', { id: 'effect:VERBLAB', t, bus: true }); assert.strictEqual(ear.song.song.buses.length, M.song.buses.length + 1); assert.strictEqual(ear.song.song.tracks[t].sends.at(-1), 80);
+    await C.exec('library.hear', { id: 'effect:VERBLAB', t, newBus: true }); assert.strictEqual(ear.song.song.buses.length, M.song.buses.length + 1); assert.strictEqual(ear.song.song.tracks[t].sends.at(-1), 80);
     await C.exec('library.hear', { id: 'effect:VERBLAB', g: -1 }); assert.strictEqual(ear.song.song.mix.inserts.filter(x => x?.type === 'VERBLAB').length, 1);
     H.wait(8100); assert.strictEqual(ear.song, null, 'for eight seconds');
     await window.S88Instruments.ready();
@@ -142,13 +142,13 @@ module.exports = (H, assert) => {
   T['insert.compare: two versions of an effect are given to the host, one of them heard, and the song stays'] = async () => {
     const { ear, said } = window.S88Host, A = window.S88App, t = 1;
     assert.notStrictEqual(C.exec('insert.add', { t, type: 'FUZZLAB' }), false, C.whyNot('insert.add', { t, type: 'FUZZLAB' })); const slot = M.song.tracks[t].inserts.findIndex(x => x.type === 'FUZZLAB'), x = M.song.tracks[t].inserts[slot], was = JSON.stringify(M.song);
-    assert(slot >= 0); assert.strictEqual(C.exec('insert.compare', { on: 'b' }), false); assert(/two versions/.test(said.at(-1)));
+    assert(slot >= 0); assert.strictEqual(C.exec('insert.compare', { side: 'b' }), false); assert(/two versions/.test(said.at(-1)));
     const a = { p: x.p.slice(), mix: 100 }, b = { p: x.p.slice(), mix: 20 };
     assert.strictEqual(C.exec('insert.compare', { t, slot: 90, a, b }), false);
-    assert.notStrictEqual(C.exec('insert.compare', { t, slot, a, b, on: 'a' }), false);
+    assert.notStrictEqual(C.exec('insert.compare', { t, slot, a, b, side: 'a' }), false);
     assert.deepStrictEqual(ear.compare.songs.map(s => JSON.parse(s).tracks[t].inserts[slot].mix), [100, 20]); assert.strictEqual(ear.compare.on, 0); assert(ear.compare.secs > 0);
-    C.exec('insert.compare', { on: 'b' }); assert.strictEqual(ear.compare.on, 1); assert.strictEqual(ear.compare.songs.length, 2); assert.strictEqual(JSON.stringify(M.song), was);
-    C.exec('insert.compare', { on: 'none' }); assert.strictEqual(ear.compare, null); assert.strictEqual(A.compared.at, null);
+    C.exec('insert.compare', { side: 'b' }); assert.strictEqual(ear.compare.on, 1); assert.strictEqual(ear.compare.songs.length, 2); assert.strictEqual(JSON.stringify(M.song), was);
+    C.exec('insert.compare', { side: 'none' }); assert.strictEqual(ear.compare, null); assert.strictEqual(A.compared.at, null);
   };
   T['lesson: an example, and what is written, are heard on its own sounds or on the song'] = async () => {
     const ear = window.S88Host.ear, A = window.S88App, said = window.S88Host.said, heard = [], back = window.S88Host.use({ press: (t, n, vel) => { if (vel) heard.push([t, n]); } });

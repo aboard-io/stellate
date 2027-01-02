@@ -430,7 +430,7 @@ C.defs('hand', [
     } },
   { id: 'hand.hear', args: { on: 'bool?', preset: 'str?', t: 'int?', fresh: 'bool?', name: 'str?', knobs: 'obj?' }, writes: [], icon, goes: true,
     label: () => msg('hand-hear'), tip: () => msg('hand-hear-tip'),
-    examples: [{ say: 'let me hear a board before it is in the song', args: { fresh: true, preset: 'writing' } }],
+    examples: [{ say: 'let me hear a board before it is in the song', args: { fresh: true, preset: 'chalk' } }],
     when: (c, a) => a.on === false || !knobsNo(a) && C.when('hand.use', useOf(a)), whyNot: (c, a) => knobsNo(a) || C.whyNot('hand.use', useOf(a)),
     gen: () => ({ on: false }),
     run(c, a) {

@@ -20,7 +20,7 @@ A.noteFile = {
     const src = yard?.out(own) ?? own, range = a.range === 'bars' && a.from && a.to ? { from: (a.from - 1) * 16, to: a.to * 16 } : {};
     const preserveRepeats = a.musicxml === 'written' || a.musicxml === 'mxl' || !!a.mxl;
     const sc = S.fromSong(src, { ...range, preserveRepeats }), scMidi = preserveRepeats && a.midi ? S.fromSong(src, range) : sc;
-    const name = String(sc.name).replace(/[^\p{L}\p{N} _.-]+/gu, ' ').trim() || 'Untitled', out = /** @type {string[]} */ ([]), put = (/** @type {string} */ n, /** @type {Uint8Array} */ b, /** @type {string} */ mime) => { Host.download(n, b, mime); out.push(n); };
+    const name = String(sc.name).replace(/[^\p{L}\p{N} _.-]+/gu, ' ').trim() || 'Untitled', out = /** @type {string[]} */ ([]), put = (/** @type {string} */ n, /** @type {Uint8Array} */ b, /** @type {string} */ mime) => { if (Host.download(n, b, mime)) out.push(n); else throw new Error('Nothing here can take a file'); };
     if (a.midi) { put(name + '.mid', MF.write(scMidi), 'audio/midi'); if (a.split) for (const f of MF.split(scMidi)) put(name + ' ' + f.name.replace(/[\\/:*?"<>|]+/g, ' ') + '.mid', f.bytes, 'audio/midi'); }
     if (a.musicxml === 'mxl' || a.mxl) put(name + '.mxl', MX.writeMxlSync(sc), 'application/vnd.recordare.musicxml');
     if (a.musicxml && a.musicxml !== 'mxl') put(name + '.musicxml', new TextEncoder().encode(MX.write(sc).text), 'application/vnd.recordare.musicxml+xml');

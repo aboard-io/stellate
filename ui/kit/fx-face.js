@@ -351,9 +351,9 @@ function snapshot(x) {
 /** the two versions are heard by command, each as it is now */
 function monitor(host, drafts, status) {
   const run = a => root.S88C.exec('insert.compare', a), unwatch = A().compared.watch(status), { clone } = root.S88Ops;
-  const changed = () => run({ ...host.at, ...(host.whole ? { whole: true } : {}), a: clone(drafts.a), b: clone(drafts.b), on: drafts.on });
+  const changed = () => run({ ...host.at, ...(host.whole ? { whole: true } : {}), a: clone(drafts.a), b: clone(drafts.b), side: drafts.on });
   changed();
-  return { changed, flip: () => run({ on: drafts.on }), close() { unwatch(); run({ on: 'none' }); } };
+  return { changed, flip: () => run({ side: drafts.on }), close() { unwatch(); run({ side: 'none' }); } };
 }
 
 function face(host, o = {}) {

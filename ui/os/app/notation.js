@@ -40,7 +40,9 @@ const emptySel = () => ({
 let selection = emptySel();
 
 const selUndoMap = /** @type {WeakMap<any, { before: any, after: any, roll?: any }>} */ (new WeakMap());
-Doc.listeners.push((why, applied, recorded) => {
+// (what is chosen in the score goes back with the rest when something was only tried)
+C.engine.hold('score chosen', { get: () => selection, put: (/** @type {any} */ v) => { selection = v; }, passing: true });
+Doc.followers.push((why, applied, recorded) => {
   if (why === 'load') {
     selection = emptySel();
     return;
@@ -117,7 +119,7 @@ function recordSelection(/** @type {any[]} */ ops, /** @type {any} */ nextSel, /
     const before=M.song.tracks[t].patterns[p]?.notes||[];
     const {cut,gone}=E.overlaps(before,notes,tr.mode);
     if (gone.length || cut.some(([i])=>before.includes(notes[i]))) {
-      Host.say('Notes overlap');
+      Host.say(OVER);
       return false;
     }
   }
@@ -134,6 +136,16 @@ function recordSelection(/** @type {any[]} */ ops, /** @type {any} */ nextSel, /
     roll:{sel:U.roll.sel.slice(),selKey:U.roll.selKey} });
 
   return ops;
+}
+
+const OVER = 'A note at that pitch sounds there already. Change that note, or choose another place';
+/** the one note that notation.note.put is asked for would land on one that sounds already, in the pattern as it stands
+ * @param {CommandCtx} c @param {any} a */
+function onAnother(c, a) {
+  const t = a.t ?? c.t, tr = c.s.tracks[t]; if (a.rest || a.heard || Array.isArray(a.notes) || !tr || tr.mode === 4) return false;
+  const base = writtenBarToSongStep(c.s, Math.max(0, a.bar ?? 0)), at = a.bar != null ? base + (a.step ?? a.s ?? 0) : a.s != null ? a.s : base + (a.step ?? 0), loc = locateStep(c.s, t, at), was = loc?.pat?.notes; if (!was?.length) return false;
+  const nt = buildNote(loc.localStep, a.n ?? (tr.mode === 3 ? Math.min(c.U.pad | 0, M.padsOf(tr) - 1) : 60), { l: a.l ?? 4, v: a.v ?? 100 }), { cut, gone } = E.overlaps(was, was.concat(nt), tr.mode);
+  return gone.length > 0 || cut.some((/** @type {number[]} */ [i]) => i < was.length);
 }
 
 // ======================================================================= Bar / Section / Pattern Addressing
@@ -580,9 +592,9 @@ C.defs('notation', [
       if (a.bar != null && (a.bar < 0 || a.bar > 65536)) return false;
       if (Array.isArray(a.notes)) return a.notes.length > 0 && a.notes.every((/** @type {any} */ x) => x && Number.isFinite(x.n) && x.n >= 0 && x.n <= (tr.mode === 3 ? M.padsOf(tr) - 1 : 127));
       if (!a.rest && a.n != null && (a.n < 0 || a.n > (tr.mode === 3 ? M.padsOf(tr) - 1 : 127))) return false;
-      return true;
+      return !onAnother(c, a);
     },
-    whyNot: () => 'Choose a non-audio track and valid pitch/bar position',
+    whyNot: (c, a) => onAnother(c, a) ? OVER : 'Choose a non-audio track and valid pitch/bar position',
     next: (c, a) => [
       { command: 'notation.vary', args: { t: a.t ?? c.t, kind: 'sequence', fromBar: a.bar ?? 0, toBar: a.bar ?? 0, mode: 'after' }, why: 'Repeat and vary the phrase into the next bars' },
       { command: 'notation.attr.set', args: { t: a.t ?? c.t }, why: 'Adjust clef, key signature, or tempo' },
