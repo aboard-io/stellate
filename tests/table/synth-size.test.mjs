@@ -8,7 +8,7 @@ const { S88Wholes: W, S88SynthLook: Look, S88SynthPanel: P, S88Hosts: H, S88Tabl
 const sizeOf = (id, patch) => Look.make(id, P.panel(id, patch)).size.map(v => Math.round(v * 10) / 10);
 for (const { id } of racks) { const patch = (await patches(id))[0], g = patch.graph, own = g.case || g.matrix ? [] : W.list(g); if (own.length === 1) made[own[0].whole.id] ??= sizeOf(id, patch); }
 for (const w of W.ALL) if (w.machine) { const g = { nodes: [], wires: [] }; W.put(g, w); made[w.id] = sizeOf(w.id, g); }
-const line = `const SIZE = /** @type {Record<string, number[]>} */ (${JSON.stringify(made).replace(/"([a-z]\w*)":/g, '$1:').replace(/,(?=\w+:|")/g, ', ').replace(/"/g, "'")});`, text = readFileSync(file, 'utf8'), now = /^const SIZE = .*$/m;
+const line = `const SIZE = ${JSON.stringify(made).replace(/"([a-z]\w*)":/g, '$1:').replace(/,(?=\w+:|")/g, ', ').replace(/"/g, "'")};`, text = readFileSync(file, 'utf8'), now = /^const SIZE = .*$/m;
 if (process.argv.includes('--write')) { writeFileSync(file, text.replace(now, () => line)); console.log(Object.keys(made).length, 'written'); process.exit(0); }
 assert.equal(now.exec(text)[0], line, 'an instrument is new or another size: node tests/table/synth-size.test.mjs --write');
 const at = H.at, off = [];

@@ -149,6 +149,8 @@ interface ClassicPanelDef {
 }
 
 interface S88ClassicsApi {
+  /** every panel that has been read, by its name */
+  defs: Record<string, ClassicPanelDef>;
   define(id: string, def: ClassicPanelDef): void;
   lazy(id: string, make: () => unknown): void;
   read(el: { dataset: Record<string, string | undefined>; closest?(sel: string): Element | null } | HTMLElement, value: number): string;
