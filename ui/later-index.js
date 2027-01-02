@@ -678,7 +678,7 @@ files: [
 {"file":"browse-hear.js","lines":199,"hash":"1xtowzncrt4","names":{"S88BrowseHear":"f"}},
 {"file":"find-words.js","lines":188,"hash":"2b4aqu0jgt1","names":{"S88FindWords":"o"}},
 {"file":"rooms.js","lines":81,"hash":"11n0cl2ysfp","names":{"S88Rooms":"o"}},
-{"file":"daw-clips.js","lines":1115,"hash":"2a6rmtx61os","names":{"S88.onTakesDrawn":"f","S88Takes.onForget":"f","S88DawClips":"o"}},
+{"file":"daw-clips.js","lines":1118,"hash":"1ghjnnx7xc8","names":{"S88.onTakesDrawn":"f","S88Takes.onForget":"f","S88DawClips":"o"}},
 {"file":"daw-freeform.js","lines":459,"hash":"15us0lw7xgp","names":{"S88DawFreeForm":"o"}},
 {"file":"rack-panels.js","lines":90,"hash":"t56xcih0af","names":{"S88RackPanels":"o"}},
 {"file":"daw-racks.js","lines":108,"hash":"1x3r9i1pmrc","names":{"S88DawRacks":"f"}},

@@ -108,6 +108,7 @@ interface CommandHand {
   drag(on: string, from: unknown, to: unknown, keys?: unknown, via?: readonly unknown[]): HandDone; scroll(on: string, by: { x?: number; y?: number }): HandDone; pinch(on: string, by: number, at?: unknown): HandDone;
   reach(on: string, at: unknown, edge?: number): HandDone | null; saw<T>(m: HandMotion & { travel?: number }, f: () => T): T;
   begin(m: HandMotion): { end(more?: Partial<HandMotion> & { travel?: number }): HandDone | null; drop(): void } | null;
+  /** what F asks for is a motion of its own, or none of the hand that is down */ apart<T>(f: () => T): T;
   play(l: readonly HandMotion[]): HandDone[]; friction(l?: readonly HandDone[]): import('../lib/command-graph/index.js').HandFriction;
 }
 /** how a command is run (C.exec) */
