@@ -29,7 +29,7 @@ module.exports = (H, W, g) => {
    * @param {string} id @param {any} args @returns {{ step: any, broken: { id: string, why: string }[] } | null} null: it reaches outside, or asks */
   const held = (id, args) => {
     const first = once(id, args); if (!first || first.step.ok || first.step.way !== 'ok') return first;
-    const then = C.engine.apart(() => { reach(id, args, 5); return once(id, args); });
+    const then = C.engine.apart(() => { const a = led(id, args).args; return once(id, a); });
     return then ? { step: then.step, broken: [...first.broken, ...then.broken] } : first;
   };
   /** @param {string} id @param {any} args */
@@ -43,8 +43,15 @@ module.exports = (H, W, g) => {
         const r = C.range(id, args), is = C.engine.apart(() => { C.exec(id, O.clone(args), { confirmed: true }); return C.getValue(id, args); });
         const near = Math.min(r?.max ?? Infinity, Math.max(r?.min ?? -Infinity, args.value)); step.reads = { asked: args.value, is, same: typeof is !== 'number' || Math.abs(is - near) <= (r?.step || 1) };
       }
-    } else step.way = C.engine.apart(() => reach(id, args, 5));
+    } else step.way = C.engine.apart(() => led(id, args).way);
     return { step, broken: judged(step) };
+  };
+  /** do what it says it needs, and with what it can be done then: what it was given, or what it would take there (a name that the
+   * song has now) @param {string} id @param {any} args @returns {{ way: string | undefined, args: any }} */
+  const led = (id, args) => {
+    const way = reach(id, args, 5), c = C.get(id); if (way === 'ok' || !c.needs?.(C.ctx(), args) && way === undefined) return { way, args };
+    for (const seed of [977, 1954, 7]) { const a = (W.WAYS[id] || c.gen)?.(C.ctx(), W.rng(seed)); if (a && C.when(id, a)) return { way: 'ok', args: a }; }
+    return { way, args };
   };
   /** do what it says it needs, as deep as that goes: 'ok', the reason it still cannot, or nothing where it names no command
    * @param {string} id @param {any} args @param {number} deep @returns {string | undefined} */

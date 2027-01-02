@@ -229,7 +229,7 @@ module.exports = H => {
     if (at) C.front(at);
     const id = pick(r() < 0.5 ? p.big : p.all, r), c = C.ctx(), gen = WAYS[id] || C.get(id).gen;
     let args; try { args = gen(c, r); } catch (e) { return { id, bad: String(e && /** @type {any} */ (e).stack || e).slice(0, 300) }; }
-    if (!args) { const need = C.get(id).needs?.(c); return need ? { id: need[0], args: need[1] || {}, at } : null; }
+    if (!args) { let need = C.get(id).needs?.(c); /* (one command, or a list of them) */ if (Array.isArray(need?.[0])) [need] = need; return need ? { id: need[0], args: need[1] || {}, at } : null; }
     const more = r() < 0.12 ? gen(c, r) : null;
     return { id, args: O.clone(args), at, ...(more ? { also: O.clone(more) } : {}) };
   };

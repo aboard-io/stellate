@@ -341,7 +341,6 @@ Doc.dispatch = (ops, o = {}) => dispatch(o.source === 'remote' ? O.clone(ops) : 
  * tried. Nobody is told, and the engine hears nothing (the commands' own engine tries them so: ui/os/core/commands.js)
  * @template T @param {() => T} work @returns {T} */
 Doc.apart = work => {
-  if (aside) return work();
   Doc.ensure(); Doc.sync();
   const was = { song: M.song, trial, look, open, away, songs, looks, shared, blocked, resting, quiet, held, whos, named, takenAway, loads: Doc.loads, errors: Doc.errors.length, log: Doc.log, past: history.slice(), ahead: future.slice() };
   // (a gesture that goes on writes in the last step: here in a copy of it)
