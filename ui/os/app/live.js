@@ -28,7 +28,7 @@ C.engine.hold('live set kept', { get: () => kept && { from: kept.from, bars: kep
 let clock = 0;
 const put = (/** @type {Live | null} */ l) => {
   /** @type {any} */ (U).live = l;
-  if (l && !clock && !C.engine.trying) clock = setInterval(() => { tick(); }, 40);
+  if (l && !clock && !C.engine.trying) { clock = setInterval(() => { tick(); }, 40); clock.unref?.(); } // (in node it keeps nobody waiting)
   if (!l && clock) { clearInterval(clock); clock = 0; }
 };
 const barNow = () => (M.heardSteps ? M.heardSteps() : 0) / BAR;

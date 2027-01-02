@@ -373,8 +373,10 @@ function walk(seed, steps) {
   const letGo = new Set(), trims = () => { while (undo.length > 200) letGo.add(undo.shift().id); };
   /** COMMAND, a step in the song as it is seen */
   const step = (command, key = null) => {
-    const wasLook = Doc.looked(), top = undo.at(-1), h = Doc.history.length;
+    const wasLook = Doc.looked(), top = undo.at(-1), h = Doc.history.length, was = M.song, ahead = Doc.future.length;
     if (command() === false) return;
+    // (what leaves the song as it is is no step, and takes nothing that was undone away)
+    if (Doc.history.length === h && O.equal(was, M.song) && Doc.future.length === ahead) return;
     if (wasLook && top) top.key = null;
     if (!(key && !wasLook && top?.key === key)) undo.push({ song: own, key, id: ++id });
     else if (Doc.history.length !== h) return void fail('a drag made two steps');

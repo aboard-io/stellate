@@ -26,11 +26,14 @@ module.exports = (/** @type {Host} */ H, /** @type {{ deepStrictEqual(a: unknown
   const sweep = async name => {
     /** @type {string[]} */ const wrong = [];
     const song = W.SONGS[name]?.(); let asked = 0;
-    // (a print plays the whole song through: a second of a tone stands in for it)
-    const print = A.printTake, tone = Float32Array.from({ length: 48000 }, (_, i) => 0.1 * Math.sin(i * 0.03));
+    // (a print plays the whole song through: a quarter of a second of a tone stands in for it)
+    const print = A.printTake, tone = Float32Array.from({ length: 3000 }, (_, i) => 0.1 * Math.sin(i * 0.03));
     A.printTake = async () => A.sheets.save('print', { left: tone, right: tone.slice(), rate: 48000, bpm: 120 });
+    // (how a sheet sounds is its own test's: here it comes back as it went)
+    const sheets = Reflect.get(globalThis, 'S88SheetsWork'); if (!only) Reflect.set(globalThis, 'S88SheetsWork', (/** @type {any} */ job) => sheets({ ...job, tool: 'look' }));
     W.start(song);
     for (const c of C.all()) {
+      if (!only && !!c.outside !== (name === 'wired')) continue; // (what reaches outside does the same from any song: once. The rest is done on this song by 'rules: every command keeps them')
       if (AWAY.test(c.id) || (only && !only.includes(c.id.split('.')[0] || ''))) continue;
       /** @type {object[]} */ const tries = (c.examples || []).map(e => e.args || {});
       for (const seed of [977, 1954]) { const a = c.gen?.(C.ctx(), dice(seed)); if (a) tries.push(a); }
@@ -56,7 +59,7 @@ module.exports = (/** @type {Host} */ H, /** @type {{ deepStrictEqual(a: unknown
         if (M.song !== before && !O.equal(M.song, before)) W.start(song);
       }
     }
-    A.printTake = print;
+    A.printTake = print; Reflect.set(globalThis, 'S88SheetsWork', sheets);
     return { wrong, asked };
   };
   /** @type {{ [name: string]: () => Promise<void> }} */ const T = {};

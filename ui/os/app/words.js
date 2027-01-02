@@ -403,7 +403,7 @@ C.defs('track', [
       choices: () => ['ITS OWN'].concat(M.song.tracks.map(x => x.name)) },
     gen: (c, r) => ({ value: rnd(r, M.song.tracks.length + 1) }) },
   // (the same singer, with patterns as long and nothing in them)
-  { id: 'words.track', args: {}, writes: ['tracks', 'scenes', 'sections'], label: 'A SECOND TRACK FOR OTHER WORDS', short: 'SECOND TRACK', icon: 'plus', requires: ['!drum', 'tracks.room'],
+  { id: 'words.track', args: {}, writes: ['tracks', 'scenes', 'sections', 'micro', 'tables'], label: 'A SECOND TRACK FOR OTHER WORDS', short: 'SECOND TRACK', icon: 'plus', requires: ['!drum', 'tracks.room'],
     tip: 'One track sings one line of words. This makes a second with the same singer, and its notes and words are for you to write', whyNot: () => 'It takes a track of its own, and the song has all ' + A.maxTracks() + '. Remove one first',
     gen: () => ({}),
     run: c => {

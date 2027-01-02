@@ -581,7 +581,11 @@ for (const type of Object.keys(M.LABS)) {
   D.undo();
   assert.equal(get().mix,10);
   assert.equal(get().p[1],8);
+  const asks=window.S88Host.confirm; let asked='';
+  window.S88Host.confirm=(q,yes)=>{ asked=q.title; yes(); };
   choose('Delete · My preset');
+  window.S88Host.confirm=asks;
+  assert.equal(asked,'DELETE A LAB SOUND');
   assert.ok(!menu().some(o=>o.label==='My preset'));
   // Browse the actual cards, then save a routed sound and recall it over
   // a different preset. Compare every source, destination and depth exactly.

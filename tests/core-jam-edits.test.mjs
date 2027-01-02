@@ -125,7 +125,12 @@ test('jam: the production lesson resets all tracks and the mix',async()=>{
     if (ops?.some(op=>O.equal(op.path,['tracks']))) reset=ops;
   }
   Doc.listeners.push(listen);
-  try { await C.exec('studio.open',{name:'prod-gain'}); }
+  // (a mix that is as it should be is not reset: one thing is turned first)
+  try {
+    await C.exec('studio.open',{name:'prod-gain'});
+    A.roomExec('track.level',{t:0,value:M.song.tracks[0].level===11?12:11});
+    await C.exec('lesson.step',{k:0});
+  }
   finally {
     Doc.listeners.splice(Doc.listeners.indexOf(listen),1);
     await C.exec('studio.leave',{},{confirmed:true});

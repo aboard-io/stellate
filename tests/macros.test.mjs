@@ -355,6 +355,9 @@ await replay('FlipClip', () => assert.equal(M.song.tracks[audioTrack].clips[0].r
 press('comp.make', { k: 0, len: 4 }, { at: { track: audioTrack } });
 const compId = M.song.tracks[audioTrack].comps[0].id;
 assert.equal(C.front().comp, compId);
+// (another take first: what is chosen already is no edit)
+press('comp.choose', { id: compId, lane: M.song.tracks[audioTrack].comps[0].parts[0].lane ? 0 : 1 });
+assert.equal(M.song.tracks[audioTrack].comps[0].parts[0].lane, 1);
 press('macro.start');
 press('comp.choose', { id: compId, lane: 0 });
 const compMacro = stop('PickLane0');

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { loadList } from '../tools/os_files.mjs';
 import { ACTS, CALLS, DOORS, acted, bare, called, doors, machine, read, unsaid, writes } from '../tools/graph_check.mjs';
 import { boot } from './headless.js';
@@ -13,6 +13,8 @@ const H = boot(); await H.ready;
 const { S88C: C, S88Doc: Doc, S88: M } = globalThis.window;
 const ok = (/** @type {string} */ s) => console.log('ok   ' + s);
 
+// (asked beside the rest: it reads the whole graph in a process of its own)
+const written = new Promise(ok => execFile(process.execPath, ['tools/spl_commands.mjs', '--check'], { cwd: at('.') }, (e, _out, err) => ok(e ? err || String(e) : '')));
 { // every write, against the exceptions: how many each file may have, and why
   const allowed = json('tools/graph_exceptions.json'), found = {}; for (const w of writes()) (found[w.file] ??= []).push(w);
   const over = Object.entries(found).filter(([f, l]) => l.length > (allowed[f]?.writes || 0)).map(([f, l]) => f + ' (' + (allowed[f]?.writes || 0) + ' allowed): ' + l.map(w => 'line ' + w.line).join(', '));
@@ -62,7 +64,7 @@ const ok = (/** @type {string} */ s) => console.log('ok   ' + s);
   ok('the graph read whole with no screen: ' + g.length + ' commands, ' + g.reduce((n, x) => n + x.args.length, 0) + ' arguments');
 }
 { // written out
-  const r = spawnSync(process.execPath, ['tools/spl_commands.mjs', '--check'], { cwd: at('.'), encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr);
+  assert.equal(await written, '');
   ok('ui/spl/commands.json is the graph as it is now');
 }
 { // the Studio's list of files is the packages', in their order

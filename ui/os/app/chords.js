@@ -714,7 +714,7 @@ C.defs('global', [
       const keep = { name: String(pr.name || 'CHORDS'), key: c.s.key || 0, scale: c.s.scale || 'MAJOR', chords: O.clone(pr.chords) }, at = seqs.findIndex(q => q.name === keep.name);
       if (at >= 0) seqs[at] = keep; else if (seqs.length < SEQ_MAX) seqs.push(keep); else { Host.say(name + ' holds ' + SEQ_MAX + ' sequences'); return; }
       lastSet = name; return saveSet(name, seqs).then(() => { Host.say(keep.name + ' is kept in ' + name); return null; }); } },
-  { id: 'prog.set.remove', args: { i: 'int?', set: 'str' }, label: (c, a) => a.i == null ? 'DELETE THE SET' : 'TAKE IT OUT OF THE SET', icon: 'trash', when: (c, a) => { const g = mySet(a.set); return !!g && (a.i == null || !!g.seqs[a.i]); }, whyNot: 'Only a set of yours, and a sequence in it',
+  { id: 'prog.set.remove', outside: 'it takes away what this computer kept', args: { i: 'int?', set: 'str' }, label: (c, a) => a.i == null ? 'DELETE THE SET' : 'TAKE IT OUT OF THE SET', icon: 'trash', when: (c, a) => { const g = mySet(a.set); return !!g && (a.i == null || !!g.seqs[a.i]); }, whyNot: 'Only a set of yours, and a sequence in it',
     needs: () => userSets().length ? null : ['prog.set.keep', { p: 0, set: 'MY SEQUENCES' }],
     confirm: { title: 'SETS', text: (c, a) => a.i == null ? 'Delete the set ' + a.set + '?' : 'Take ' + (((mySet(a.set) || { seqs: [] }).seqs[a.i] || {}).name || 'it') + ' out of ' + a.set + '?', ok: 'DELETE' },
     tip: (c, a) => a.i == null ? 'Delete this set of yours from the library' : 'Take this sequence out of the set', gen: (c, r) => { const gs = userSets(); if (!gs.length) return null; const g = gs[rnd(r, gs.length)]; return r() < 0.3 ? { set: g.name } : { set: g.name, i: rnd(r, g.seqs.length) }; },

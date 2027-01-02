@@ -7,7 +7,7 @@ const PARTS = 8;
 /** what some commands are given here, which make no case of their own that reaches the machine @type {Record<string, object[]>} */
 const GIVEN = { 'song.export': [{ midi: true }, { musicxml: true }], 'notes.abc': [{}], 'notes.svg': [{}], 'studio.floppy': [{}], 'instrument.export': [{ t: 0 }], 'fm.exportBank': [{ k: 0 }], 'macro.export': [{ name: 'a', text: 'say "a"' }], 'sdk.shareUrl': [{}], 'sdk.exportApp': [{}], 'glitches.copy': [{}], 'faults.copy': [{}], 'weather.save': [{}] };
 module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
-  const W = require('../command-walk')(H), C = Reflect.get(globalThis, 'S88C'), O = Reflect.get(globalThis, 'S88Ops'), { M } = H;
+  const W = require('../command-walk')(H), C = Reflect.get(globalThis, 'S88C'), O = Reflect.get(globalThis, 'S88Ops'), Doc = Reflect.get(globalThis, 'S88Doc'), { M } = H;
   /** @type {Promise<{ R: any, g: any }> | undefined} */ let rules;
   const all = () => rules ||= import('../../ui/lib/command-graph/index.js').then(g => ({ g, R: require('../rules')(H, W, g) }));
   const only = process.env.RULES?.split(','), name = process.env.RULES_SONG || 'wired';
@@ -50,6 +50,7 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
       assert.deepStrictEqual(wrong, [], `${wrong.length} of ${tried}:\n${wrong.join('\n')}`);
     },
     // a copy, a file and what is kept need a hand of the machine, and it may not be there: a person is never told it was done then
+    // (only a command that says it reaches outside may ask for one: 'every command keeps them' sees to that)
     'rules: nothing is said to be saved or copied when no hand took it': async () => {
       const { R } = await all(), Host = Reflect.get(globalThis, 'S88Host'), song = W.SONGS[name]();
       /** @type {string[]} */ const wrong = [], tried = new Set(), real = { download: Host.download, copy: Host.copy, keep: Host.keep, say: Host.say }; /** @type {string[]} */ let asked = [], told = [];
@@ -58,13 +59,14 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
       try {
         W.start(song);
         for (const c of C.all()) {
-          if ((c.screen && !c.outside) || (only && !only.includes(c.id.split('.')[0]))) continue;
+          if (!c.outside || (only && !only.includes(c.id.split('.')[0]))) continue;
           for (const a of [...GIVEN[c.id] || [], ...R.cases(c)]) {
             if (!C.when(c.id, a)) continue;
             asked = []; told = []; /** @type {any} */ let did, threw = '', done = false;
             try { did = C.exec(c.id, JSON.parse(JSON.stringify(a)), { confirmed: true }); if (did instanceof Promise) { did.then(x => { did = x; done = true; }, e => { threw = String(e?.message || e); done = true; }); await H.until(() => done, 2000); } } catch (e) { threw = String(/** @type {any} */ (e)?.message || e); }
             if (M.transport?.playing) M.stop();
-            if (M.song !== song) W.start(song);
+            for (let n = Doc.history.length; n-- && Doc.undo();) { /* each step: quicker than the song opened again */ }
+            if (M.song !== song && !O.equal(M.song, song)) W.start(song);
             if (!asked.length) continue;
             tried.add(c.id);
             const owns = /nothing here|could not|couldn|cannot|can.t|would not|no room|not (be )?(kept|saved|copied)|not enough room/i.test(told.join(' ') + threw);
@@ -72,7 +74,7 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
             break;
           }
         }
-      } finally { Object.assign(Host, real); H.errors.length = 0; }
+      } finally { Object.assign(Host, real); for (const id of ['playground.close', 'studio.leave']) if (C.when(id, {})) C.exec(id, {}); H.errors.length = 0; }
       assert.ok(only || tried.size >= 8, `only ${[...tried]} asked for a hand`);
       assert.deepStrictEqual(wrong, [], `${wrong.length} of ${tried.size}:\n${wrong.join('\n')}`);
     },
@@ -80,15 +82,18 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
   for (let part = 0; part < PARTS; part++) T[`rules: every command keeps them, ${part + 1} of ${PARTS}`] = async () => {
     const { R } = await all(), song = W.SONGS[name]();
     /** @type {string[]} */ const wrong = []; let tried = 0;
+    const Host = Reflect.get(globalThis, 'S88Host'), real = { download: Host.download, copy: Host.copy, keep: Host.keep }; /** @type {string[]} */ const asked = [];
+    for (const k of ['download', 'copy', 'keep']) Host[k] = () => { asked.push(k); return k === 'copy' ? Promise.resolve(false) : false; };
     W.start(song);
-    for (const [i, c] of C.all().entries()) {
+    try { for (const [i, c] of C.all().entries()) {
       if (i % PARTS !== part || c.outside || (only && !only.includes(c.id.split('.')[0]))) continue;
       for (const a of R.cases(c)) {
         const r = R.held(c.id, a); if (!r) continue; tried++;
         for (const b of r.broken) { const line = `${c.id} breaks ${b.id}: `; if (!wrong.some(w => w.startsWith(line))) wrong.push(`${line}${b.why}  ${JSON.stringify(a).slice(0, 120)}`); }
       }
+      if (asked.length) { wrong.push(`${c.id} asks the machine to ${asked[0]}, and does not say that it reaches outside`); asked.length = 0; }
       H.errors.length = 0; C.argErrors.length = 0; C.writeErrors.length = 0;
-    }
+    } } finally { Object.assign(Host, real); }
     assert.deepStrictEqual(wrong, [], `${wrong.length} of ${tried}:\n${wrong.join('\n')}`);
   };
   return T;

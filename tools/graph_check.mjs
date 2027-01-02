@@ -23,13 +23,14 @@ const SKIP = new Set(['os', 'vendor', 'spl', 'songs', 'docs', 'manual', 'tutoria
 
 /** the page's own code, with what is in comments and strings blanked, so that a word in one is not a write (lines and columns kept) @param {string} src */
 export function bare(src) {
-  let out = '', i = 0; const n = src.length, blank = (/** @type {string} */ s) => s.replace(/[^\n]/g, ' ');
+  let out = '', i = 0; const n = src.length, blank = (/** @type {string} */ s) => s.replace(/[^\n]+/g, x => ' '.repeat(x.length)), plainRun = /[^'"`/{}]+/y;
   /** @type {number[]} */ const braces = []; // (the ${ }s open: code again until its brace closes)
   const string = (/** @type {string} */ q) => { // from after the quote to after its end, or to a ${
     let j = i; while (j < n && src[j] !== q) { if (src[j] === '\\') j++; else if (q === '`' && src[j] === '$' && src[j + 1] === '{') { out += blank(src.slice(i, j)) + '  '; i = j + 2; braces.push(0); return; } else if (q !== '`' && src[j] === '\n') break; j++; }
     out += blank(src.slice(i, Math.min(n, j))) + (j < n ? src[j] : ''); i = j + 1;
   };
   while (i < n) {
+    plainRun.lastIndex = i; const run = plainRun.exec(src); if (run) { out += run[0]; i += run[0].length; continue; }
     const c = src[i], d = src[i + 1];
     if (c === '/' && d === '/') { const e = src.indexOf('\n', i), end = e < 0 ? n : e; out += blank(src.slice(i, end)); i = end; }
     else if (c === '/' && d === '*') { const e = src.indexOf('*/', i + 2), end = e < 0 ? n : e + 2; out += blank(src.slice(i, end)); i = end; }
@@ -87,7 +88,7 @@ export function files(dir = UI) {
 /** @typedef {{ file: string, line: number, kind: string, text: string }} Write */
 /** the other names that a file has for one of the system's: `const d = window.S88Doc`, `doc = () => root.S88Doc`, `{ S88Doc: D }`
  * @param {string} code @param {string} name @returns {string[]} each as it is written where it is used: d, doc() */
-const aliases = (code, name) => [...code.matchAll(new RegExp('\\b(\\w+)\\s*=\\s*(\\(\\s*\\)\\s*=>\\s*)?\\(?\\s*(?:\\w+\\.)*' + name + '\\b(?!\\s*[.(\\[?])|\\b' + name + '\\s*:\\s*(\\w+)\\b', 'g'))].map(m => m[3] || m[1] + (m[2] ? '()' : ''));
+const aliases = (code, name) => !code.includes(name) ? [] : [...code.matchAll(new RegExp('\\b(\\w+)\\s*=\\s*(\\(\\s*\\)\\s*=>\\s*)?\\(?\\s*(?:\\w+\\.)*' + name + '\\b(?!\\s*[.(\\[?])|\\b' + name + '\\s*:\\s*(\\w+)\\b', 'g'))].map(m => m[3] || m[1] + (m[2] ? '()' : ''));
 /** the code with each such name written as the system's own, and where each place of it was @param {string} code @returns {{ code: string, back: (i: number) => number }} */
 const plain = code => {
   /** @type {Map<string, string>} */ const own = new Map();
@@ -98,9 +99,16 @@ const plain = code => {
   const out = code.replace(re, (m, _n, at) => { const as = /** @type {string} */ (own.get(m)); shift += as.length - m.length; moved.push([at + m.length + shift, shift]); return as; });
   return { code: out, back: i => { let by = 0; for (const [from, n] of moved) { if (from > i) break; by = n; } return i - by; } };
 };
+/** a file's code as it is looked through, read once for all that is looked for @type {Map<string, { code: string, back: (i: number) => number, lines: string[], at: number[] }>} */
+const seen = new Map();
+const through = (/** @type {string} */ src) => {
+  let x = seen.get(src); if (x) return x;
+  const said = bare(src), at = [0]; for (let i = said.indexOf('\n'); i >= 0; i = said.indexOf('\n', i + 1)) at.push(i + 1);
+  seen.set(src, x = { ...plain(said), lines: src.split('\n'), at }); return x;
+};
 /** the writes of one file's code @param {string} file @param {string} src @param {[string, RegExp][]} [kinds] @returns {Write[]} */
 export function read(file, src, kinds = WRITES) {
-  const said = bare(src), { code, back } = plain(said), lines = src.split('\n'), at = [0]; for (let i = 0; i < said.length; ++i) if (said[i] === '\n') at.push(i + 1);
+  const { code, back, lines, at } = through(src);
   const lineOf = (/** @type {number} */ i) => { let a = 0, b = at.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (at[m] <= i) a = m; else b = m - 1; } return a + 1; };
   /** @type {Write[]} */ const out = [];
   for (const [kind, re] of kinds) for (const m of code.matchAll(re)) { const i = back(m.index), line = lineOf(i), col = i - at[line - 1]; out.push({ file, line, kind, text: lines[line - 1].slice(col, col + 110).trim() }); }

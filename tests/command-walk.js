@@ -172,13 +172,13 @@ module.exports = H => {
     return did;
   };
   const act = async (/** @type {any} */ step, /** @type {any} */ o = {}) => {
-    const { id, args = {}, at } = step;
+    const { id, args = {}, at } = step, c = C.get(id);
     if (id === 'UNDO' || id === 'REDO') { for (let k = 0; k < (args.n || 1); ++k) Doc[id === 'UNDO' ? 'undo' : 'redo'](); H.frames(1); heard(id); check(id, null); return true; }
     if (at) C.front(at);
     const before = M.song, was = text(before), n0 = Doc.history.length, top = Doc.history[n0 - 1], ops0 = top?.ops.at(-1), can = C.when(id, args), l0 = o.loose || loose(before), said = Host.said.length;
     let got;
     try { got = C.exec(id, O.clone(args), { confirmed: true, ...(step.also ? { merge: 'walk' } : {}) });
-      if (got && typeof got.then === 'function') { let done = false; got.then((/** @type {any} */ x) => { got = x; done = true; }, (/** @type {any} */ e) => { H.errors.push('REJECTED ' + (e && e.stack || e)); done = true; }); await H.until(() => done, 3000, 6000); }
+      if (got && typeof got.then === 'function') { let done = false; got.then((/** @type {any} */ x) => { got = x; done = true; }, (/** @type {any} */ e) => { if (c.outside && e instanceof Error && e.constructor === Error && e.message.split(' ').length > 2) { got = false; Host.say(e.message); } /* (what reaches outside says no in words, and the machine is not there) */ else H.errors.push('REJECTED ' + (e && e.stack || e)); done = true; }); await H.until(() => done, 3000, 6000); }
       if (step.also && got !== false && C.when(id, step.also)) C.exec(id, O.clone(step.also), { confirmed: true, merge: 'walk' }); // (a drag: both one step of undo)
     } catch (e) { throw new Fault(id + ' throws', String(e && /** @type {any} */ (e).stack || e).slice(0, 500)); }
     o.got?.push(got); if (M.transport?.playing) M.stop(); A.live?.clear(); /* (what was muted to play a clip alone comes back when it stops) */ Doc.sync(); heard(id);

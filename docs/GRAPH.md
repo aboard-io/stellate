@@ -213,7 +213,9 @@ What is always so, whichever command was run, is written as data in `tests/rules
 | `commands.js` | How a command is written: it has words, a reason for each refusal, arguments that say their range, one meaning to a word |
 | command-graph's `manners` and `undoing` | What any app owes to whoever asks |
 
-`node tools/test.mjs "/^rules:/"` holds every command against every rule: it is tried aside, undone, redone, run again, and what it needs is followed. `RULES=op,env` keeps to some families, and `RULES_SONG=kit` takes another song. The walks (`/^walk/`) ask the same rules after every step. When a rule finds a fault, mend the command. Loosen a rule only when its sentence is wrong.
+`node tools/test.mjs graph op,env` checks the commands of those families in a few seconds, and `node tools/test.mjs graph` checks all of them in under a minute. Neither renders sound: how a thing sounds is for its own test. Both hold every command against every rule: it is tried aside, undone, redone, run again, and what it needs is followed. `RULES_SONG=kit` takes another song. A command that only tries something, such as an audition, says so with `tries`, which names the arguments that take it off again.
+
+A random walk asks the same rules after every step, and shortens what it finds to the steps that matter: `RULES=1 KEEP=1 node tests/command-walk.js wired,kit 7 250` walks two songs with seed 7. When a rule finds a fault, mend the command. Loosen a rule only when its sentence is wrong.
 
 An app on another platform keeps the same rules: they ask the engine and the song, and no page.
 

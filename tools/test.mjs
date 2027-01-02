@@ -3,6 +3,8 @@
 //
 //   node tools/test.mjs "/^spl:/"   the command tests and SPL tests whose names match (or a part of one)
 //   node tools/test.mjs rack        one product's own tests (products/products.json): unit, SPL, engine, browser
+//   node tools/test.mjs graph       every command, against every rule: no sound is rendered (docs/GRAPH.md). graph op,env: of these families only, in
+//                                   a few seconds
 //   node tools/test.mjs together    the products with each other (tests/together)
 //   node tools/test.mjs             the fast suite: the command tests, the unit tests but the long ones, and then every test
 //                                   written in SPL (docs/SPL-TESTS.md). Of the slow unit tests and the longest tables it takes a
@@ -146,6 +148,23 @@ if (arg === '--stale') {
   if (gone.length) console.log(`\ngone from disk (${gone.length}):\n  ${gone.slice(0, 20).join('\n  ')}`);
   console.log(`\nstale: ${unrun.length} checks run by no runner (${unrun.filter(c => c.kind === 'native').length} native, ${unrun.filter(c => c.kind === 'node').length} node, ${unrun.filter(c => c.kind === 'command').length} command); ${special.length} special-suite only; ${live.length} total`);
   process.exit(missing.length || gone.length || drift.length ? 1 : 0);
+}
+
+if (arg === 'graph') { // the commands and their rules, the longest first, as many at once as there are cores
+  const of = process.argv[3], env = of ? { RULES: of, SWEEP: of } : undefined;
+  const cmd = (/** @type {string} */ re) => /** @type {[string, string[]]} */ ([re, ['tests/commands/run.js', re]]);
+  const map = /** @type {[string, string[]]} */ (['the map is whole', ['tests/graph.test.mjs']]), sweeps = ['kit', 'racks', 'empty', 'audio', 'wired'].map(n => cmd(`/^sweep: ${n},/`));
+  // (a process learns the genres and lists the commands once: few of them, with much to do each)
+  const jobs = of ? [...sweeps, cmd('/^rules:/')] : [cmd('/^rules: every command keeps them, [1-4] /'), cmd('/^rules: every command keeps them, [5-8] /'), ...sweeps, map, cmd('/^rules: (nothing|each one|every command is|what is not)/'), cmd('/^walk:/')];
+  let next = 0; /** @type {string[]} */ const bad = [], all = jobs.length;
+  await Promise.all(Array.from({ length: cpus().length }, async () => { for (let job = jobs[next++]; job; job = jobs[next++]) {
+    const t = Date.now(), r = await run(job[0], 'node', job[1], env);
+    if (process.env.TIMES) console.log(`${((Date.now() - t) / 1000).toFixed(1).padStart(6)} s  ${job[0]}`);
+    if (r.code) bad.push(job[0] + '\n' + (uiSays(r.out) || r.out.trim()));
+  } }));
+  if (bad.length) console.log(bad.join('\n\n'));
+  console.log(`graph: ${all - bad.length} of ${all} passed, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  process.exit(bad.length ? 1 : 0);
 }
 
 const { map, files, home } = await import('./products.mjs');
