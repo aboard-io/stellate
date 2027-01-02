@@ -564,6 +564,8 @@ interface S88Model {
   padOfKey(tr: { kit?: Patch[] | null; sounds?: { kit?: Patch[] | null }[] | null } | null | undefined, key: number, first?: number): number;
   newTrack(i: number, o?: Init): Track & { patch: Patch };
   newId(): string;
+  /** chance: the same where the same is done again (C.dice) */
+  dice(): number;
   SONG_DEFAULTS(): {
     v: number; progs: Prog[]; sections: Section[]; perform: { smooth: string; stutter: number; stutterLen: number }; tables: SongTable[]; seed: number;
     mix: ReturnType<S88Model['MIX_DEFAULTS']>; remix: ReturnType<S88Model['REMIX_DEFAULTS']>;

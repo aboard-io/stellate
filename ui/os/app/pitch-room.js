@@ -121,7 +121,7 @@ const act = {
   chord(/** @type {number} */ k) { const q = st.chords[k]; if (!q) return; if (!did.chords.includes(k)) did.chords.push(k); if (step() && step().write) { st.chord = -1; q.notes.forEach(d => strike(0, 60 + d, 900)); act.add(q.notes.slice(), 8); did.lit.push(...q.notes.map(d => ({ d, at: Date.now() }))); return; } st.chord = k; render(true); },
   shift(/** @type {number} */ k) { st.shift = Math.max(0, Math.min(row().steps.length, k)); render(true); },
   hear(/** @type {number} */ k) { st.tell = k ^ did.order; render(true); },
-  tell(/** @type {number} */ k) { const right = (k ^ did.order) === 0; if (right) did.told++; else did.wrong = Date.now(); if (right) { did.order = Math.random() < 0.5 ? 1 : 0; st.tell = did.order; render(true); } },
+  tell(/** @type {number} */ k) { const right = (k ^ did.order) === 0; if (right) did.told++; else did.wrong = Date.now(); if (right) { did.order = C.dice() < 0.5 ? 1 : 0; st.tell = did.order; render(true); } },
 };
 
 // ---- what a step starts from, and its answer for one that comes after it
@@ -236,7 +236,7 @@ A.roomKinds.pitch = /** @type {any} */ ({
     try { if (k !== did.was + 1 || k === 0) { st = fresh(); for (let i = 0; i < k; ++i) { set(l[i].set); done(l[i].check); } }
       else if (k === did.was + 1 && !did.met) done(l[did.was].check); // (passed over: the next is asked of what it would have left)
       st.tell = -1; st.touch = 0; set(l[k].set); if (l[k].write && !(l[k].set || {}).line) { st.line = []; st.walk = ''; } } finally { quiet = false; U.room.busy--; }
-    did.was = k; did.met = false; did.order = Math.random() < 0.5 ? 1 : 0; if (l[k].tell) st.tell = did.order; U.room.track = T[0]; render(true);
+    did.was = k; did.met = false; did.order = C.dice() < 0.5 ? 1 : 0; if (l[k].tell) st.tell = did.order; U.room.track = T[0]; render(true);
   },
   begin() { Object.assign(did, { went: [], rang: [], chords: [], told: 0, wrong: 0, moved: 0, since: 0, taken: false, lit: [] }); },
   keep() {

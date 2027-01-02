@@ -2323,6 +2323,8 @@ M.vowelPlayed = (song, checkOnly = false) => {
   });
   return { ...song, tracks, ...(scenes ? { scenes } : {}), sections: cleanSections };
 };
+/** chance. The commands put their own here (ui/os/core/commands.js), which falls the same way when the same is done again */
+M.dice = Math.random;
 M.newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 /** a hosted plug-in's own name: its worker is found by it, so no two of a song share one */
 M.newPluginUid = () => 'p' + M.newId();

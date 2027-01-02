@@ -321,7 +321,7 @@ C.defs('modular', [
     run: (c, a) => {
       const h = /** @type {RackHere} */ (rackHere(c)), all = new Map(); A.rackError = '';
       for (const part of [1, 0.6, 0.35, 0.2, 0.1, 0.05]) {
-        const some = new Map(), out = /** @type {any} */ (C8().vary(h.g, a.corner || 0, a.amount || 0.35, (n, p) => { const key = n.id + '.' + p; if (!all.has(key)) all.set(key, reachOf(h.g, n, p)); if (!some.has(key)) some.set(key, Math.random() < part); return some.get(key) ? all.get(key) : null; }));
+        const some = new Map(), out = /** @type {any} */ (C8().vary(h.g, a.corner || 0, a.amount || 0.35, (n, p) => { const key = n.id + '.' + p; if (!all.has(key)) all.set(key, reachOf(h.g, n, p)); if (!some.has(key)) some.set(key, C.dice() < part); return some.get(key) ? all.get(key) : null; }));
         const r = RK().editOps(c.s, h.at, out); if (!r.error) return r.ops;
       }
       return refuse('This voice has no room for more knobs that differ.'); } },

@@ -164,7 +164,7 @@ function fit(c, bpm, down, T, C) {
 function compOf(clip, len, T, C, name = 'Comp') {
   const all = T.len(clip.media), at = [clip.from || 0, ...(clip.passes || [])], need = geo({ ...clip, passes: null }, T, C).at(clip.at + len);
   const lanes = at.map((from, k) => ({ media: clip.media, from: Math.round(from), name: 'Take ' + (k + 1), col: k % 8 })).filter((l, k) => k === 0 || all - l.from > need * 0.25);
-  return { id: Math.random().toString(36).slice(2, 10), name, at: clip.at, len, lanes, parts: [{ lane: lanes.length > 1 && all - lanes[lanes.length - 1].from < need * 0.98 ? lanes.length - 2 : lanes.length - 1, q: 0 }], fade: 10, lock: clip.lock === 0 ? 0 : 1, bpm: clip.bpm || 120 };
+  return { id: (typeof window === 'undefined' ? Math.random : window.S88?.dice || Math.random)().toString(36).slice(2, 10), name, at: clip.at, len, lanes, parts: [{ lane: lanes.length > 1 && all - lanes[lanes.length - 1].from < need * 0.98 ? lanes.length - 2 : lanes.length - 1, q: 0 }], fade: 10, lock: clip.lock === 0 ? 0 : 1, bpm: clip.bpm || 120 };
 }
 const joined = parts => parts.filter((p, k) => !k || p.lane !== parts[k - 1].lane);
 /** the part from a to b (steps into the comp) taken from a lane */

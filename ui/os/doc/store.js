@@ -417,6 +417,8 @@ function dispatch(ops, o) {
   if (wrong.length) { const before = new Set(S.holds(M.song)); wrong = wrong.filter(e => !before.has(e)); }
   const firstOp = ops[0];
   if (wrong.length && firstOp) return refuse(o, firstOp, wrong);
+  // (what leaves the song as it is is no step of undo. Another song, opened, is one though it be the same)
+  if (o.source !== 'remote' && o.source !== 'engine' && !taking && !ops.some(whole) && O.equal(M.song, d)) return true;
   // (a turn that goes on after something was recorded is still one step: apart, below)
   if (o.merge && o.history !== false && !look) { const on = last(false); if (on >= 0 && on < history.length - 1 && history[on]?.merge === o.merge) apart(on); }
   const tries = !!o.trial && !taking, base = trial?.base;

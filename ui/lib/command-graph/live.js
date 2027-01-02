@@ -34,7 +34,7 @@ function leaf(part, a, b, at, out) {
 
 /** @param {Options} o */
 function createLive(o) {
-  const join = o.join ?? ':', holds = Object.entries(o.holds), passing = holds.filter(([, h]) => h.passing).map(([n]) => n), most = o.log ?? 400;
+  const join = o.join ?? ':', holds = Object.entries(o.holds), passing = holds.filter(([, h]) => h.passing).map(([n]) => n), first = holds.length, most = o.log ?? 400;
   /** @type {Map<string, Entry>} */ const commands = new Map();
   /** @type {Set<(q: Asked, more: object) => void>} */ const ears = new Set();
   /** what is said while a command runs, for each that has not ended @type {Set<string[]>} */ const hearing = new Set();
@@ -190,13 +190,20 @@ function createLive(o) {
     }
   }
 
+  /** One more store: a part that keeps something of its own brings it when its file is read. From then on a rule sees it, and what is
+   * tried puts it back @param {string} name @param {import('./index.js').Hold<any>} h */
+  const hold = (name, h) => {
+    if (holds.some(([n]) => n === name)) throw new FaultError([fault('store.twice', name, 'there are two stores with this name', 'one store for a name', 'give it another name')]);
+    holds.push([name, h]); if (h.passing) passing.push(name);
+  };
   // ---- what is only tried: done for real in the app's stores, which are put back
   /** @template T @param {Slices | null} at @param {() => T} f @returns {T} */
   function aside(at, f) {
     const all = () => { ++trying; try { if (at) for (const [n, h] of holds) { const v = at[n]; if (v !== undefined && v !== h.get()) h.put(v); } return f(); } finally { --trying; } };
-    if (o.aside) return /** @type {T} */ (o.aside(all));
-    const was = read();
-    try { return all(); } finally { for (const [n, h] of holds) { const v = was[n]; if (v !== undefined) h.put(v); } }
+    // (an app that puts its own stores back does so. Those that came after it was made are put back here)
+    const mine = o.aside ? holds.slice(first) : holds, was = mine.map(([, h]) => h.get());
+    const back = () => { for (const [k, [, h]] of mine.entries()) { const v = was[k]; if (v !== undefined && !same(v, h.get())) h.put(v); } };
+    try { return o.aside ? /** @type {T} */ (o.aside(all)) : all(); } finally { back(); }
   }
   /** @param {Slices} was @param {string} why @returns {Foretold} */
   const denied = (was, why) => ({ ok: false, why, slices: /** @type {Foretold['slices']} */ (was), changes: [], calls: [], later: [], canUndo: false, enabled: [], disabled: [] });
@@ -207,14 +214,20 @@ function createLive(o) {
     if (e.command.outside) return denied(was, `${id} cannot be only tried: ${e.command.outside}`);
     return aside(at, () => {
       const before = read(), up = reached; reached = [];
-      const r = run(id, args, { confirmed: true }), out = [...new Set(reached)], far = out.filter(w => !o.light?.(w)); reached = up;
-      const mute = (/** @type {string} */ found) => blame(fault('command.outside', id, `it ${found}, and does not say so`, 'a command that says what it reaches', `outside: 'why it cannot be only tried'`));
-      if (far.length) mute(`reaches ${far.join(', ')}`);
-      if (r.waits) { mute('waits for something'); r.waits.then(null, () => {}); return denied(was, `${id} cannot be only tried: it waits for something`); }
+      const r = run(id, args, { confirmed: true }), out = far(id, r, up);
+      if (r.waits) { return denied(was, `${id} cannot be only tried: it waits for something`); }
       if (!r.ok || r.asked) return denied(was, r.why || `${id} asks first`);
       const after = read();
       return { ok: true, ...(r.said && { said: r.said }), ...(out.length && { reached: out }), slices: /** @type {Foretold['slices']} */ (after), changes: differ(before, after, []), calls: [[id, /** @type {Json} */ (args)]], later: [], canUndo: o.history?.canUndo ?? false, enabled: [], disabled: [] };
     });
+  }
+  /** the doors that it asked while it was tried. A heavy one, and one that waits, must be told of @param {string} id @param {Given} r @param {string[]} up @returns {string[]} */
+  function far(id, r, up) {
+    const out = [...new Set(reached)], heavy = out.filter(w => !o.light?.(w)); reached = up;
+    const mute = (/** @type {string} */ found) => blame(fault('command.outside', id, `it ${found}, and does not say so`, 'a command that says what it reaches', `outside: 'why it cannot be only tried'`));
+    if (heavy.length) mute(`reaches ${heavy.join(', ')}`);
+    if (r.waits) { mute('waits for something'); r.waits.then(null, () => {}); }
+    return out;
   }
   /** A command done aside, then undone, done again by redo, and (again) run once more: all that a rule may ask of it. One that reaches outside is not run, and is null
    * @param {string} id @param {unknown} [args] @param {{ again?: boolean }} [more] @returns {import('./index.js').RuleStep | null} */
@@ -222,12 +235,11 @@ function createLive(o) {
     const e = commands.get(id); if (!e) throw new FaultError([fault('command.unknown', id, none(id), 'a command that there is', 'its name')]);
     if (e.command.outside) return null;
     return aside(null, () => {
-      const before = read(), may = can(id, args), h = o.history, had = h?.steps?.() ?? 0, text = JSON.stringify(args), t0 = now();
-      const r = run(id, args, { confirmed: true }), ms = now() - t0, after = read();
-      if (r.waits) { blame(fault('command.outside', id, 'it waits for something, and does not say so', 'a command that says what it reaches', `outside: 'what it waits for'`)); r.waits.then(null, () => {}); return null; }
-      if (r.asked) return null;
+      const before = read(), may = can(id, args), h = o.history, had = h?.steps?.() ?? 0, text = JSON.stringify(args), up = reached, t0 = now(); reached = [];
+      const r = run(id, args, { confirmed: true }), ms = now() - t0, out = far(id, r, up), after = read();
+      if (r.waits || r.asked) return null;
       /** @type {import('./index.js').RuleStep} */ const step = { command: id, args, can: may, ok: r.ok, why: r.why, said: r.said, gave: r.gave, changed: r.changed, goes: !!e.command.goes, outside: '', passing, own: e.command.own, before, after,
-        ms, kept: JSON.stringify(args) === text, ...('cause' in r && { threw: told(r.cause) }) };
+        ...(out.length && { reached: out }), ms, kept: JSON.stringify(args) === text, ...('cause' in r && { threw: told(r.cause) }) };
       if (h?.steps) {
         const n = step.steps = h.steps() - had;
         if (n > 0) { for (let i = 0; i < n; i++) h.undo(); step.undone = read(); for (let i = 0; i < n; i++) h.redo(); step.redone = read(); }
@@ -295,7 +307,7 @@ function createLive(o) {
 
   const api = {
     ...(o.history && { history: o.history }),
-    registry, add, ordered, run, can, lint, clashes, forKey, log, times, faults, broken, blame, from, trial, check,
+    registry, add, hold, ordered, run, can, lint, clashes, forKey, log, times, faults, broken, blame, from, trial, check,
     /** what a command would do, done aside @param {string} id @param {unknown} [args] */ preview: (id, args = {}) => preview(null, id, args),
     /** @param {string} id @param {unknown} [args] */ aside: (id, args = {}) => from(read()).aside?.(id, /** @type {Json} */ (args)) ?? null,
     /** @template T @param {() => T} f */ apart: f => aside(null, f),

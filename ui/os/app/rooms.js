@@ -485,7 +485,7 @@ const earFresh = () => { if (ear.step !== U.room.step || ear.t0 !== U.room.t0) O
 const earAsk = async () => {
   const st = A.roomStep(), chs = /** @type {EarChoice[]} */ ((st && st.choices) || []); if (!chs.length) return;
   earFresh();
-  if (ear.c < 0) Object.assign(ear, { c: Math.floor(Math.random() * chs.length), root: 52 + Math.floor(Math.random() * 12), alt: Math.floor(Math.random() * 8) }); // (the last answer stays shown until the next pick)
+  if (ear.c < 0) Object.assign(ear, { c: Math.floor(C.dice() * chs.length), root: 52 + Math.floor(C.dice() * 12), alt: Math.floor(C.dice() * 8) }); // (the last answer stays shown until the next pick)
   ear.busy = true; try { await sound(chs[ear.c], ear.root, ear.alt); } finally { ear.busy = false; }
 };
 /** @param {number} i */
@@ -1388,7 +1388,7 @@ C.defs('studios', [
   { id: 'studio.genre', args: { name: 'str' }, label: (c, a) => String(a.name || 'A GENRE'), icon: 'pBand', tip: (c, a) => 'Learn ' + String(a.name || 'a genre') + ' here: a new lesson, written from its rules',
     when: (c, a) => !!spec && spec.surface === 'band' && canMove() && !!A.band.genres().find(g => g.name === a.name),
     whyNot: () => 'Open the Genres studio and name a genre',
-    gen: () => { const list = A.band.genres(); return list.length ? { name: list[Math.floor(Math.random() * list.length)].name } : null; },
+    gen: () => { const list = A.band.genres(); return list.length ? { name: list[Math.floor(C.dice() * list.length)].name } : null; },
     run: async (c, a) => {
       picked = String(a.name); try { localStorage.setItem(GENRE, picked); } catch (e) { /* private mode */ }
       await open(U.room.id, true); return null; } },

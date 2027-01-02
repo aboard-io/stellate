@@ -4683,9 +4683,13 @@ window.S88CommandGraph = (function(exports) {
 		{
 			id: "never-silent",
 			says: "A command that was done changes something, says something or gives something",
-			each: (s) => !s.ok || s.changed || s.goes || !!s.outside || !!s.said || s.gave !== void 0 || !same(s.before, s.after),
+			each: (s) => !s.ok || s.changed || s.goes || !!s.outside || !!s.reached?.length || !!s.said || s.gave !== void 0 || !same(s.before, s.after),
 			breaks: [{ ok: true }],
-			fits: [{ said: "It is so already" }, { goes: true }]
+			fits: [
+				{ said: "It is so already" },
+				{ goes: true },
+				{ reached: ["a sound"] }
+			]
 		},
 		{
 			id: "going-makes-nothing",
@@ -4857,7 +4861,7 @@ window.S88CommandGraph = (function(exports) {
 	}
 	/** @param {Options} o */
 	function createLive(o) {
-		const join = o.join ?? ":", holds = Object.entries(o.holds), passing = holds.filter(([, h]) => h.passing).map(([n]) => n), most = o.log ?? 400;
+		const join = o.join ?? ":", holds = Object.entries(o.holds), passing = holds.filter(([, h]) => h.passing).map(([n]) => n), first = holds.length, most = o.log ?? 400;
 		/** @type {Map<string, Entry>} */ const commands = /* @__PURE__ */ new Map();
 		/** @type {Set<(q: Asked, more: object) => void>} */ const ears = /* @__PURE__ */ new Set();
 		/** what is said while a command runs, for each that has not ended @type {Set<string[]>} */ const hearing = /* @__PURE__ */ new Set();
@@ -5151,6 +5155,13 @@ window.S88CommandGraph = (function(exports) {
 				blame(fault("rule.broken", e.id, `${id}: ${why}`, o.rules?.find((q) => q.id === id)?.says ?? "", "look at what the command did"));
 			}
 		}
+		/** One more store: a part that keeps something of its own brings it when its file is read. From then on a rule sees it, and what is
+		* tried puts it back @param {string} name @param {import('./index.js').Hold<any>} h */
+		const hold = (name, h) => {
+			if (holds.some(([n]) => n === name)) throw new FaultError([fault("store.twice", name, "there are two stores with this name", "one store for a name", "give it another name")]);
+			holds.push([name, h]);
+			if (h.passing) passing.push(name);
+		};
 		/** @template T @param {Slices | null} at @param {() => T} f @returns {T} */
 		function aside(at, f) {
 			const all = () => {
@@ -5165,15 +5176,17 @@ window.S88CommandGraph = (function(exports) {
 					--trying;
 				}
 			};
-			if (o.aside) return o.aside(all);
-			const was = read();
-			try {
-				return all();
-			} finally {
-				for (const [n, h] of holds) {
-					const v = was[n];
-					if (v !== void 0) h.put(v);
+			const mine = o.aside ? holds.slice(first) : holds, was = mine.map(([, h]) => h.get());
+			const back = () => {
+				for (const [k, [, h]] of mine.entries()) {
+					const v = was[k];
+					if (v !== void 0 && !same(v, h.get())) h.put(v);
 				}
+			};
+			try {
+				return o.aside ? o.aside(all) : all();
+			} finally {
+				back();
 			}
 		}
 		/** @param {Slices} was @param {string} why @returns {Foretold} */
@@ -5196,15 +5209,8 @@ window.S88CommandGraph = (function(exports) {
 			return aside(at, () => {
 				const before = read(), up = reached;
 				reached = [];
-				const r = run(id, args, { confirmed: true }), out = [...new Set(reached)], far = out.filter((w) => !o.light?.(w));
-				reached = up;
-				const mute = (found) => blame(fault("command.outside", id, `it ${found}, and does not say so`, "a command that says what it reaches", `outside: 'why it cannot be only tried'`));
-				if (far.length) mute(`reaches ${far.join(", ")}`);
-				if (r.waits) {
-					mute("waits for something");
-					r.waits.then(null, () => {});
-					return denied(was, `${id} cannot be only tried: it waits for something`);
-				}
+				const r = run(id, args, { confirmed: true }), out = far(id, r, up);
+				if (r.waits) return denied(was, `${id} cannot be only tried: it waits for something`);
 				if (!r.ok || r.asked) return denied(was, r.why || `${id} asks first`);
 				const after = read();
 				return {
@@ -5221,6 +5227,18 @@ window.S88CommandGraph = (function(exports) {
 				};
 			});
 		}
+		/** the doors that it asked while it was tried. A heavy one, and one that waits, must be told of @param {string} id @param {Given} r @param {string[]} up @returns {string[]} */
+		function far(id, r, up) {
+			const out = [...new Set(reached)], heavy = out.filter((w) => !o.light?.(w));
+			reached = up;
+			const mute = (found) => blame(fault("command.outside", id, `it ${found}, and does not say so`, "a command that says what it reaches", `outside: 'why it cannot be only tried'`));
+			if (heavy.length) mute(`reaches ${heavy.join(", ")}`);
+			if (r.waits) {
+				mute("waits for something");
+				r.waits.then(null, () => {});
+			}
+			return out;
+		}
 		/** A command done aside, then undone, done again by redo, and (again) run once more: all that a rule may ask of it. One that reaches outside is not run, and is null
 		* @param {string} id @param {unknown} [args] @param {{ again?: boolean }} [more] @returns {import('./index.js').RuleStep | null} */
 		function trial(id, args = {}, { again = false } = {}) {
@@ -5228,14 +5246,10 @@ window.S88CommandGraph = (function(exports) {
 			if (!e) throw new FaultError([fault("command.unknown", id, none(id), "a command that there is", "its name")]);
 			if (e.command.outside) return null;
 			return aside(null, () => {
-				const before = read(), may = can(id, args), h = o.history, had = h?.steps?.() ?? 0, text = JSON.stringify(args), t0 = now();
-				const r = run(id, args, { confirmed: true }), ms = now() - t0, after = read();
-				if (r.waits) {
-					blame(fault("command.outside", id, "it waits for something, and does not say so", "a command that says what it reaches", `outside: 'what it waits for'`));
-					r.waits.then(null, () => {});
-					return null;
-				}
-				if (r.asked) return null;
+				const before = read(), may = can(id, args), h = o.history, had = h?.steps?.() ?? 0, text = JSON.stringify(args), up = reached, t0 = now();
+				reached = [];
+				const r = run(id, args, { confirmed: true }), ms = now() - t0, out = far(id, r, up), after = read();
+				if (r.waits || r.asked) return null;
 				/** @type {import('./index.js').RuleStep} */ const step = {
 					command: id,
 					args,
@@ -5251,6 +5265,7 @@ window.S88CommandGraph = (function(exports) {
 					own: e.command.own,
 					before,
 					after,
+					...out.length && { reached: out },
 					ms,
 					kept: JSON.stringify(args) === text,
 					..."cause" in r && { threw: told(r.cause) }
@@ -5354,6 +5369,7 @@ window.S88CommandGraph = (function(exports) {
 			...o.history && { history: o.history },
 			registry,
 			add,
+			hold,
 			ordered,
 			run,
 			can,

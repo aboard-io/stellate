@@ -220,6 +220,12 @@ const question = (c, ctx, args, how) => {
 };
 /** the engine's calls that only make a sound, move the playhead or follow what is chosen */
 const LIGHT = new Set(['noteOn', 'noteOff', 'liveNoteOn', 'liveNoteOff', 'keyIn', 'allOff', 'say', 'modWheel', 'select', 'loopSelect', 'go', 'setSong', 'editSong', 'setValues', 'launchScene', 'locate', 'transport', 'play', 'stop', 'fill']);
+C.rules = []; C.strict = false;
+// Chance is this session's number and how many commands were run: what is tried falls as it will when it is done, and the same session run
+// again from the same number falls the same way
+C.session = typeof document === 'undefined' ? 1 : 1 + Math.floor(Math.random() * 2147483645);
+let acts = 0; /** @type {number | null} */ let thrown = null;
+C.dice = M.dice = () => { thrown = ((thrown ?? (C.session + acts * 7919) % 2147483646 + 1) * 48271) % 2147483647; return thrown / 2147483647; };
 const engine = C.engine = G.createLive({
   join: '.', undo: 'edit.undo',
   holds: {
@@ -227,7 +233,7 @@ const engine = C.engine = G.createLive({
     ui: { get: () => State.plain(), put: (/** @type {UiState} */ u) => { State.put(u); }, mark: () => U, passing: true },
   },
   context: () => C.ctx(),
-  aside: f => Doc.apart(() => { const back = State.keep(); try { return f(); } finally { back(); } }),
+  aside: f => Doc.apart(() => { const back = State.keep(), dice = thrown; thrown = null; try { return f(); } finally { back(); thrown = dice; } }),
   // (what is tried on the song is taken off for a command that is done meanwhile, and goes on after it)
   around: (f, how) => {
     if (how['trial'] || how['played'] || how.asking || !Doc.trying()) return withFront(/** @type {ExecOpts} */ (how).at, f);
@@ -251,7 +257,7 @@ const engine = C.engine = G.createLive({
     else Host.prompt(o, (/** @type {string} */ value) => result(go(a => ({ .../** @type {CommandArgs} */ (a), value }))));
   },
   // (the song playing itself is not something done)
-  began: (e, args, how) => { window.S88Faults?.did(e.id); for (const f of C.watchers) f(e.id, /** @type {CommandArgs} */ (args), /** @type {ExecOpts} */ (how)); },
+  began: (e, args, how) => { ++acts; thrown = null; window.S88Faults?.did(e.id); for (const f of C.watchers) f(e.id, /** @type {CommandArgs} */ (args), /** @type {ExecOpts} */ (how)); },
   fell: (x, e, args, half) => fell(x, e.id, /** @type {CommandArgs} */ (args), half),
   // (what a command threw is told by fell, in its own words)
   fault: f => { if (f.code !== 'command.throws' || !/^acts/.test(f.found)) (window.S88Faults || console).error(f.at + ': ' + f.found, f.cause); },
@@ -265,8 +271,10 @@ const engine = C.engine = G.createLive({
   note: (_e, _args, how) => watching ? { before: latest(), front: { ...C.front(), .../** @type {ExecOpts} */ (how).at },
     tracks: Doc.whos().map(({ id }, i) => ({ id, name: M.song.tracks[i]?.name || '', slots: M.song.tracks[i]?.inserts?.length || 0 })) } : {},
   noted: more => { const { before, ...rest } = /** @type {{ before?: Op | undefined }} */ (more), step = latest(); return 'front' in rest ? { ...rest, step: step !== before ? step : undefined } : {}; },
+  // what must be so after every command (tests/rules). With strict on, each that is asked for is held against them
+  rules: C.rules, get check() { return C.strict; },
   parts: () => [...hints].map(([name, h]) => ({ name, hints: h })),
-  history: { get canUndo() { return C.when('edit.undo'); }, get canRedo() { return C.when('edit.redo'); }, undo() { C.exec('edit.undo'); }, redo() { C.exec('edit.redo'); } },
+  history: { steps: () => Doc.history.length, get canUndo() { return C.when('edit.undo'); }, get canRedo() { return C.when('edit.redo'); }, undo() { C.exec('edit.undo'); }, redo() { C.exec('edit.redo'); } },
 });
 const latest = () => Doc.history.at(-1)?.ops.at(-1);
 /** how many hear what is asked for with what was in front */ let watching = 0;
@@ -487,6 +495,8 @@ const placeOk = w => {
   return true;
 };
 
+C.placeOk = placeOk;
+
 // ======================================================================= running a command
 // o: {confirmed} (the walk and a dialog's OK skip the question), {merge} (a drag: one undo step), {at} (what is in front for
 // this one command: C.front), {label} (what undo calls it, where the surface has a better name), {history: false} (no undo step: a
@@ -501,9 +511,11 @@ const wrote = (c, args, ops, o, ctx, late) => {
   if (!ops.length) return '';
   const { id } = c; let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
   const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), n = Doc.errors.length;
-  const ok = Doc.dispatch(ops, o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : late ? { label } : { label, merge });
+  const song = M.song, ok = Doc.dispatch(ops, o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : late ? { label } : { label, merge });
   const why = ok || Doc.errors.length === n ? '' : String(Doc.errors.at(-1) || '').replace(/^.*? refused: /, 'The song does not take it: ');
   if (!engine.trying) refusal = ok ? null : { id, args, song: M.song, why };
+  // (a script or a hand that asked is told so. A person sees that nothing moved)
+  if (ok && M.song === song) engine.said('It is so already');
   return ok ? '' : why || false;
 };
 C.whyNot = (id, args) => { const c = spec(id); if (!c) return ''; if (C.when(id, args)) return refusal && refusal.id === id && refusal.song === M.song && O.equal(refusal.args, O.ours(args || {})) ? refusal.why : ''; if (!c.whyNot) return ''; try { return call(c.whyNot, C.ctx(), args, '') || ''; } catch (e) { return ''; } };

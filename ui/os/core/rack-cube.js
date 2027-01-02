@@ -108,7 +108,7 @@ const copy = (g, a, b) => {
  * level (REACH says what a knob's reach is: { lo, hi, log } in the node's numbers, or null to leave it)
  * @param {MicroGraph} g @param {number} k @param {number} amount
  * @param {(n: MicroNode, param: string) => { lo: number, hi: number, log?: boolean } | null} reach @param {() => number} [rnd] @returns {MicroGraph} */
-const vary = (g, k, amount, reach, rnd = Math.random) => {
+const vary = (g, k, amount, reach, rnd = window.S88.dice) => {
   const v = view(g, k);
   for (const n of v.nodes) for (const p of Object.keys(n.knobs || {})) {
     const r = reach(n, p); if (!r || !P().movable(v, n.id, p).ok) continue; const now = own(n, p), log = r.log && r.lo > 0 && now > 0, to = (/** @type {number} */ x) => (log ? Math.log(x) : x), u = (to(now) - to(r.lo)) / (to(r.hi) - to(r.lo)), w = Math.max(0, Math.min(1, u + (rnd() * 2 - 1) * amount));

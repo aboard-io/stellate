@@ -64,7 +64,7 @@ const manners = Object.freeze([
   { id: 'plain-words', says: 'What is said is for a person: no undefined, NaN or [object Object]',
     each: s => !ODD.test(`${s.why ?? ''} ${s.said ?? ''}`) || `It says "${s.why ?? s.said}"`, breaks: [{ said: 'Set undefined to 3' }, { ok: false, why: 'NaN is too much' }], fits: [{ said: 'Nothing is undefinedly large' }] },
   { id: 'never-silent', says: 'A command that was done changes something, says something or gives something',
-    each: s => !s.ok || s.changed || s.goes || !!s.outside || !!s.said || s.gave !== undefined || !same(s.before, s.after), breaks: [{ ok: true }], fits: [{ said: 'It is so already' }, { goes: true }] },
+    each: s => !s.ok || s.changed || s.goes || !!s.outside || !!s.reached?.length || !!s.said || s.gave !== undefined || !same(s.before, s.after), breaks: [{ ok: true }], fits: [{ said: 'It is so already' }, { goes: true }, { reached: ['a sound'] }] },
   { id: 'going-makes-nothing', says: 'To go somewhere, choose or look changes nothing that was made',
     each: s => !s.goes || same(made(s, s.before), made(s, s.after)), breaks: [{ goes: true, before: { doc: 1 }, after: { doc: 2 } }], fits: [{ goes: true, passing: ['view'], before: { view: 1 }, after: { view: 2 } }] },
 ]);

@@ -1106,6 +1106,8 @@ export interface Live extends HelpSource {
   readonly registry: { readonly commands: ReadonlyMap<string, LiveEntry> };
   /** More commands of a part, at any time. `again`: each takes the place of one that is there. */
   add(owner: string, commands: Readonly<Record<string, LiveCommand>>, o?: { again?: boolean }): LiveEntry[];
+  /** One more store, which a part brings when its file is read. Rules see it, and what is only tried puts it back. */
+  hold(name: string, store: Hold<any>): void;
   ordered(): LiveEntry[];
   run(id: string, args?: unknown, how?: LiveHow): LiveRan;
   can(id: string, args?: any, how?: LiveHow): true | string;
@@ -1164,6 +1166,8 @@ export interface RuleStep {
   /** For rules about how a command is `written`: the command. Then there is no step. */
   entry?: LiveEntry;
   // From `trial` only:
+  /** The light doors that it asked, where it would have gone had it not been only tried. */
+  reached?: readonly string[];
   /** How long it took. */
   ms?: number;
   /** Whether its arguments were left as they were. */

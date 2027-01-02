@@ -154,3 +154,15 @@ test('a command is done, undone and done again aside, and every rule looks at it
   lame = true; assert.deepEqual(ids('n:add'), ['undo-returns']);
   assert.throws(() => e.trial('n:none'), FaultError);
 });
+
+test('a part brings a store of its own, and what is tried puts it back', () => {
+  for (const aside of [undefined, (/** @type {any} */ f) => f()]) {
+    const { e } = app(aside ? { aside } : {}); let on = false;
+    e.hold('lamp', { get: () => ({ on }), put: v => { on = v.on; }, passing: true });
+    e.add('lamp', { turn: { doc: 'On or off', goes: true, acts: () => { on = !on; } } });
+    assert.deepEqual(e.trial('lamp:turn')?.after['lamp'], { on: true });
+    assert.equal(on, false);
+    assert.deepEqual(e.run('lamp:turn'), { ok: true, changed: false });
+    assert.throws(() => e.hold('lamp', { get: () => 0, put() {} }), FaultError);
+  }
+});

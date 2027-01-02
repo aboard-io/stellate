@@ -258,7 +258,7 @@ C.defs('global', [ // (global: the DJ page runs them, and so does the DJ trainin
       if (g.length < 2) return; BL.path = { places: g, loop: -1, rel: -1 }; blendStart(); } },
   { id: 'dj.blendWander', args: { seed: 'int?' }, label: 'A BLEND OVER', short: 'WANDER', icon: 'loop', tip: 'A move to the other deck, crossfade, then bass, then highs, a bar a step',
     gen: (c, r) => ({ seed: 1 + Math.floor(r() * 999) }),
-    run: (c, a) => { let sd = (a.seed | 0) || 1 + Math.floor(Math.random() * 999); const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    run: (c, a) => { let sd = (a.seed | 0) || 1 + Math.floor(C.dice() * 999); const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
       const p0 = blendNow(), to = p0[0] < 64 ? 127 : 0, lerp = (/** @type {number} */ v, /** @type {number} */ f) => Math.round(v + (to - v) * f), bar = 4 * 60000 / blendBpm();
       const f1 = 0.25 + rnd() * 0.2, f2 = 0.55 + rnd() * 0.25;
       BL.path = { places: [{ x: p0[0], y: p0[1], z: p0[2], time: 0 }, { x: lerp(p0[0], f1), y: p0[1], z: lerp(p0[2], 0.5), time: bar }, { x: lerp(p0[0], f2), y: to, z: lerp(p0[2], 0.5 + rnd() * 0.3), time: bar }, { x: to, y: to, z: to, time: bar }], loop: -1, rel: -1 };

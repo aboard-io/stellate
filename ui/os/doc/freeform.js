@@ -252,9 +252,10 @@ function fadeGain(t, dur, fadeIn = 0, fadeOut = 0, curve = 'EQUAL') {
 }
 
 // ======================================================================= Clips & Markers
-let seq = 1;
 /** @param {string} [prefix] */
-const newId = (prefix = 'fc') => `${prefix}_${Date.now().toString(36)}_${(seq++).toString(36)}`;
+/** chance falls the same way when the same is done again (C.dice) */
+const chance = () => (typeof window === 'undefined' ? Math.random : window.S88?.dice || Math.random)();
+const newId = (prefix = 'fc') => `${prefix}_${Math.floor(chance() * 36 ** 5).toString(36)}${Math.floor(chance() * 36 ** 5).toString(36)}`;
 
 /** @param {Partial<FreeClip> | null | undefined} raw @returns {FreeClip} */
 function tidyClip(raw) {

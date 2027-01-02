@@ -268,7 +268,7 @@ module.exports = H => {
     for (let size = Math.ceil(steps.length / 2); size >= 1; size = size === 1 ? 0 : Math.ceil(size / 2)) for (let i = 0; i < steps.length;) { const less = steps.slice(0, i).concat(steps.slice(i + size)); if (less.length < steps.length && less.length && await replay(song, less, kind)) steps = less; else i += size; }
     return steps;
   };
-  return { SONGS, aims, loose, walk, replay, shorten, start, run, Fault, rng };
+  return { SONGS, WAYS, aims, loose, walk, replay, shorten, start, run, Fault, rng };
 };
 
 if (require.main === module) (async () => {

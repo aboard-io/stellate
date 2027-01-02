@@ -97,7 +97,7 @@ function sound(/** @type {string} */ name, /** @type {string} */ to) { st.sound[
 function give(/** @type {number} */ i, /** @type {number} */ p) { const l = line(); if (!st.own) st.own = l.map(n => n.p); if (i in l) st.own[i] = p; send('A NOTE HANDED ON'); }
 /** the part a hidden sound is asked of */
 const asked = () => { const s = step(); return s && s.guess ? String(s.guess.part) : ''; };
-function ask() { const s = step(); if (!s || !s.guess) return; const l = s.guess.among.filter((/** @type {string} */ x) => x !== st.secret); st.secret = l[Math.floor(Math.random() * l.length)]; st.wrong = ''; const p = st.view && st.view.parts[partOf(s.guess.part)]; if (p) write(patchOps(p), 'WHICH IS IT'); }
+function ask() { const s = step(); if (!s || !s.guess) return; const l = s.guess.among.filter((/** @type {string} */ x) => x !== st.secret); st.secret = l[Math.floor(C.dice() * l.length)]; st.wrong = ''; const p = st.view && st.view.parts[partOf(s.guess.part)]; if (p) write(patchOps(p), 'WHICH IS IT'); }
 /** the beating of two notes tuned apart: how many times a second, at the note C5 */
 const beats = (/** @type {number} */ cents) => 523.25 * Math.abs(2 ** (cents / 1200) - 1);
 

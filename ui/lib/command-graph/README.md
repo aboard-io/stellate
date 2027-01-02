@@ -123,6 +123,8 @@ A rule looks at every state (`always`), at every step (`each`), or at a command 
 
 Rules need no long session to look at a command. `engine.check('doc:rename', { to: 'X' })` does it aside, undoes it, redoes it, holds every rule against what happened, and puts everything back. `engine.trial` gives the step itself. Run it for every command, in every document you have: it takes as long as the commands do.
 
+State that a part keeps for itself is a store too: `engine.hold('deck', { get, put, passing: true })`, when its file is read. What is in no store no rule can see, and no trial puts back.
+
 What is tried must not reach the world. Say `outside: 'what it reaches'` on a command that does, and have each door (a sound, a file, a dialog) ask first: `if (engine.reaches('printer')) return;`. It is true only while something is tried, and a command that reaches a door without saying so is a fault, `command.outside`. `light: what => what === 'repaint'` names the doors that do no harm. `own` on a command is for what only your app keeps with it.
 
 `createHelp(engine)`, `createCommandMap(engine)`, `createHand(engine)`, `sweep(engine)` and `acts(engine)` take it as it is. `explore`, `replay` and `fuzz` need pure parts.
