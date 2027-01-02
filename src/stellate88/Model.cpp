@@ -1725,7 +1725,7 @@ static Patch readPatch(const Json& input, const std::shared_ptr<const regions::M
         p.panMode = std::clamp(inum(j, "panMode", p.panMode), 0, 3);
         p.width = num(j, "width", p.width);
         p.bits = std::clamp(inum(j, "bits", 16), 8, 16);
-        p.rate = std::clamp(inum(j, "rate", 0), 0, 3);
+        p.rate = std::clamp(inum(j, "rate", 0), 0, 4);
         { const Json& lw = j["law"]; p.law = lw.isString() ? (lw.str("") == "COMPAND" ? 1 : 0) : std::clamp(inum(j, "law", 0), 0, 1); }
         p.crush = clampf(num(j, "crush", 0), 0, 127); p.age = clampf(num(j, "age", 0), 0, 127); p.level = num(j, "level", 90); // (the screen's 0..127)
         p.gain = clampf(num(j, "gain", p.gain), -24, 24); // ---- MXA-88 hook

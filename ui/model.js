@@ -120,7 +120,7 @@ M.VOICES = [{"name":"BASS","len":19,"breath":0.03,"jitter":0.006,"shimmer":0.022
 // each one's tract (cm) (TRACT LENGTH 0 shows it)
 M.VOICE_LEN = M.VOICES.map(v => v.len);
 M.GLIDE_MODES = ['ALWAYS', 'LEGATO', 'SLIDE'];
-M.DAC_RATES = ['FULL', '32K', '22K', '11K'];
+M.DAC_RATES = ['FULL', '32K', '22K', '11K', '26K'];
 M.DAC_LAWS = ['LINEAR', 'COMPAND']; // a voice's word: linear, or mu-law (patch.law)
 M.DAC_MODES = ['LADDER', 'CLEAN', '8-BIT'];   // the converter (song.machine.dac): CLEAN, none, or a model of one, 16 bits at 39 kHz or 8 at 32; a track may choose its own (track.dac, SONG for the song's)
 M.MORPH_LOOPS = ['ONCE', 'LOOP', 'BACK AND FORTH']; // (an older song's 3, HOLD LAST, loads as LOOP)

@@ -712,7 +712,7 @@ struct PatchVoice {
     float board = 0, sympathy = 0, hammerNoise = 0; // shared body and open strings, percent
     int panMode = 0;
     float width = 30;
-    int bits = 16, rate = 0; // the voice's word: 8..16 bits, rate 0 FULL | 1 32K | 2 22K | 3 11K (its own clock)
+    int bits = 16, rate = 0; // the voice's word: 8..16 bits, rate 0 FULL | 1 32K | 2 22K | 3 11K | 4 26K (its own clock)
     int law = 0;             // its companding: 0 LINEAR | 1 COMPAND (mu-law, 255), at fewer than 16 bits
     float crush = 0, age = 0, level = 90;
     float gain = 0;          // ---- MXA-88: dB, -24..24, the preset's loudness trim (the leveller's), applied per track by the trim (Mix.h)

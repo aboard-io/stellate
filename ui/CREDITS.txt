@@ -33,6 +33,13 @@ Harpsichord and Clavinet, the GUITARS card's from its guitars and basses, and th
 STRINGS and VOICES cards' from its saxes, flute, clarinet, oboe, brass, violin, cello, strings,
 pizzicato and choir, all by tools/make_cube.py.
 
+Four of the nine crates of the sampler MILK CRATE are played from FluidR3 too: the library's groups whose names begin with
+STREET, SUNDAY, TWICE and BENT (category CRATE). FluidSynth played them from the same FluidR3_GM.sf2, out of Debian's
+source package above (134,835,922 bytes, SHA-256 2621acaa1c78e4abdb24bdd163230cc577e61276936d6aa6e3180582142f0343), and
+tools/make_crates.mjs layered, cut, reversed and overdrove them and recorded them at 26.04 kHz in 12 bits. Those edits are
+ours, under the same terms. The other five crates (DUST, BRASS, BASS, LOFT and YARD) are played by Stellate's own modelled
+instruments and drum machines, by the same script, and hold no one else's recording.
+
 FluidR3's README credits, besides Frank Wen: Suren M. Seron, Scott Hanan, Steve Aupperle, Chris
 Gillman, Alex Taubr, Chris Prola, Andrew Klenk, Winfried Hubbe, Dylan, Tim, Gort, Uros Katic, Ethan
 Winer (http://www.ethanwiner.com).

@@ -29,7 +29,7 @@ const PHRASES = {
   spindrift: [80, 12, line(60, "0 - - 2 3 - 7 - 5 - - 3 2 - - -  3 - - 5 7 - 12' - 10 7 5 3 0 - - -")],
   sextant: [96, 11, [...chords([[0, 3.6, [48, 60, 64, 67, 71]], [4, 3.6, [45, 57, 60, 64, 67]], [8, 3.6, [41, 57, 60, 64, 69]], [12, 3.5, [43, 55, 59, 62, 69]]], 80), [2, 79, 1.2, 92], [6, 76, 1.2, 88], [10, 72, 1.2, 92], [11, 74, 0.8, 84]]],
 };
-const MACHINES = { mayfly: 118, sideboard: 108, jacquard: 112, glass: 116, cascade: 114 }, ALL = [...Object.keys(PHRASES), ...Object.keys(MACHINES)];
+const MACHINES = { mayfly: 118, sideboard: 108, jacquard: 112, glass: 116, cascade: 114, crate: 92 }, ALL = [...Object.keys(PHRASES), ...Object.keys(MACHINES)];
 const asked = process.argv.slice(2), ids = asked.length ? asked : ALL, wrong = ids.filter(id => !ALL.includes(id));
 if (wrong.length) { console.error('There is no ' + wrong.join(', ') + '. There are: ' + ALL.join(' ')); process.exit(1); }
 if (!process.send) { // one machine a core, but one

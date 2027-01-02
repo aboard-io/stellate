@@ -10,7 +10,8 @@ const O = () => root.S88Ops, clamp = (/** @type {number} */ v, /** @type {number
 // a machine's voices, in the order a band's drum part names its pads (kick, snare, clap, hat, open hat, tom, rim, bell), the
 // machine's others after them: [its name, its short name, its DRUM model, its knobs besides LEVEL]
 /** @typedef {[string, string, number, string]} DrumVoiceSpec
- * @typedef {{ name: string, voices: DrumVoiceSpec[] }} MachineSpec
+ * @typedef {{ key: string, module: string, label: string, pads: number[], path: string, from: number, to: number, def: number }} OutSpec
+ * @typedef {{ name: string, voices: DrumVoiceSpec[], sampler?: boolean, outs?: OutSpec[] }} MachineSpec
  * @typedef {MachineSpec & { id: string }} MachineFound
  * @typedef {{ key: string, name: string, module: string, label: string, pad: number, dst: string, value: number, unit: string, min: number, max: number, def: number, rate: string, slot: number }} MachineParam */
 /** @type {Record<string, MachineSpec>} */
@@ -42,6 +43,12 @@ const defs = {
     ['KICK', 'BD', 59, 'TUNE BEND DECAY SNAP TONE CLICK'], ['SNARE', 'SD', 60, 'TUNE BEND DECAY SNAP TONE CLICK'], ['HIGH TOM', 'HT', 61, 'TUNE BEND DECAY SNAP TONE CLICK'], ['CLOSED HAT', 'CH', 62, 'TUNE BEND DECAY SNAP TONE'], ['OPEN HAT', 'OH', 63, 'TUNE BEND DECAY SNAP TONE'],
     ['LOW TOM', 'LT', 61, 'TUNE BEND DECAY SNAP TONE CLICK'], ['MID TOM', 'MT', 61, 'TUNE BEND DECAY SNAP TONE CLICK'], ['CYMBAL', 'CY', 64, 'TUNE BEND DECAY SNAP TONE']] },
 };
+// MILK CRATE plays recordings (os/core/crate.js): two banks of eight pads, and what a knob does is what it does to a recording. Its
+// pads leave by four pairs of outputs, and a filter belongs to an output and not to a pad: the first follows the hit, the last has none
+/** @param {string} module @param {string} label @param {number} p @param {string} path @param {number} from @param {number} to @param {number} def @returns {OutSpec} */
+const out = (module, label, p, path, from, to, def) => ({ key: module + '.' + label, module, label, pads: [p, p + 1, p + 8, p + 9], path, from, to, def });
+defs.crate = { name: 'MILK CRATE', sampler: true, voices: ['A', 'B'].flatMap(b => Array.from({ length: 8 }, (_, i) => /** @type {DrumVoiceSpec} */ ([b + (i + 1), b + (i + 1), -1, 'TUNE DECAY START']))),
+  outs: [out('OUT 1 2', 'CUT', 0, 'cut', 40, 127, 7), out('OUT 1 2', 'FOLLOW', 0, 'fenv', 0, 100, 3), out('OUT 3 4', 'CUT', 2, 'cut', 40, 127, 8), out('OUT 5 6', 'CUT', 4, 'cut', 40, 127, 8)] };
 /** @typedef {OperatorPatch & { strip?: PadStrip }} DrumPad */
 /** @typedef {{ get: (p: DrumPad) => number, path: () => (string | number)[], put: (p: DrumPad, v: number) => unknown, dst: string }} DrumKnob */
 // how far each knob goes: a pad's number at 0, at 5 and at 10. TUNE is an octave either way; DECAY from a sixth of the
@@ -58,12 +65,25 @@ const KNOBS = {
 /** @param {'posY' | 'posZ'} k @returns {DrumKnob} */
 const other = k => ({ get: p => (p.ops[0]?.[k] || 0) / 12.7, path: () => ['ops', 0, k], put: (_, v) => Math.round(v * 127) / 10, dst: '' });
 Object.assign(KNOBS, { BEND: other('posY'), APART: other('posY'), COIL: other('posY'), CLICK: other('posZ'), BITS: other('posZ') });
+// (of a recording: TUNE goes by half tones, twelve either way, so that what is played on pads is in tune; DECAY is a slope to nothing
+// of 30 ms to eight seconds, and all the way up there is none; START is how far into it the pad begins)
+/** @type {Record<string, DrumKnob>} */
+const TAPED = {
+  TUNE: { get: p => (p.ops[0]?.fine ?? 0) / 240 + 5, path: () => ['ops', 0, 'fine'], put: (_, v) => Math.round((v - 5) * 2.4) * 100, dst: 'TUNE' },
+  DECAY: { get: p => { const e = p.ops[0]?.env; return !e || e.s > 0 ? 10 : Math.min(9.8, Math.log2(Math.max(30, e.d) / 30) * 1.25); }, path: () => ['ops', 0, 'env'], put: (_, v) => ({ a: 0, d: v >= 9.9 ? 2000 : Math.round(30 * 2 ** (v * .8)), s: v >= 9.9 ? 100 : 0, r: 60 }), dst: 'DECAY' },
+  START: { get: p => (p.ops[0]?.start || 0) / 10, path: () => ['ops', 0, 'start'], put: (_, v) => Math.round(v * 100) / 10, dst: '' },
+};
+/** @param {MachineSpec | null} m @param {string} label */
+const knob = (m, label) => (m?.sampler && TAPED[label]) || KNOBS[label];
+/** @param {any} p a pad of the crate: its clock, its word, and a recording or nothing at all */
+const taped = p => !!p && p.rate === 4 && p.bits === 12 && ['SAMPLE', 'OFF'].includes(p.ops?.[0]?.type);
 /** @param {Partial<Track> | null | undefined} tr @returns {MachineFound | null} */
 const of = tr => {
   if (!tr || tr.mode !== 3 || !Array.isArray(tr.kit)) return null;
   const kit = tr.kit;
   for (const [id, d] of Object.entries(defs)) {
     if (!d) continue;
+    if (d.sampler) { if (kit.length === d.voices.length && kit.every(taped)) return { id, ...d }; continue; }
     if (kit.length >= d.voices.length && d.voices.every(([, , model], k) => { const p = kit[k], o = p && p.ops && p.ops[0]; return !!o && o.type === 'DRUM' && o.wave === model; })) return { id, ...d };
   }
   return null;
@@ -84,9 +104,10 @@ const params = tr => {
   const kit = tr.kit;
   /** @type {Array<{ key: string, name: string, module: string, label: string, pad: number, dst: string, value: number, min?: number, max?: number, def?: number }>} */
   const out = m.voices.flatMap(([name, , , list], k) => ['LEVEL', ...String(list).split(' ')].flatMap(q => {
-    const kn = KNOBS[q], pad = kit[k];
+    const kn = knob(m, q), pad = kit[k];
     return kn && pad ? [{ key: name + '.' + q, name: name + ' ' + q, module: name, label: q, pad: k, dst: kn.dst && `PAD ${k + 1} ${kn.dst}`, value: clamp(Math.round(kn.get(pad) * 100) / 100, 0, 10) }] : [];
   }));
+  for (const o of m.outs || []) out.push({ key: o.key, name: o.module + ' ' + o.label, module: o.module, label: o.label, pad: -1, dst: '', def: o.def, value: clamp(Math.round((Number(Reflect.get(kit[o.pads[0] ?? 0] || {}, o.path) || 0) - o.from) / (o.to - o.from) * 1000) / 100, 0, 10) });
   // when it plays: the track's own shuffle, the flams' width in this pattern (10 to 38 ms, or what the next one will have), the song's tempo
   if (Array.isArray(tr.patterns)) {
     out.push({ key: 'TIME.SHUFFLE', name: 'SHUFFLE', module: 'TIME', label: 'SHUFFLE', pad: -1, dst: '', def: 0, value: (tr.shuffle || 0) / 10 });
@@ -94,7 +115,7 @@ const params = tr => {
     if (root.S88 && root.S88.song) out.push({ key: 'TIME.TEMPO', name: 'TEMPO', module: 'TIME', label: 'TEMPO', pad: -1, dst: '', min: 1, max: 1000, def: 120, value: root.S88.song.bpm });
   }
   out.push({ key: 'ACCENT.LEVEL', name: 'ACCENT LEVEL', module: 'ACCENT', label: 'LEVEL', pad: -1, dst: '', value: (kit[0]?.accent ?? 0) / 10 });
-  return out.map(p => ({ unit: '', min: 0, max: 10, def: p.label === 'LEVEL' ? 7.87 : /^(BEND|APART|COIL|CLICK|BITS)$/.test(p.label) ? 0 : 5, rate: 'control', slot: -1, ...p }));
+  return out.map(p => ({ unit: '', min: 0, max: 10, def: p.label === 'LEVEL' ? 7.87 : /^(BEND|APART|COIL|CLICK|BITS|START)$/.test(p.label) ? 0 : m.sampler && p.label === 'DECAY' ? 10 : 5, rate: 'control', slot: -1, ...p }));
 };
 /** @param {Song} song @param {number} t @param {string} key @param {number} value @returns {{ ops: Op[], error: string }} */
 const ops = (song, t, key, value) => {
@@ -107,9 +128,14 @@ const ops = (song, t, key, value) => {
     return { ops: i >= 0 && notes && notes.some(q => q.f) ? [O().set(['tracks', t, 'patterns', i, 'notes'], notes.map(q => (q.f ? { ...q, f: ms } : q)))] : [], error: '' };
   }
   if (!Array.isArray(tr.kit)) return { ops: [], error: 'No knob ' + key };
+  const m = of(tr), o = m?.outs?.find(x => x.key === key); if (o) return { ops: o.pads.map(k => O().set(['tracks', t, 'kit', k, o.path], Math.round((o.from + v * (o.to - o.from) / 10) * 10) / 10)), error: '' };
   if (p.pad < 0) return { ops: tr.kit.map((_, k) => O().set(['tracks', t, 'kit', k, 'accent'], Math.round(v * 100) / 10)), error: '' };
-  const q = KNOBS[p.label], pad = tr.kit[p.pad]; if (!q || !pad) return { ops: [], error: 'No knob ' + key };
+  const q = knob(m, p.label), pad = tr.kit[p.pad]; if (!q || !pad) return { ops: [], error: 'No knob ' + key };
   return { ops: [O().set(['tracks', t, 'kit', p.pad, ...q.path()], q.put(pad, v))], error: '' };
 };
-root.S88DrumMachines = { defs, of, params, ops, flamOf };
+/** what a pad is called on the machine: the recording on it, or its circuit @param {MachineSpec} m @param {any} tr @param {number} k */
+const called = (m, tr, k) => (m.sampler && tr?.kit?.[k]?.name) || m.voices[k]?.[0] || '';
+/** what a recording's knob says: half tones, seconds or all of it, and how much of it is left out at the front. Null for another's @param {string} label @param {number} v */
+const said = (label, v) => { const n = Math.round((v - 5) * 2.4), ms = 30 * 2 ** (v * .8); return label === 'TUNE' ? (n > 0 ? '+' : '') + n : label === 'DECAY' ? (v >= 9.9 ? '∞' : ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s') : label === 'START' ? Math.round(v * 10) + '%' : null; };
+root.S88DrumMachines = { called, said, defs, of, params, ops, flamOf };
 })();

@@ -133,7 +133,7 @@ inline void layOver(OpState& s, const Env& e, int n, float leak, double sr) {
     if (s.st != 4 || e.ring || e.m.n > 0) envStep(s, e, n, leak, sr);
 }
 
-const double DAC_RATES[4] = { 0, 32000, 22050, 11025 };
+const double DAC_RATES[5] = { 0, 32000, 22050, 11025, 26040 }; // (the last: the 12-bit crate's, docs/RACK-MACHINES.md)
 // where a morph is (a point in the set's lattice) t ms after the note: from, then each stage's target in its time;
 // loop 0 ONCE (stays at the end), 1 LOOP, 2 BACK AND FORTH
 void morphPoint(const WaveSet& ws, float from, const float* fp, float* out) {
@@ -1577,7 +1577,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         b.cleanBits = P.bits < 16 ? s88m::pow(2.f, float(P.bits - 1)) : 0;
     }
     b.law = bits > 0 ? P.law : 0;
-    const double dacInc = P.rate > 0 ? DAC_RATES[std::clamp(P.rate, 0, 3)] / sr : 0;
+    const double dacInc = P.rate > 0 ? DAC_RATES[std::clamp(P.rate, 0, 4)] / sr : 0;
     b.dacInc = dacInc;
     if (dOn && P.drv.digi) { b.bits = 8; b.dacInc = 7812.5 / sr; } // the 4-bit volume register: 16 levels at 7.8 kHz
     const int crush = std::max(P.crush > 0 ? int(clampf(P.crush, 0, 127) / 127 * 40) : 0, int(age * age * 24)); // (CRUSH bounded: an int from a float out of range is undefined)

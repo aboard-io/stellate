@@ -44,15 +44,15 @@ of pitch, gate, tie, accent and ratchet. Two things are its own:
 
 - *RAIN.* Each of the four rings has its own short pluck on its own root. At nothing all four roots go through one envelope, as the
   original does; at the top they are four voices falling at four rates.
-- *SPREAD* puts the roots across the stereo picture. It had one output.
-- Jacks: CLOCK and RESET in, both rows' pitches and a trigger for each ring out.
+- *SPREAD* puts the recording in hand on the other row, a step of the song's scale a pad: four down, itself, three up. It takes its
+  room once.
 
 **TRIVET.** TELLTALE leads. Its CLOCK runs the other two, its ECHO PITCH plays TAPROOT, and a ring of TAPROOT resets TRIPHAMMER.
 A second rack has TAPROOT lead, so that nothing is in four.
 
 ## MILK CRATE
 
-Eight pads in four banks, each with a slider, and a screen. What makes the original sound so:
+Sixteen pads in two rows of eight, a slider over each of the row in hand, and a screen. What makes the original sound so:
 
 - It records at 26.04 kHz in 12 bits, linear.
 - It plays lower by repeating samples and higher by leaving them out. Nothing smooths the steps, so a slowed record gets the ringing
@@ -66,13 +66,23 @@ playing is in the engine already (`INTERP_NONE`, `Vintage.h`). Three things are 
 - *The crate is full or it is not.* A memory strip shows what each pad takes. A recording that does not fit is refused, and the
   machine offers the old trick as one press, **Take it at 45**: in at 45/33 speed, and played back that much slower.
 - *The sliders are one thing at a time*: level, tune, decay or start, for all eight pads together, as they were.
-- *SPILL.* Turn it up and pads leak into the filters of their neighbors on the same output pair, as a worn mixing board does.
+- *The filters are the outputs'.* One and two share a filter that opens with the hit, three and four and five and six have a fixed
+  one each, seven and eight have none. So a snare moved to another pad sounds of that pad.
+- *SPREAD* puts the recording in hand on all eight pads of its row, from two half tones up to ten down. It takes its room once.
 
-**Sounds.** All made here, from Stellate's own drum machines, modelled instruments and voices, played as a band would, recorded into the
-machine's converter and cut. Five crates: dusty kit, brass and keys stabs, upright and electric bass notes, voices, and things from
-the yard. No download, no library, no sample CD. Each file's recipe is a script in the repo, so that the rights are plain.
+**Sounds.** Nine crates of sixteen, ten seconds a crate, in the sample library under CRATE. All go through the machine's own converter,
+and `tools/make_crates.mjs` is the recipe for every one.
 
-Memory: ten seconds at 26.04 kHz in 16 bits is 0.5 MB a crate.
+| Crates | Played by |
+| --- | --- |
+| DUST, BRASS, BASS, LOFT, YARD | Stellate's own drum machines, modelled instruments and voices |
+| STREET, SUNDAY | FluidR3 GM, by Frank Wen (MIT), through FluidSynth: kits as they have always been made |
+| TWICE, BENT | the same bank, layered, turned round, gated and sampled a second time |
+
+No commercial library and no sample CD is in any of them. One listener (a model, blind) gave the first set 6.2 of 10 and the last
+redone ones 6.7. The weak ones were thin hats, lone notes and choirs by themselves. Hits with a body and short phrases did best.
+
+Memory: ten seconds at 26.04 kHz in 16 bits is 0.5 MB a crate, 4.3 MB for the nine. A song reads only the recordings it plays.
 
 ## FEVER
 

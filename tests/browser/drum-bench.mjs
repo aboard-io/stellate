@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {join} from 'node:path';
 import {chromium} from './site.mjs';
 import {room} from './room.mjs';
-const pics=process.env.PICTURES, IDS=['mayfly','sideboard','jacquard','glass','cascade'].filter(x=>!process.env.ONLY||x===process.env.ONLY), browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+const pics=process.env.PICTURES, IDS=['mayfly','sideboard','jacquard','glass','cascade','crate'].filter(x=>!process.env.ONLY||x===process.env.ONLY), browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 const pat=()=>(t=>t.patterns[t.cur||0])(S88.song.tracks[S88RackStudio.state.track]);
 async function one(id) {
   let phone = false;
@@ -39,6 +39,13 @@ async function one(id) {
     assert.equal(await p.locator('[data-cl-map]').count(),1);
   }
   if (id==='glass') { await drag(.5,.8,.3,.8); assert.equal(await moved(),'KICK.TUNE'); assert((await knobs())['KICK.TUNE']<3); }
+  if (id==='crate') {
+    await p.click('[data-cl-voice="0"]'); await pull(0,80,0); assert.equal(await moved(),'A1.START'); await undo(); await pull(3,0,30); assert.equal(await moved(),'A3.LEVEL'); await undo();
+    await p.click('[data-db-hold="TUNE"]'); await pull(2,0,-20); assert.equal(await moved(),'A2.TUNE'); await undo(); await p.click('[data-db-hold="LEVEL"]');
+    // (a crate opened, and a recording taken from it onto the pad in hand; spread; and taken off)
+    const d=await depth(), pad=()=>p.evaluate(()=>S88.song.tracks[S88RackStudio.state.track].kit.map(q=>q.name)); await p.click('[data-cl-voice="8"]'); await p.click('[data-db-act="take"]'); await shot('crates'); await p.click('.db-page:has-text("YARD")'); await shot('take'); await p.click('.db-page:has-text("ANVIL")'); await p.waitForTimeout(300); assert.equal((await pad())[8],'ANVIL');
+    assert.match(await p.locator('[data-cl-voice="8"]').getAttribute('aria-label'),/ANVIL/); await p.click('[data-db-act="spread"]'); await p.waitForTimeout(200); assert.equal((await pad())[2],'ANVIL 3'); await p.click('[data-db-act="empty"]'); await p.waitForTimeout(200); assert(await p.locator('[data-db-act="spread"]').isDisabled()); assert.equal(await depth(),d+3); for (let i=0;i<3;++i) await undo();
+    await p.click('[data-cl-voice="0"]'); await pull(1,0,30); assert.equal(await moved(),'A1.LEVEL'); }
   if (id==='cascade') { await pull(0,0,-30); assert.equal(await moved(),'KICK.BEND'); await undo(); await pull(1,12,-30); assert.equal(await moved(),'KICK.DECAY KICK.TUNE'); }
   assert.equal(await depth(),d1+1,id+' one step back'); await undo(); assert.equal(await whole(),before,id+' undone');
   if (id==='jacquard') for (const k of ['over','round','along','lay']) { const x=await whole(); await p.click(`[data-db-do="${k}"]`); assert.notEqual(await whole(),x,k); await undo(); assert.equal(await whole(),x,k+' undone'); }
@@ -48,7 +55,7 @@ async function one(id) {
   // a step: accent, chance, roll and tune, each a press and one step back. On an empty step the hit comes with it
   await p.click('[data-cl-voice="1"]'); const at=async()=>(await notes()).find(n=>n.n===1&&n.s===2), step=p.locator(on(2,1)), had=await at(); if (had) await step.click(); assert(!(await at()));
   for (const [m,ok] of [['accent',n=>n.a],['chance',n=>n.p===75],['roll',n=>n.r===2]]) { const d=await depth(); await p.click(`[data-cl-mode="${m}"]`); await step.click(); const n=await at(); assert(n&&ok(n),id+' '+m); assert.equal(await depth(),d+1,id+' '+m+' one step'); await undo(); }
-  await p.click('[data-cl-mode="tune"]'); { const d=await depth(), b=await step.boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2-37,{steps:5}); assert(await p.locator('.cl-said').count()); await p.mouse.up(); assert.equal(await p.evaluate(`S88App.drumSteps.tuneOf((${pat})(),1,2)`),5,id+' five up'); assert.equal(await depth(),d+1); await step.focus(); await p.keyboard.press('ArrowDown'); assert.equal(await p.evaluate(`S88App.drumSteps.tuneOf((${pat})(),1,2)`),4); assert.match(await step.getAttribute('aria-label'),/\+4/); await undo(); await undo(); }
+  await p.click('[data-cl-mode="tune"]'); { const d=await depth(), b=await step.boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2-36*b.height/46,{steps:5}); assert(await p.locator('.cl-said').count()); await p.mouse.up(); assert.equal(await p.evaluate(`S88App.drumSteps.tuneOf((${pat})(),1,2)`),5,id+' five up'); assert.equal(await depth(),d+1); await step.focus(); await p.keyboard.press('ArrowDown'); assert.equal(await p.evaluate(`S88App.drumSteps.tuneOf((${pat})(),1,2)`),4); assert.match(await step.getAttribute('aria-label'),/\+4/); await undo(); await undo(); }
   await p.click('[data-cl-mode="hit"]');
   const play = () => p.evaluate(()=>S88SplHome.act({do:'toggle_play'}));
   assert.equal(await p.locator('[data-cl-run]').count(),2);

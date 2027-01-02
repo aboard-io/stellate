@@ -116,7 +116,7 @@ const surname = who => SURNAME[who] || (!who || /^(Anonymous|Traditional|Unknown
 const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(t => /** @type {[string, string]} */ ([t, name]))));
 
 /** the racks that are one instrument each, with its own face (os/core/rack-whole.js) */
-const WHOLE = /^(sb-.+|field-case|mono3(?:-.+)?|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|drone-lab|machine-builder|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|telltale|trivet|mayfly|sideboard|jacquard|glass|cascade)$/;
+const WHOLE = /^(sb-.+|field-case|mono3(?:-.+)?|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|crate|drone-lab|machine-builder|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|telltale|trivet|mayfly|sideboard|jacquard|glass|cascade)$/;
 
 // The labs have native faces in the scripts index, no separate microcode files.
 const effectLabs = scripts => scripts.effects.filter(e => e.makes?.endsWith('LAB'))

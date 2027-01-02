@@ -36,7 +36,7 @@ const GROUPS = {
   light: ['kit/display.js', 'kit/display-boards.js'], // (light on displays: docs/DISPLAYS.md)
   rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
     'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-bench.js', 'kit/reach.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
-    ...['silverfish', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'telltale', 'boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'walnut', 'quintet', 'fieldcase', 'chandelier', 'promenade', 'turnstile',
+    ...['silverfish', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'telltale', 'boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'crate', 'walnut', 'quintet', 'fieldcase', 'chandelier', 'promenade', 'turnstile',
       'vespers', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift'].map(n => `kit/classics/${n}.js`),
     'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js',
     'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js'],

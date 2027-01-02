@@ -4202,6 +4202,18 @@
       "phase",
       "cantus"
     ],
+    "crate.empty": [
+      "pad"
+    ],
+    "crate.spread": [
+      "pad"
+    ],
+    "crate.take": [
+      "pad",
+      "from",
+      "bars",
+      "slow"
+    ],
     "cube.addFrame": [],
     "cube.addRow": [
       "operator",

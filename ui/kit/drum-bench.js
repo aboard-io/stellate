@@ -10,6 +10,9 @@
 //                hands(c): what can be dragged now, [{ x, y, way, id }], drawn blue here and nothing else is;
 //                grab(c, h, x, y): hand H is taken: gives back { move(x, y): it is to stand there, up(): it has been moved }; near(h, x, y): H is under a finger that is not on it
 //                tap(c, x, y): a press on what is no hand. A finger that goes on from there scrolls the page }
+//     pads: { above, x, y, w, h, dx, dy, per, cap }: the drums on large pads in rows, ABOVE px of them over the steps, and not on a row of keys
+//     holds: [label, …]: a key under each of those knobs, and C.STATE.HOLD is the one that is down
+//     acts: [[id, word, tip, run(c), is(c)?, can(c)?]]: done to the drum in hand. What RUN gives back, if it is a list of [word, run or list, is it now?], is opened in the place of the beats
 //     card: [[id, word, tip, run(c)]]: the pattern is a card with a hole a hit, and these are done to all of it. With light: { kind, house } the display is the card
 //     c is { w, h, phone, place, now (ms), voice, state, step, playing, pat, dirty, hit(k): ms since drum k was last struck,
 //            knob(voice, label): its value, set(list, label, merge): [[voice, label, value]], run(id, args, how), pick(k), beats, beat(): the one that is in }
@@ -41,28 +44,30 @@ function letters(g, face, t, x, y, ink) {
 function plan(phone, q, voices) {
   const n = voices + 1, P = q.picture, card = !!q.card;
   if (phone) {
-    const cols = n === 9 ? 3 : n > 15 ? 4 : 5, rows = Math.ceil(n / cols), beat = { x: 10, y: 22, w: 276, h: 44 }, swing = [330, 26], pic = P && { x: 10, y: 105, w: 360, h: P.small }, tw = 360 / cols; let y = card ? 94 : pic.y + pic.h + 12;
+    const cols = n === 9 ? 3 : n > 15 ? 4 : 5, rows = Math.ceil(n / cols), some = q.holds, beat = { x: 10, y: 22, w: 276, h: 44 }, swing = [330, 26], pic = P && { x: 10, y: 105, w: 360, h: P.small }, tw = 360 / cols; let y = card ? 94 : pic.y + pic.h + 12;
     const at = { w: 380, beat, swing, pic, book: { x: 10, y: 70, w: 360, h: 474 } }; if (card) { at.tiles = { x: 6, y, w: 368 / 7, h: 49, cols: 7, gap: 5, short: true }; y += 2 * 49 + 3; at.halves = { x: 2, y, w: 376, h: 44 }; at.card = { x: 3, y: y + 50, w: 374, h: 322, left: 22, cw: 44, top: 7, rh: 44, rows: 7 }; at.acts = { x: 10, y: y + 380, w: 360, h: 44 }; y += 436; }
     const tiles = () => { at.tiles = { x: 10, y, w: tw, h: 49, cols, gap: 5 }; y += rows * 49 + 5; }, edit = () => { at.modes = { x: 10, y, w: 73, h: 44, across: 5 }; y += 52; if (!card) { at.steps = { x: 10, y, cw: 45, h: 50, row: 68, per: 8, gap: .5 }; y += 2 * 68 + 4; } at.pattern = { y }; y += 68; };
-    if (!card) tiles(); edit(); at.bank = y; y += 272; at.name = { x: 14, y: y + 14 }; at.knobs = { x: 10, y: y + 32, w: 90, h: 86, across: 4 }; at.h = y + 32 + 2 * 86 + 4; return at;
+    if (!card) tiles(); edit(); at.bank = y; y += 272; at.name = { x: 14, y: y + 14 }; at.knobs = { x: 10, y: y + 32, w: 90, h: 86, across: 4 }; at.h = y + 32 + 2 * 86 + 4;
+    if (some) { y += 118; at.holds = { x: 10, y, w: 90, h: 44 }; y += 60; at.outs = { x: 10, y, w: 90, h: 100 }; y += 108; at.acts = { x: 10, y, w: 90, h: 44 }; at.h = y + 52; } return at;
   }
-  const top = card ? 248 : P.h + 26;
+  const top = card ? 248 : P.h + 26 + (q.pads?.above || 0);
   return { w: 1200, h: top + 476, beat: { x: 686, y: 18, w: 370, h: 46 },
     swing: [1126, 18], book: { x: 684, y: 72, w: 492, h: 412 },
     pic: P && { x: 18, y: 10, w: 636, h: P.h },
     name: { x: 688, y: 99 },
     knobs: { x: card ? 18 : 680, y: card ? 100 : 126, w: 124, h: 106,
-      across: card ? 8 : 4, ...q.dials } };
+      across: card ? 8 : 4, ...q.dials },
+    ...(q.holds ? { holds: { x: 680, y: 234, w: 124, h: 44 }, outs: { x: 680, y: 290, w: 124, h: 108 }, acts: { x: 680, y: 406, w: 124, h: 48 } } : {}) };
 }
 
 // ---- the pattern, all of it drawn again when it changes: the drums, what a press does, the steps or the card, and which pattern it is
 function steps(o) {
   const X = D(), q = o.bench, at = o.at, phone = o.fold === 8, state = X.stateOf(o), { tr, p, pat } = X.pattern(o), V = o.machine.voices, all = X.read(pat, root.S88.padsOf(tr)), pages = Math.ceil(pat.len / 16); if (state.voice >= V.length) state.voice = 0; state.page = clamp(state.page, 0, pages - 1); if (state.half && state.page * 16 + 8 >= pat.len) state.half = 0;
-  const from = state.page * 16, V0 = state.voice < 0 ? null : V[state.voice], mine = V0 ? all[state.voice] : null, name = V0 ? V0[0] : 'ACCENT', ink = [], out = [], K = q.keys;
+  const from = state.page * 16, V0 = state.voice < 0 ? null : V[state.voice], mine = V0 ? all[state.voice] : null, name = V0 ? X.voiceName(o.machine, state.voice, tr) : 'ACCENT', ink = [], out = [], K = q.keys;
   const small = (x, y, w, h, attr, t, label, more = {}) => out.push(key({ x, y, w, h, attr, t, name: label, cap: K, ink: on(K), ...more })), hit = (k, i) => (k < 0 ? X.accented(pat, i) || state.wait.has(i) : !!all[k][i]), hard = (k, i) => !!(k >= 0 && all[k][i] && all[k][i].a), said = (nm, k, i) => esc([`${nm} step ${i + 1}`, hard(k, i) ? 'accented' : '', ...(k < 0 ? [] : X.extras(pat, k, i, all[k][i]))].filter(Boolean).join(', '));
   // the drums: a press is heard, and takes it in hand
-  if (at.tiles) { const T = at.tiles; [-1, ...(q.card ? [...o.order].reverse() : o.order)].forEach((k, i) => {
-    const w = T.w - T.gap, h = T.h - T.gap, nm = k < 0 ? 'ACCENT' : V[k][0], t = T.short ? (k < 0 ? 'AC' : V[k][1]) : nm, cap = k < 0 ? q.level : K, m = (w - 12) / 16; let marks = ''; for (let c = 0; c < 16 && from + c < pat.len; ++c) { const is = hit(k, from + c); marks += `<rect x="${f(6 + c * m + .6)}" y="${is ? h - 13 : h - 9}" width="${f(m - 1.2)}" height="${is ? 7 : 2}"${is ? '' : ` opacity="${c % 4 ? .28 : .55}"`}/>`; }
+  if (at.tiles) { const T = at.tiles; (q.pads ? [...o.order, -1] : [-1, ...(q.card ? [...o.order].reverse() : o.order)]).forEach((k, i) => {
+    const w = T.w - T.gap, h = T.h - T.gap, nm = k < 0 ? 'ACCENT' : X.voiceName(o.machine, k, tr), t = T.short ? (k < 0 ? 'AC' : V[k][1]) : nm, cap = k < 0 ? q.level : K, m = (w - 12) / 16; let marks = ''; for (let c = 0; c < 16 && from + c < pat.len; ++c) { const is = hit(k, from + c); marks += `<rect x="${f(6 + c * m + .6)}" y="${is ? h - 13 : h - 9}" width="${f(m - 1.2)}" height="${is ? 7 : 2}"${is ? '' : ` opacity="${c % 4 ? .28 : .55}"`}/>`; }
     out.push(`<button type="button" class="db-tile" data-cl-voice="${k}" aria-pressed="${k === state.voice}" aria-label="${esc(nm)}" title="${esc(msg(k < 0 ? 'drum-key-accent-tip' : 'drum-key-voice-tip'))}" style="left:${f(T.x + T.gap / 2 + i % T.cols * T.w)}px;top:${f(T.y + Math.floor(i / T.cols) * T.h)}px;width:${f(w)}px;height:${h}px;--cap:${cap}"><svg class="pt-ink" aria-hidden="true" style="--pt-ink:${on(cap)}">${marks ? `<g class="db-marks" fill="${on(cap)}">${marks}</g>` : ''}${fit(t, w / 2, h / 2 + 1, w - 8)}</svg></button>`);
   }); }
   X.MODES.forEach((m, i) => { const M = at.modes, is = state.mode === m; small(M.x + i % M.across * M.w, M.y + Math.floor(i / M.across) * (M.h + 6), M.w - 4, M.h, `data-cl-mode="${m}"`, X.modeWord(m).toUpperCase(), X.modeWord(m), { press: is, on: is, tip: msg('drum-mode-' + m + '-tip'), ...(is ? { cap: q.on, ink: '#1b1c20' } : {}) }); });
@@ -114,8 +119,10 @@ function make(id, q) {
     const knob = (k, voice, x, y, more) => controls.push({ k, voice, x, y: y + KNOB[1] + (at.knobs.r ? 6 : 0), r: at.knobs.r || KNOB[0], model: q.model || 'ribs', cap: q.knob, point: q.point, label: k, w: 50, ...more });
     knob('SHUFFLE', 'TIME', ...at.swing);
     for (const [k, name] of leaves) (k < 0 ? ['LEVEL'] : ['LEVEL', ...V[k][3].split(' ')]).forEach((t, j) => knob(t, name, at.knobs.x + at.knobs.w * (j % at.knobs.across + .5), at.knobs.y + at.knobs.h * Math.floor(j / at.knobs.across), { leaf: 'v' + k, ...(t === 'LEVEL' ? { cap: q.level } : {}) }));
+    (m.outs || []).forEach((u, j) => knob(u.label, u.module, at.outs.x + at.outs.w * (j % 4 + .5), at.outs.y + 24 + at.outs.h * Math.floor(j / 4)));
+    const heads = P => (m.outs || []).filter((u, j, l) => l.findIndex(v => v.module === u.module) === j).map(u => { const l = m.outs.map((v, j) => (v.module === u.module ? j : -1)).filter(j => j >= 0), a = at.outs.x + at.outs.w * l[0], w = at.outs.w * l.length; return P.word(u.module, a + w / 2, at.outs.y + 8, { size: 9.2, track: .1 }); }).join('');
     return { face: q.face, w: at.w, h: at.h, ink: q.ink, laneInk: q.ink, controls, long: phone, made: q.made,
-      body: P => P.plate(0, 0, at.w, at.h, q.case, q.finish || 'satin', 2, 'cl-body') + '<i class="db-mark" hidden></i>' + (G0 && (pic || phone) ? (l => root.S88Display.screen(l, ' data-db-light') + (q.light && phone ? '' : root.S88Display.shine(l, 'is-flat') + root.S88Display.house(G0.house, l)))((b => [b.x, b.y, b.w, b.h])(pic || at.card)) : '') + (pic ? `<div class="db-pic${P0.light ? ' is-glass' : ''}" data-db-pic style="left:${pic.x}px;top:${pic.y}px;width:${pic.w}px;height:${pic.h}px"><canvas aria-hidden="true"></canvas><svg class="pt-ink" aria-hidden="true">${P0.print ? P0.print(P, pic.w, pic.h, phone) : ''}</svg></div>` : ''),
+      body: P => P.plate(0, 0, at.w, at.h, q.case, q.finish || 'satin', 2, 'cl-body') + '<i class="db-mark" hidden></i>' + (G0 && (pic || phone) ? (l => root.S88Display.screen(l, ' data-db-light') + (q.light && phone ? '' : root.S88Display.shine(l, 'is-flat') + root.S88Display.house(G0.house, l)))((b => [b.x, b.y, b.w, b.h])(pic || at.card)) : '') + (pic ? `<div class="db-pic${P0.light ? ' is-glass' : ''}" data-db-pic style="left:${pic.x}px;top:${pic.y}px;width:${pic.w}px;height:${pic.h}px"><canvas aria-hidden="true"></canvas><svg class="pt-ink" aria-hidden="true">${P0.print ? P0.print(P, pic.w, pic.h, phone) : ''}</svg></div>` : '') + (m.outs ? `<svg class="pt-ink db-heads" aria-hidden="true">${heads(P)}</svg>` : ''),
       over: (P, face) => {
         const now = beatNow(face.place), cap = K, ink = on(K), y = B0.y, h = B0.h, none = empty(face.place);
         const actions = phone ? '' : (q.card || []).map(([k, t, tip], i) =>
@@ -123,30 +130,43 @@ function make(id, q) {
         const gap = phone ? 4 : 26;
         return actions + key({ x: B0.x, y, w: side, h, attr: 'data-db="before"', name: msg('drum-beats-before'), t: D().keyWord('beat-prev'), cap, ink }) + key({ x: B0.x + B0.w - side, y, w: side, h, attr: 'data-db="next"', name: msg('drum-beats-next'), t: D().keyWord('beat-next'), cap, ink })
           + key({ x: B0.x + side + gap, y, w: B0.w - 2 * (side + gap), h, attr: `data-db="book" data-is="${esc(now)}"`, t: now, name: msg('drum-beats') + ': ' + now, cap, ink, lit: q.on, cls: 'db-call' + (none ? ' is-asking' : '') })
-          + leaves.map(([k, name]) => `<div class="cl-leaf" data-cl-leaf="v${k}" hidden><svg class="pt-ink" aria-hidden="true">${P.word(name, at.name.x, at.name.y, { size: 11, anchor: 'start', track: .2, pen: 1.4 })}</svg></div>`).join('')
+          + (q.holds || []).map((t, i) => { const H = at.holds; return key({ x: H.x + i * H.w + H.w / 2 - 22, y: H.y, w: 44, h: 44, attr: `data-db-hold="${t}"`, t: '', d: 'M14 13V31M22 13V31M30 13V31M10.5 26H17.5M18.5 17H25.5M26.5 22H33.5', name: msg('drum-holds') + ': ' + t, tip: msg('drum-holds-tip'), press: i === 0, on: i === 0, cap, ink, lit: q.on }); }).join('')
+          + (q.acts || []).map(([k, t, tip], i) => { const A = at.acts; return key({ x: A.x + i * A.w + 4, y: A.y, w: A.w - 8, h: A.h, attr: `data-db-act="${k}"`, t: t(), tip: tip(), cap, ink, lit: q.on }); }).join('')
+          + (q.acts ? `<div class="db-book is-many" data-db-list hidden style="--on:${q.on};left:${at.book.x}px;top:${at.book.y}px;width:${at.book.w}px;height:${at.book.h}px" role="group"></div>` : '')
+          + leaves.map(([k, name]) => `<div class="cl-leaf db-name" data-cl-leaf="v${k}" hidden><svg class="pt-ink" aria-hidden="true">${P.word(name, at.name.x, at.name.y, { size: 11, anchor: 'start', track: .2, pen: 1.4 })}</svg></div>`).join('')
           + `<div class="db-book" data-db-book hidden style="--on:${q.on};left:${at.book.x}px;top:${at.book.y}px;width:${at.book.w}px;height:${at.book.h}px" role="group" aria-label="${esc(msg('drum-beats'))}">${BK().of(id).map((b, i) => `<button type="button" class="db-page" data-db-beat="${i}">${esc(b.name)}</button>`).join('')}</div>`; },
       drums: { x: 0, y: phone ? 0 : at.h-476, colours: q.colours, fold: phone ? 8 : 16, bench: q, at, order },
-      tick: (box, track, face) => tick(box, face, pic, phone, at.card) };
+      tick: (box, track, face) => tick(box, face, pic, phone, at.card, at) };
   };
   const empty = place => !D().pattern(place).pat.notes.length;
   const beatNow = place => { const pat = D().pattern(place).pat, i = beatOf(m, pat); return (pat.notes.length ? i >= 0 ? BK().of(id)[i].name : msg('drum-beats-own') : msg('drum-beats-none')).toUpperCase(); };
 
-  function tick(box, face, pic, phone, C) {
+  function tick(box, face, pic, phone, C, at) {
     const o = { ...face.spec.drums, ...face.place }, state = D().stateOf(o), cv = box.querySelector('[data-db-pic] canvas'), lit = G0 && (pic || phone) && root.S88Display.view(box.querySelector('[data-db-light]'), G0.kind, pic ? { w: pic.w, h: pic.h, ...P0.light.o(pic.w, pic.h, phone) } : { w: C.w, h: C.h, cols: phone ? 8 : 16, rows: C.rows || order.length + 1, left: C.left, top: C.top, cw: C.cw, rh: C.rh }), g = cv && cv.getContext('2d'), book = box.querySelector('[data-db-book]'), lane = () => { const u = o.unit && root.S88RackTracks.where(o.track, o.unit); return u >= 0 && u !== '' && u != null ? u : o.track; };
-    let hot = null, shown = null, seen = null, kit = null, vals = new Map(), step = -1, drag = false, last = 0, size = 0, looked = -1e9, looks = 0; const hits = new Map(), song = () => root.S88.song;
+    let hot = null, shown = null, seen = null, kit = null, vals = new Map(), step = -1, drag = false, last = 0, size = 0, looked = -1e9, looks = 0, names = '', heldNow = ''; const hits = new Map(), song = () => root.S88.song;
     const c = { w: pic ? pic.w : 0, h: pic ? pic.h : 0, phone, place: o, machine: m, state, now: 0, voice: 0, step: -1, playing: false, pat: null, dirty: true, still: still(), beats: BK().of(id),
       hit: k => (hits.has(k) ? c.now - hits.get(k) : 1e9), knob: (voice, label) => { const p = vals.get(voice + '.' + label); return p ? p.value : 0; },
       set: (list, label, merge) => { const set = {}; for (const [v, k, x] of list) set[v + '.' + k] = clamp(Math.round(x * 100) / 100, 0, 10); return D().run(o, 'track.knobs', { t: o.track, set }, { label, merge: 'bench ' + o.track + ' ' + (o.unit || '') + ' ' + merge }); },
       run: (cmd, args, how) => D().run(o, cmd, args, how), pick: k => { const b = box.querySelector(`[data-cl-voice="${k}"]`); if (b) b.click(); },
       beat: () => beatOf(m, D().pattern(o).pat), put: (b, merge) => D().run(o, 'drum.beat', b, { label: msg('drum-beats'), ...(merge ? { merge } : {}) }) };
     const redrawn = () => { const b = box.querySelector('[data-db="book"]'), t = beatNow(o); if (b && b.dataset.is !== t) { b.dataset.is = t; b.classList.toggle('is-asking', empty(o)); b.setAttribute('aria-label', msg('drum-beats') + ': ' + t); b.querySelector('svg').innerHTML = root.S88Type.use(q.face, () => fit(t, b.offsetWidth / 2, b.offsetHeight / 2 + PRINT / 2, b.offsetWidth - 8)); } const i = c.beat(); book.querySelectorAll('.db-page').forEach((e, j) => e.classList.toggle('is-on', j === i)); };
+    // (a list that one of its acts opened, and the lists in it)
+    const list = box.querySelector('[data-db-list]'); if (q.holds && !state.hold) state.hold = q.holds[0]; let rows = [], by = null;
+    const open = l => { rows = l; list.innerHTML = l.map(([t, , is], i) => `<button type="button" class="db-page${is ? ' is-on' : ''}" data-db-item="${i}">${esc(t)}</button>`).join(''); list.hidden = false; list.firstElementChild?.focus({ preventScroll: true }); }, shut = () => { if (!list || list.hidden) return; list.hidden = true; by?.focus({ preventScroll: true }); };
+    const lights = (b, is) => { b.classList.toggle('is-on', is); b.setAttribute('aria-pressed', is); b.style.setProperty('--cap', is ? q.on : K); }, K = q.keys;
+    const keysNow = () => { box.querySelectorAll('[data-db-hold]').forEach(b => { const is = b.dataset.dbHold === state.hold; lights(b, is); }); box.querySelectorAll('[data-db-act]').forEach(b => { const a = q.acts.find(x => x[0] === b.dataset.dbAct); if (a[4]) { lights(b, !!a[4](c)); } if (a[5]) b.disabled = !a[5](c); }); };
     const put = i => { const l = c.beats, b = l[(i + l.length) % l.length]; c.put(BK().read(m, b)); D().turnTo(state, 0); };
     box.classList.toggle('is-phone', phone);
     box.addEventListener('click', ev => {
-      const b = ev.target.closest('[data-db],[data-db-beat],[data-db-do],[data-db-half]'); if (!b) { if (!book.hidden) book.hidden = true; return; } const d = b.dataset;
+      const b = ev.target.closest('[data-db],[data-db-beat],[data-db-do],[data-db-half],[data-db-hold],[data-db-act],[data-db-item]'); if (!b) { if (!book.hidden) book.hidden = true; if (list) list.hidden = true; return; } const d = b.dataset;
+      if (d.dbHold) { state.hold = d.dbHold; c.dirty = true; return; }
+      if (d.dbAct) { book.hidden = true; if (!list.hidden) { shut(); return; } by = b; const got = q.acts.find(x => x[0] === d.dbAct)[3](c); if (Array.isArray(got)) open(got); c.dirty = true; return; }
+      if (d.dbItem) { const to = rows[+d.dbItem][1]; if (Array.isArray(to)) open(to); else { shut(); to(); c.dirty = true; } return; }
+      if (list) list.hidden = true;
       if (d.db === 'book') { book.hidden = !book.hidden; if (!book.hidden) (book.querySelector('.is-on') || book.firstElementChild).focus({ preventScroll: true }); } else if (d.dbBeat != null) { put(+d.dbBeat); book.hidden = true; } else if (d.db) { const i = c.beat(); put(i < 0 ? (d.db === 'next' ? 0 : -1) : i + (d.db === 'next' ? 1 : -1)); } else if (d.dbHalf != null) { D().turnTo(state, d.dbHalf * 8); state.redraw(); } else { const k = q.card.find(x => x[0] === d.dbDo); if (k) { k[3](c); c.dirty = true; } }
     });
     book.addEventListener('keydown', ev => { const l = [...book.children], i = l.indexOf(document.activeElement); if (ev.key === 'Escape') { book.hidden = true; box.querySelector('[data-db="book"]').focus({ preventScroll: true }); } else { const by = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 10, ArrowLeft: -10 }[ev.key]; if (!by) return; const e = l[clamp(i + by, 0, l.length - 1)]; e.focus({ preventScroll: true }); } ev.preventDefault(); ev.stopPropagation(); });
+    list?.addEventListener('keydown', ev => { const l = [...list.children], i = l.indexOf(document.activeElement), per = getComputedStyle(list).gridTemplateColumns.split(' ').length; if (ev.key === 'Escape') shut(); else { const go = { ArrowDown: per, ArrowUp: -per, ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!go) return; l[clamp(i + go, 0, l.length - 1)].focus({ preventScroll: true }); } ev.preventDefault(); ev.stopPropagation(); });
     const hands = () => (P0.hands ? P0.hands(c) : []), spot = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * pic.w, (e.clientY - r.top) / r.height * pic.h]; };
     /** the hand under a finger: the blue itself before anything that lies beside it */
     const under = (x, y) => { const l = hands(); return root.S88Reach.near(l, x, y) || l.find(h => P0.near && P0.near(h, x, y)); };
@@ -170,7 +190,7 @@ function make(id, q) {
     const see = () => {
       const now = c.now = performance.now(), { tr, pat } = D().pattern(o); c.playing = D().playing(); c.pat = pat;
       if (state.voice !== shown) { shown = c.voice = state.voice; box.querySelectorAll('[data-cl-leaf]').forEach(e => { e.hidden = e.dataset.clLeaf !== 'v' + shown; }); PT().show(box); c.dirty = true; }
-      if (tr.kit !== kit) { kit = tr.kit; vals = new Map(D().params(o).map(p => [p.key, p])); c.dirty = true; } if (pat !== seen) { seen = pat; redrawn(); c.dirty = true; }
+      if (tr.kit !== kit) { kit = c.kit = tr.kit; if (m.sampler) root.S88Type.use(q.face, () => { for (const e of box.querySelectorAll('.db-name')) { const k = +e.dataset.clLeaf.slice(1); if (k >= 0) e.querySelector('svg').innerHTML = word(D().voiceName(m, k, tr), at.name.x, at.name.y, { size: 11, anchor: 'start', track: .2, pen: 1.4 }); } if (names && names !== m.voices.map((_, k) => kit[k]?.name).join()) D().stateOf(o).redraw?.(); names = m.voices.map((_, k) => kit[k]?.name).join(); }); vals = new Map(D().params(o).map(p => [p.key, p])); c.dirty = true; } if (pat !== seen) { seen = pat; redrawn(); c.dirty = true; }
       const raw = c.playing && root.S88.playSteps ? Math.floor(root.S88.playSteps[lane()]) : -1, s = raw >= 0 ? raw % pat.len : -1;
       if (s !== step) {
         step = c.step = s;
@@ -178,6 +198,7 @@ function make(id, q) {
         if (s >= 0 && !P0.byStep) for (const q of pat.notes) if (q.s === s) hits.set(q.n, now);
       }
       if (state.struck && hits.get(state.struck.k) !== state.struck.at) { hits.set(state.struck.k, state.struck.at); state.struck = null; c.dirty = true; }
+      if (q.acts && (c.dirty || state.hold !== heldNow)) { heldNow = state.hold; keysNow(); }
       if (!cv) { if (lit) { if (c.dirty) ++looks; c.dirty = false; lit.tick(looks, false, through, false); } return; }
       // (drawn only while something moves: a drum that rings, a hand, a step)
       const alive = !c.still && (P0.byStep && c.playing || [...hits.values()].some(t => now - t < 2600));

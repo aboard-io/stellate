@@ -827,7 +827,7 @@ const ready = () => loading = loading || (async () => {
   const MACHINE_ABOUT = {
     boom: 'rack-tracks-about-boom', club: 'rack-tracks-about-club', mayfly: 'rack-tracks-about-mayfly',
     sideboard: 'rack-tracks-about-sideboard', jacquard: 'rack-tracks-about-jacquard',
-    glass: 'rack-tracks-about-glass', cascade: 'rack-tracks-about-cascade',
+    glass: 'rack-tracks-about-glass', cascade: 'rack-tracks-about-cascade', crate: 'rack-tracks-about-crate',
   };
   // (the drum machines have no script: each is its kit, on a track of its own)
   if (WH() && !state.data.racks.some(r => r.kit)) state.data.racks.push(...WH().ALL.filter(w => w.machine).map(w => { const ak = Object.hasOwn(MACHINE_ABOUT, w.id) ? MACHINE_ABOUT[w.id] : ''; return { id: w.id, title: w.title[0] + w.title.slice(1).toLowerCase(), design: root.S88DrumMachines.defs[w.machine].name, about: ak ? msg(ak) : '', cabinet: '', kit: w.kit }; }));

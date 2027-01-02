@@ -1,0 +1,104 @@
+# KITS: THE CRATES of MILK CRATE (docs/RACK-MACHINES.md). Sixteen pads in two banks of eight, each a recording that Stellate's own
+# instruments made (tools/make_crates.mjs), read 26,040 times a second at twelve bits, with nothing worked out between two frames.
+# Bank A is the drums, in the order every kit has them; bank B is what goes on top. A pad leaves by one of four pairs of outputs,
+# and has that pair's filter: 1 2 follows the hit, 3 4 and 5 6 stand still, 7 8 is open. A crate is ten seconds and no more
+use "presets"
+let presets = []
+
+# what a recording is called on its pad: all of its name but the crate's
+def short(from)
+  for i in 0..len(from)
+    if slice(from, i, i + 1) == " "
+      return slice(from, i + 1, len(from))
+    end
+  end
+  return from
+end
+
+# a pad: FROM its recording; fine, its tune in cents; d, a slope to nothing in ms, or 0 for none; start, where it begins in hundredths
+def tape(k, from, o)
+  let q = fill({fine: 0, d: 0, start: 0, level: 100, pan: 0, choke: 0, rev: 0, name: short(from)}, o)
+  let outs = [{filter: 14, cut: 101, res: 8, fenv: 30}, {filter: 2, cut: 112, res: 0, fenv: 0}, {filter: 2, cut: 112, res: 0, fenv: 0}, {filter: 0, cut: 127, res: 0, fenv: 0}]
+  let f = outs[floor(k / 2) % 4]
+  let env = {a: 0, d: 2000, s: 100, r: 60}
+  if q.d > 0
+    env = {a: 0, d: q.d, s: 0, r: 60}
+  end
+  return {name: q.name, note: 36 + k, choke: q.choke, bits: 12, rate: 4, accent: 60, filter: f.filter, cut: f.cut, res: f.res, fenv: f.fenv, menv: {a: 0, d: 260, s: 0, r: 120},
+    strip: {level: q.level, pan: q.pan, sends: [0, 0, 0], sendPre: [0, 0, 0]},
+    ops: [{type: "SAMPLE", sample: from, interp: 0, keytrack: 0, rrMode: 0, vel: 60, fine: q.fine, start: q.start, rev: q.rev, env: env}]}
+end
+
+def part(pads, k)
+  if has(pads, k)
+    return pads[k]
+  end
+  return {}
+end
+
+# TAPES is its sixteen recordings; O changes ALL of them, or one by its pad's number, A1 to B8
+def crate(name, about, tapes, o)
+  let pads = []
+  let names = []
+  for k in 0..len(tapes)
+    let from = tapes[k]
+    let id = "A" + str(k + 1)
+    if k > 7
+      id = "B" + str(k - 7)
+    end
+    let own = {}
+    if k == 3
+      own = {choke: 1, level: 84, pan: 10}
+    end
+    if k == 4
+      own = {choke: 1, level: 80, pan: 10}
+    end
+    let p = tape(k, from, fill(fill(own, part(o, "ALL")), part(o, id)))
+    push(pads, p)
+    push(names, p.name)
+  end
+  return kit({name: name, cat: "Drums", group: "Drum machine", about: about, pads: names, kit: pads})
+end
+
+let dust = ["DUST KICK", "DUST SNARE", "DUST CLAP", "DUST HAT", "DUST OPEN", "DUST TOM", "DUST RIM", "DUST RIDE", "DUST BREAK", "DUST GHOST", "DUST LOW KICK", "DUST CRACK", "DUST SHAKER", "DUST CONGA", "DUST BELL", "DUST CRASH"]
+let brass = ["BRASS KICK", "BRASS SNARE", "BRASS CLAP", "BRASS HAT", "BRASS OPEN", "BRASS TIMBALE", "BRASS CLAVE", "BRASS COWBELL", "BRASS NINTH", "BRASS MAJOR", "BRASS TINES", "BRASS ORGAN", "BRASS CLAV", "BRASS STRINGS", "BRASS MUTE", "BRASS TENOR"]
+let bass = ["BASS KICK", "BASS BRUSH", "BASS TAP", "BASS HAT", "BASS OPEN", "BASS TOM", "BASS STICK", "BASS RIDE", "BASS UPRIGHT", "BASS WALK", "BASS DOUBLE", "BASS FINGER", "BASS POP", "BASS FRETLESS", "BASS SUB", "BASS LICK"]
+let loft = ["LOFT STOMP", "LOFT CLAPS", "LOFT SNAP", "LOFT JINGLE", "LOFT TAMB", "LOFT FRAME", "LOFT KNOCK", "LOFT TRIANGLE", "LOFT AAH", "LOFT OOH", "LOFT AH", "LOFT MARCH", "LOFT GOSPEL", "LOFT BUZZ", "LOFT TALK", "LOFT SQUEEZE"]
+let yard = ["YARD BARREL", "YARD BIN LID", "YARD GATE", "YARD TIN", "YARD SCRAPE", "YARD TANK", "YARD TWIG", "YARD BICYCLE", "YARD ANVIL", "YARD BOTTLE", "YARD JUG", "YARD TRAIN", "YARD LOG", "YARD PANE", "YARD FIDDLE", "YARD FLOOR"]
+push(presets, crate("Dust crate kit", "One drummer in one room, a little too close to the tape, and a bar of playing to cut up.", dust, {A1: {level: 116}, A2: {level: 108}, B2: {level: 84}, B3: {level: 112}}))
+push(presets, crate("Brass crate kit", "Stabs: horns, an organ, tines, strings, and a tenor that leans on one note.", brass, {A1: {level: 116}, A2: {level: 108}, A8: {level: 78}, B3: {level: 88}}))
+push(presets, crate("Bass crate kit", "Brushes, and eight ways to stand on the low string.", bass, {A1: {level: 110}, A8: {level: 72}, B1: {level: 112}, B2: {level: 110}, B7: {level: 92}}))
+push(presets, crate("Loft crate kit", "A choir upstairs: claps, stamps, and chords that were breathed.", loft, {A1: {level: 116}, A5: {level: 74}, A8: {level: 60}, B1: {level: 88}, B2: {level: 88}}))
+push(presets, crate("Yard crate kit", "What was behind the building, hit with what was lying next to it.", yard, {A1: {level: 116}, A8: {level: 66}, B1: {level: 78}, B2: {level: 76}, B6: {level: 74}}))
+
+# ---- four that FluidSynth played from FluidR3 GM, by Frank Wen: two as such kits have always been, two as they have not
+let street = ["STREET KICK", "STREET SNARE", "STREET CLAP", "STREET HAT", "STREET OPEN", "STREET TOM", "STREET RIM", "STREET BELL", "STREET FINGER", "STREET THUMB", "STREET CHANK", "STREET TINES", "STREET ORGAN", "STREET HORNS", "STREET HIT", "STREET STRINGS"]
+let sunday = ["SUNDAY KICK", "SUNDAY BRUSH", "SUNDAY SWISH", "SUNDAY HAT", "SUNDAY OPEN", "SUNDAY TOM", "SUNDAY STICK", "SUNDAY RIDE", "SUNDAY WALK", "SUNDAY PIANO", "SUNDAY TURN", "SUNDAY VIBES", "SUNDAY OCTAVES", "SUNDAY REEDS", "SUNDAY TENOR", "SUNDAY NYLON"]
+let twice = ["TWICE KICK", "TWICE SNARE", "TWICE CLAP", "TWICE HAT", "TWICE OPEN", "TWICE TOM", "TWICE CLICK", "TWICE CHAIN", "TWICE CHORD", "TWICE STAB", "TWICE BASS", "TWICE PLUCK", "TWICE VOICES", "TWICE BELLS", "TWICE WHISTLE", "TWICE CHUG"]
+let bent = ["BENT THUD", "BENT CRUNCH", "BENT SLAM", "BENT GRIT", "BENT INHALE", "BENT DROP", "BENT KNUCKLE", "BENT PLATE", "BENT ONAIP", "BENT CHOIR", "BENT LOW HORN", "BENT STRUM", "BENT SNORE", "BENT SKIP", "BENT RETURN", "BENT CLOCK"]
+push(presets, crate("Street crate kit", "Studio drums, a thumbed bass, tines, a chank, and the hit that ends every phrase.", street, {A1: {level: 116}, A2: {level: 108}, B1: {level: 112}, B2: {level: 104}, B4: {level: 86}, B8: {level: 82}}))
+push(presets, crate("Sunday crate kit", "Brushes, an upright on the walk, piano, vibes, and three horns behind a door.", sunday, {A1: {level: 116}, A8: {level: 78}, B1: {level: 114}, B2: {level: 90}, B5: {level: 78}}))
+push(presets, crate("Twice crate kit", "Two and three things on every pad, sampled at 45, let down, and sampled again.", twice, {A1: {level: 118}, A2: {level: 110}, B1: {level: 86}, B3: {level: 110}, B5: {level: 78}, B7: {level: 76}}))
+push(presets, crate("Bent crate kit", "A piano backwards, a choir in pieces, horns an octave under themselves.", bent, {A1: {level: 118}, A2: {level: 104}, A5: {choke: 0, level: 76}, B1: {level: 84}, B2: {level: 80}, B5: {level: 84}}))
+
+# ---- the same recordings, put together otherwise
+push(presets, crate("Corner crate kit", "The dusty drums under the bass crate's best: a whole record with nobody on it.", ["DUST KICK", "DUST SNARE", "DUST CLAP", "DUST HAT", "DUST OPEN", "DUST CONGA", "DUST RIM", "DUST BELL", "BASS UPRIGHT", "BASS WALK", "BRASS TINES", "BRASS NINTH", "DUST SHAKER", "DUST GHOST", "BRASS MUTE", "DUST LOW KICK"],
+  {A1: {level: 116}, A2: {level: 108}, B1: {level: 112}, B2: {level: 110}, B3: {level: 84}, B6: {level: 84}}))
+push(presets, crate("Slow crate kit", "The dust crate, with every pad tuned a fourth down and each step of the converter in plain hearing.", dust, {ALL: {fine: -500}, A1: {level: 116}, A2: {level: 112}, A4: {level: 90}, B1: {fine: -300}}))
+push(presets, crate("Basement crate kit", "Brushes, tines, upright, and a muted horn one floor up.", ["BASS KICK", "BASS BRUSH", "BASS TAP", "BASS HAT", "BASS OPEN", "BASS TOM", "BASS STICK", "BASS RIDE", "BASS UPRIGHT", "BASS DOUBLE", "BRASS TINES", "BRASS MUTE", "BASS FRETLESS", "LOFT SNAP", "LOFT AH", "BRASS TENOR"],
+  {A1: {level: 112}, A8: {level: 72}, B1: {level: 112}, B3: {level: 86}, B7: {level: 78}}))
+push(presets, crate("Warehouse crate kit", "A low kick, a cracked snare, and stabs cut off at the wrist.", ["DUST LOW KICK", "DUST CRACK", "DUST CLAP", "BRASS HAT", "BRASS OPEN", "YARD TANK", "YARD TWIG", "BRASS COWBELL", "BRASS ORGAN", "BRASS NINTH", "LOFT AH", "BASS SUB", "YARD ANVIL", "LOFT STOMP", "BRASS CLAV", "DUST CRASH"],
+  {A1: {level: 120}, B1: {d: 190}, B2: {d: 210}, B3: {d: 240}, B5: {d: 260, level: 72}, B8: {level: 76}}))
+push(presets, crate("Backwards crate kit", "Eight drums as they were, and eight things coming the other way.", ["DUST KICK", "DUST SNARE", "DUST CLAP", "DUST HAT", "DUST OPEN", "DUST TOM", "DUST RIM", "DUST RIDE", "DUST CRASH", "DUST SNARE", "BRASS MAJOR", "LOFT AAH", "BRASS TINES", "YARD PANE", "YARD GATE", "DUST OPEN"],
+  {A1: {level: 116}, A2: {level: 108}, B1: {rev: 1, name: "HSARC"}, B2: {rev: 1, name: "ERANS"}, B3: {rev: 1, name: "ROJAM"}, B4: {rev: 1, name: "HAA"}, B5: {rev: 1, name: "SENIT"}, B6: {rev: 1, name: "ENAP"}, B7: {rev: 1, name: "ETAG"}, B8: {rev: 1, name: "NEPO"}}))
+let cut = {}
+for k in 0..8
+  cut["A" + str(k + 1)] = {start: k * 12.5, d: 620, name: "CUT " + str(k + 1), level: 108, choke: 2, pan: 0}
+end
+push(presets, crate("Cut break crate kit", "One bar of drumming on eight pads, an eighth on each. Play them in order, and then do not.", ["DUST BREAK", "DUST BREAK", "DUST BREAK", "DUST BREAK", "DUST BREAK", "DUST BREAK", "DUST BREAK", "DUST BREAK", "DUST LOW KICK", "DUST CRACK", "BASS UPRIGHT", "BRASS NINTH", "BRASS TINES", "DUST SHAKER", "LOFT AH", "DUST CRASH"], cut))
+push(presets, crate("Short crate kit", "Everything let go of early.", ["DUST KICK", "BRASS SNARE", "LOFT SNAP", "DUST HAT", "BRASS OPEN", "BRASS TIMBALE", "YARD TWIG", "DUST BELL", "BRASS NINTH", "BRASS ORGAN", "LOFT SQUEEZE", "BRASS STRINGS", "BASS FINGER", "YARD GATE", "LOFT TALK", "BRASS TENOR"],
+  {ALL: {d: 150}, A1: {d: 260, level: 116}, B5: {d: 320, level: 108}}))
+push(presets, crate("Corner store crate kit", "The street's drums, Sunday's piano and walk, and brass out of the other bin.", ["STREET KICK", "STREET SNARE", "STREET CLAP", "STREET HAT", "STREET OPEN", "DUST CONGA", "STREET RIM", "DUST SHAKER", "SUNDAY WALK", "SUNDAY PIANO", "SUNDAY VIBES", "STREET HORNS", "BRASS NINTH", "SUNDAY OCTAVES", "STREET CHANK", "TWICE KICK"],
+  {A1: {level: 116}, A2: {level: 108}, B1: {level: 114}, B2: {level: 88}, B3: {level: 84}}))
+push(presets, crate("Night shift crate kit", "Everything twice, everything let down a third, and the lights off in the back.", ["TWICE KICK", "TWICE SNARE", "BENT SLAM", "TWICE HAT", "TWICE OPEN", "BENT DROP", "TWICE CLICK", "TWICE CHAIN", "TWICE CHORD", "BENT ONAIP", "TWICE BASS", "BENT CHOIR", "BENT LOW HORN", "TWICE PLUCK", "BENT SKIP", "TWICE VOICES"],
+  {ALL: {fine: -300}, A1: {fine: 0, level: 118}, A2: {level: 110}, B1: {level: 84}, B3: {fine: 0, level: 112}, B4: {level: 78}, B8: {level: 76}}))

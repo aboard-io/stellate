@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 11153,
+ "count": 11171,
  "strings": [
   {
    "id": "001698d357",
@@ -988,6 +988,13 @@
    "text": "It moves like a tune, because it is one: a tune with a thick line.",
    "at": [
     "studios/chords-sliding:16 making(recap)"
+   ]
+  },
+  {
+   "id": "02ecc8d983",
+   "text": "Studio drums, a thumbed bass, tines, a chank, and the hit that ends every phrase.",
+   "at": [
+    "presets/crates:79 crate(about)"
    ]
   },
   {
@@ -9816,6 +9823,13 @@
    ]
   },
   {
+   "id": "1dc82f1e57",
+   "text": "One drummer in one room, a little too close to the tape, and a bar of playing to cut up.",
+   "at": [
+    "presets/crates:68 crate(about)"
+   ]
+  },
+  {
    "id": "1dd8b51707",
    "text": "Near the bridge",
    "at": [
@@ -10722,6 +10736,13 @@
    "text": "Change only the end",
    "at": [
     "studios/melody-phrase:16 moving(goal)"
+   ]
+  },
+  {
+   "id": "208c566805",
+   "text": "The street's drums, Sunday's piano and walk, and brass out of the other bin.",
+   "at": [
+    "presets/crates:101 crate(about)"
    ]
   },
   {
@@ -13040,6 +13061,13 @@
     "instruments/choir-oohs:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "273fb4a162",
+   "text": "A low kick, a cracked snare, and stabs cut off at the wrist.",
+   "at": [
+    "presets/crates:90 crate(about)"
+   ]
   },
   {
    "id": "274216b8a5",
@@ -26405,6 +26433,13 @@
    ]
   },
   {
+   "id": "4e51fe7c40",
+   "text": "What was behind the building, hit with what was lying next to it.",
+   "at": [
+    "presets/crates:72 crate(about)"
+   ]
+  },
+  {
    "id": "4e5e404d88",
    "text": "Three steel pairs, two in octaves.",
    "at": [
@@ -28678,6 +28713,13 @@
    "text": "The amplifier is clean now. Move the second tone slowly, and listen for a soft low one that goes the other way.",
    "at": [
     "studios/sound-difference:18 sweeping(ask)"
+   ]
+  },
+  {
+   "id": "553a0aa8ae",
+   "text": "Brushes, tines, upright, and a muted horn one floor up.",
+   "at": [
+    "presets/crates:88 crate(about)"
    ]
   },
   {
@@ -33184,6 +33226,13 @@
     "racks/sextant-wide-meadow:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6290361f61",
+   "text": "Brushes, an upright on the walk, piano, vibes, and three horns behind a door.",
+   "at": [
+    "presets/crates:80 crate(about)"
+   ]
   },
   {
    "id": "62904308be",
@@ -38776,6 +38825,13 @@
    "text": "fitted-lab-pair-panel-coils",
    "at": [
     "instruments/clav-keys:14 map:label"
+   ]
+  },
+  {
+   "id": "72add38b00",
+   "text": "The dusty drums under the bass crate's best: a whole record with nobody on it.",
+   "at": [
+    "presets/crates:85 crate(about)"
    ]
   },
   {
@@ -46912,6 +46968,13 @@
     "theory/tonic-sol-fa:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8c83162398",
+   "text": "Brushes, and eight ways to stand on the low string.",
+   "at": [
+    "presets/crates:70 crate(about)"
+   ]
   },
   {
    "id": "8c89bf0b08",
@@ -58926,6 +58989,13 @@
    "max": 180
   },
   {
+   "id": "aff61c27c5",
+   "text": "A piano backwards, a choir in pieces, horns an octave under themselves.",
+   "at": [
+    "presets/crates:82 crate(about)"
+   ]
+  },
+  {
    "id": "aff8b1311b",
    "text": "Another track's sound, chosen under Slots, taken before its fader and its mute. ENV is how loud it is, GATE 1 while it is over",
    "at": [
@@ -62052,6 +62122,13 @@
    ]
   },
   {
+   "id": "b9a6cf6ecc",
+   "text": "Everything twice, everything let down a third, and the lights off in the back.",
+   "at": [
+    "presets/crates:103 crate(about)"
+   ]
+  },
+  {
    "id": "b9ad989051",
    "text": "Sixteen harmonics, each with a level of its own.",
    "at": [
@@ -64028,6 +64105,13 @@
    ]
   },
   {
+   "id": "bf1db8889e",
+   "text": "A choir upstairs: claps, stamps, and chords that were breathed.",
+   "at": [
+    "presets/crates:71 crate(about)"
+   ]
+  },
+  {
    "id": "bf1e29593a",
    "text": "The low sound is the chest voice, the high one the head voice. The jump between them is a yodel.",
    "at": [
@@ -64238,6 +64322,13 @@
    "text": "A harder pick drives the tape stage further into distortion.",
    "at": [
     "presets/guitar:356 map:about"
+   ]
+  },
+  {
+   "id": "bfbae4610d",
+   "text": "Everything let go of early.",
+   "at": [
+    "presets/crates:99 crate(about)"
    ]
   },
   {
@@ -66786,6 +66877,13 @@
    "text": "Get ready, push, rest.",
    "at": [
     "studios/chords-two-five:19 keeping(recap)"
+   ]
+  },
+  {
+   "id": "c70330ed6f",
+   "text": "Stabs: horns, an organ, tines, strings, and a tenor that leans on one note.",
+   "at": [
+    "presets/crates:69 crate(about)"
    ]
   },
   {
@@ -71200,6 +71298,13 @@
    ]
   },
   {
+   "id": "d416a9eda2",
+   "text": "Two and three things on every pad, sampled at 45, let down, and sampled again.",
+   "at": [
+    "presets/crates:81 crate(about)"
+   ]
+  },
+  {
    "id": "d4198662a7",
    "text": "Bell",
    "at": [
@@ -75499,6 +75604,13 @@
    ]
   },
   {
+   "id": "e1684b0194",
+   "text": "The dust crate, with every pad tuned a fourth down and each step of the converter in plain hearing.",
+   "at": [
+    "presets/crates:87 crate(about)"
+   ]
+  },
+  {
    "id": "e16a76b791",
    "text": "Alternate C and G, then A and E. The second note of each pair is a fifth above the root. Listen for the bounce.",
    "at": [
@@ -78351,6 +78463,13 @@
    "text": "Replace the two main snare hits on beats 2 and 4 with one on beat 3. That gives you a half-time feel at the same tempo.",
    "at": [
     "studios/drum-and-bass:196 because(why)"
+   ]
+  },
+  {
+   "id": "e959c2cada",
+   "text": "One bar of drumming on eight pads, an eighth on each. Play them in order, and then do not.",
+   "at": [
+    "presets/crates:98 crate(about)"
    ]
   },
   {
@@ -83480,6 +83599,13 @@
     "racks/walnut-candle:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f86b985bd1",
+   "text": "Eight drums as they were, and eight things coming the other way.",
+   "at": [
+    "presets/crates:92 crate(about)"
+   ]
   },
   {
    "id": "f874cddceb",
