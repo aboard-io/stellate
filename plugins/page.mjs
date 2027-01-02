@@ -52,7 +52,8 @@ const PAGES = {
       'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'library.js', 'drone-tunings.js',
       'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js',
       'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'],
-    files: parts('drone-lab') }),
+    // (its voices read the wave cubes: without them each plays one plain wave, and none once its cube is turned)
+    files: ['tables.json','tables.wav', ...parts('drone-lab')] }),
   track: e => ({ files:['samples.json','samples.wav','tables.json','tables.wav',
     ...['soprano','mezzo-soprano','contralto','tenor','baritone','bass'].map(name=>'cards/singer-'+name+'.bin')], css: ['kit/model-pictures.css'], js: [...SONG, 'os/core/defs.js', 'kit/instrument-specs.js', 'kit/cube.js', ...(e.id==='model'?['kit/hold.js','instrument-photos.js']:[]), 'kit/model-shapes.js', 'kit/model-pictures.js', '@track.js'], after:['surface-pictures.js'] }),
   model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'instrument-photos.js', 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),

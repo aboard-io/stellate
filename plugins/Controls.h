@@ -130,7 +130,7 @@ struct InsertControls {
                     if(set) set->ensure();
                     sets.push_back(set);
                 }
-                return [&s,i,sets](float v){s.set[i]=sets[size_t(v)];};
+                return [&s,i,sets](float v){if(auto *to=sets[size_t(v)]) s.set[i]=to;};
             }
             if(b=="holes") return [&s,i](float v){s.holes[i]=std::clamp(int(std::round(v)),1,HOLES);};
             if(b=="orbit" || b=="back" || b=="still") {

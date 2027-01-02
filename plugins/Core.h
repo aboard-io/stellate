@@ -927,8 +927,10 @@ class Core {
         return bank;
     }
     bool resourcesFor(const Json &song) {
-        if(is.kind!="track") return true;
-        const auto need=s88::romNeeds(song);
+        const bool drone=is.kind=="drone"; // (an insert, which no search of the song's sounds comes to)
+        if(!drone && is.kind!="track") return true;
+        auto need=drone ? s88::RomNeeds{} : s88::romNeeds(song);
+        if(drone) need.tables=true;
         if(need.singers && !singers) {
             for(const auto voice:{"soprano","mezzo-soprano","contralto","tenor","baritone","bass"}) {
                 const auto path=is.id+"/cards__singer-"+voice+".bin";
