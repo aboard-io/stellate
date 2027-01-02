@@ -37,7 +37,7 @@ export const same = {
   sweep: swept.sweep,
   createCommandMap: map.createCommandMap, roleAllowed: map.roleAllowed, selectCommands: map.selectCommands,
   createHand: hand.createHand, createHelp: help.createHelp, vouch: help.vouch,
-  createLive: live.createLive, store: live.store, idle: ruled.idle, judge: ruled.judge, manners: ruled.manners, stepOf: ruled.stepOf,
+  createLive: live.createLive, store: live.store, idle: ruled.idle, judge: ruled.judge, manners: ruled.manners, stepOf: ruled.stepOf, undoing: ruled.undoing,
   clashes: keys.clashes, keyName: keys.keyName, keyOf: keys.keyOf,
   part: registry.part, compare: rehearsal.compare, rehearse: rehearsal.rehearse, sheet: rehearsal.sheet,
   agree: testing.agree, mentions: testing.mentions, planted: testing.planted, ratchet: testing.ratchet, residue: testing.residue, smells: testing.smells, verdict: testing.verdict,

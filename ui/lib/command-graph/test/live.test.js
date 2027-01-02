@@ -2,7 +2,7 @@
 // An app that keeps its own stores: a document, and where one is in it.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createCommandMap, createHelp, createLive, FaultError, judge, manners, stepOf, store, sweep } from '../index.js';
+import { createCommandMap, createHelp, createLive, FaultError, idle, judge, manners, stepOf, store, sweep, undoing } from '../index.js';
 /** @import { LiveOptions } from '../index.js' */
 
 /** @param {Partial<LiveOptions>} [more] */
@@ -129,4 +129,28 @@ test('a door to the world is shut while a command is only tried, and one that do
   assert.equal(c.preview('x:sure').ok, false);
   assert.equal(n, 0, 'nobody was asked');
   c.run('x:ring'); assert.equal(n, 1);
+});
+
+test('a command is done, undone and done again aside, and every rule looks at it', () => {
+  const doc = store({ n: 1 }), past = /** @type {any[]} */ ([]), future = /** @type {any[]} */ ([]); let lame = false;
+  const e = createLive({ holds: { doc }, context: () => doc.get(), rules: [...manners, ...undoing],
+    history: { get canUndo() { return past.length > 0; }, get canRedo() { return future.length > 0; }, steps: () => past.length,
+      undo() { future.push(doc.get()); const was = past.pop(); doc.put(lame ? { n: -1 } : was); }, redo() { past.push(doc.get()); doc.put(future.pop()); } } });
+  const put = (/** @type {any} */ v) => { past.push(doc.get()); doc.put(v); };
+  e.add('n', { add: { doc: 'One more', acts: c => put({ n: c.n + 1 }) }, two: { doc: 'Two steps', acts: c => { put({ n: c.n + 1 }); put({ n: c.n + 2 }); } }, sly: { doc: 'With no step', acts: c => { doc.put({ n: c.n + 1 }); } },
+    spoil: { doc: 'Spoil what it is given', input: { type: 'object', properties: { x: { type: 'integer' } } }, acts: (_, a) => { a.x = 9; put({ n: 5 }); } }, out: { doc: 'Ring', outside: 'a bell', acts: () => {} } });
+  assert.deepEqual(idle([...manners, ...undoing]), []);
+  assert.deepEqual(e.check('n:add', {}, { again: true }), []);
+  assert.deepEqual(e.trial('n:add', {}, { again: true })?.again?.after, { doc: { n: 3 } });
+  const ids = (/** @type {string} */ id, /** @type {any} */ a = {}) => e.check(id, a).map(x => x.id);
+  assert.deepEqual(ids('n:two'), ['one-act-one-step']);
+  assert.deepEqual(ids('n:sly'), ['nothing-for-good']);
+  assert.deepEqual(ids('n:spoil', { x: 1 }), ['asks-only']);
+  assert.equal(e.trial('n:out'), null);
+  const plain = { id: 'short', says: 'A name is short', written: (/** @type {any} */ c) => c.name.length < 4 || `${c.name} is long`, breaks: [{ entry: /** @type {any} */ ({ name: 'abcd' }) }], fits: [{ entry: /** @type {any} */ ({ name: 'ab' }) }, { ok: true }] };
+  assert.deepEqual(idle([plain]), []);
+  const w = createLive({ holds: {}, context: () => null, rules: [plain] }); w.add('a', { long: { doc: 'x', acts: () => {} }, ok: { doc: 'x', acts: () => {} } });
+  assert.deepEqual(w.lint().map(f => [f.code, f.at]), [['command.rule:short', 'a:long']]);
+  lame = true; assert.deepEqual(ids('n:add'), ['undo-returns']);
+  assert.throws(() => e.trial('n:none'), FaultError);
 });

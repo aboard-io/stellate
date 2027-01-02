@@ -5,7 +5,7 @@
 // What is only tried (`preview`, `aside`, `sweep`) is done for real in the app's stores and put back, so a command that reaches past them says so (`outside`). MIT
 import { FaultError, fault, near, told } from './faults.js';
 import { frozen, list, named, plain, same, wrong } from './json.js';
-import { judge } from './rules.js';
+import { judge, stepOf } from './rules.js';
 /** @typedef {import('./index.js').LiveCommand} Command */
 /** @typedef {import('./index.js').LiveEntry} Entry */
 /** @typedef {import('./index.js').LiveOptions} Options */
@@ -183,7 +183,7 @@ function createLive(o) {
   /** @param {Entry} e @param {unknown} args @param {Ran} r @param {{ before: Slices, can: true | string }} was */
   function weigh(e, args, r, was) {
     if (r.asked || r.unlike) return;
-    const step = { command: e.id, args, can: was.can, ok: r.ok, why: r.why, said: r.said, gave: r.gave, changed: r.changed, goes: !!e.command.goes, outside: e.command.outside ?? '', passing, before: was.before, after: read() };
+    const step = { command: e.id, args, can: was.can, ok: r.ok, why: r.why, said: r.said, gave: r.gave, changed: r.changed, goes: !!e.command.goes, outside: e.command.outside ?? '', passing, own: e.command.own, before: was.before, after: read() };
     for (const { id, why } of judge(o.rules ?? [], /** @type {import('./index.js').RuleStep} */ (step))) {
       broken.push({ command: e.id, args, rule: id, why });
       blame(fault('rule.broken', e.id, `${id}: ${why}`, o.rules?.find(q => q.id === id)?.says ?? '', 'look at what the command did'));
@@ -216,6 +216,28 @@ function createLive(o) {
       return { ok: true, ...(r.said && { said: r.said }), ...(out.length && { reached: out }), slices: /** @type {Foretold['slices']} */ (after), changes: differ(before, after, []), calls: [[id, /** @type {Json} */ (args)]], later: [], canUndo: o.history?.canUndo ?? false, enabled: [], disabled: [] };
     });
   }
+  /** A command done aside, then undone, done again by redo, and (again) run once more: all that a rule may ask of it. One that reaches outside is not run, and is null
+   * @param {string} id @param {unknown} [args] @param {{ again?: boolean }} [more] @returns {import('./index.js').RuleStep | null} */
+  function trial(id, args = {}, { again = false } = {}) {
+    const e = commands.get(id); if (!e) throw new FaultError([fault('command.unknown', id, none(id), 'a command that there is', 'its name')]);
+    if (e.command.outside) return null;
+    return aside(null, () => {
+      const before = read(), may = can(id, args), h = o.history, had = h?.steps?.() ?? 0, text = JSON.stringify(args), t0 = now();
+      const r = run(id, args, { confirmed: true }), ms = now() - t0, after = read();
+      if (r.waits) { blame(fault('command.outside', id, 'it waits for something, and does not say so', 'a command that says what it reaches', `outside: 'what it waits for'`)); r.waits.then(null, () => {}); return null; }
+      if (r.asked) return null;
+      /** @type {import('./index.js').RuleStep} */ const step = { command: id, args, can: may, ok: r.ok, why: r.why, said: r.said, gave: r.gave, changed: r.changed, goes: !!e.command.goes, outside: '', passing, own: e.command.own, before, after,
+        ms, kept: JSON.stringify(args) === text, ...('cause' in r && { threw: told(r.cause) }) };
+      if (h?.steps) {
+        const n = step.steps = h.steps() - had;
+        if (n > 0) { for (let i = 0; i < n; i++) h.undo(); step.undone = read(); for (let i = 0; i < n; i++) h.redo(); step.redone = read(); }
+      }
+      if (again && r.ok) { const q = run(id, args, { confirmed: true }); step.again = { ok: q.ok, why: q.why, after: read() }; }
+      return step;
+    });
+  }
+  /** the rules that it breaks, each with why @param {string} id @param {unknown} [args] @param {{ again?: boolean }} [more] */
+  const check = (id, args, more) => { const s = trial(id, args, more); return s ? judge(o.rules ?? [], s) : []; };
   /** the app as it would answer in another state @param {Slices} at @returns {HelpSource} */
   const from = at => ({
     registry, parts: api.parts, slices: at,
@@ -255,7 +277,7 @@ function createLive(o) {
   }
   /** All that is wrong with the commands as they are written. It reads each one whole, so it is for a test @returns {Fault[]} */
   function lint() {
-    /** @type {Fault[]} */ const out = [], all = ordered();
+    /** @type {Fault[]} */ const out = [], all = ordered(), written = (o.rules ?? []).filter(r => r.written);
     const bad = (/** @type {string} */ code, /** @type {Entry} */ e, /** @type {string} */ found, /** @type {string} */ want, /** @type {string} */ repair) => { out.push(fault(code, e.id, found, want, repair)); };
     for (const e of all) {
       const c = e.command;
@@ -266,13 +288,14 @@ function createLive(o) {
         if (why) bad('command.examples', e, why, 'an input that the command takes, and what it is for', `examples: [{ say: '…', args: {} }]`);
       }
       for (const id of c.spares ?? []) if (!commands.has(id)) bad('command.spares', e, `there is no command ${id}`, 'the name of a command', near(id, commands.keys()) || 'leave it out');
+      for (const w of judge(written, stepOf({ command: e.id, entry: e }))) bad(`command.rule:${w.id}`, e, w.why, written.find(r => r.id === w.id)?.says ?? '', 'mend the command');
     }
     return [...out, ...clashes()];
   }
 
   const api = {
     ...(o.history && { history: o.history }),
-    registry, add, ordered, run, can, lint, clashes, forKey, log, times, faults, broken, blame, from,
+    registry, add, ordered, run, can, lint, clashes, forKey, log, times, faults, broken, blame, from, trial, check,
     /** what a command would do, done aside @param {string} id @param {unknown} [args] */ preview: (id, args = {}) => preview(null, id, args),
     /** @param {string} id @param {unknown} [args] */ aside: (id, args = {}) => from(read()).aside?.(id, /** @type {Json} */ (args)) ?? null,
     /** @template T @param {() => T} f */ apart: f => aside(null, f),

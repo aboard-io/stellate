@@ -1089,7 +1089,8 @@ export interface LiveOptions {
   aside?(f: () => unknown): unknown;
   /** The order of the commands. */
   rank?(id: string): number;
-  history?: History;
+  /** `steps`: how many can be undone. With it `trial` undoes and redoes. */
+  history?: History & { steps?(): number };
   /** The command that takes back, so that those who listen know it. */
   undo?: string;
   parts?(): readonly Pick<Part, 'name' | 'hints'>[];
@@ -1112,6 +1113,10 @@ export interface Live extends HelpSource {
   /** What it would do, done aside. A command with `outside`, or one that waits, is refused. */
   preview(id: string, args?: any): Foretold;
   aside(id: string, args?: any): HelpSource | null;
+  /** The command done aside, undone, redone, and (`again`) run once more, for rules to look at. Null when it reaches outside, waits or asks. */
+  trial(id: string, args?: any, o?: { again?: boolean }): RuleStep | null;
+  /** The rules that it breaks, with why. Nothing stays of it. */
+  check(id: string, args?: any, o?: { again?: boolean }): { id: string; why: string }[];
   /** Run `f` and put everything back. Nothing in it is heard. */
   apart<T>(f: () => T): T;
   from(slices: Readonly<Record<string, Json>>): HelpSource;
@@ -1154,6 +1159,21 @@ export interface RuleStep {
   /** The names of the slices that only say where one is. */
   passing: readonly string[];
   before: Readonly<Record<string, any>>; after: Readonly<Record<string, any>>;
+  /** What the app keeps with the command (`own`). */
+  own?: any;
+  /** For rules about how a command is `written`: the command. Then there is no step. */
+  entry?: LiveEntry;
+  // From `trial` only:
+  /** How long it took. */
+  ms?: number;
+  /** Whether its arguments were left as they were. */
+  kept?: boolean;
+  /** What it threw. */
+  threw?: string;
+  /** How many steps of undo it made, and the state when they are undone, and redone. */
+  steps?: number; undone?: Readonly<Record<string, any>>; redone?: Readonly<Record<string, any>>;
+  /** What came of the same command once more. */
+  again?: { ok: boolean; why?: string | undefined; after: Readonly<Record<string, any>> };
 }
 export interface Rule {
   id: string;
@@ -1163,6 +1183,8 @@ export interface Rule {
   always?(slices: Readonly<Record<string, any>>): boolean | string | void;
   /** Of every step. */
   each?(step: RuleStep): boolean | string | void;
+  /** Of every command, as it is written. `lint()` asks it. Its `breaks` are `{ entry }`. */
+  written?(entry: LiveEntry): boolean | string | void;
   /** Cases that break it, so that a rule that cannot fail is found. */
   breaks?: readonly Partial<RuleStep>[];
   /** Cases that are right, and that it must let be. */
@@ -1176,3 +1198,5 @@ export function idle(rules: readonly Rule[]): { id: string; why: string }[];
 export function stepOf(step: Partial<RuleStep>): RuleStep;
 /** What is owed to whoever asks, in any app. */
 export const manners: readonly Rule[];
+/** What undo owes, in any app whose `history` tells its `steps`. */
+export const undoing: readonly Rule[];

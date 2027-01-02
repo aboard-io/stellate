@@ -109,7 +109,7 @@ Every check `command-graph` has, by the question it answers. All are exported fr
 | 33 | Would this test see the fault? | `planted` | Put the fault in, see red, take it out. |
 | 34 | What does it all look like? | `asItems` | Draws the graph in `zoom-atlas`. For a person to look at. |
 | 35 | Do the docs and the page name commands that exist? | `mentions` | Full names (`part:command`) only. |
-| 36 | Does an app with its own stores keep its rules, whichever command is run? | `createLive` | Give `rules` and `check: true`. Every command that is asked for is held against all of them, and `engine.broken` says which, where and why. Start from `manners`. It sees only the states that were reached: walk the app with `stroll` or a walk of its own. |
+| 36 | Does an app with its own stores keep its rules, whichever command is run? | `createLive` | Give `rules` and `check: true`. Every command that is asked for is held against all of them, and `engine.broken` says which, where and why. Start from `manners`. Or hold one command against them with `engine.check(id, args)`, which puts everything back: do that for every command in every document you have, and add `undoing`. It sees only the states that were reached: walk the app with `stroll` or a walk of its own. |
 | 37 | Can this rule fail at all? | `idle` | Of the list of rules. Each carries `breaks`, a step that must break it. |
 
 ## What none of them can see

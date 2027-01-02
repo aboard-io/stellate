@@ -4538,6 +4538,11 @@ window.S88CommandGraph = (function(exports) {
 	/** what a rule says of a step, or '' @param {Rule} rule @param {RuleStep} step @returns {string} */
 	function breaks(rule, step) {
 		try {
+			if (!!step.entry !== !!rule.written) return "";
+			if (step.entry) {
+				const w = rule.written?.(step.entry);
+				return w === void 0 || w === true ? "" : w || rule.says;
+			}
 			const a = rule.always?.(step.after), b = a === void 0 || a === true ? rule.each?.(step) : a;
 			return b === void 0 || b === true ? "" : typeof b === "string" && b ? b : rule.says;
 		} catch (e) {
@@ -4584,9 +4589,9 @@ window.S88CommandGraph = (function(exports) {
 				id: r.id,
 				why: "It does not say what must be so"
 			});
-			if (!r.always && !r.each) out.push({
+			if (r.written ? r.always || r.each : !r.always && !r.each) out.push({
 				id: r.id,
-				why: "It looks at nothing: give it always() or each()"
+				why: "It looks at nothing, or at two things: give it always() and each(), or written()"
 			});
 			else if (!r.breaks?.length) out.push({
 				id: r.id,
@@ -4697,6 +4702,93 @@ window.S88CommandGraph = (function(exports) {
 				before: { view: 1 },
 				after: { view: 2 }
 			}]
+		}
+	]);
+	/** What undo owes, in any app. They look at a `trial` @type {readonly Rule[]} */
+	const undoing = Object.freeze([
+		{
+			id: "undo-returns",
+			says: "Undo gives back exactly what was there",
+			each: (s) => !s.undone || same(made(s, s.before), made(s, s.undone)),
+			breaks: [{
+				before: { a: 1 },
+				after: { a: 2 },
+				undone: { a: 3 }
+			}],
+			fits: [{
+				before: { a: 1 },
+				after: { a: 2 },
+				undone: { a: 1 }
+			}]
+		},
+		{
+			id: "redo-returns",
+			says: "Redo does again exactly what was undone",
+			each: (s) => !s.redone || same(made(s, s.after), made(s, s.redone)),
+			breaks: [{
+				before: { a: 1 },
+				after: { a: 2 },
+				redone: { a: 1 }
+			}],
+			fits: [{
+				before: { a: 1 },
+				after: { a: 2 },
+				redone: { a: 2 }
+			}]
+		},
+		{
+			id: "one-act-one-step",
+			says: "One act is one step of undo",
+			each: (s) => (s.steps ?? 0) <= 1 || `It made ${s.steps} steps`,
+			breaks: [{ steps: 2 }],
+			fits: [{ steps: 1 }, { steps: 0 }]
+		},
+		{
+			id: "nothing-for-good",
+			says: "What changes what was made can be undone",
+			each: (s) => s.steps === void 0 || s.steps !== 0 || same(made(s, s.before), made(s, s.after)),
+			breaks: [{
+				steps: 0,
+				before: { a: 1 },
+				after: { a: 2 }
+			}],
+			fits: [{
+				steps: 1,
+				before: { a: 1 },
+				after: { a: 2 }
+			}]
+		},
+		{
+			id: "no-empty-step",
+			says: "A step of undo undoes something",
+			each: (s) => !s.steps || s.steps < 0 || !same(made(s, s.before), made(s, s.after)),
+			breaks: [{
+				steps: 1,
+				before: { a: 1 }
+			}],
+			fits: [{
+				steps: 0,
+				before: { a: 1 }
+			}]
+		},
+		{
+			id: "never-throws",
+			says: "A command is done, or refused in words: it does not break",
+			each: (s) => !s.threw || `It threw: ${s.threw}`,
+			breaks: [{ threw: "x is not a function" }]
+		},
+		{
+			id: "asks-only",
+			says: "A command leaves what it was given as it was",
+			each: (s) => s.kept !== false,
+			breaks: [{ kept: false }]
+		},
+		{
+			id: "soon",
+			says: "A command is done before anybody waits for it (a second)",
+			each: (s) => (s.ms ?? 0) < 1e3 || `It took ${Math.round(s.ms ?? 0)} ms`,
+			breaks: [{ ms: 4e3 }],
+			fits: [{ ms: 20 }]
 		}
 	]);
 	// ui/lib/command-graph/live.js
@@ -5045,6 +5137,7 @@ window.S88CommandGraph = (function(exports) {
 				goes: !!e.command.goes,
 				outside: e.command.outside ?? "",
 				passing,
+				own: e.command.own,
 				before: was.before,
 				after: read()
 			};
@@ -5128,6 +5221,65 @@ window.S88CommandGraph = (function(exports) {
 				};
 			});
 		}
+		/** A command done aside, then undone, done again by redo, and (again) run once more: all that a rule may ask of it. One that reaches outside is not run, and is null
+		* @param {string} id @param {unknown} [args] @param {{ again?: boolean }} [more] @returns {import('./index.js').RuleStep | null} */
+		function trial(id, args = {}, { again = false } = {}) {
+			const e = commands.get(id);
+			if (!e) throw new FaultError([fault("command.unknown", id, none(id), "a command that there is", "its name")]);
+			if (e.command.outside) return null;
+			return aside(null, () => {
+				const before = read(), may = can(id, args), h = o.history, had = h?.steps?.() ?? 0, text = JSON.stringify(args), t0 = now();
+				const r = run(id, args, { confirmed: true }), ms = now() - t0, after = read();
+				if (r.waits) {
+					blame(fault("command.outside", id, "it waits for something, and does not say so", "a command that says what it reaches", `outside: 'what it waits for'`));
+					r.waits.then(null, () => {});
+					return null;
+				}
+				if (r.asked) return null;
+				/** @type {import('./index.js').RuleStep} */ const step = {
+					command: id,
+					args,
+					can: may,
+					ok: r.ok,
+					why: r.why,
+					said: r.said,
+					gave: r.gave,
+					changed: r.changed,
+					goes: !!e.command.goes,
+					outside: "",
+					passing,
+					own: e.command.own,
+					before,
+					after,
+					ms,
+					kept: JSON.stringify(args) === text,
+					..."cause" in r && { threw: told(r.cause) }
+				};
+				if (h?.steps) {
+					const n = step.steps = h.steps() - had;
+					if (n > 0) {
+						for (let i = 0; i < n; i++) h.undo();
+						step.undone = read();
+						for (let i = 0; i < n; i++) h.redo();
+						step.redone = read();
+					}
+				}
+				if (again && r.ok) {
+					const q = run(id, args, { confirmed: true });
+					step.again = {
+						ok: q.ok,
+						why: q.why,
+						after: read()
+					};
+				}
+				return step;
+			});
+		}
+		/** the rules that it breaks, each with why @param {string} id @param {unknown} [args] @param {{ again?: boolean }} [more] */
+		const check = (id, args, more) => {
+			const s = trial(id, args, more);
+			return s ? judge(o.rules ?? [], s) : [];
+		};
 		/** the app as it would answer in another state @param {Slices} at @returns {HelpSource} */
 		const from = (at) => ({
 			registry,
@@ -5178,7 +5330,7 @@ window.S88CommandGraph = (function(exports) {
 		}
 		/** All that is wrong with the commands as they are written. It reads each one whole, so it is for a test @returns {Fault[]} */
 		function lint() {
-			/** @type {Fault[]} */ const out = [], all = ordered();
+			/** @type {Fault[]} */ const out = [], all = ordered(), written = (o.rules ?? []).filter((r) => r.written);
 			const bad = (code, e, found, want, repair) => {
 				out.push(fault(code, e.id, found, want, repair));
 			};
@@ -5191,6 +5343,10 @@ window.S88CommandGraph = (function(exports) {
 					if (why) bad("command.examples", e, why, "an input that the command takes, and what it is for", `examples: [{ say: '…', args: {} }]`);
 				}
 				for (const id of c.spares ?? []) if (!commands.has(id)) bad("command.spares", e, `there is no command ${id}`, "the name of a command", near(id, commands.keys()) || "leave it out");
+				for (const w of judge(written, stepOf({
+					command: e.id,
+					entry: e
+				}))) bad(`command.rule:${w.id}`, e, w.why, written.find((r) => r.id === w.id)?.says ?? "", "mend the command");
 			}
 			return [...out, ...clashes()];
 		}
@@ -5210,6 +5366,8 @@ window.S88CommandGraph = (function(exports) {
 			broken,
 			blame,
 			from,
+			trial,
+			check,
 			/** what a command would do, done aside @param {string} id @param {unknown} [args] */ preview: (id, args = {}) => preview(null, id, args),
 			/** @param {string} id @param {unknown} [args] */ aside: (id, args = {}) => from(read()).aside?.(id, args) ?? null,
 			/** @template T @param {() => T} f */ apart: (f) => aside(null, f),
@@ -5881,6 +6039,7 @@ window.S88CommandGraph = (function(exports) {
 	exports.sweep = sweep;
 	exports.tour = tour;
 	exports.traps = traps;
+	exports.undoing = undoing;
 	exports.verdict = verdict;
 	exports.vouch = vouch;
 	return exports;
