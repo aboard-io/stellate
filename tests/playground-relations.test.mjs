@@ -93,6 +93,9 @@ test('auto listens to the practice, attacks and written dialogue',()=>{
   const original=structuredClone(f);
   assert.equal(play(f,'auto').changed,false);
   assert.deepEqual(f,original);
+  const chosen=play(f,'auto',{from:0,to:1});
+  assert.equal(chosen.changed,true,'an explicit connection survives a written reply');
+  assert.deepEqual([chosen.from,chosen.to],[0,1]);
 });
 test('choosing the lead as follower picks another pitched player to listen to',()=>{
   const f=duet();

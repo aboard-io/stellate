@@ -26,7 +26,7 @@ interface StagePatch {
 interface StageSong {
   bpm: number; meter?: { num: number; den: number }; key?: number;
   tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { bars:number; transition?:{mode:string;mix:number}; scene: string; pc?: number[]; vowel?: string[] }[];
-  automation?: {points:{val:number}[]}[];
+  automation?: {target:{track?:number;param:string};points:{val:number;curve?:string}[]}[];
   band: { members: number[]; form?:object[]; genre?: string; performed?:{command:string}[]; transformApplied?:boolean };
   // (compared whole, never read)
   tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: {inserts?:StageInsert[]; tape?:number; glue?:number; monoHz?:number}; micro?:{name:string}[]; master?: number; stage?: object;

@@ -1,4 +1,4 @@
-// Playground opens on the page: the map draws its players, a press plays, a drag moves one, the mixer opens, and leaving gives the song back.
+// Playground opens on the page: the map draws its players, a press plays, a drag moves one, the live mixer fits beside it, and leaving gives the song back.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
@@ -10,17 +10,21 @@ try {
   await p.goto(home('#lab:playground/in'));
   const lab = p.frameLocator('iframe').first(); // (a lab is a page of its own in the page)
   await lab.locator('.pf canvas[aria-label]').waitFor({ timeout: 30000 });
-  assert.equal(await lab.locator('.pf-roles button').count(), 7, 'six players, and all of them');
+  assert.equal(await lab.locator('.pf-roles button').count(), 6, 'five players and the desk');
   const portraits=lab.locator('.pf-role img');
   await portraits.nth(5).waitFor();
   assert.equal(await portraits.count(),6);
   await portraits.evaluateAll((/** @type {HTMLImageElement[]} */ images)=>Promise.all(images.map(img=>img.decode())));
   const row=lab.locator('.pf-roles');
   assert(await row.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth<=el.clientWidth),'the band fits in one row');
+  const graph=await lab.locator('.pf-surface').boundingBox(),stage=await lab.locator('.pg-stage').boundingBox();
+  assert(graph&&stage&&graph.x+graph.width<=stage.x,'the mixer sits alongside the genre map');
+  assert.equal(await lab.locator('.pf-role[aria-pressed=true]').count(),0);
   const toggle=lab.locator('.pf footer button',{hasText:'Ensemble'});
   const panel=lab.locator('.pf-inspector');
   await toggle.click();
-  await panel.locator('select[data-key=mode]').waitFor();
+  await panel.locator('button.pl-b[data-key=mode]').waitFor();
+  await panel.locator('.rg[role=slider][data-key=amount]').waitFor();
   assert(await panel.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth<=el.clientWidth),'desktop inspector fits');
   await p.setViewportSize({width:390,height:844});
   await p.frames()[1]?.waitForFunction(()=>innerWidth<=390);
@@ -37,12 +41,26 @@ try {
   await lab.locator('.pf input[type=search]').fill('JUNGLE');
   await lab.locator('.pf-results button').first().click();
   await lab.locator('.pf-roles', { hasText: 'JUNGLE' }).waitFor();
-  await lab.locator('.pf header button').last().click();
+  assert.equal(await lab.locator('.pf-role[aria-pressed=true]').count(),1);
+  await lab.locator('.pf-role[data-role="2"]').click({modifiers:['Shift']});
+  assert.equal(await lab.locator('.pf-role[aria-pressed=true]').count(),2);
   await lab.locator('.pg-node').first().waitFor({ timeout: 30000 });
-  assert.equal(await lab.locator('.pg-node').count(), 6, 'the six sounds of the mixer');
+  assert.equal(await lab.locator('.pg-node').count(), 5, 'the current musicians, without the production desk');
   const box = await lab.locator('.pg-node').nth(1).boundingBox(); assert(box);
-  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await p.mouse.down(); await p.mouse.move(box.x - 60, box.y + 40, { steps: 6 }); await p.mouse.up();
+  const field=await lab.locator('.pg-field').boundingBox();assert(field);
+  await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await p.mouse.down();
+  await p.mouse.move(field.x+field.width-30,field.y+field.height-24,{steps:12});
+  await p.mouse.up();
   await lab.locator('[data-pg=stop]:not([hidden])').waitFor();
+  await lab.locator('.pg-actions button',{hasText:'Clear loop'}).waitFor({timeout:3000});
+  const link=lab.getByRole('button',{name:'Connect',exact:true});
+  await link.click();
+  await lab.locator('.pg-node[data-player="0"]').click();
+  await lab.locator('.pg-node[data-player="2"]').click();
+  await lab.getByRole('button',{name:'Disconnect',exact:true}).click();
+  await lab.locator('.pg-actions button',{hasText:'Clear loop'}).click();
+  await lab.locator('.pg-actions button',{hasText:'Clear loop'}).waitFor({state:'hidden'});
   assert.deepEqual(errors, []);
   console.log('playground: the map and the mixer open, play and answer a drag');
 } finally { await browser.close(); }

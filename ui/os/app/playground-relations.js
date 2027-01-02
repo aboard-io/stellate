@@ -60,7 +60,7 @@ function apply(frame,options){
   let {mode}=options;
   const strength=Math.min(1,options.amount/100);
   const idle={mode,from:-1,to:-1,step:-1,changed:false};
-  if(!(strength>0)||width<1||mode==='auto'&&frame.turn.answer>=0)return idle;
+  if(!(strength>0)||width<1||mode==='auto'&&options.from<0&&options.to<0&&frame.turn.answer>=0)return idle;
   const {lead,partner}=pair(frame,options);
   if(!lead||!partner)return idle;
   const source=attacks(lead),target=attacks(partner);
