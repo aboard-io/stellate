@@ -10001,7 +10001,9 @@
       "song",
       "name",
       "entry",
-      "fresh"
+      "fresh",
+      "giveUp",
+      "back"
     ],
     "song.master": [
       "value"
@@ -10024,6 +10026,9 @@
     ],
     "song.name": [
       "value"
+    ],
+    "song.openLink": [
+      "url"
     ],
     "song.player": [
       "value"

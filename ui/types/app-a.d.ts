@@ -310,7 +310,7 @@ interface S88AppApi {
   sung: any; // (sung.js)
   CLIP_SETTINGS: Record<string, [number, number] | 'text' | 'word' | 'list'>;
   /** a page's loop of bars, for transport.loopBars: null ends it */
-  barLoop: { on(): boolean; range(): { from: number, to: number }; set(loop: { from: number, to: number } | null, on?: boolean): void; part(): { from: number, to: number }; held(): boolean; told(): void };
+  barLoop: { on(): boolean; range(): { from: number, to: number }; set(loop: { from: number, to: number } | null, on?: boolean, forget?: boolean): void; part(): { from: number, to: number }; held(): boolean; told(): void };
   feel: { now(): { curves: FeelCurves }; on(): boolean };
   /** the song as a file, where a page makes its own: a floppy, the score that is open, or the project with its recordings */
   songFile?(kind: 'disk' | 'project' | 'score'): Promise<{ name: string; bytes: Uint8Array; mime: string } | null>;

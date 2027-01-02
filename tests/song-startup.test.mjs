@@ -203,7 +203,7 @@ test('disk, link and file refusal precedes samples, takes, history and success m
   const before = Doc.own(), undo = Doc.history.length;
   /** @type {string[]} */
   const calls = [];
-  const g = {nice:String,say: (line='')=>calls.push(line), openSong:()=>false};
+  const g = {nice:String,say: (line='')=>calls.push(line), U:{t:0},songCame(){},leave(){}};
   const wav = {name:'x.wav', bytes:new Uint8Array(64), track:0, rate:48000,frames:48000,time:0,duration:4};
   const base = M.initSong(1);
   base.tracks[0].mode=4;
@@ -234,7 +234,7 @@ test('disk, link and file refusal precedes samples, takes, history and success m
       if (Object.keys(change).length) await assert.rejects(project.importProject(archive.bytes));
       await files.open(g,{name:'test.dawproject',arrayBuffer:async()=>archive.bytes});
       if (Object.keys(change).length) assert.equal(effects,0);
-      else { assert.equal(effects,1); assert.deepEqual(calls,[]); }
+      else { assert.equal(effects,1); assert.equal(Doc.history.length,undo+1); Doc.undo(); }
     }
     assert.equal(Doc.own(),before);
     assert.equal(Doc.history.length,undo);

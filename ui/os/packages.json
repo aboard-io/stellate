@@ -529,6 +529,7 @@
     "menus.js",
     "feedback.js",
     "help.js",
+    "song-files.js",
     "note-files.js",
     "scores.js",
     "one-line.js",

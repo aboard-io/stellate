@@ -1594,10 +1594,10 @@ async function start() {
     scene: () => W.S88Video?.at()[1],
     visit: (/** @type {string} */ address) => W.S88Surface.visit(address)
   };
-  g.pickerSong = { ops: W.S88Ops, doc: Doc };
+  g.pickerSong = { ops: W.S88Ops };
   g.pickerBase = () => '#' + Where.join(here());
   W.S88InstrumentName?.connect(g);
-  const openSong = g.openSong;
+  const { songCame } = g;
   Object.assign(g, {
     openPlace: id => visit(id),
     /** nothing is written in the song yet, and nothing is recorded in it */
@@ -1608,11 +1608,10 @@ async function start() {
     openClip: id => visit(id),
     /** the map is what one is on: a song that comes is shown whole on it, with nothing open */
     onMap: () => mapped(),
-    openSong(...a) {
-      if (!openSong(...a)) return false;
+    songCame() {
+      songCame();
       g.paint();
       if (mapped()) A.nav.all();
-      return true;
     },
     shelvesChanged() { finder.renew(); data.renew(); g.paint(); },
     heardNow() { finder?.paint(); },

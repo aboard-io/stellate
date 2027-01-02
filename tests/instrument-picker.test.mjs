@@ -90,17 +90,14 @@ function setup(innerWidth, loaded = true) {
       ctx: () => ({}), get: () => ({ run: (/** @type {{s:Song}} */ ctx, /** @type {Choice} */ a) => {
         assert.notEqual(ctx.s, song); return [a];
       } }),
-      exec(/** @type {string} */ id, /** @type {Choice} */ a, /** @type {{instrumentNotice?(text:string):void}} */ options) {
+      exec(/** @type {string} */ id, /** @type {Choice & { song?: Song, back?: boolean }} */ a, /** @type {{instrumentNotice?(text:string):void}} */ options) {
+        if (id === 'song.load') { // (the picker's way back)
+          const initial = a.song?.tracks[0]; assert.ok(initial && a.back);
+          edits.push({ t: 0, id: initial.id, sound: initial.sound }); Object.assign(track, initial); return true;
+        }
         options?.instrumentNotice?.('2 automation lanes and 1 MIDI knob had no match');
         assert.equal(id, 'track.instrument'); edits.push(a); Object.assign(track, { id: a.id, sound: a.sound }); return true;
       } },
-    S88Doc: { load(/** @type {Song} */ saved) {
-      const initial = saved.tracks[0];
-      assert.ok(initial);
-      edits.push({t:0,id:initial.id,sound:initial.sound});
-      Object.assign(track,initial);
-      return true;
-    } },
     S88Ops: { clone: structuredClone,
       equal: (/** @type {Song} */ a, /** @type {Song} */ b) => JSON.stringify(a)===JSON.stringify(b),
       applyAll(/** @type {Song} */ s, /** @type {Choice[]} */ ops) {
@@ -122,7 +119,7 @@ function setup(innerWidth, loaded = true) {
   const api = win.S88InstrumentName, doc = win.document;
   const page = { pickerBase: () => '#room/in@cello', U: { t: 0, k: 0 }, patAt: () => 0, playing: () => playing, paint() {}, heardNow() {}, say: assert.fail };
   const ear = win.S88BrowseHear(page, {});
-  api.connect({ ...page, pickerSong: { ops: Reflect.get(win,'S88Ops'), doc: Reflect.get(win,'S88Doc') }, browse: { get on() { return ear.on; }, stop: ear.stop, end: ear.end, audition: ear.hear, watchHearing: ear.watch } });
+  api.connect({ ...page, pickerSong: { ops: Reflect.get(win,'S88Ops') }, browse: { get on() { return ear.on; }, stop: ear.stop, end: ear.end, audition: ear.hear, watchHearing: ear.watch } });
   const button = api.button(0, 'Cello');
   if (button) doc.body.append(button);
   /** @param {string} selector */

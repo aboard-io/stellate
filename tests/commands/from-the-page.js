@@ -146,6 +146,7 @@ module.exports = (/** @type {Harness} */ H, /** @type {Assert} */ assert) => {
         play(36); play(38); assert.deepStrictEqual(sent, [{ bar: 1, at: 3 }], 'it turns once, at the end of its last bar');
         C.exec('transport.loopTurn'); assert.strictEqual(barLoop.on(), false); play(17); play(39); assert.strictEqual(sent.length, 1, 'off, the song goes on');
         C.exec('transport.loopTurn'); assert.deepStrictEqual([barLoop.on(), barLoop.range()], [true, { from: 1, to: 3 }]);
+        C.exec('transport.loopOff', { forget: true }); assert.strictEqual(barLoop.on(), false); assert.notDeepStrictEqual(barLoop.range(), { from: 1, to: 3 }); C.exec('transport.loopBars', { from: 1, to: 3 });
       } finally { C.exec('transport.loopOff'); play(0, false); H.statusPatch = null; M.locate = to; }
     },
     'page: the next track, and round to the first'() {

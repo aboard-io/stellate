@@ -60,10 +60,10 @@ Nearly all of these run `song.load` since 1 January 2027, most of them through `
 | New song, in the song menu | [`daw-files.js:260`](../ui/daw-files.js#L260) | map | `song.load`. The page's blank song has sounds and chords; the one of `song.init` is another |
 | "Blank" on the start page | [`home.js:164`](../ui/home.js#L164) | map | `song.load`, the same |
 | The example song on the start page | [`home.js:145`](../ui/home.js#L145) | map | `song.load` |
-| Open or drop a song file: PNG, JSON, S88, SPL | [`daw-files.js:26`](../ui/daw-files.js#L26) | todo | needs one: the song goes in by `song.load`. Reading the file needs a command that takes its bytes, as `song.import` does |
-| Open or drop a .dawproject | [`daw-files.js:67`](../ui/daw-files.js#L67) | todo | needs one: the song goes in by `song.load`. Reading it needs `song.import`, widened to this kind of file |
-| Open a link to a song | [`daw-files.js:195`](../ui/daw-files.js#L195) | todo | needs one: the song goes in by `song.load`. `song.link` makes the address, and nothing reads one |
-| Open a link to a sound | [`daw-files.js:198`](../ui/daw-files.js#L198) | todo | goes round `sound.put`. It is `song.edit` now |
+| Open or drop a song file: PNG, JSON, S88, SPL | [`daw-files.js:38`](../ui/daw-files.js#L38) | map | `song.import`: it reads the file and runs `song.load` |
+| Open or drop a .dawproject | [`daw-files.js:38`](../ui/daw-files.js#L38) | map | `song.import` |
+| Open a link to a song | [`daw-files.js:144`](../ui/daw-files.js#L144) | map | `song.openLink`, which reads what `song.link` makes |
+| Open a link to a sound | [`daw-files.js:144`](../ui/daw-files.js#L144) | map | `song.openLink`, which runs `sound.put` |
 | Compose: open what was composed | [`room-compose.js:213`](../ui/room-compose.js#L213) | map | `song.load` (`band.newSong` makes one of its own) |
 | Compose: open a world study | [`room-compose.js:233`](../ui/room-compose.js#L233) | map | `song.load` |
 | First song: Open in Notes | [`room-first.js:231`](../ui/room-first.js#L231) | map | `song.load` |
@@ -77,8 +77,8 @@ Nearly all of these run `song.load` since 1 January 2027, most of them through `
 | Acid and Pulse: the last draft comes back | [`loop-studio.js:135`](../ui/loop-studio.js#L135) | map | `song.load` |
 | Loss: a kept song or a copy of yours comes in | [`loop-studio.js:650`](../ui/loop-studio.js#L650) | map | `song.load` |
 | Stellate 85: open as a new song | [`stellate-85.js:408`](../ui/stellate-85.js#L408) | map | `song.load` |
-| Instrument picker: back to the first instrument | [`instrument-picker.js:219`](../ui/instrument-picker.js#L219) | todo | goes round `edit.undo`, or `track.instrument`. It puts the whole song back |
-| The first page with a draft that cannot be read | [`daw.js:1016`](../ui/daw.js#L1016) | todo | needs one: the blank song is `song.load`. That the draft is given up is not said by any command |
+| Instrument picker: back to the first instrument | [`instrument-picker.js:219`](../ui/instrument-picker.js#L219) | map | `song.load` with `back`: this song as it was, one step to undo |
+| The first page with a draft that cannot be read | [`daw.js:962`](../ui/daw.js#L962) | map | `song.load` with `fresh` and `giveUp` |
 
 ## 2. Changes to the song that the page works out
 
