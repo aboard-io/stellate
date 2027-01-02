@@ -175,7 +175,7 @@ module.exports = (/** @type {Harness} */ H, /** @type {Assert} */ assert) => {
       if (!had) assert.match(C.whyNot('song.versions', {}), /kept/i);
     },
     'page: an open is song.load: one step, an id of its own, its name, and the entry it is saved in'() {
-      song(); const O = of('S88Ops'), was = O.clone(M.song), label = () => /** @type {{ label: string }} */ (D.history.at(-1)).label;
+      song(); const O = of('S88Ops'), was = O.clone(M.song), label = () => Reflect.get(D.history.at(-1) || {}, 'label');
       const other = { ...O.clone(was), id: 'from-a-file', name: 'FROM A FILE' };
       oneStep(() => assert.strictEqual(C.exec('song.load', { song: other, name: 'MINE', entry: 'KEPT AS' }), true));
       assert.strictEqual(M.song.name, 'MINE'); assert.strictEqual(label(), 'OPEN');
