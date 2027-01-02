@@ -1,4 +1,5 @@
-// The Sound Mixer shares the genre field's seats, clock and command map.
+// The Sound Mixer shares the genre field's seats, clock and command map, and its size and surface. Nothing is written on it: a player
+// is its picture, and what can be done lies over the field as signs. What it has to say, says() gives to the line under both.
 // A stroke previews the route. Only releasing it writes a musical edit.
 (function(/** @type {Window & typeof globalThis} */ W){
 'use strict';
@@ -11,19 +12,19 @@ function stage(live,run,select,ink){
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
   const area=h('div',{class:'pg-field'},canvas);
-  const hint=h('div',{class:'pg-guide',role:'status'});
-  const connect=P.action(msg('pg-connect'),{onclick:()=>{
-    linking=!linking;leader=-1;describe();
-  },title:msg('pg-link-help')},{compact:true,variant:'toggle'});
-  const unlink=P.action(msg('pg-disconnect'),{onclick:()=>{
+  /** @param {string} id @param {string} symbol @param {()=>void} go @param {'toggle'|'standard'} [variant] */
+  const over=(id,symbol,go,variant='standard')=>{
+    const b=P.action('',{onclick:go,'aria-label':msg('pg-'+id),title:msg('pg-'+id)},{compact:true,symbol,variant});
+    b.dataset.pg=id;return b;
+  };
+  const clear=over('clear-loop','erase',()=>{if(focus>=0)void run('motion-'+focus,{points:[]});});
+  const unlink=over('disconnect','close',()=>{
     linking=false;leader=-1;void run('ensemble',{leader:-1,partner:-1,mode:'off'});
-  }},{compact:true});
-  const clear=P.action(msg('pg-clear-loop'),{onclick:()=>{
-    if(focus>=0)void run('motion-'+focus,{points:[]});
-  }},{compact:true});
-  const box=h('section',{class:'pg-stage','aria-label':msg('pg-mixer')},
-    h('div',{class:'pg-actions'},h('strong',{},msg('pg-mixer')),clear,connect,unlink),area,hint);
-  let linking=false,leader=-1,focus=-1,last='',drawn=-1,previous=-1,reply='';
+  });
+  const connect=over('connect','link',()=>{linking=!linking;leader=-1;describe();},'toggle');
+  const bar=h('div',{class:'pf-scale'},clear,unlink,connect);
+  const box=h('section',{class:'pf-surface pg-stage','aria-label':msg('pg-mixer')},area,bar);
+  let linking=false,said='',leader=-1,focus=-1,last='',drawn=-1,previous=-1,reply='';
   /** @type {Map<number,{el:HTMLButtonElement,name:string}>} */
   const nodes=new Map();
   /** @type {{id:number,i:number,start:PlayPoint,path:PlayPoint[],tip:PlayPoint,dragged:boolean}|undefined} */
@@ -39,13 +40,13 @@ function stage(live,run,select,ink){
     connect.setAttribute('aria-pressed',String(linking));
     connect.disabled=review;unlink.hidden=!linked||review;
     clear.hidden=review||!live.view()[focus]?.motion;
-    clear.title=name(focus);
+    clear.title=msg('pg-clear-loop')+' · '+name(focus);
     const seats=live.view(),a=seats[e.leader],b=seats[e.partner];
     const style=a?.mute||b?.mute?msg('pg-waiting'):a?.transfer?.audio||b?.transfer?.audio?msg('pg-clip-link'):recommendation||msg('pg-rel-'+(reply||e.mode));
     const partner=linked?msg('pg-answers',{lead:name(e.leader),answer:name(e.partner)})+' · '+style:'';
     const count=live.view()[focus]?.motion?.points.length;
-    hint.textContent=linking?(leader<0?msg('pg-link-help'):msg('pg-pick-answer',{name:name(leader)})):
-      [partner,count?msg('pg-measures',{n:count}):'',review?msg('pg-listening'):partner?'':msg('pg-motion-help')].filter(Boolean).join(' · ');
+    said=review?'':linking?(leader<0?msg('pg-link-help'):msg('pg-pick-answer',{name:name(leader)})):
+      [partner,count?msg('pg-measures',{n:count}):''].filter(Boolean).join(' · ');
     for(const [i,{el}] of nodes){
       el.setAttribute('aria-pressed',String(linking?leader===i:live.selected().includes(i)));
       el.disabled=review;
@@ -129,8 +130,8 @@ function stage(live,run,select,ink){
     for(const {i,name,src} of players){
       const old=nodes.get(i),el=old?.el||make(i);
       if(!old||old.name!==name||el.dataset.src!==src){
-        el.replaceChildren(src?h('img',{src,alt:'',draggable:false}):P.icon('keys',20),h('span',{},name));
-        el.dataset.src=src;el.title=name+' · '+msg('pg-motion-help');
+        el.replaceChildren(src?h('img',{src,alt:'',draggable:'false'}):P.icon('keys',24));
+        el.dataset.src=src;el.setAttribute('aria-label',name);el.title=name+' · '+msg('pg-motion-help');
         nodes.set(i,{el,name});
       }
       el.dataset.muted=String(!!live.view()[i]?.mute);
@@ -151,9 +152,6 @@ function stage(live,run,select,ink){
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     }
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-    ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#b9d6dc';
-    ctx.fillText(msg('pg-stage-left'),25,h/2-7);ctx.fillText(msg('pg-stage-right'),w-25,h/2-7);
-    ctx.fillText(msg('pg-stage-up'),w/2,14);ctx.fillText(msg('pg-stage-down'),w/2,h-6);
     /** @param {PlayPoint} p */
     const xy=p=>({x:w/2+p.x*(w/2-25),y:h/2+p.y*(h/2-22)});
     /** @type {Map<number,PlayPoint>} */
@@ -173,12 +171,11 @@ function stage(live,run,select,ink){
       ctx.closePath();ctx.stroke();
       for(const [j,p] of dots.entries()){
         ctx.beginPath();ctx.arc(p.x,p.y,j===0?6:4,0,2*Math.PI);ctx.fill();
-        if(draft||focus===i)ctx.fillText(String(j+1),p.x,p.y-9);
       }
       ctx.globalAlpha=1;
-      if(draft)hint.textContent=msg('pg-measures',{n:dots.length})+' · '+msg('pg-motion-help');
+      if(draft)said=msg('pg-measures',{n:dots.length});
     }
-    // Keep labels readable when several instruments share the centre.
+    // Keep the pictures apart when several instruments share the centre.
     // A short stem points to the actual pan and level.
     /** @type {PlayPoint[]} */
     const used=[];
@@ -187,20 +184,21 @@ function stage(live,run,select,ink){
     // quarters keep the buttons usable even if a mark has to be hidden.
     for(const [i,{el}] of nodes){
       const a=anchors.get(i);if(!a)continue;
-      const width=el.offsetWidth,half=width/2+2;
+      const width=el.offsetWidth,half=width/2+5;
       let x=a.x,y=a.y,best=Infinity;
       for(let j=0;j<140;j++){
         const r=15*Math.sqrt(j);
         const u=Math.max(half,Math.min(w-half,a.x+r*1.6*Math.cos(j*2.4)));
-        const v=Math.max(22,Math.min(h-22,a.y+r*Math.sin(j*2.4)));
+        const v=Math.max(half,Math.min(h-half,a.y+r*Math.sin(j*2.4)));
+        if(u+half>bar.offsetLeft&&v-half<bar.offsetTop+bar.offsetHeight)continue;
         const covered=marks.some(p=>Math.abs(p.x-u)<half+6&&Math.abs(p.y-v)<32);
-        const clash=used.some(p=>Math.abs(p.x-u)<width+4&&Math.abs(p.y-v)<44);
+        const clash=used.some(p=>Math.abs(p.x-u)<width+4&&Math.abs(p.y-v)<width+4);
         const score=(clash?1000:0)+(covered?220:0)+Math.hypot(u-a.x,v-a.y);
         if(score<best){best=score;x=u;y=v;}
         if(r>best)break;
       }
       used.push({x,y});
-      el.style.transform='translate('+Math.round(x-half+2)+'px,'+Math.round(y-el.offsetHeight/2)+'px)';
+      el.style.transform='translate('+Math.round(x-width/2)+'px,'+Math.round(y-el.offsetHeight/2)+'px)';
       ctx.strokeStyle=ctx.fillStyle=ink(i);ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a.x,a.y);ctx.stroke();
       ctx.beginPath();ctx.arc(a.x,a.y,4,0,2*Math.PI);ctx.fill();
@@ -216,7 +214,7 @@ function stage(live,run,select,ink){
       }
     }
   }
-  return {box,sync,draw};
+  return {box,sync,draw,says:()=>said};
 }
 W.S88Playground={stage};
 })(window);

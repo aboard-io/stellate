@@ -31,6 +31,7 @@ interface Window {
       box:HTMLElement;
       sync(players:{i:number;name:string;src:string}[],active:number,guidance:string):void;
       draw(state:ReturnType<FieldSession['status']>,mode:string):void;
+      says():string;
     };
   };
 }

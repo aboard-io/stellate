@@ -17,8 +17,15 @@ try {
   await portraits.evaluateAll((/** @type {HTMLImageElement[]} */ images)=>Promise.all(images.map(img=>img.decode())));
   const row=lab.locator('.pf-roles');
   assert(await row.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth<=el.clientWidth),'the band fits in one row');
-  const graph=await lab.locator('.pf-surface').boundingBox(),stage=await lab.locator('.pg-stage').boundingBox();
-  assert(graph&&stage&&graph.x+graph.width<=stage.x,'the mixer sits alongside the genre map');
+  const sizes=async()=>{
+    const graph=await lab.locator('.pf-surface').first().boundingBox(),stage=await lab.locator('.pg-stage').boundingBox();
+    assert(graph&&stage);
+    assert(Math.abs(graph.width-stage.width)<1&&Math.abs(graph.height-stage.height)<1,'the mixer is as large as the genre map');
+    return {graph,stage};
+  };
+  const {graph,stage}=await sizes();
+  assert(graph.x+graph.width<=stage.x,'the mixer sits alongside the genre map');
+  assert.equal((await lab.locator('.pg-stage').innerText()).trim(),'','nothing is written on the mixer');
   assert.equal(await lab.locator('.pf-role[aria-pressed=true]').count(),0);
   const toggle=lab.locator('.pf footer button',{hasText:'Ensemble'});
   const panel=lab.locator('.pf-inspector');
@@ -29,6 +36,7 @@ try {
   await p.setViewportSize({width:390,height:844});
   await p.frames()[1]?.waitForFunction(()=>innerWidth<=390);
   assert(await row.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth>el.clientWidth),'the phone scrolls the same row');
+  await sizes();
   assert(await panel.evaluate((/** @type {HTMLElement} */ el)=>el.clientHeight>80&&el.scrollWidth<=el.clientWidth),'phone inspector fits');
   await toggle.click();
   await lab.locator('.pf-role[data-role="4"]').click();
@@ -46,6 +54,7 @@ try {
   assert.equal(await lab.locator('.pf-role[aria-pressed=true]').count(),2);
   await lab.locator('.pg-node').first().waitFor({ timeout: 30000 });
   assert.equal(await lab.locator('.pg-node').count(), 5, 'the current musicians, without the production desk');
+  await lab.locator('.pg-node').nth(1).hover(); // (it has come to rest)
   const box = await lab.locator('.pg-node').nth(1).boundingBox(); assert(box);
   const field=await lab.locator('.pg-field').boundingBox();assert(field);
   await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
@@ -53,7 +62,7 @@ try {
   await p.mouse.move(field.x+field.width-30,field.y+field.height-24,{steps:12});
   await p.mouse.up();
   await lab.locator('[data-pg=stop]:not([hidden])').waitFor();
-  await lab.locator('.pg-actions button',{hasText:'Clear loop'}).waitFor({timeout:3000});
+  await lab.locator('[data-pg=clear-loop]').waitFor({timeout:3000});
   const link=lab.getByRole('button',{name:'Connect',exact:true});
   await link.click();
   await lab.locator('.pg-node[data-player="0"]').click();
@@ -65,8 +74,8 @@ try {
   assert.equal(await fits.locator('..').first().locator('small').count(),1);
   await toggle.click();
   await lab.getByRole('button',{name:'Disconnect',exact:true}).click();
-  await lab.locator('.pg-actions button',{hasText:'Clear loop'}).click();
-  await lab.locator('.pg-actions button',{hasText:'Clear loop'}).waitFor({state:'hidden'});
+  await lab.locator('[data-pg=clear-loop]').click();
+  await lab.locator('[data-pg=clear-loop]').waitFor({state:'hidden'});
   assert.deepEqual(errors, []);
   console.log('playground: the map and the mixer open, play and answer a drag');
 } finally { await browser.close(); }

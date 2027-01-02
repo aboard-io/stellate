@@ -41,7 +41,7 @@ async function mount(box,host,back){
   const title=h('strong',{},msg('pg-map'));
   const transport=h('header',{},back&&P.action(msg('pg-back'),{onclick:()=>{stop();back();}},{symbol:'left'}),title);
   const search=document.createElement('input');
-  search.type='search';search.placeholder=msg('pg-search');search.setAttribute('aria-label',msg('pg-search'));
+  search.type='search';search.placeholder=msg('pg-search');search.setAttribute('aria-label',msg('pg-search'));search.className='pl-in';
   const results=h('div',{class:'pf-results'}),lenses=h('div',{class:'pf-lenses'});
   const picker=h('div',{class:'pf-picker'},search,results);
   const canvas=document.createElement('canvas');
@@ -157,10 +157,10 @@ async function mount(box,host,back){
     cx=clamp(cx+x*(1/zoom-1/next),0,1);cy=clamp(cy+y*(1/zoom-1/next),0,1);
     zoom=next;if(zoom===1)home();dirty=true;
   }
-  /** @type {[string,()=>void][]} */
-  const sizes=[['−',()=>magnify(.67)],['1×',home],['+',()=>magnify(1.5)]];
-  for(const [sym,fn] of sizes){
-    scale.append(P.action(sym,{onclick:fn},{compact:true}));
+  /** @type {[string,string,()=>void][]} */
+  const sizes=[['pg-zoom-out','minus',()=>magnify(.67)],['pg-zoom-home','whole',home],['pg-zoom-in','plus',()=>magnify(1.5)]];
+  for(const [id,symbol,fn] of sizes){
+    scale.append(P.action('',{onclick:fn,'aria-label':msg(id),title:msg(id)},{compact:true,symbol}));
   }
   function searchResults(){
     results.replaceChildren();if(!words(search.value))return;
@@ -266,7 +266,7 @@ async function mount(box,host,back){
   function isTurn(turn){
     return record(turn)&&['lead','answer','step','bars','position'].every(k=>typeof turn[k]==='number')&&typeof turn.basis==='string';
   }
-  let width=16,bars=8,visible=-2,detail='',speaker=-1,lastTurn=-1;
+  let width=16,bars=8,visible=-2,detail='',speaker=-1,lastTurn=-1,mixed='';
   /** @param {unknown} value @returns {value is StudioJson} */
   function record(value){return !!value&&typeof value==='object'&&!Array.isArray(value);}
   /** @param {unknown} value @returns {StudioJson} */
@@ -680,15 +680,16 @@ async function mount(box,host,back){
     mixer.draw(s,s.playing&&link&&link.from===s.ensemble.leader&&link.to===s.ensemble.partner?link.mode:'');
     const recall=memory&&memory.recall>=0?memory:null;
     connect(at,recall?.from??link?.from??reply?.lead??-1,recall?.to??link?.to??reply?.answer??-1,s.playing);
-    if(lastTurn!==turnIndex){
-      lastTurn=turnIndex;
+    const says=mixer.says();
+    if(lastTurn!==turnIndex||mixed!==says){
+      lastTurn=turnIndex;mixed=says;
       const lead=reply&&live.view()[reply.lead],answer=reply&&live.view()[reply.answer];
       const phrase=turn?.bars?msg('pg-phrase-position',{n:turn.position+1,total:turn.bars}):
         turn?.basis==='free'?msg('pg-free-time'):'';
       const exchange=lead&&answer?msg('pg-answers',{lead:label(lead.role),answer:label(answer.role)}):'';
       const stage=memory?msg('pg-stage-'+memory.stage):'';
       const callback=recall?msg('pg-recall',{n:recall.recall+1}):'';
-      readout.textContent=[stage,callback||exchange|| (link?msg('pg-rel-'+link.mode):''),phrase,detail].filter(Boolean).join('  ·  ');
+      readout.textContent=[stage,callback||says||exchange||(link?msg('pg-rel-'+link.mode):''),phrase,detail].filter(Boolean).join('  ·  ');
     }
     const next=reply?(at%width<reply.step?reply.lead:reply.answer):s.playing&&link?(at%width<link.step?link.from:link.to):-1;
     if(speaker!==next){
