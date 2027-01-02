@@ -212,7 +212,7 @@ function startQueryWorker(dbFile, publicOnly) {
     if (closed) throw new Error('Score store closed');
     if (worker) return worker;
     const w = new Worker(QUERY_WORKER, { execArgv: [], workerData: { dbFile, publicOnly } });
-    w.on('message', msg => {
+    w.on('message', (/** @type {{ id: number, ok: boolean, data: unknown, error?: string }} */ msg) => {
       const p = pending.get(msg.id);
       if (!p) return;
       pending.delete(msg.id);

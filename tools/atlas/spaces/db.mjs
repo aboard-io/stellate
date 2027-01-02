@@ -23,7 +23,7 @@ export async function sqlite(file) {
   return (/** @type {string} */ sql, /** @type {string[]} */ values) => {
     let q = made.get(sql);
     if (!q) { if (made.size > 200) made.clear(); q = db.prepare(sql); q.setReadBigInts(true); made.set(sql, q); }
-    return q.all(...values).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'bigint' ? Number.isSafeInteger(Number(v)) ? Number(v) : String(v) : v])));
+    return q.all(...values).map((/** @type {{ [name: string]: string | number | bigint | null }} */ r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'bigint' ? Number.isSafeInteger(Number(v)) ? Number(v) : String(v) : v])));
   };
 }
 /** Values are variables of psql, which quotes them itself. A query may take 15 s @param {string} url */

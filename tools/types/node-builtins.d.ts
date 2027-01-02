@@ -342,11 +342,9 @@ declare module 'node:stream' {
 }
 
 declare module 'node:net' {
-  export interface Socket extends NodeJS.ReadableStream {
-    write(chunk: string | Uint8Array): boolean;
-    end(chunk?: string | Uint8Array): void;
-    destroy(err?: Error): this;
-    destroyed?: boolean;
+  export interface AddressInfo { address: string; family: string; port: number }
+  import { Duplex } from 'node:stream';
+  export class Socket extends Duplex {
   }
 }
 

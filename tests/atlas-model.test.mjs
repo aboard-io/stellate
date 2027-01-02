@@ -38,7 +38,7 @@ for (const less of [{ w: 0, h: 0 }, { w: 0, h: 844 }, { w: 390, h: 0 }]) {
   const k = make(), { m } = k; await k.rest(PHONE); const all = m.view.z; await k.rest(less); await k.rest(PHONE);
   ok(Math.abs(m.view.z / all - 1) < 1e-6, 'all of it is still seen after it was out of sight: ' + m.view.z + ' for ' + all);
   m.run('eye.go', { id: 'r.1', now: true }); await k.rest(PHONE); const near = m.view; await k.rest(less); await k.rest(PHONE);
-  ok(near.z !== all && ['x', 'y', 'z'].every(a => Math.abs(m.view[a] - near[a]) < 1e-6), 'and so is what was gone to'); m.close(); }
+  ok(near.z !== all && /** @type {const} */ (['x', 'y', 'z']).every(a => Math.abs(m.view[a] - near[a]) < 1e-6), 'and so is what was gone to'); m.close(); }
 { const k = make(), { m } = k; await k.rest({ w: 0, h: 0 }); await k.rest(PHONE); const q = make(); await q.rest(PHONE);
   ok(Math.abs(m.view.z / q.m.view.z - 1) < 1e-6, 'one that starts out of sight shows all when it is seen'); m.close(); q.m.close(); }
 

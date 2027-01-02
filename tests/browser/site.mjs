@@ -89,8 +89,10 @@ export const home = (at='') => {
   url.searchParams.set('demo','river');
   return url.href;
 };
+/** @typedef {import('playwright-core').Page} Page */
+/** @typedef {import('playwright-core').Browser} Browser */
 /** A row of the menu that is open, by its name, wherever in the menu it is: what has more than eight rows has them in smaller menus (docs/HIG.md 19)
- * @param {import('playwright').Page | import('playwright').Frame} p @param {string | RegExp} name */
+ * @param {import('playwright-core').Page | import('playwright-core').Frame} p @param {string | RegExp} name */
 export async function row(p, name) {
   const pop = p.locator('.pl-pop'), hit = pop.locator('button:not(.has-sub)').filter({ hasText: name }), groups = pop.locator(':scope > button.has-sub');
   await pop.waitFor();

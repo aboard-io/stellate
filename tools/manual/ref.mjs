@@ -18,8 +18,8 @@ import { controls } from './controls.mjs';
 import * as modules from './modules.mjs';
 
 const DATA = join(root, 'tools/manual/data'), OUT = join(root, 'ui/docs/ref');
-const read = (f, or = {}) => (existsSync(join(DATA, f)) ? JSON.parse(readFileSync(join(DATA, f), 'utf8')) : or);
-const slug = s => String(s).toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
+const read = (/** @type {string} */ f, or = {}) => (existsSync(join(DATA, f)) ? JSON.parse(readFileSync(join(DATA, f), 'utf8')) : or);
+const slug = (/** @type {unknown} */ s) => String(s).toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
 
 /** the sentences: every file of data/, and what was missing or left over when they were asked for */
 export const words = { commands: {}, libraries: {}, tables: {}, functions: read('functions.json'), args: read('args.json'), examples: read('examples.json'), keywords: read('keywords.json'), repl: read('repl.json'), controls: controls() };
