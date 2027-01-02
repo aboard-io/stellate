@@ -2,9 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const dir = process.argv[2];
-if (!dir || path.basename(dir) !== 'Resources' || !fs.existsSync(path.join(dir,'Stellate.data')))
+if (!dir || path.basename(dir) !== 'Resources' || !fs.existsSync(path.join(dir,'en.lproj/Stellate.data')))
   throw Error('Expected a packed resource directory');
 for (const f of fs.readdirSync(dir)) {
-  if (/\.(webp|js|css|html)$/.test(f) || ['bank.txt','plugin.json'].includes(f))
+  if (/\.(webp|js|css|html)$/.test(f) || ['bank.txt','plugin.json','Stellate.data'].includes(f))
     fs.unlinkSync(path.join(dir,f));
 }
