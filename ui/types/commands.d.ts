@@ -371,7 +371,7 @@ interface S88AppApi {
   /** the panels a script builds (os/app/sdk.js), where they are loaded */
   sdk?: { tickReactions(): void; [more: string]: any };
   /** (a page's, for shelves.js) the library: all there is, found, heard, used */
-  shelves?: { ready(): Promise<any>; again?(): Promise<void>; get(id: string): any; search(words: string, shelf?: string): any[]; hear(e: any): any; point(e: any): any; auto: boolean; stop(): void; use(e: any, t: number, at?: { pad?: number; clip?: number; add?: boolean }): any; alike?(what: any): Promise<any>; remove(e: any): any; readonly on: string };
+  shelves?: { ready(): Promise<any>; again?(): Promise<void>; get(id: string): any; search(words: string, shelf?: string): any[]; hear(e: any): any; point(e: any): any; auto: boolean; stop(): void; use(e: any, t: number, at?: { pad?: number; clip?: number; add?: boolean }): any; alike?(what: any): Promise<any>; heard?(t: number, always?: boolean): void; readonly on: string };
   /** (a page's, for shelves.js) what moves the page */
   nav?: any;
   /** what does each command page.* (ui/os/app/page.js) */ opens?: { [command: string]: (args: CommandArgs) => unknown };

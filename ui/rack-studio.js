@@ -1151,17 +1151,11 @@ function openLab(mod) {
     id:'rack.'+track+'.'+mod, whole:true, rack:true, at:{}, dest:()=>null,
     song, get, nice:s=>s, color:'#0b75b8', paint:draw,
     run(cmd,args,merge) {
-      const now=rackNow();
-      if (!now || get()?.type!==start.type) return false;
-      const graph=clone(now.graph);
-      if (!fx.labSlot(graph,mod,cmd==='insert.mix'?{mix:args.value}:args)) {
-        say(msg('labs-full'),true);
-        return false;
-      }
-      const next=now.whole.cube?root.S88RackCube.put(now.whole,graph,CU().state.corner):graph;
-      const r=root.S88RackTracks.change(song(),track,next);
-      if (r.error) { say(r.error,true); return false; }
-      return root.S88App.editBy(r.ops, start.type, merge);
+      if (get()?.type!==start.type) return false;
+      const { type: _type, recall: _recall, ...set } = cmd==='insert.mix'?{mix:args.value}:args;
+      const done=root.S88C.exec('rack.lab',{name:mod,...set,quick:true,corner:CU().state.corner},{label:start.type,merge,at:{track}});
+      if (done===false) say(root.S88App.rackError||msg('labs-full'),true);
+      return done;
     }
   });
 }

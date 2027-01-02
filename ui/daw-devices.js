@@ -77,15 +77,10 @@ function primary(t) {
       set:(/** @type {number} */ v,/** @type {string} */ drag) => {
         if (graphKey) {
           const knob=W.S88Hosts.knob(S(),t,graphKey);
-          if (!knob) return;
-          const edit=kit.controlEdit(b,Math.round(v));
-          const result=W.S88Hosts.setOps(S(),t,graphKey,edit.value*knob.scale);
-          if(result.error) W.S88Host.say(result.error);
-          else g.edit(result.ops,title,drag);
+          if (knob) W.S88C.exec('track.knob',{t,key:graphKey,value:kit.controlEdit(b,Math.round(v)).value*knob.scale},{label:title,merge:drag});
           return;
         }
-        const edits=kit.controlEdits(ops.get(S(),base),b,Math.round(v));
-        g.edit(edits.map(e=>ops.set(base.concat(e.path),e.value)),title,drag);
+        W.S88C.exec('patch.set',{fields:kit.controlEdits(ops.get(S(),base),b,Math.round(v)).map(e=>[e.path,e.value])},{label:title,merge:drag,at:{track:t,pad:U.pad}});
       }});
   });
   const name = nameOf(t);
@@ -242,12 +237,11 @@ function modelLab(box) {
     spec, track: t, values: controls, state: views.get(id), t: msg, path: path.join('.'),
     art: { hammer: 'art/instruments/hammer.svg' },
     change(key, value, gesture) {
-      g.edit([W.S88Ops.set([...path, key], value)], label, gesture && [identity, id, gesture].join('/'));
+      W.S88C.exec('patch.set', { fields: [[['instrument', 'controls', key], value]] }, { label, merge: gesture && [identity, id, gesture].join('/'), at: { track: t } });
     },
     done: paint, seal: W.S88Doc.seal,
     reset() {
-      const defaults = kit.createInstrument(spec).controls;
-      g.edit([W.S88Ops.set(path, defaults)], label);
+      W.S88C.exec('instrument.reset', { t }, { label });
       paint();
     },
     hear(velocity, pitch) {

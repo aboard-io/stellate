@@ -299,10 +299,10 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
   const patchNow = () => S().tracks[t]?.patch ?? tr.patch;
   const p = tr.patch, ops = M.layers(p), k = ops.indexOf(M.singerOf(p) || ops.find(x => x?.type === 'VOICE'));
   const o = ops[k] || {}, isSinger = M.singerOf(p) === o, isTract = o.engine === 1, isLegacy = !isSinger && !isTract;
-  const act = (/** @type {string} */ id, /** @type {CommandArgs} */ a, /** @type {boolean} */ merge = false) => { A.U.track = t; return g.act(id, a || {}, merge); };
+  const act = (/** @type {string} */ id, /** @type {CommandArgs} */ a, /** @type {boolean} */ merge = false) => { window.S88C.front({ track: t }); return g.act(id, a || {}, merge); };
   const was = A.U.track;
   let rows;
-  try { A.U.track = t; rows = settings(tr, k); } finally { A.U.track = was; }
+  try { window.S88C.front({ track: t }); rows = settings(tr, k); } finally { window.S88C.front({ track: was }); }
   const paint = () => g.paint?.();
   const hear = () => { if (!g.playing?.()) g.hearSoon?.(t); };
   const openCube = (split = false) => {

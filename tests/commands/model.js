@@ -24,6 +24,16 @@ module.exports = (H, assert) => {
       for (const id of ['open', 'choose', 'record', 'note', 'use', 'guess', 'begin', 'make', 'stop', 'play', 'compare', 'keep', 'clear']) assert.match(window.S88Menu.of('model.' + id), /^Track > Sound > From a recording >/);
       for (const id of ['make', 'keep', 'play', 'choose']) assert.equal(run(id), false);
     },
+    'model: every knob of a modelled instrument goes back where it came, in one step': async () => {
+      const K = window.S88InstrumentKit, t = M.song.tracks.findIndex(x => x.mode < 2);
+      assert.equal(C.can('instrument.reset', { t }), false); assert.match(C.whyNot('instrument.reset', { t }), /modelled/);
+      C.exec('sound.put', { sound: { patch: { instrument: K.createInstrument(K.instrumentRegistry['concert-grand'].spec) } } }, { at: { track: t } });
+      const controls = () => JSON.stringify(M.song.tracks[t].patch.instrument.controls), as = controls();
+      C.exec('patch.set', { fields: [[['instrument', 'controls', 'decay'], 12]] }, { at: { track: t } });
+      const turned = controls(), n = D.history.length; assert.notEqual(turned, as);
+      assert.equal(C.exec('instrument.reset', { t }), true); assert.equal(controls(), as); assert.equal(D.history.length, n + 1);
+      C.exec('edit.undo'); assert.equal(controls(), turned);
+    },
     'model: a recording is no edit, and what is kept is one undo with where it came from': () => room(better, async seen => {
       const t = M.song.tracks.findIndex(x => x.mode === 0);
       A.U.track = t;

@@ -524,6 +524,8 @@
     "spl-catalog.js",
     "design.js",
     "files.js",
+    "library-use.js",
+    "write-part.js",
     "shelves.js",
     "page.js",
     "menus.js",

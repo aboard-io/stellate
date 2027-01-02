@@ -77,8 +77,8 @@ function choose(c, at = c.from, list = []) {
   if (U.t !== c.t) U.sel = [];
   Object.assign(U, { bus: null, t: c.t, mark: { t: c.t, at, i: c.i } });
   several = { mark: U.mark, list: list.length > 1 ? list : [] };
-  A.U.track = c.t;
-  if (c.i != null) { A.U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 }; A.U.audio.clip = c.i; }
+  C.front({ track: c.t });
+  if (c.i != null) C.front({ clip: c.i });
   else { const k = E.sectionAt(S(), Math.floor(at + 1e-6))?.k ?? c.k; if (k !== U.k) { U.k = k; U.sel = []; } }
   paint();
 }
@@ -86,7 +86,7 @@ function choose(c, at = c.from, list = []) {
 // ======================================================================= what can be done to one
 /** a command on a clip; then the clip that starts at a bar of a track is chosen */
 function run(c, id, args, at, t = c.t) {
-  if (c.i != null) { A.U.track = c.t; args = { ...args, k: c.i }; } else args = { t: c.t, at: c.from, ...args };
+  if (c.i != null) { C.front({ track: c.t }); args = { ...args, k: c.i }; } else args = { t: c.t, at: c.from, ...args };
   if (!C.when(id, args)) { g.say(C.whyNot(id, args) || msg('daw-that-can-t-be-done-here')); return false; }
   if (!act(id, args)) return false;
   if (at == null) U.mark = null;
@@ -109,7 +109,7 @@ const split = (c, at = cutAt(c)) => { if (at == null) return g.say(msg('hands-pl
 // What is kept, to be pasted, is A.clipKept, for the hand and for the commands alike: notes (cell.copy), or a recording (clip.copy)
 function copy(c) {
   if (c.i == null) return C.exec('cell.copy', { t: c.t, at: c.from });
-  A.U.track = c.t;
+  C.front({ track: c.t });
   return C.exec('clip.copy', { k: c.i });
 }
 /** put down at the playhead, on the track in front; the playhead goes to its end, so that the next one comes after it */
@@ -125,37 +125,14 @@ function paste(at = grid(g.where()), t = U.t) {
 }
 
 // ======================================================================= what can be done to several
-/** some steps that are one step of undo; or, if one of them can not be done, none of them @param {((merge: string) => any)[]} steps */
-function together(steps) {
-  const hold = W.S88Doc.provisional(), merge = 'clips' + performance.now();
-  for (const f of steps) {
-    const was = S();
-    if (f(merge) !== false && S() !== was) continue;
-    hold.cancel();
-    paint();
-    return false;
-  }
-  hold.keep();
-  return true;
-}
-const written = list => list.filter(c => c.i == null), taken = list => list.filter(c => c.i != null);
-/** a step on a recording, by its place on the track at that moment: the steps before may have changed it */
-const onTake = (c, f) => merge => {
-  const i = clips(c.t).find(q => q.name === c.name && Math.abs(q.from - c.from) < 0.001)?.i;
-  A.U.track = c.t;
-  return i != null && f(i, merge);
-};
+const taken = list => list.filter(c => c.i != null), placed = list => list.map(c => [c.t, c.from, ...(c.i != null ? [c.i] : [])]);
+/** a command on them all, which does it to every one or to none */
+const toAll = (id, args) => { if (!C.when(id, args)) { g.say(C.whyNot(id, args) || msg('daw-that-can-t-be-done-here')); return false; } return act(id, args); };
 /** all of them so many bars along and so many tracks down */
-const asked = (list, along, down, copying) => ({ list: written(list).map(c => [c.t, c.from]), by: along, down, copy: copying });
+const asked = (list, along, down, copying) => ({ list: placed(list), by: along, down, copy: copying });
 function moveAll(list, along, down, copying) {
-  const notes = asked(list, along, down, copying);
   if (!along && !down) return false;
-  if (down && taken(list).length) { g.say(msg('hands-recording-stays')); return false; }
-  if (notes.list.length && !C.when('cell.moveAll', notes)) { g.say(C.whyNot('cell.moveAll', notes) || msg('daw-that-can-t-be-done-here')); return false; }
-  const steps = taken(list).sort((a, b) => (b.from - a.from) * Math.sign(along)).map(c => onTake(c, (i, merge) => copying
-    ? act('clip.add', { clip: { ...O.clone(S().tracks[c.t].clips[i]), at: (c.from + along) * 16 } }, merge) : act('clip.move', { k: i, at: (c.from + along) * 16 }, merge)));
-  if (notes.list.length) steps.push(merge => act('cell.moveAll', notes, merge));
-  if (!together(steps)) return false;
+  if (!toAll('cell.moveAll', asked(list, along, down, copying))) return false;
   chooseAt(list.map(c => ({ t: c.t + down, at: c.from + along })));
   return true;
 }
@@ -165,26 +142,16 @@ function chooseAt(places) {
   if (list.length) choose(list[0], list[0].from, list);
 }
 function removeAll(list) {
-  const steps = taken(list).map(c => onTake(c, (i, merge) => act('clip.remove', { k: i }, merge))), notes = written(list).map(c => [c.t, c.from]);
-  if (notes.length) steps.push(merge => act('cell.clearAll', { list: notes }, merge));
-  if (!together(steps)) return;
+  if (!toAll('cell.clearAll', { list: placed(list) })) return;
   U.mark = null;
   paint();
 }
 const startOf = list => Math.min(...list.map(c => c.from)), longOf = list => Math.ceil(Math.max(...list.map(c => c.to)) - startOf(list) - 1e-6);
-/** the first is kept as one alone is, and with it all of them, by where they stand from it */
-function copyAll(list) {
-  if (!taken(list).length) return void C.exec('cell.copyAll', { list: list.map(c => [c.t, c.from]) });
-  const start = startOf(list), items = list.map(c => { copy(c); return { kept: A.clipKept, down: c.t - list[0].t, along: c.from - start }; });
-  A.clipKept = { ...items[0].kept, several: { items, long: longOf(list) } };
-}
+const copyAll = list => C.exec('cell.copyAll', { list: placed(list) });
 /** put down as they stood: the first on the track in front, the earliest at the playhead */
 function pasteAll(at) {
-  const { items, long } = A.clipKept.several, t = U.t, places = items.map(q => ({ t: t + q.down, at: at + q.along, kept: q.kept }));
-  if (places.some(q => !S().tracks[q.t] || recorded(q.t) !== !!q.kept.clip)) { g.say(msg('hands-other-kind')); return false; }
-  const steps = places.filter(q => q.kept.clip).map(q => merge => { A.U.track = q.t; return act('clip.add', { clip: { ...q.kept.clip, at: q.at * 16 } }, merge); });
-  if (steps.length < places.length) steps.push(merge => act('cell.pasteAll', { t, at }, merge));
-  if (!together(steps)) return false;
+  const { items, long } = A.clipKept.several, t = U.t, places = items.map(q => ({ t: t + q.down, at: at + q.along }));
+  if (!toAll('cell.pasteAll', { t, at })) return false;
   chooseAt(places);
   if (!g.playing()) g.goBar(at + long);
   return true;

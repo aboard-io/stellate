@@ -183,8 +183,8 @@ function open(slot,run) {
   function set(key,value,id) {
     const auto=root.S88App.auto;
     if (auto && (auto.state.rec || M.transport?.rec) && root.S88App.playing()) {
-      auto.recordPoint({track:patch.table(M.song),param:'vid.synth.'+slot+'.'+key.toLowerCase(),
-        label:title+' '+slot+' '+labelFor(key)},value/100);
+      root.S88C.exec('auto.point',{target:{track:patch.table(M.song),param:'vid.synth.'+slot+'.'+key.toLowerCase(),
+        label:title+' '+slot+' '+labelFor(key)},val:value/100},{label:'RECORD AUTOMATION',merge:'auto.rec:'+slot+key});
     } else act('set',{key,value},id);
   }
   /** @param {VideoMoveSpec | undefined} m */

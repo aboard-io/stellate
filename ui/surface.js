@@ -199,7 +199,7 @@ function heed() {
     }
     if (busOf(at)) { U.bus = at; U.tab = 'sound'; } else if (q) {
       if (q.t != null && mapped()) U.bus = null;
-      if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
+      if (q.t != null && q.t !== U.t) { U.sel = []; U.t = W.S88C.front({ track: q.t }).track; }
       U.tab = q.tab;
       if (q.card) U.open.add(q.card);
       if (q.tab === 'notes' && pointed != null && mapped()) {
@@ -566,7 +566,7 @@ function unlook(room) {
   if (Doc.lookDone(room) && !g.playing()) M.allOff();
 }
 /** the track that was chosen before a room took one of its own */
-function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) A.U.track = g.U.t = took.was; }
+function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) g.U.t = W.S88C.front({ track: took.was }).track; }
 async function fill(mine, el, e) {
   // (a room goes by its size, so it is made once it has one: at once where it can be, or an empty page would be seen between)
   await null;
@@ -774,7 +774,7 @@ function bar() {
   // (a rack is in the song only while it is open, until something in it is changed, or it is used)
   if (looked) {
     return void room.tools.replaceChildren(h('button', { type: 'button', class: 'pl-b', 'data-k': 'uselook',
-      title: msg('surface-it-stays-in-the-song'), onclick: () => Doc.keep() }, msg('browse-use')));
+      title: msg('surface-it-stays-in-the-song'), onclick: () => W.S88C.exec('edit.keep') }, msg('browse-use')));
   }
   room.tools.replaceChildren(...(now ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio',
     title: msg('surface-it-becomes-the-instrument-of-this'), onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) }))] : []));
@@ -1071,12 +1071,11 @@ function show(to) {
   if (busOf(to.place)) { U.seek = to.control || ''; return g.TR.openBus(to.place); }
   U.bus = null;
   const sameTrack = to.t == null || Math.min(to.t, S().tracks.length - 1) === U.t;
-  if (to.t != null) A.U.track = U.t = Math.min(to.t, S().tracks.length - 1);
+  if (to.t != null) U.t = W.S88C.front({ track: Math.min(to.t, S().tracks.length - 1) }).track;
   if (to.k != null) U.k = Math.max(0, Math.min(to.k, S().sections.length - 1));
   if (to.pad != null) U.pad = to.pad;
   if (to.clip != null) {
-    A.U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
-    A.U.audio.clip = to.clip;
+    W.S88C.front({ clip: to.clip });
   }
   if (to.song) U.shut = true; else {
     if (!sameTrack || !to.writing) U.sel = [];

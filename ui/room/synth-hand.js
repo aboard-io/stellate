@@ -69,8 +69,8 @@ function make(o) {
     if (p.open) { p.open(); return; }
     if (p.command==='optics.set' && (A.auto.state.rec || M.transport?.rec) && A.playing()) {
       const key=p.args.key;
-      A.auto.recordPoint({track:root.S88VideoPatch.table(M.song),param:'vid.glitch.'+key.toLowerCase(),
-        label:root.S88L10n.t('hud-glitch-key',{key})},v/p.max);
+      C.exec('auto.point',{target:{track:root.S88VideoPatch.table(M.song),param:'vid.glitch.'+key.toLowerCase(),
+        label:root.S88L10n.t('hud-glitch-key',{key})},val:v/p.max},{label:'RECORD AUTOMATION',merge:'auto.rec:'+key});
     } else if (p.bank != null) {
       (p.banks || root.S88RoomSeq.banks).set(g.slot,p.bank);
       stand.goNear(g.slot,true);

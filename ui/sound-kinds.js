@@ -108,11 +108,8 @@ const make = {
   patches: i => { const p = lib().named(studio.patches(), i.name); return { patch: { ...clone(p.patch || p), name: i.name } }; },
   kits: i => ({ kit: clone(lib().named(studio.kits(), i.name).kit) }),
   voices: i => ({ patch: { ...plain(i.name, sung(i)), width: i.op.choir > 1 ? 70 : 40 } }),
-  waves: i => ({ patch: plain(i.name, M().op({ type: 'TABLE', table: i.ref, pos: 64, posY: 64, posZ: 64, env: { a: 4, d: 500, s: 90, r: 300 } })) }),
-  gm: i => ({ patch: root.S88GmTable.patch(i.ref - 1, { patches: studio.patches(), name: i.name }) }),
-  recordings: async i => (kindOfItem(i, look) === 'AUDIO' ? { clips: [await clip(i)], add: true }
-    : { patch: plain(i.name, M().op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 1500, s: 90, r: 250 } })) }),
-  drones: i => { const d = H().get('drone'); return { patch: null, host: { id: 'drone', v: d.v, name: i.name.slice(0, 24), notes: d.notes || 'KEYS', state: clone(root.S88DroneVoices.preset(i.ref)) } }; },
+  ...root.S88App.libraryUse.whole,
+  recordings: async i => (kindOfItem(i, look) === 'AUDIO' ? { clips: [await clip(i)], add: true } : root.S88App.libraryUse.whole.recordings(i)),
 };
 let cardIs = null; const card = () => cardIs || (cardIs = root.fetch('cards/gm.json').then(r => r.json()).catch(e => { cardIs = null; throw e; }));
 /** a recording of the library played whole by a key, at its own pitch at its own key: the patch, as edits of a song */

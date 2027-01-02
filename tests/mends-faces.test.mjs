@@ -90,7 +90,7 @@ function modelDock() {
   assert.ok('S88Spl' in window && 'S88MusicLabels' in window);
   const translate = (/** @type {string} */ key) => lang+' '+key;
   const { win, root, el } = glass(['ui/kit/plain.js','ui/kit/instrument-specs.js','ui/kit/model-lab.js','ui/daw-devices.js'], {
-    S88:M, S88Doc:Doc, S88Ops:O, S88App:A, S88Spl:window.S88Spl, S88DawTracks:{}, S88DawMixing:()=>({ mountPictures() {} }),
+    S88:M, S88Doc:Doc, S88Ops:O, S88App:A, S88C:C, S88Spl:window.S88Spl, S88DawTracks:{}, S88DawMixing:()=>({ mountPictures() {} }),
     S88MusicLabels:window.S88MusicLabels,
     S88L10n:{ lang:()=>lang, number:String, t:translate, fromKey:translate },
     S88Controls:{ ICONS:{}, HUES:{}, control:()=>el('div') },

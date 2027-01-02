@@ -1208,6 +1208,25 @@ C.defs('notes', [
     },
     run: (c, a) => editProgram(c.s, a, p => T.toggleJoin(p, a.r, a.c, a.on), 'Join transform branch'),
   },
+  // (the sheet, the ear and the score have it; Undo, the file and the other windows do not: os/doc/store.js, what is only tried)
+  {
+    id: 'transform.try',
+    label: 'Try transform',
+    tip: 'Hear and see a transformation in the song without keeping it. off: take it away again. Apply keeps it',
+    icon: 'tx:program',
+    args: { id: 'str?', preset: 'str?', program: 'obj?', spl: 'str?', t: 'int?', p: 'int?', fromBar: 'int?', toBar: 'int?', notes: 'list?', live: 'bool?', separateVoices: 'bool?', seed: 'int?', off: 'bool?' },
+    writes: [],
+    examples: [{ say: 'Try a fugue of four voices', args: { preset: 'fugue-4', live: true } }, { say: 'Take it off', args: { off: true } }],
+    when: (c, a) => !!a.off || !!(c.s.tracks && c.s.tracks[a.t != null ? a.t : c.t]),
+    whyNot: () => 'Choose a track with notes first',
+    gen: () => ({ off: true }),
+    run: (c, a) => {
+      if (a.off) { Doc.tried(); return true; }
+      const built = A.transforms.preview({ ...a, t: a.t ?? c.t });
+      if (!built.error && built.ops.length) return /** @type {any} */ (built);
+      Doc.onRefused?.(built.error); return false;
+    },
+  },
   {
     id: 'transform.apply',
     label: 'Apply transform',

@@ -129,49 +129,25 @@ function walnutParamEntries(/** @type {SynthState} */ s) {
 }
 
 function setting(/** @type {string} */ id, /** @type {SynthState} */ s) {
+  const knob = root.S88App.MONO_KNOBS[id]; // (ui/os/app/lab-synthbook.js: its command turns the same)
+  if (knob) return [knob[0], id === 'glide' && !s.glideOn ? 0 : knob[1](getParam(s, id))];
   /** @type {Record<string,[string,number]>} */
   const map = {
-    tune: ['i_tune', (s.tune - 0.5) * 4],
-    glide: ['i_glide', s.glideOn ? s.glide : 0],
     glideOn: ['i_glide', s.glideOn ? s.glide : 0],
-    modMix: ['i_mod_mix', s.modMix],
     mod: ['i_wheel', s.modWheel],
     pitch: ['i_bend', (s.pitchWheel - 0.5) * 14],
     oscMod: ['i_osc_mod', s.oscMod ? 1 : 0],
     filterMod: ['i_filter_mod', s.filterMod ? 1 : 0],
-    'osc.0.range': ['i_range1', s.osc[0].range],
-    'osc.0.wave': ['i_wave1', s.osc[0].wave],
-    'osc.1.range': ['i_range2', s.osc[1].range],
-    'osc.1.freq': ['i_freq2', (s.osc[1].freq - 0.5) * 15],
-    'osc.1.wave': ['i_wave2', s.osc[1].wave],
-    'osc.2.range': ['i_range3', s.osc[2].range],
-    'osc.2.freq': ['i_freq3', (s.osc[2].freq - 0.5) * 15],
-    'osc.2.wave': ['i_wave3', s.osc[2].wave],
     osc3Ctrl: ['i_free3', s.osc3Ctrl ? 0 : 1],
-    'mix.osc1': ['i_vol1', s.mix.osc1],
     'mix.osc1On': ['i_on1', s.mix.osc1On ? 1 : 0],
-    'mix.osc2': ['i_vol2', s.mix.osc2],
     'mix.osc2On': ['i_on2', s.mix.osc2On ? 1 : 0],
-    'mix.osc3': ['i_vol3', s.mix.osc3],
     'mix.osc3On': ['i_on3', s.mix.osc3On ? 1 : 0],
-    'mix.noise': ['i_noise', s.mix.noise],
     'mix.noiseOn': ['i_noise_on', s.mix.noiseOn ? 1 : 0],
     'mix.noisePink': ['i_pink', s.mix.noisePink ? 1 : 0],
-    'mix.ext': ['i_feedback', s.mix.ext],
     'mix.extOn': ['i_feedback_on', s.mix.extOn ? 1 : 0],
-    cutoff: ['i_cutoff', 27.5 * Math.pow(1024, Math.max(0, Math.min(1, s.cutoff)))],
-    emphasis: ['i_emphasis', s.emphasis],
-    contourAmt: ['i_contour', s.contourAmt],
     kbd1: ['i_keys', (s.kbd1 ? 1 : 0) + (s.kbd2 ? 2 : 0)],
     kbd2: ['i_keys', (s.kbd1 ? 1 : 0) + (s.kbd2 ? 2 : 0)],
-    fAtk: ['i_attack', 0.001 * Math.pow(9000, Math.max(0, Math.min(1, s.fAtk)))],
-    fDec: ['i_decay', 0.004 * Math.pow(7500, Math.max(0, Math.min(1, s.fDec)))],
-    fSus: ['i_sustain', s.fSus],
-    aAtk: ['i_loud_attack', 0.001 * Math.pow(14000, Math.max(0, Math.min(1, s.aAtk)))],
-    aDec: ['i_loud_decay', 0.004 * Math.pow(7500, Math.max(0, Math.min(1, s.aDec)))],
-    aSus: ['i_loud_sustain', s.aSus],
     decayOn: ['i_let_go', s.decayOn ? 1 : 0],
-    volume: ['i_volume', s.volume],
   };
   return map[id];
 }
@@ -731,28 +707,8 @@ function turn(/** @type {Record<string,number>} */ values) {
   const changed = Object.keys(values).filter(k => values[k] !== getParam(s, k));
   if (!changed.length) return;
   for (const id of changed) setParam(s, id, Number(values[id]));
-  const song = root.S88?.song;
-  if (song && root.S88App?.editBy) {
-    const knobs = { ...song.labs?.mono3 };
-    for (const id of changed) knobs[id] = getParam(s, id);
-    const ops = root.S88LabStore.opsTo('mono3', knobs);
-    const t = onTrack();
-    if (t >= 0) {
-      const H = root.S88Hosts, params = H.panelParams(song, t);
-      let next = song;
-      for (const id of changed) {
-        const pair = setting(id, s);
-        if (!pair) continue;
-        const [node, value] = pair;
-        const p = params.find((/** @type {{node:string,key:string,scale:number}} */ q) => q.node.endsWith('.' + node));
-        if (!p) continue;
-        const edit = H.setOps(next, t, p.key, value * p.scale);
-        ops.push(...edit.ops);
-        next = root.S88Ops.applyAll(next, edit.ops);
-      }
-    }
-    root.S88App.editBy(ops, msg('plot-mono3'), 'mono3 ' + changed.join());
-  }
+  const t = onTrack();
+  root.S88C?.exec('synthbook.mono', { set: Object.fromEntries(changed.map(id => [id, getParam(s, id)])), ...(t >= 0 && { t }), ...(!s.glideOn && { off: ['glide'] }) }, { label: msg('plot-mono3'), merge: 'mono3 ' + changed.join() });
   updateDomFromState();
 }
 
@@ -929,14 +885,14 @@ function bindControlEvents(/** @type {HTMLElement} */ box) {
       const pid = e.target.value;
       const mark = root.S88Doc?.mark?.();
       DSP().applyPreset(runtime.state, pid);
-      if (root.S88App?.editBy) {
+      if (root.S88C) {
         /** @type {Record<string,number>} */
         const knobs = {};
         for (const el of runtime.dom.svg.querySelectorAll('.md-knob')) {
           const knob = el.getAttribute('data-knob');
           if (knob) knobs[knob] = getParam(runtime.state, knob);
         }
-        root.S88App.editBy(root.S88LabStore.opsTo('mono3', knobs), msg('plot-mono3'));
+        root.S88C.exec('synthbook.mono', { set: knobs }, { label: msg('plot-mono3') });
       }
       runtime.rt.riffIdx = 0;
       runtime.rt.riffTimer = 0;

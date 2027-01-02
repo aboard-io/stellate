@@ -56,7 +56,7 @@ function emptyFor(k, t, cur) {
   setTimeout(look, 100);
 }
 /** which pattern the engine writes into: no change of the song's that a person would undo @param {number} t @param {number} p */
-const inHand = (t, p) => Doc.dispatch([O.set(['tracks', t, 'cur'], p)], { label: 'PATTERN IN HAND', history: false, played: true });
+const inHand = (t, p) => C.exec('pattern.hand', { t, value: p }, { history: false, played: true });
 
 /** true when all of it has been counted, false when Record was pressed again meanwhile @param {number} t @param {number} bars @returns {Promise<boolean>} */
 function countIn(t, bars) {

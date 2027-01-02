@@ -48,7 +48,7 @@ A.copyCellNotes=(c,k,t,edit)=>{
 };
 // The sequencer measures a division in sixteenths. Triplet grids have 12 or 24 steps per bar.
 /** @param {number} div */
-const K = window.S88Cells;
+const K = window.S88Cells, msg = /** @type {any} */ (window).S88L10n.t;
 /** what can be done to a clip where it is. make: its ops, or why not; ask: arguments for the fuzzer, from where the clip starts and ends
  * can: why not, before it is done ('' it can be): quick, for a drag asks it each time the pointer moves. What only the edit itself can tell, it says itself
  * @type {{ id: string, args: Record<string, string>, label: string, icon: string, tip: string, can: (s: Song, a: CommandArgs) => string, make: (s: Song, a: CommandArgs) => { ops?: Op[], why?: string }, ask: (r: () => number, from: number, to: number) => CommandArgs }[]} */
@@ -72,10 +72,12 @@ const CLIPS = [
 ];
 /** Several clips, each by its track and a bar it plays in: the same done to one after the other, or to none if one of them cannot. What
  * is written is what is new at the end, once. @param {Song} s @param {[number, number][]} list
- * @param {(s: Song, t: number, at: number) => { ops?: Op[], why?: string }} f @returns {{ ops?: Op[], why?: string }} */
-const eachClip = (s, list, f) => {
+ * @param {(s: Song, t: number, at: number) => { ops?: Op[], why?: string }} f @param {(s: Song) => { ops?: Op[], why?: string }} [more] what is done last, to the recordings
+ * @returns {{ ops?: Op[], why?: string }} */
+const eachClip = (s, list, f, more) => {
   let now = s;
   for (const [t, at] of list) { const x = f(now, t, at); if (x.why) return { why: x.why }; now = O.applyAll(now, x.ops || []); }
+  if (more) { const x = more(now); if (x.why) return { why: x.why }; now = O.applyAll(now, x.ops || []); }
   /** @type {Op[]} */ const ops = [], was = /** @type {any} */ (s), is = /** @type {any} */ (now);
   is.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { for (const k of Object.keys(tr)) if (tr[k] !== was.tracks[t][k]) ops.push(O.set(['tracks', t, k], tr[k])); });
   for (const k of Object.keys(is)) if (k !== 'tracks' && is[k] !== was[k]) ops.push(O.set([k], is[k]));
@@ -88,23 +90,25 @@ const listHelp = 'Give clips as [track, bar] pairs, both from 0. For example, [[
  * @param {Song} s @param {[number, number][]} list */
 function missingClips(s, list) {
   if (!isList(list)) return listHelp;
-  const missing = list.filter(([t, bar]) => !s.tracks[t] || !K.at(s, t, bar));
+  const missing = list.filter(q => !s.tracks[q[0]] || (sound(s, q) ? A.recordings.why(s, q).startsWith('No clip') : !K.at(s, q[0], q[1])));
   return missing.length ? 'No clip at ' + missing.map(([t, bar]) => `[${t}, ${bar}]`).join(', ') : '';
 }
 /** @param {unknown} l @returns {l is [number, number][]} */
-const isList = (l) => Array.isArray(l) && l.length > 0 && l.every(q => Array.isArray(q) && q.length === 2 && Number.isInteger(q[0]) && Number.isFinite(q[1]));
-/** the clips of notes that were copied together, from the track and the bar they are put down at @param {CommandArgs} a */
-const keptAt = a => (A.clipKept?.several?.items || []).filter((/** @type {any} */ q) => !q.kept.clip).map((/** @type {any} */ q) => ({ t: a.t + q.down, at: a.at + q.along, kept: q.kept }));
+const isList = (l) => Array.isArray(l) && l.length > 0 && l.every(q => Array.isArray(q) && (q.length === 2 || q.length === 3 && Number.isInteger(q[2])) && Number.isInteger(q[0]) && Number.isFinite(q[1]));
+/** is a clip of a list a recording, and not notes @param {Song} s @param {number[]} q */
+const sound = (s, q) => A.recordings.on(s.tracks[/** @type {number} */ (q[0])]);
+/** the clips that were copied together, from the track and the bar they are put down at @param {CommandArgs} a */
+const keptAt = a => (A.clipKept?.several?.items || []).map((/** @type {any} */ q) => ({ t: a.t + q.down, at: a.at + q.along, kept: q.kept }));
 /** @type {{ id: string, args: Record<string, string>, label: string, icon: string, tip: string, can: (s: Song, a: CommandArgs) => string, make: (s: Song, a: CommandArgs) => { ops?: Op[], why?: string } }[]} */
 const SEVERAL = [
   { id: 'cell.moveAll', args: { list: 'list', by: 'num', down: 'int?', copy: 'bool?' }, label: 'MOVE CLIPS', icon: 'hand', tip: 'Move several clips together, so many bars along and so many tracks down. With copy, the first ones stay',
-    can: (s, a) => a.list.some((/** @type {number[]} */ q) => q[1] + a.by < 0 && Math.abs(q[1] + a.by) > 1e-6) ? 'There is no bar before the first' : a.list.map((/** @type {number[]} */ q) => s.tracks[q[0] + (a.down || 0)] ? K.fits(s, q[0], q[1], q[0] + (a.down || 0)) : 'There is no track there').find(Boolean) || '',
-    make: (s, a) => { const x = eachClip(s, frontFirst(a.list, a.by, a.down || 0), (now, t, at) => { const c = K.at(now, t, at); return c ? K.move(now, t, at, c.from / K.steps(now.tracks[t]) + a.by, t + (a.down || 0), !!a.copy) : { ops: [] }; }); return x; } },
+    can: (s, a) => a.down && a.list.some((/** @type {number[]} */ q) => sound(s, q)) ? msg('hands-recording-stays') : a.list.some((/** @type {number[]} */ q) => q[1] + a.by < 0 && Math.abs(q[1] + a.by) > 1e-6) ? 'There is no bar before the first' : a.list.map((/** @type {number[]} */ q) => sound(s, q) ? A.recordings.why(s, q, !!a.copy) : s.tracks[q[0] + (a.down || 0)] ? K.fits(s, q[0], q[1], q[0] + (a.down || 0)) : 'There is no track there').find(Boolean) || '',
+    make: (s, a) => { const own = a.list.filter((/** @type {number[]} */ q) => sound(s, q)), x = eachClip(s, frontFirst(a.list.filter((/** @type {number[]} */ q) => !sound(s, q)), a.by, a.down || 0), (now, t, at) => { const c = K.at(now, t, at); return c ? K.move(now, t, at, c.from / K.steps(now.tracks[t]) + a.by, t + (a.down || 0), !!a.copy) : { ops: [] }; }, now => A.recordings.put(now, a.copy ? [] : own, own.map((/** @type {number[]} */ q) => ({ t: q[0], clip: A.recordings.kept(s, q).clip, at: q[1] + a.by })))); return x; } },
   { id: 'cell.clearAll', args: { list: 'list' }, label: 'REMOVE CLIPS', icon: 'trash', tip: 'Take several clips off the song together. Their notes are kept',
-    can: (s, a) => a.list.map((/** @type {number[]} */ q) => K.fits(s, q[0], q[1])).find(Boolean) || '', make: (s, a) => eachClip(s, a.list, K.clear) },
+    can: (s, a) => a.list.map((/** @type {number[]} */ q) => sound(s, q) ? A.recordings.why(s, q) : K.fits(s, q[0], q[1])).find(Boolean) || '', make: (s, a) => eachClip(s, a.list.filter((/** @type {number[]} */ q) => !sound(s, q)), K.clear, now => A.recordings.put(now, a.list.filter((/** @type {number[]} */ q) => sound(s, q)))) },
   { id: 'cell.pasteAll', args: { t: 'int', at: 'num' }, label: 'PASTE CLIPS', icon: 'dup', tip: 'The clips that were copied together, put down as they stood: the first on this track, the earliest at this bar',
-    can: (s, a) => { const l = keptAt(a); return !l.length ? 'Copy several clips first' : l.map((/** @type {any} */ q) => s.tracks[q.t] ? K.takes(s, q.t, q.kept) : 'There is no track there').find(Boolean) || ''; },
-    make: (s, a) => { const l = keptAt(a); let i = 0; return eachClip(s, l.map((/** @type {any} */ q) => [q.t, q.at]), (now, t, at) => { const { kept } = l[i++]; return K.paste(now, t, at, kept, kept.song !== window.S88Doc.loads); }); } },
+    can: (s, a) => { const l = keptAt(a); return !l.length ? 'Copy several clips first' : l.map((/** @type {any} */ q) => !s.tracks[q.t] ? 'There is no track there' : sound(s, [q.t]) !== !!q.kept.clip ? msg('hands-other-kind') : q.kept.clip ? '' : K.takes(s, q.t, q.kept)).find(Boolean) || ''; },
+    make: (s, a) => { const all = keptAt(a), l = all.filter((/** @type {any} */ q) => !q.kept.clip); let i = 0; return eachClip(s, l.map((/** @type {any} */ q) => [q.t, q.at]), (now, t, at) => { const { kept } = l[i++]; return K.paste(now, t, at, kept, kept.song !== window.S88Doc.loads); }, now => A.recordings.put(now, [], all.filter((/** @type {any} */ q) => q.kept.clip).map((/** @type {any} */ q) => ({ t: q.t, clip: q.kept.clip, at: q.at })))); } },
 ];
 const stepsPerBar = (div = 1) => 16 / (M._internal.DIV_STEPS[div] || 1);
 // Draw only the visible window. Hidden steps remain in the pattern for later resizing.
@@ -516,7 +520,7 @@ C.defs('arrange', [
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] ? can(c.s, a) : '') || 'Choose a clip first',
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = rnd(r, c.s.tracks.length), l = K.of(c.s, t); if (!l.length) return null; const x = l[rnd(r, l.length)], spb = K.steps(c.s.tracks[t]); return { t, at: x.from / spb, ...ask(r, x.from / spb, x.to / spb) }; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
-  ...SEVERAL.map(({ id, args, label, icon, tip, can, make }) => ({ id, args, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'progs', 'curScene',
+  ...SEVERAL.map(({ id, args, label, icon, tip, can, make }) => ({ id, args, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'tracks.*.clips', 'scenes', 'sections', 'progs', 'curScene',
       ...(id === 'cell.moveAll' ? ['tracks.*.chalk', 'tracks.*.stickies', 'score', 'tempo', 'automation', 'play'] : [])],
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (!args.list || isList(a.list)) && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (args.list && missingClips(c.s, a.list)) || can(c.s, a),
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = c.s.tracks.flatMap((tr, t) => K.of(c.s, t).map((/** @type {any} */ x) => [t, x.from / K.steps(tr)])).filter(() => r() < .3); return l.length && args.list ? { list: l, ...(args.by && { by: rnd(r, 5) }) } : null; },
@@ -539,9 +543,10 @@ C.defs('arrange', [
       }
       return ops;
     } },
-  { id: 'cell.copyAll', args: { list: 'list' }, label: 'COPY CLIPS', icon: 'dup', tip: 'Keep several clips, to be put down together as they stand', when: (c, a) => isList(a.list) && a.list.every(q => !!c.s.tracks[q[0]] && !!K.at(c.s, q[0], q[1])), whyNot: (c, a) => missingClips(c.s, a.list) || 'Choose the clips first',
+  { id: 'cell.copyAll', args: { list: 'list' }, label: 'COPY CLIPS', icon: 'dup', tip: 'Keep several clips, to be put down together as they stand', when: (c, a) => !missingClips(c.s, a.list), whyNot: (c, a) => missingClips(c.s, a.list) || 'Choose the clips first',
     gen: () => null, run: (c, a) => {
-      const all = a.list.map((/** @type {number[]} */ q) => {
+      const all = a.list.map((/** @type {any} */ q) => {
+        if (sound(c.s, q)) { const kept = A.recordings.kept(c.s, q); return { t: q[0], from: q[1], to: q[1] + kept.bars, kept }; }
         const spb = K.steps(c.s.tracks[q[0]]);
         const x = /** @type {CellView} */ (K.at(c.s, q[0], q[1]));
         return { t: q[0], from: x.from / spb, to: x.to / spb,

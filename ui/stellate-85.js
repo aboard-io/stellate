@@ -37,7 +37,7 @@ function change(label, edit, { merge, quiet } = {}) {
   const next = copy(S.p); if (edit(next) === false) return false;
   const p = D.clean(next), text = JSON.stringify(p); if (text === JSON.stringify(S.p) && S.seen) return false;
   S.p = p; S.seen = text;
-  if (S.hosted) S.hosted.changed(copy(p), 'S85 ' + label, merge); else if (song() && doc()) doc().dispatch([root.S88Ops.set(['s85'], copy(p))], { label: 'S85 ' + label, merge: merge ? 'S85 ' + merge : undefined });
+  if (S.hosted) S.hosted.changed(copy(p), 'S85 ' + label, merge); else if (song() && root.S88C) root.S88C.exec('s85.put', { piece: copy(p) }, { label: 'S85 ' + label, ...(merge && { merge: 'S85 ' + merge }) });
   settle(); push(); if (!quiet) draw(); return true;
 }
 /** in a rack: the piece as the song has it now, and what its unit and its four tracks say (os/core/rack-lab.js, rack-tracks.js) */
@@ -398,9 +398,9 @@ function fileView(box) {
   DEMOS.forEach(([file, name]) => line(name, 'Demo', 'demo-' + file, () => demo(file)));
 }
 function keep() {
-  const d = doc(), k = D.keep(S.p, song(), root.S88Ops, root.S88Edits, S.pat), n = song().tracks.length;
-  if (k.error) return say(msg('stellate-85-new-song-needs-none', { error: k.error }));
-  if (d.dispatch(k.ops, { label: 'S85 KEEP' })) { say(msg('stellate-85-kept-as-tracks', { first: n + 1, last: n + 4, pattern: D.letter(S.pat) })); if (S.host && S.host.scheduleRender) S.host.scheduleRender(); if (S.host && S.host.changed) S.host.changed(-1); } else say(msg('stellate-85-the-song-did-not-take-them'));
+  const n = song().tracks.length, C = root.S88C, ask = { piece: copy(S.p), tracks: true, pattern: S.pat }, no = C.whyNot('s85.put', ask);
+  if (!C.can('s85.put', ask)) return say(msg('stellate-85-new-song-needs-none', { error: no }));
+  if (C.exec('s85.put', ask, { label: 'S85 KEEP' }) !== false) { say(msg('stellate-85-kept-as-tracks', { first: n + 1, last: n + 4, pattern: D.letter(S.pat) })); if (S.host && S.host.scheduleRender) S.host.scheduleRender(); if (S.host && S.host.changed) S.host.changed(-1); } else say(msg('stellate-85-the-song-did-not-take-them'));
   buttons();
 }
 function asSong() {

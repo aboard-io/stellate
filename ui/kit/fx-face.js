@@ -341,23 +341,16 @@ function hears(ctx) {
 // ================================================================== the face
 // Both the preview and Keep use exactly these song operations. The preview applies them to a
 // private song. Only Keep dispatches, once, with no monitoring trim or audition state.
+/** the knobs of a whole instrument that differ in a version, each as the track keeps it */
+const wholeKnobs = (host, version) => { const H = root.S88Hosts, x = H.nativeFace(host.song(), host.at.t); return Object.fromEntries(version.p.flatMap((v, k) => (v === x.p[k] ? [] : [[x.knobs[k].key, H.fromNorm(x.knobs[k], v / 100)]]))); };
 function versionOps(host, version) {
   const { t, slot = 0 } = host.at;
-  let s = host.song();
+  const s = host.song();
   if (!host.whole) return A().insOps(s, host.at, list => {
     list[slot] = { ...list[slot], ...version, p: version.p.slice() };
     return list;
   });
-  const H = root.S88Hosts, ops = [];
-  version.p.forEach((value, k) => {
-    const x = H.nativeFace(s, t), q = x.knobs[k];
-    if (value === x.p[k]) return;
-    const change = H.setOps(s, t, q.key, H.fromNorm(q, value / 100));
-    if (change.error) throw new Error(change.error);
-    ops.push(...change.ops);
-    s = root.S88Ops.applyAll(s, change.ops);
-  });
-  return ops;
+  return root.S88Hosts.setMany(s, t, wholeKnobs(host, version));
 }
 function snapshot(x) {
   const { p, mix, key, keyPad, keyHp, on, rows } = x;
@@ -546,7 +539,8 @@ function face(host, o = {}) {
     status('');
     if (keep && !root.S88Ops.equal(snapshot(host.get()), c[c.on])) {
       if (sheet.lab) return ctx.recall(c[c.on].p, c[c.on]);
-      A().editBy(versionOps(host, c[c.on]), sheet.name.toUpperCase());
+      if (host.whole) root.S88C.exec('track.knobs', { t: host.at.t, set: wholeKnobs(host, c[c.on]) }, { label: sheet.name.toUpperCase() });
+      else host.run('insert.settings', { set: c[c.on] }, null, sheet.name.toUpperCase());
       host.paint();
     }
     show();

@@ -812,7 +812,7 @@
       tip: 'Put an effect of a thing in another place among its effects: they are done one after the other. slot: which, from 0. to: where it goes',
       when: (c, a) => hasThing(c, a) && a.slot !== a.to && [a.slot, a.to].every(k => !!(clip(c, a).fx || [])[k]),
       whyNot: why('There are no two effects there to change about'),
-      needs: () => [['film.put', { i: 0, thing: { ...CLIP, fx: [{ type: 'BEND', amount: 25 }, { type: 'TEAR', amount: 45 }] } }]],
+      needs: () => ['film.put', { i: 0, thing: { ...CLIP, fx: [{ type: 'BEND', amount: 25 }, { type: 'TEAR', amount: 45 }] } }],
       gen: c => {
         const l = (shotAt(c.s, { i: 0 }) || {}).objects || [], id = l.findIndex((/** @type {any} */ o) => (o.fx || []).length > 1);
         return id < 0 ? null : { i: 0, id, slot: 0, to: 1 };

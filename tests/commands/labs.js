@@ -216,5 +216,17 @@ module.exports = (H, assert) => {
       }
     }
   };
+  T['labs: the STELLATE 85\'s page puts its whole piece in the song, and its four tracks'] = async () => {
+    const D = W.S88S85, was = clone(M.song), n = was.tracks.length;
+    assert(!C.can('s85.put', {}) && /holds no piece/.test(C.whyNot('s85.put', {})));
+    const p = D.blank(); p.name = 'ONE KICK'; p.bpm = 99; p.pats[0].notes[3] = [{ s: 0, n: 0, l: 1 }];
+    await run('s85.put', { piece: p }); assert.deepStrictEqual(M.song.s85, D.clean(p)); assert.strictEqual(await run('s85.put', { piece: p }), true, 'the same piece is no edit');
+    const turn = bpm => C.exec('s85.put', { piece: { ...clone(p), bpm } }, { merge: 'S85 tempo' }); turn(100); turn(110); assert.strictEqual(M.song.s85.bpm, 110);
+    H.undo(); assert.strictEqual(M.song.s85.bpm, 99, 'one drag is one step'); H.undo(); assert.deepStrictEqual(clone(M.song), was);
+    await run('s85.put', { piece: p }); assert(/1 patterns/.test(C.whyNot('s85.put', { tracks: true, pattern: 4 }))); assert(/list of patterns/.test(C.whyNot('s85.put', { piece: {} })));
+    const k = M.song.tracks.length;
+    await run('s85.put', { tracks: true }); assert.strictEqual(M.song.tracks.length, k + 4); assert.strictEqual(M.song.tracks[k + 3].patterns[0].notes.length, 1); assert.deepStrictEqual(W.S88Schema.validate(M.song), []); H.undo(); assert.strictEqual(M.song.tracks.length, k);
+    for (let i = k; i < M.MAX_TRACKS; ++i) C.exec('track.add', {}); assert(/four free tracks/.test(C.whyNot('s85.put', { tracks: true }))); assert(n > 0);
+  };
   return T;
 };

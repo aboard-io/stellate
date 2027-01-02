@@ -2,42 +2,15 @@
 // beat drawn, a few dials change it, and it is heard on an engine of its own while the open song stays as it is. Then it is written
 // as a new song, or only a part or a sound of the open song is written again in its manner. Changed, it can be kept as a genre of
 // your own. FROM AN IDEA: a few notes on a small grid, grown by copies that answer, vary, climb or turn over, and put in a part.
-// The genre in hand is the draft of the design.genre.* commands; the song is changed by one edit. Fills S88Rooms.made.compose;
-// the two pure parts, rewrite and grow, are window.S88Compose.
+// The genre in hand is the draft of the design.genre.* commands; the song is changed by band.rewrite and phrase.grow, and what they write
+// is heard here first (window.S88Compose: ui/os/app/write-part.js). Fills S88Rooms.made.compose.
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, H = window.S88Chords, L = window.S88L, P = window.S88Plain, { h, icon, choice } = P, S = () => M.song, mod = (/** @type {number} */ a, /** @type {number} */ n) => ((a % n) + n) % n, clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v)), clone = O.clone;
 const NS = 'http://www.w3.org/2000/svg', s = (/** @type {string} */ tag, o, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(o || {})) if (v != null && v !== false) e.setAttribute(k, v); e.append(...kids.flat(2).filter(x => x != null && x !== false)); return e; };
-const perBar = tr => 16 / (M._internal.DIV_STEPS[tr.div] || 1), PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l14 8-14 8z"/></svg>', STOP = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>';
-
-// ===================================================================== a genre's writing put into another song
-/** a note some steps along the scale; one between two steps stays between them */
-const along = (/** @type {number} */ n, /** @type {number} */ d, /** @type {number} */ key, /** @type {number[]} */ sc) => { const rel = n - key, o = Math.floor(rel / 12), pc = rel - o * 12; let k = 0; sc.forEach((x, i) => { if (x <= pc) k = i; }); const g = o * sc.length + k + d, o2 = Math.floor(g / sc.length); return key + o2 * 12 + (sc[g - o2 * sc.length] ?? 0) + pc - (sc[k] ?? 0); };
-/** the step of the scale a sequence of chords starts from: a sound that follows the chords is written against it */
-const homeOf = (song, scene) => { const p = song.progs.find(x => x.id === (scene || {}).prog), c = p && (p.home || p.chords[0]); if (!c) return 0; const sc = M.scaleSteps(song.scale) || M.SCALES.MAJOR, i = sc.indexOf(mod(H.rootPc(c, song) - (song.key || 0), 12)); return i < 0 ? 0 : i > sc.length / 2 ? i - sc.length : i; };
-const ROLE = (/** @type {string} */ n) => (/intro|verse|chorus|drop|build|bridge|break|solo|head|tag|outro/i.exec(n || '') || [''])[0].toUpperCase().replace('DROP', 'CHORUS');
-/** the open song with SOUNDS (a set of tracks) written again from MADE, a song of a genre: everywhere, or in section K alone */
-function rewrite(song, made, { k = null, t = null }) {
-  const out = clone(song), from = clone(made), B = M.band, mine = B.membersOf(out), theirs = B.membersOf(from), move = ((mod((out.key || 0) - (from.key || 0), 12) + 5) % 12) - 5;
-  // the genre's notes in this song's key and scale
-  from.tracks.forEach((tr, i) => { if (tr.mode !== 3 && theirs[i] !== 0) for (const p of tr.patterns) p.notes.forEach(n => { n.n = clamp(n.n + move, 0, 127); }); }); from.key = out.key || 0; B.modeShift(from, out.scale || 'MAJOR');
-  const scenes = x => Object.fromEntries(x.scenes.map(q => [q.id, q])), fs = scenes(from), starts = x => { let b = 0; return x.sections.map(q => { const at = b; b += q.bars || 4; return at / Math.max(1, x.sections.reduce((a, z) => a + (z.bars || 4), 0)); }); }, at0 = starts(out), at1 = starts(from), used = new Map();
-  /** the genre's section most like this one: of the same kind, near the same place, where this member plays */
-  const like = (i, f) => { const name = ROLE((out.scenes.find(q => q.id === out.sections[i].scene) || {}).name); let best = -1, score = 1e9; from.sections.forEach((q, j) => { const sc = fs[q.scene]; if (!sc || !(sc.pats[f] >= 0) || !from.tracks[f].patterns[sc.pats[f]].notes.length) return; const v = Math.abs(at1[j] - at0[i]) + (name && ROLE(sc.name) === name ? 0 : 1); if (v < score) { score = v; best = j; } }); return best; };
-  const write = (tr, i, f, old) => { const j = like(i, f); if (j < 0) return null; const sc = fs[from.sections[j].scene], src = from.tracks[f], p = src.patterns[sc.pats[f]], r = perBar(tr) / perBar(src), sc2 = out.scenes.find(q => q.id === out.sections[i].scene), scale = M.scaleSteps(out.scale) || M.SCALES.MAJOR, d = tr.mode === 3 ? 0 : homeOf(out, sc2) - homeOf(from, sc);
-    return { ...(old || {}), name: old ? old.name : (sc2.name || 'PART').slice(0, 16), len: Math.max(1, Math.round(p.len * r)), mangles: old ? old.mangles || [] : [], lanes: old && old.len === Math.round(p.len * r) ? old.lanes || [] : [], subs: undefined, padSteps: undefined, spans: undefined, srcs: undefined, made: undefined, notes: p.notes.map(n => M.note({ ...n, s: n.s * r, l: Math.max(1, n.l * r), n: d ? clamp(along(n.n, d, out.key || 0, scale), 0, 127) : n.n })) }; };
-  const rows = out.tracks.map((tr, i) => { if ((t != null && i !== t) || tr.mode === 4 || mine[i] < 0) return -1; const same = theirs.map((m, f) => (m === mine[i] && (from.tracks[f].mode === 3) === (tr.mode === 3) ? f : -1)).filter(f => f >= 0); if (!same.length) return -1; const n = used.get(mine[i]) || 0; used.set(mine[i], n + 1); return t != null ? same[0] : n < same.length ? same[n] : -1; });
-  const touch = new Set();
-  if (k != null) { // the part gets a scene of its own where others play the same one
-    const sec = out.sections[k]; let scene = out.scenes.find(q => q.id === sec.scene); if (out.sections.filter(q => q.scene === sec.scene).length > 1) { let n = out.scenes.length + 1; while (out.scenes.some(q => q.id === 's' + n)) n++; scene = { ...clone(scene), id: 's' + n }; out.scenes.push(scene); sec.scene = scene.id; }
-    rows.forEach((f, i) => { if (f < 0) return; const tr = out.tracks[i], p = scene.pats[i], shared = out.scenes.some(q => q !== scene && q.pats[i] === p), next = write(tr, k, f, tr.patterns[p]); if (!next) return; touch.add(i); if (p >= 0 && !shared) tr.patterns[p] = next; else if (tr.patterns.length < 64) { scene.pats[i] = tr.patterns.length; tr.patterns.push(next); } });
-  } else rows.forEach((f, i) => { if (f < 0) return; const tr = out.tracks[i], done = new Set(); out.sections.forEach((sec, j) => { const p = (out.scenes.find(q => q.id === sec.scene) || { pats: [] }).pats[i]; if (!(p >= 0) || done.has(p) || !tr.patterns[p]) return; done.add(p); const next = write(tr, j, f, tr.patterns[p]); if (next) { tr.patterns[p] = next; touch.add(i); } }); });
-  // (a line written for its own chords is drawn to the notes of these)
-  if (t != null || k == null) for (const i of touch) if (out.tracks[i].mode !== 3) { const f = from.tracks[rows[i]].follow || 'DEGREE'; out.tracks[i].follow = f === 'OFF' ? 'CHORD TONES' : f; }
-  return { song: JSON.parse(JSON.stringify(out)), touched: [...touch] };
-}
+const { rewrite, grow, grown, pitchOf } = window.S88Compose, perBar = tr => 16 / (M._internal.DIV_STEPS[tr.div] || 1), PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l14 8-14 8z"/></svg>', STOP = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>';
 
 // ===================================================================== an idea grown
 const GROW = window.S88L10n.table(() => ([
@@ -49,17 +22,7 @@ const GROW = window.S88L10n.table(() => ([
   ['turn', msg('compose-grow-upside-down')],
   ['back', msg('compose-grow-backwards')]
 ]));
-/** NOTES ({s, l, d}: a step, a length, a degree above home) and how each copy of them is to go: the whole line. HOME: a scale's degrees in an octave */
-function grow(notes, len, how, home = 7) {
-  const idea = [...notes].sort((a, b) => a.s - b.s), first = idea[0] ? idea[0].d : 0, half = len / 2, near = d => Math.round(d / home) * home;
-  const as = { same: l => l, up: l => l.map(n => ({ ...n, d: n.d + 1 })), down: l => l.map(n => ({ ...n, d: n.d - 1 })), turn: l => l.map(n => ({ ...n, d: 2 * first - n.d })), back: l => l.map(n => ({ ...n, s: len - n.s - n.l })).sort((a, b) => a.s - b.s),
-    // (the first half as it was, the second a step away and back)
-    vary: l => l.map((n, i) => (n.s < half ? n : { ...n, d: n.d + (i % 2 ? 1 : -1) })),
-    // (the same rhythm, falling to home, and the last note held)
-    answer: l => { const n = l.length; return l.map((x, i) => { const w = n > 1 ? i / (n - 1) : 1, d = i === n - 1 ? near(first) : Math.round(x.d * (1 - w) + (near(first) + (i % 2 ? 1 : 0)) * w); return { ...x, d, l: i === n - 1 ? Math.max(x.l, Math.min(len - x.s, 4)) : x.l }; }); } };
-  return how.flatMap((k, i) => (as[k] || as.same)(idea).map(n => ({ s: n.s + i * len, l: n.l, d: n.d })));
-}
-window.S88Compose = { rewrite, grow, GROW };
+window.S88Compose.GROW = GROW;
 
 // ===================================================================== what a genre is, in words
 const MODE = window.S88L10n.table(() => ({
@@ -211,7 +174,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   };
   const put = async what => { if (busy) return; busy = 'put'; g.paint(); try { const x = await write(); if (!x || gone) return; hush(); const n = nameOf(base());
       if (what === 'song') { if (g.openSong(clone(x), n)) { g.U.k = 0; say(msg('compose-is-open-undo-brings-the-last', { value: n })); } }
-      else { const r = rewrite(S(), x, what === 'part' ? { k: K() } : { t: T() }); if (!r.touched.length) say(msg('compose-this-genre-has-nothing-to-put')); else if (g.edit(O.diff(S(), r.song), what === 'part' ? 'PART FROM ' + base() : 'SOUND FROM ' + base())) say(msg('compose-rewritten', { name: (what === 'part' ? g.secName(K()) : g.nice(S().tracks[T()].name)) })); } } catch (e) { say(msg('compose-that-could-not-be-written')); } finally { busy = ''; if (!gone) g.paint(); } };
+      else { const args = { song: x, ...(what === 'part' ? { k: K() } : { t: T() }) }; if (!C.can('band.rewrite', args)) say(msg('compose-this-genre-has-nothing-to-put')); else if (C.exec('band.rewrite', args, { label: (what === 'part' ? 'PART FROM ' : 'SOUND FROM ') + base() }) !== false) say(msg('compose-rewritten', { name: (what === 'part' ? g.secName(K()) : g.nice(S().tracks[T()].name)) })); } } catch (e) { say(msg('compose-that-could-not-be-written')); } finally { busy = ''; if (!gone) g.paint(); } };
 
   // ---- parts of the page
   /** @param {string} label @param {string} k @param {[string | number, string][]} items @param {string | number} at @param {(v: string) => void} set */
@@ -559,12 +522,11 @@ window.S88Rooms.made.compose = async (el, g, id) => {
       isOwn && h('button', { type: 'button', class: 'pl-b pl-q w-del', 'data-k': 'del', onclick: () => { if (sure !== d.name) { sure = d.name; return paint(); } sure = ''; Promise.resolve(run('design.genre.remove', { name: d.name }, { confirmed: true })).then(() => { say(msg('compose-is-removed', { name: g.nice(d.name) })); pick(d.as || 'HOUSE'); }); } }, sure === d.name ? msg('compose-press-again-to-remove-it-for') : msg('compose-remove-this-genre'))); };
 
   // ===================================================================== from an idea
-  const scale = () => M.scaleSteps(S().scale) || M.SCALES.MAJOR, ROWS = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, -1, -2, -3], pitch = d => { const sc = scale(), o = Math.floor(d / sc.length); return clamp((S().key || 0) + 36 + 12 * (st.oct + 1) + 12 * o + sc[d - o * sc.length], 0, 127); };
+  const scale = () => M.scaleSteps(S().scale) || M.SCALES.MAJOR, ROWS = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0, -1, -2, -3], pitch = d => pitchOf(S(), d, st.oct);
   const line = () => grow(st.idea, st.len, st.how, scale().length);
+  const idea = () => ({ notes: st.idea, len: st.len, how: st.how, oct: st.oct, t: T(), k: K() });
   /** the open song with the line in the chosen sound, in this part alone */
-  const withIdea = () => { const out = clone(S()), t = T(), k = K(), tr = out.tracks[t], sec = out.sections[k], r = perBar(tr) / 16; let sc = out.scenes.find(q => q.id === sec.scene); if (out.sections.filter(q => q.scene === sec.scene).length > 1) { let n = out.scenes.length + 1; while (out.scenes.some(q => q.id === 's' + n)) n++; sc = { ...clone(sc), id: 's' + n }; out.scenes.push(sc); sec.scene = sc.id; }
-    const p = sc.pats[t], old = tr.patterns[p], shared = !old || out.scenes.some(q => q !== sc && q.pats[t] === p) || tr.patterns.length === 0, d = (tr.follow || 'DEGREE') === 'OFF' ? 0 : homeOf(out, sc), notes = line().map(n => M.note({ s: n.s * r, l: Math.max(1, n.l * r), n: pitch(n.d + d), v: n.s % 16 ? 96 : 108 })), next = { name: 'IDEA', len: Math.max(1, Math.round(st.len * st.how.length * r)), notes, lanes: [], mangles: [] };
-    if (shared && tr.patterns.length < 64) { sc.pats[t] = tr.patterns.length; tr.patterns.push(next); } else tr.patterns[p] = { ...next, name: old.name }; return out; };
+  const withIdea = () => grown(S(), idea());
   const mini = (notes, len, w = 92, hh = 34) => { const ds = notes.map(n => n.d), lo = Math.min(-1, ...ds), hi = Math.max(5, ...ds); return s('svg', { viewBox: `0 0 ${w} ${hh}`, width: w, height: hh, 'aria-hidden': 'true' }, notes.map(n => s('rect', { x: n.s / len * w + 0.5, y: (hi - n.d) / (hi - lo + 1) * hh, width: Math.max(2, n.l / len * w - 1), height: Math.max(3, hh / (hi - lo + 1) - 0.5), rx: 1.5, fill: 'currentColor' }))); };
   const grid = () => {
     const n = st.len;
@@ -586,7 +548,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     return h('div', { class: 'w-idea' }, h('section', { class: 'rcard w-draw', 'aria-label': msg('compose-the-idea') }, h('div', { class: 'w-head' }, h('h3', null, msg('compose-the-idea')), choice(msg('compose-how-long'), [[16, msg('compose-one-bar')], [32, msg('compose-two-bars')]], st.len, v => { st.len = +v; st.idea = st.idea.filter(x => x.s < st.len).map(x => ({ ...x, l: Math.min(x.l, st.len - x.s) })); ideaChanged(); }), choice(msg('compose-how-high'), [[0, msg('compose-low')], [1, msg('compose-middle')], [2, msg('compose-high')]], st.oct, v => { st.oct = +v; ideaChanged(); }), h('span', { class: 'sp' }), h('button', { type: 'button', class: 'pl-b', 'data-k': 'take', onclick: take }, msg('compose-take-it-from', { name: g.nice(S().tracks[T()].name) })), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'wipe', disabled: !st.idea.length, onclick: () => { st.idea = []; ideaChanged(); } }, msg('compose-clear'))), h('div', { class: 'w-scroll' }, grid()), h('p', { class: 'w-say' }, msg('compose-press-to-put-a-note-down'))),
       h('section', { class: 'rcard w-grow', 'aria-label': msg('compose-grown') }, h('h3', null, msg('compose-grown-into-a-line')), h('div', { class: 'w-blocks', role: 'group', 'aria-label': msg('compose-the-copies-in-order') }, st.how.map((k, i) => h('button', { type: 'button', class: 'pl-b' + (i === st.block ? ' on' : ''), 'data-k': 'b' + i, 'aria-pressed': String(i === st.block), onclick: () => { st.block = i; paint(); } }, mini(all.filter(n => n.s >= i * st.len && n.s < (i + 1) * st.len).map(n => ({ ...n, s: n.s - i * st.len })), st.len), h('small', null, i || k !== 'same' ? GROW.find(x => x[0] === k)[1] : msg('compose-the-idea')))), h('button', { type: 'button', class: 'pl-b w-add', 'data-k': 'badd', 'aria-label': msg('compose-add-a-copy'), disabled: st.how.length >= 8, onclick: () => { st.how.push('same'); st.block = st.how.length - 1; ideaChanged(); } }, icon('plus', 18))),
         h('h4', null, msg('compose-copy-is', { value: (st.block + 1) })), h('div', { class: 'w-kinds', role: 'group', 'aria-label': msg('compose-how-this-copy-goes') }, GROW.map(([k, t]) => h('button', { type: 'button', class: 'pl-b' + (st.how[st.block] === k ? ' on' : ''), 'data-k': 'k' + k, 'aria-pressed': String(st.how[st.block] === k), onclick: () => { st.how[st.block] = k; ideaChanged(); } }, mini(grow(st.idea, st.len, [k], L0), st.len, 60, 24), t)), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'bdel', disabled: st.how.length < 2, onclick: () => { st.how.splice(st.block, 1); ideaChanged(); } }, msg('compose-remove-it'))),
-        h('div', { class: 'w-place' }, h('b', null, msg('compose-put-it-in')), soundPick(false), partPick(), hearBut('idea', msg('compose-the-line')), h('button', { type: 'button', class: 'pl-b w-go', 'data-k': 'put-idea', disabled: !st.idea.length, onclick: () => { hush(); const next = JSON.parse(JSON.stringify(withIdea())), a = g.nice(S().tracks[T()].name), b = g.secName(K()); if (g.edit(O.diff(S(), next), 'AN IDEA GROWN')) say(msg('compose-plays-it-in', { track: a, part: b })); g.paint(); } }, msg('compose-write-it'))))); };
+        h('div', { class: 'w-place' }, h('b', null, msg('compose-put-it-in')), soundPick(false), partPick(), hearBut('idea', msg('compose-the-line')), h('button', { type: 'button', class: 'pl-b w-go', 'data-k': 'put-idea', disabled: !st.idea.length, onclick: () => { hush(); const a = g.nice(S().tracks[T()].name), b = g.secName(K()); if (C.exec('phrase.grow', idea(), { label: 'AN IDEA GROWN' }) !== false) say(msg('compose-plays-it-in', { track: a, part: b })); g.paint(); } }, msg('compose-write-it'))))); };
 
   // ===================================================================== genre slider
   // One ruler for the whole song. The smaller handles move the centres of the windows.

@@ -19,6 +19,18 @@ module.exports = (H, assert) => {
         while (doc.history.length > n) doc.undo(); assert.equal(JSON.stringify(clip()), was);
       } finally { M.takes = takes; }
     },
+    'clip.media: another recording in the place of a clip, which keeps its place and loudness, in one step': () => {
+      const takes = M.takes; M.takes = [MEDIA, MEDIA + 1].map(id => ({ id, kind: 'AUDIO', name: 'LOOP', rate: RATE, frames: RATE * 4 }));
+      try {
+        const s = JSON.parse(JSON.stringify(M.song)); s.tracks[0] = { ...s.tracks[0], mode: 4, clips: [{ media: MEDIA, at: 16, gain: -6, off: 100, len: 200, hits: [5] }] };
+        assert(A.setSong(s, null, { quiet: true, label: 'TEST' })); C.exec('track.select', { t: 0 });
+        const clip = () => M.song.tracks[0].clips[0], was = JSON.stringify(clip()), n = doc.history.length;
+        assert.equal(C.exec('clip.media', { k: 0, media: 999 }), false); assert.match(C.whyNot('clip.media', { k: 0, media: 999 }), /recording/);
+        C.exec('clip.media', { k: 0, media: MEDIA + 1, name: 'OTHER' });
+        assert.equal(doc.history.length, n + 1); assert.deepEqual([clip().media, clip().at, clip().gain, clip().len, clip().hits, clip().name], [MEDIA + 1, 16, -6, undefined, undefined, 'OTHER']); assert.deepEqual(Schema.validate(M.song), []);
+        doc.undo(); assert.equal(JSON.stringify(clip()), was);
+      } finally { M.takes = takes; }
+    },
     'clip.speed: one marker, no frames and the limits of a warp': () => {
       const K = window.S88Clips, C = K.clock({ bpm: 120 });
       const take = { rate: () => RATE, len: () => RATE };

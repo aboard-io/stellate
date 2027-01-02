@@ -293,7 +293,7 @@ C.defs('notes', [
     run: (c, a) => {
       const t = a.t ?? c.t, p = a.k == null ? c.s.tracks[t].cur : E.sceneOf(c.s, a.k)?.pats[t] ?? c.s.tracks[t].cur;
       if (t !== c.t) A.selectTrack(t);
-      if (p !== c.s.tracks[t].cur) A.editBy([O.set(['tracks', t, 'cur'], p)], '', null, { history: false });
+      if (p !== c.s.tracks[t].cur) C.exec('pattern.hand', { t, value: p }, { history: false });
       W.openLyric(C.ctx(), a.k);
     } },
   { id: 'words.set', whyNot: c => c.drum ? 'Drums sing no words. Choose a track with notes' : 'Choose notes of this pattern, by their numbers, and a syllable for each', args: { idxs: 'list', syl: 'list' }, label: 'WRITE THE WORDS', icon: 'pencil', when: (c, a) => !c.drum && Array.isArray(a.idxs) && a.idxs.length > 0 && a.idxs.every(i => !!c.pat.notes[i]) && Array.isArray(a.syl),

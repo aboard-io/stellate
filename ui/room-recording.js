@@ -34,7 +34,7 @@ async function room(el, g) {
   // ======================================================================= the row, and its commands
   const rows = () => song().tracks.map((t, i) => (t.mode === 4 ? i : -1)).filter(i => i >= 0), track = () => song().tracks[P.t], isRow = () => !!track() && track().mode === 4;
   const clips = () => (isRow() ? track().clips || [] : []), comps = () => (isRow() && track().comps) || [], comp = () => comps().find(c => c.id === P.comp) || null;
-  const sel = () => (A.U.audio && A.U.audio.clip != null ? A.U.audio.clip : -1), pickClip = k => { A.U.audio = { sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1, ...(A.U.audio || {}), clip: k }; }, chosen = () => clips()[sel()] || null;
+  const sel = () => (A.U.audio && A.U.audio.clip != null ? A.U.audio.clip : -1), pickClip = k => { C.front({ track: P.t, clip: k < 0 ? null : k }); }, chosen = () => clips()[sel()] || null;
   /** a command on this row. how: { merge, history, label } */
   function run(id, args, how) { const n = Doc.errors.length, ok = C.exec(id, args || {}, { at: { track: P.t }, ...(how || {}) }) !== false; if (!ok && Doc.errors.length > n) say(msg('recording-that-can-t-be-done-here')); return ok; }
   const takes = {
@@ -42,7 +42,7 @@ async function room(el, g) {
     make(len, label) { takes.quiet(); if (run('comp.make', { name: msg('recording-takes-numbered', { index: comps().length + 1 }), ...(len ? { len } : {}) }, label ? { label } : {})) { const l = comps(); if (l.length) { P.comp = l[l.length - 1].id; } panel(); } },
   };
   // ======================================================================= a row, a file, a recording
-  function go(t) { takes.quiet(); P.t = t; pickClip(clips().length ? 0 : -1); P.comp = (comps()[0] || { id: '' }).id; g.U.t = A.U.track = t; }
+  function go(t) { takes.quiet(); P.t = t; pickClip(clips().length ? 0 : -1); P.comp = (comps()[0] || { id: '' }).id; g.U.t = C.front({ track: t }).track; }
   function addRow() { const n = song().tracks.length; g.act('track.add', { mode: 4 }); if (song().tracks.length === n) return false; go(song().tracks.length - 1); g.paint(); return true; }
   async function files(list, at) {
     const good = [...list].filter(f => /^audio\//.test(f.type) || /\.(wav|aif|aiff|mp3|m4a|aac|ogg|oga|flac|opus|webm)$/i.test(f.name)); if (!good.length) return say(msg('recording-that-is-not-a-sound-file')); if (!isRow() && !addRow()) return say(msg('recording-the-song-is-full'));
@@ -166,7 +166,7 @@ async function room(el, g) {
   P.t=rowsHere.includes(g.U.t)?g.U.t:rowsHere[0]??Math.min(g.U.t,song().tracks.length-1);
   if(isRow()) {
     if(P.t!==g.U.t || !chosen()) pickClip(clips().length?0:-1);
-    g.U.t=A.U.track=P.t;
+    g.U.t = C.front({ track: P.t }).track;
   }
   P.cur=0;
   const takesWere=M.onTakes;

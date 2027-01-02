@@ -156,8 +156,8 @@ window.S88Rooms.made.score = async (el, g) => {
     if (!o || o.t == null) return;
     U.t = o.t;
     if (o.k != null) U.k = o.k;
-    A.U.track = o.t;
-    if (o.p != null && o.p >= 0) A.U.roll.editCell = { k: o.k ?? U.k, t: o.t, p: o.p, existing: true };
+    C.front({ track: o.t });
+    if (o.p != null && o.p >= 0) C.front({ cell: { k: o.k ?? U.k, t: o.t, p: o.p } });
   };
   let gesture=0;
   Not.restore = sel => {
@@ -214,11 +214,10 @@ window.S88Rooms.made.score = async (el, g) => {
       st.at = { t: first.t, k: first.k ?? 0, p: first.p, off: first.s ?? 0, bar: first.bar ?? fromBar ?? 0 };
       aim(st.at);
       const idxs = [...new Set(selNotes.filter(x => x.t === first.t && x.p === first.p && x.i != null).map(x => x.i))];
-      A.U.roll.sel = idxs;
-      A.U.roll.selKey = first.t + ':' + first.p;
+      C.front({ notes: idxs });
     } else {
       st.at = null;
-      A.U.roll.sel = [];
+      C.front({ notes: [] });
     }
     if (Not?.setSelection) {
       Not.setSelection({
@@ -239,7 +238,7 @@ window.S88Rooms.made.score = async (el, g) => {
   function clearSel() {
     st.at = null;
     st.phrase = null;
-    A.U.roll.sel = [];
+    C.front({ notes: [] });
     Not?.clearSelection?.();
     ring();
     drawSelBars();
@@ -946,7 +945,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const o = chosen();
     if (!o) return;
     if (st.at && !A.U.roll.editCell) {
-      A.U.roll.editCell = { k: st.at.k ?? U.k, t: st.at.t, p: st.at.p, existing: true };
+      C.front({ cell: { k: st.at.k ?? U.k, t: st.at.t, p: st.at.p } });
     }
     const all = listOf(o.t).filter(n => n.i === o.i && n.p === o.p);
     if (!all.length) return;
@@ -1442,8 +1441,8 @@ window.S88Rooms.made.score = async (el, g) => {
     txOpen = false;
     txHost.hidden = true;
     txHost.replaceChildren();
-    if (restoreTrial && window.S88Doc?.tried) {
-      window.S88Doc.tried();
+    if (restoreTrial) {
+      run('transform.try', { off: true });
       engrave();
       if (typeof g.paint === 'function') g.paint();
     }
@@ -1465,7 +1464,6 @@ window.S88Rooms.made.score = async (el, g) => {
     txHost.hidden = false;
     if (!txHost.parentNode) mid.prepend(txHost);
     const Grid = window.S88TransformGrid;
-    const Doc = window.S88Doc;
     if (!Grid) return;
     const link = A.transforms.activeLinkFor(S(), t, p);
     const attached = link || S().tracks[t]?.patterns[p]?.transform;
@@ -1474,6 +1472,12 @@ window.S88Rooms.made.score = async (el, g) => {
     const isAttached = !!attached?.live;
     /** @type {TransformGridHandle | null} */
     let gridHandle = null;
+    const tryOut = (/** @type {any} */ program) => {
+      const built = run('transform.try', { program, t, p, ...range, live: true, separateVoices: true });
+      if (built === false) return;
+      if (built.multiVoice) keepAllStaves();
+      engrave();
+    };
     gridHandle = Grid.mount(txHost, {
       program: attached?.program || A.transforms.current,
       attached: isAttached,
@@ -1491,38 +1495,20 @@ window.S88Rooms.made.score = async (el, g) => {
           engrave();
         } else if (baseSnapshot.length) {
           if (original) {
-            if (Doc?.tried) Doc.tried();
+            run('transform.try', { off: true });
             engrave();
           } else {
-            const built = A.transforms.preview({
-              program: gridHandle?.getProgram?.() || A.transforms.current,
-              t, p, ...range,
-              live: true,
-              separateVoices: true,
-            });
-            if (built.ops.length) {
-              if (built.multiVoice) keepAllStaves();
-              engrave();
-            }
+            tryOut(gridHandle?.getProgram?.() || A.transforms.current);
           }
         }
       },
       onPreview(_result, prog) {
         if (!baseSnapshot.length) return;
-        const built = A.transforms.preview({
-          program: prog,
-          t, p, ...range,
-          live: true,
-          separateVoices: true,
-        });
-        if (built.ops.length) {
-          if (built.multiVoice) keepAllStaves();
-          engrave();
-        }
+        tryOut(prog);
       },
       onApply(prog) {
         if (!baseSnapshot.length) return;
-        if (Doc?.tried) Doc.tried();
+        run('transform.try', { off: true });
         const res = run('transform.apply', {
           program: prog,
           t, p, ...range,
@@ -1537,7 +1523,7 @@ window.S88Rooms.made.score = async (el, g) => {
         }
       },
       onWriteOut() {
-        if (Doc?.tried) Doc.tried();
+        run('transform.try', { off: true });
         if (run('transform.writeOut', { t, p, id: link?.id }) !== false && typeof g.say === 'function') {
           g.say(msg('tx-wrote-notes'));
         }
@@ -1545,7 +1531,7 @@ window.S88Rooms.made.score = async (el, g) => {
         if (typeof g.paint === 'function') g.paint();
       },
       onRemove() {
-        if (Doc?.tried) Doc.tried();
+        run('transform.try', { off: true });
         const res = run('transform.remove', { t, p, id: link?.id });
         if (res === true) {
           closeTransform(false);
@@ -1858,7 +1844,7 @@ window.S88Rooms.made.score = async (el, g) => {
     partChoice = { song: whose, t };
     st.all = t === -1;
     st.on = new Set(st.all ? players() : groupOf(t));
-    if (!st.all) U.t = A.U.track = t;
+    if (!st.all) U.t = C.front({ track: t });
     st.draft = null;
     draw();
     g.paint();
@@ -2006,7 +1992,7 @@ window.S88Rooms.made.score = async (el, g) => {
 
     if (st.at && !S().tracks[st.at.t]?.patterns[st.at.p]) st.at = null;
     if (st.at && !A.U.roll.editCell && A.U.roll.selKey === st.at.t + ':' + st.at.p && A.U.roll.sel?.length) {
-      A.U.roll.editCell = { k: st.at.k ?? U.k, t: st.at.t, p: st.at.p, existing: true };
+      C.front({ cell: { k: st.at.k ?? U.k, t: st.at.t, p: st.at.p } });
     }
     if (!changed()) return;
     st.on = new Set(st.all ? players() : writes(U.t) ? groupOf(U.t) : []);

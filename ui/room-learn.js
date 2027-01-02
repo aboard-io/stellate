@@ -27,21 +27,11 @@ function hostOf(g) {
     /** each list a new pattern of its sound, played by the part that is open: one step of undo. `harmony`: the chords of the lesson,
      *  which the part has from here on, so that its bass goes with them */
     put(lists, name, harmony) {
-      const s = song(), O = root.S88Ops, scenes = copy(s.scenes), ops = [];
-      const at = Math.max(0, s.scenes.findIndex(x => x.id === s.sections[g.U.k].scene));
       let n = 0;
-      for (const q of lists) {
-        const t = q.isDrum ? drums() : q.chords ? keys() : mel(n++), tr = s.tracks[t];
-        if (!tr) return g.say(msg('learn-no-drums-to-play'));
-        // (what is put is what was heard: a sound that follows the chords would move the notes)
-        if (!q.isDrum && !tr.patterns.some(p => p.notes.length)) ops.push(O.set(['tracks', t, 'follow'], 'OFF'));
-        ops.push(O.set(['tracks', t, 'patterns'], tr.patterns.concat({ name: String(q.name || name).slice(0, 12), len: Math.max(16, Math.ceil((q.len || 64) / 16) * 16), notes: copy(q.notes), mangles: [], lanes: [] })));
-        scenes[at].pats[t] = tr.patterns.length;
-      }
-      const p = s.progs.findIndex(x => x.id === scenes[at].prog);
-      if (harmony && p >= 0) ops.push(O.set(['progs', p, 'chords'], harmony), O.set(['progs', p, 'home'], { ...harmony[0] }));
-      ops.push(O.set(['scenes'], scenes));
-      if (g.edit(ops, 'LESSON ' + name)) g.say(msg('learn-it-is-in-undo-takes-it', { part: g.secName(g.U.k) }));
+      // (what is put is what was heard: a sound that follows the chords would move the notes)
+      const parts = lists.map(q => ({ t: q.isDrum ? drums() : q.chords ? keys() : mel(n++), name: String(q.name || name), len: q.len, notes: q.notes, as: true }));
+      if (parts.some(q => !song().tracks[q.t])) return g.say(msg('learn-no-drums-to-play'));
+      if (root.S88C.exec('notes.put', { parts, k: g.U.k, ...(harmony ? { chords: harmony } : {}) }, { label: 'LESSON ' + name }) !== false) g.say(msg('learn-it-is-in-undo-takes-it', { part: g.secName(g.U.k) }));
     } };
 }
 
@@ -87,7 +77,7 @@ function formBoard(o) {
 const PLAY = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l14 8-14 8z"></path></svg>', STOP = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>', sign = x => h('i', { class: 'sgn', html: x === 'stop' ? STOP : PLAY });
 const steps = (n, now, title, done, go) => h('ol', { class: 'steps', 'aria-label': msg('learn-lessons') }, Array.from({ length: n }, (_, i) => h('li', null, h('button', { type: 'button', class: done(i) ? 'done' : '', 'data-k': 'ls' + i, 'aria-current': i === now ? 'step' : null, 'aria-label': msg('learn-lesson', { index: (i + 1), title: title(i), passed: done(i) ? 'yes' : 'no' }), title: title(i), onclick: () => go(i) }, done(i) ? '\u2713' : String(i + 1)))));
 const progress = () => { const p = L().state.progress; for (const k of ['drafts', 'done', 'at', 'pick', 'shown', 'beforeAnswer']) p[k] = p[k] || {}; return p; }, keep = () => L().saveProgress();
-const playedBy = g => h('label', { class: 'by' }, h('span', null, msg('learn-played-by')), h('select', { class: 'pl-pick', 'data-k': 'by', onchange: e => { g.U.t = +e.target.value; A.U.track = g.U.t; g.paint(); } }, M.song.tracks.map((t, i) => t.mode !== 3 && t.mode !== 4 ? h('option', { value: i, selected: i === g.U.t }, g.nice(t.name)) : null)));
+const playedBy = g => h('label', { class: 'by' }, h('span', null, msg('learn-played-by')), h('select', { class: 'pl-pick', 'data-k': 'by', onchange: e => { g.U.t = +e.target.value; window.S88C.front({ track: g.U.t }); g.paint(); } }, M.song.tracks.map((t, i) => t.mode !== 3 && t.mode !== 4 ? h('option', { value: i, selected: i === g.U.t }, g.nice(t.name)) : null)));
 
 // Preview lesson instruments on a separate engine. Never repatch the open song.
 const voices = {
@@ -143,7 +133,7 @@ function practice(g, id) {
     playDrum: (pad, v) => useSong ? fallback.playDrum(pad,v) : note(0,pad,220,v),
     picker: () => h('label', { class: 'by' }, msg('learn-sound'), h('select', { class: 'pl-pick', 'data-k': 'by', onchange: e => {
       stop(); useSong = e.target.value !== 'models';
-      if (useSong && id !== 'drums') { g.U.t = Number(e.target.selectedOptions[0].dataset.track); A.U.track = g.U.t; }
+      if (useSong && id !== 'drums') { g.U.t = Number(e.target.selectedOptions[0].dataset.track); window.S88C.front({ track: g.U.t }); }
       g.paint();
     } }, h('option', { value: 'models', selected: !useSong }, id === 'drums' ? msg('learn-room-kit-model') : msg('learn-model', { value: names.join(' + ') })),
     M.song.tracks.map((t,j) => (id === 'drums' ? j === fallback.drums() : t.mode !== 3 && t.mode !== 4) &&

@@ -48,8 +48,8 @@ function instrument(t) {
 const db = v => Units.db(M.eqDb(v), { places: 1, sign: true }), hz = v => Units.hz(v);
 const full = e => Object.assign({}, A.EQ_DEF, M.EQ_MORE(), e), inEq = e => !!e && e.on !== 0;
 /** where: {get: the EQ now, put(eq, label, merge id), at: where in the song, id, color} */
-const trackEq = t => ({ get: () => S().tracks[t].eq, put: (e, l, id) => edit([O.set(['tracks', t, 'eq'], e)], l, id), at: ['tracks', t, 'eq'], id: 't' + t, color: color(t), of: nice(S().tracks[t].name) });
-const songEq = () => ({ get: () => (S().mix || {}).eq, put: (e, l, id) => edit([S().mix ? O.set(['mix', 'eq'], e) : O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), { eq: e }))], l, id), at: ['mix', 'eq'], id: 'song', color: '#4d5358', of: msg('parts-the-whole-song') });
+const trackEq = t => ({ get: () => S().tracks[t].eq, put: (e, l, id) => window.S88C.exec('eq.set', { eq: e, t }, { label: l, merge: id }), at: ['tracks', t, 'eq'], id: 't' + t, color: color(t), of: nice(S().tracks[t].name) });
+const songEq = () => ({ get: () => (S().mix || {}).eq, put: (e, l, id) => window.S88C.exec('eq.set', { eq: e }, { label: l, merge: id }), at: ['mix', 'eq'], id: 'song', color: '#4d5358', of: msg('parts-the-whole-song') });
 /** the same switch as every effect's */
 const eqSwitch = (w, on, key) => { const b = window.S88Plain.tools({ id: '', name: msg('parts-eq'), on, power: () => w.put(Object.assign(full(w.get()), { on: on ? 0 : 1 }), 'EQ') })[0]; b.dataset.k = key; return b; };
 const eqLamp = (w, text = 'EQ') => lamp(text, inEq(w.get()), LIGHT.in, { 'aria-label': msg('parts-eq-of', { of: w.of }), onclick: () => { const e = w.get(); w.put(Object.assign(full(e), { on: inEq(e) ? 0 : 1 }), 'EQ'); if (!e && U.tab === 'mix') { U.open.add(w.id); paint(); } } });
@@ -87,7 +87,7 @@ function channel(t) {
     more: () => [sentTo(t), eqSection(trackEq(t)), ...DYN().map(d => dynSection(t, d))].filter(Boolean) };
 }
 /** the whole song's own EQ, its compressor and the desk, as sections */
-const mixNow = () => Object.assign(M.MIX_DEFAULTS(), M.BUS_DEFAULTS(), S().mix), putMix = (k, v, label, id) => edit([S().mix ? O.set(['mix', k], v) : O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), { [k]: v }))], label, id);
+const mixNow = () => Object.assign(M.MIX_DEFAULTS(), M.BUS_DEFAULTS(), S().mix), putMix = (k, v, label, id) => edit([O.set(['mix', k], v)], label, id);
 const mixKnob = ([label, k, about, o = {}]) => knob(Object.assign({ id: 'mix.' + k, k, label, shape: 'cap', value: mixNow()[k] || 0, def: M.BUS_DEFAULTS()[k] ?? 0, max: 100, about, color: '#4d5358', set: (v, id) => putMix(k, v, label.toUpperCase(), id), done: paint }, o));
 const BUS = window.S88L10n.table(() => ([[msg('parts-threshold'), 'busThr', msg('parts-where-it-starts-to-press'), { min: -40, max: 0, format: v => Units.db(v) }], [msg('parts-ratio'), 'busRatio', msg('parts-how-hard-it-presses'), { min: 1.5, max: 10, step: 0.5, format: v => msg('parts-ratio-to-one', { ratio: Units.number(v, { upTo: 1 }) }) }], [msg('parts-attack'), 'busAtk', msg('parts-a-slow-one-lets-the-hits'), { min: 0.1, max: 30, step: 0.1, format: v => Units.ms(v, { upTo: 1 }) }],
   [msg('parts-release'), 'busRel', msg('parts-at-auto-it-follows-the-music'), { max: 1200, step: 50, format: v => v < 1 ? msg('parts-auto') : Units.ms(v) }], [msg('parts-make-up'), 'busMake', msg('parts-level-added-after-it'), { max: 15, step: 0.5, format: v => Units.db(+v, { places: 1, sign: true }) }], [msg('parts-amount'), 'busMix', msg('parts-under-100-some-of-the-song'), { format: v => Units.percent(v) }], [msg('parts-bass-ignored'), 'busHp', msg('parts-it-takes-no-notice-of-what'), { max: 300, step: 5, format: v => v < 1 ? msg('parts-off') : Units.hz(v) }]]));

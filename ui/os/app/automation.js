@@ -186,29 +186,15 @@ function put(list, label, merge) { window.S88Doc.dispatch([O.set(['automation'],
 const LANES_MAX = 64;
 const newId = () => { let n = lanes().length + 1; while (lanes().some(l => l.id === 'a' + n)) n++; return 'a' + n; };
 
-/** Create or find a lane for a target via undoable Doc ops @param {any} target @param {AutoPoint[]} [pts] */
-function ensureLane(target, pts) {
-  target = binding(target);
-  const hit = findLane(target);
-  if (hit) return hit.lane;
-  const s = /** @type {any} */ (M.song);
-  if (!s) return null;
-  const list = lanes().slice();
-  if (list.length >= LANES_MAX) return null;
-  const id = newId();
-  const curVal = AA.sdk ? AA.sdk.paramGet(target).value : 0.6;
-  const lane = /** @type {AutoLane} */ ({
-    id,
-    name: laneName(target),
-    target: Object.assign({ track: 0, param: 'cutoff', label: '' }, target),
-    mode: 'override',
-    on: 1,
-    points: cleanPoints(pts || [{ bar: 0, val: curVal, curve: 'linear' }, { bar: totalBars(), val: curVal, curve: 'linear' }]),
-  });
-  list.push(lane);
-  put(list, 'ADD AUTOMATION');
-  state.selId = id;
-  return lane;
+/** the song's lanes with one for a target, and where in them it is (-1: the song can hold no more) @param {any} given @returns {{ list: AutoLane[], at: number }} */
+function laneIn(given) {
+  const target = binding(given), list = lanes().slice(), hit = findLane(target);
+  if (hit) return { list, at: list.findIndex(l => l.id === hit.lane.id) };
+  if (list.length >= LANES_MAX) return { list, at: -1 };
+  const val = AA.sdk ? AA.sdk.paramGet(target).value : 0.6;
+  list.push(/** @type {AutoLane} */ ({ id: newId(), name: laneName(target), target: Object.assign({ track: 0, param: 'cutoff', label: '' }, target), mode: 'override', on: 1,
+    points: cleanPoints([{ bar: 0, val, curve: 'linear' }, { bar: totalBars(), val, curve: 'linear' }]) }));
+  return { list, at: list.length - 1 };
 }
 
 /** Seed a declarative automation lane from SPL room spec without duplicating existing targets @param {any} def */
@@ -234,29 +220,19 @@ function seedLane(def) {
   return lane;
 }
 
-/** Live TOUCH/WRITE automation recorder called when user sweeps any SDK knob or XY pad during playback
- * @param {any} target @param {number} norm */
-function recordPoint(target, norm) {
-  const bar = currentBar();
-  if (bar < 0) return;
-  const key = AA.sdk ? AA.sdk.targetKey(target) : 'k';
-  const now = Host.now();
-  if (state.lastRecAt[key] && now - state.lastRecAt[key] < 110) return; // thin live points (~9 Hz)
-  state.lastRecAt[key] = now;
-  const lane = ensureLane(target);
-  if (!lane) return;
-  const list = lanes().slice();
-  const idx = list.findIndex(l => l.id === lane.id);
-  if (idx < 0) return;
-  const nextPts = cleanPoints(list[idx].points.concat([{ bar, val: clamp(norm, 0, 1), curve: 'linear' }]));
-  list[idx] = Object.assign({}, list[idx], { points: nextPts, on: 1 });
-  put(list, 'RECORD AUTOMATION', 'auto.rec:' + lane.id);
+/** the point of a knob that is turned while the song plays, where it plays: [] when the last was just now (about 9 a second)
+ * @param {any} target @param {number} val @returns {any[]} */
+function touched(target, val) {
+  const key = AA.sdk ? AA.sdk.targetKey(target) : 'k', now = Host.now(), { list, at } = laneIn(target);
+  if (at < 0 || state.lastRecAt[key] && now - state.lastRecAt[key] < 110) return [];
+  if (!window.S88Doc.trying()) state.lastRecAt[key] = now;
+  const l = /** @type {AutoLane} */ (list[at]); list[at] = { ...l, points: cleanPoints(l.points.concat([{ bar: currentBar(), val: clamp(val, 0, 1), curve: 'linear' }])), on: 1 };
+  return [O.set(['automation'], list)];
 }
 
-
-/** Helper to replace one lane in song.automation via Doc ops @param {string} id @param {(l: AutoLane) => AutoLane | null} fn */
-function editLane(id, fn) {
-  const list = lanes().slice();
+/** Helper to replace one lane in song.automation via Doc ops @param {string} id @param {(l: AutoLane) => AutoLane | null} fn @param {AutoLane[]} [from] */
+function editLane(id, fn, from = lanes()) {
+  const list = from.slice();
   const idx = list.findIndex(l => l.id === id);
   if (idx < 0) return null;
   const next = fn(Object.assign({}, list[idx], { points: (list[idx].points || []).slice() }));
@@ -268,9 +244,12 @@ function editLane(id, fn) {
 AA.auto = {
   CURVES, PRESETS, state,
   totalBars, sectionSpans, currentBar, evalAt, cleanPoints, lanes, findLane, laneName,
-  presetPoints, ensureLane, seedLane, recordPoint,
+  presetPoints, seedLane,
 };
 
+/** why a point cannot be put @param {CommandArgs} a */
+const pointNo = a => a.id != null ? (lanes().some(l => l.id === a.id) ? '' : 'No such automation lane') || (a.bar == null && currentBar() < 0 ? 'Say at which bar, or play the song' : '') : !a.target?.param && !a.target?.knob ? 'Name a lane (id), or what it moves (target)'
+  : playedOn(a.target) >= 0 ? /** @type {any} */ (window).S88L10n.t('midi-lane-why', { name: M.song.tracks[a.target.track ?? U.track].name, to: M.song.tracks[playedOn(a.target)].name }) : laneIn(a.target).at < 0 ? 'A song holds ' + LANES_MAX + ' automation lanes at most' : a.bar == null && currentBar() < 0 ? 'Say at which bar, or play the song' : '';
 C.defs('arrange', [
   { id: 'auto.show', outside: 'it opens the page of tracks', args: { on: 'bool?' }, label: 'AUTOMATION', icon: 'pMod',
     on: () => A.lanesSeen ? A.lanesSeen.any() : !!state.showArrange,
@@ -323,9 +302,11 @@ C.defs('arrange', [
       state.rec = a.on ?? !state.rec;
       Host.say(state.rec ? 'AUTOMATION RECORD ARMED: PLAY AND SWEEP ANY KNOB OR XY PAD' : 'AUTOMATION RECORD OFF');
     } },
-  { id: 'auto.point', args: { id: 'str', bar: 'num', val: 'num', curve: 'str?', index: 'int?' }, label: 'SET POINT', icon: 'pencil', tip: 'Add or move a breakpoint on this automation curve',
-    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
-    run: (c, a) => editLane(String(a.id), l => {
+  // (named by its lane, or by what it moves: then a lane is made where there is none. With no bar it is what a hand does as the song plays)
+  { id: 'auto.point', args: { id: 'str?', target: 'obj?', bar: 'num?', val: 'num', curve: 'str?', index: 'int?' }, writes: ['automation'], label: 'SET POINT', icon: 'pencil', tip: 'Add or move a breakpoint of an automation curve: lane id, or target, what it moves, as { track, param }. With no bar it goes where the song plays',
+    when: (c, a) => !pointNo(a), whyNot: (c, a) => pointNo(a), gen: () => null, needs: () => null,
+    examples: [{ say: 'The level of track 1 half way down at bar 4', args: { target: { track: 0, param: 'level' }, bar: 4, val: 0.5 } }],
+    run: (c, a) => { if (a.bar == null) return touched(a.target || lanes().find(l => l.id === a.id)?.target, a.val); const { list, at } = a.id != null ? { list: lanes(), at: 0 } : laneIn(a.target); return editLane(a.id != null ? String(a.id) : /** @type {AutoLane} */ (list[at]).id, l => {
       const pts = (l.points || []).slice();
       const pt = { bar: clamp(Number(a.bar) || 0, 0, 9999), val: clamp(Number(a.val) || 0, 0, 1), curve: a.curve ? String(a.curve) : 'linear' };
       if (a.index != null && pts[a.index | 0]) {
@@ -335,7 +316,7 @@ C.defs('arrange', [
         pts.push(pt);
       }
       return Object.assign(l, { points: cleanPoints(pts) });
-    }) },
+    }, list); } },
   { id: 'auto.points', args: { id: 'str', points: 'list' }, label: 'DRAW THE CURVE', icon: 'pencil', tip: 'Every point of this automation curve at once, each a bar and a value from 0 to 1',
     when: (c, a) => lanes().some(l => l.id === a.id) && a.points.length > 0 && a.points.length <= 256, whyNot: (c, a) => lanes().some(l => l.id === a.id) ? 'A curve has 1 to 256 points' : 'No such automation lane', gen: () => null,
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: cleanPoints(a.points) })) },

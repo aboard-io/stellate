@@ -14,7 +14,7 @@ const fresh=JSON.stringify(M.song);
 const player=await engine(M.song,false,128,false,32000,true);
 const ui={t:0,pad:0,open:new Set()};
 const view=glass(['ui/kit/plain.js','ui/daw-devices.js'],{
-  innerWidth:1360,S88:M,S88App:A,S88Ops:O,S88Hosts:Hosts,S88InstrumentKit:K,
+  innerWidth:1360,S88:M,S88App:A,S88C:window.S88C,S88Ops:O,S88Hosts:Hosts,S88InstrumentKit:K,
   S88DawTracks:{},S88DawMixing:()=>({}),S88L10n:{fromKey:String,t:String}
 });
 const h=Reflect.get(view.win,'S88Plain').h;

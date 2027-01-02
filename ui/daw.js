@@ -155,7 +155,7 @@ const goBar = bar => {
   if (playing()) return void C.exec('transport.locate', { bar });
   const s = E.sectionAt(S(), bar);
   if (!s) return;
-  A.U.arrange.at = s.k;
+  C.front({ section: s.k });
   C.exec('transport.locate', { bar });
 };
 const stopped = () => A.U.arrange.stopBar ?? 0;
@@ -183,7 +183,7 @@ const grabTempo = id => {
 const doneTempo = () => { was = null; if (!P.typing) { followTempo?.(tempoNow()); paint(); } };
 const putTempo = (x, id) => {
   const { song, cell } = was?.id === id ? was : { song: S(), cell: A.tempoCell() };
-  edit(E.tempoTo(song, x, cell, S()), 'TEMPO', id);
+  C.exec('tempo.here', { value: M.bpmIn(x), bar: cell / 16, from: { bpm: song.bpm, ...(song.tempo ? { tempo: song.tempo } : {}) } }, { label: 'TEMPO', merge: id });
   seen();
   followTempo?.(M.tempoAt(S(), cell));
 };
@@ -227,9 +227,9 @@ const keyMenu = el => window.S88MenuRows.open(el, 'key', {}, { label: msg('app-k
 const exportSong = async o => { try { say(msg('daw-making-the-file')); const r = await window.S88ExportPage.ask(o, { progress: p => { const e = $('.say:not(.newer)'); if (e) { clearTimeout(sayTimer); e.textContent = msg('daw-making-the-file-progress', { done: Units.percent(p * 100) }); } } }); say(r.error ? r.line : r.name ? msg('daw-saved', { name: r.name }) : r.line); } catch (e) { say(msg('daw-it-couldn-t-be-exported', { error: e.message })); } };
 /** a song opened. False when it was refused: it has been said why, and the song that was here stays */
 /** another song in place of this one. entry: the one under Songs, Yours that it is saved in */
-const open = (song, name, entry) => { if (C.exec('song.load', { song, name: name || undefined, entry: entry || undefined }) === false) { paint(); return false; } Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
+const open = (song, name, entry) => { if (C.exec('song.load', { song, name: name || undefined, entry: entry || undefined }) === false) { paint(); return false; } Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); C.front({ section: 0 }); home(); setTimeout(home, 200); paint(); return true; };
 /** back to bar 1, once the engine has stopped */
-const home = () => { if (playing()) return; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
+const home = () => { if (playing()) return; C.front({ stop: null }); C.exec('transport.locate', { bar: 0 }); };
 /** the bar of a phone has no room for Undo: the song's menu has it there */
 const songMenu = el => {
   const bar = el.closest('header.bar'), keys = window.S88Keymaps;
@@ -565,7 +565,7 @@ function sound(brief) {
     const q = window.S88App.layersShape(t, f), alone = i.length === 1 && PP.concat('ops', i[0], 'env', f).join('.');
     const e = knob({ id: alone || 'env.' + f, song: alone || `tracks.${t}.env:${f}`, k: f, label, value: q.value * 100, ofSong: v => q.place(v) * 100, color: c,
       format: v => (q.own() ? msg('envelope-kind-natural') : f === 's' ? Units.percent(v) : Units.ms(q.read(v / 100))),
-      set: (v, id) => { edit(q.ops(v / 100), 'SHAPE', id + f); hear(); }, done: paint });
+      set: (v, id) => { C.exec('env.put', { where: 'layers', env: { [f]: q.to(v / 100) } }, { label: 'SHAPE', merge: id + f, at: { track: t } }); hear(); }, done: paint });
     e.reads = (k, u) => window.S88App.layersShape(t, k).read(u); return e;
   };
   const { pick, group, layer } = G;
@@ -589,7 +589,7 @@ function sound(brief) {
   const plays = () => [patchKnob(PP, 'glide', { max: 1000, def: 0, about: msg('daw-slides-from-note-to-note') }), K(msg('daw-loose'), T.concat('human'), { def: 0, about: msg('daw-how-far-from-the-grid-it') })];
   return [...sCards, brief ? {} : { el: soundCard(tr, tr.patch.name === 'INIT' ? msg('daw-plain-sound') : nice(tr.patch.name)), w: [2, 2, 2] }, ...Z.instrument(t), wc != null && { id: 'cube', name: msg('daw-place-in-the-waves'), sections: [{ w: [3, 3, 5], body: () => waveCube(PP.concat('ops', wc), t),
       list: window.S88Controls.cubeChoices(wc, ops[wc].table, nice, (id, args) => {
-        A.U.track = t; act(id, args); paint();
+        C.front({ track: t }); act(id, args); paint();
       }) }] }, ...layers,
     !brief && { id: 'play' + t, name: msg('daw-section-playing'), sections: [{ list: plays() }], extra: brief ? [] : [K(msg('daw-length'), T.concat('decay'), { def: 50, mid: true, hear, shape: 'dial' }), patchKnob(PP, 'accent', { def: 50, hear })], more: have => D.parts([...every(T, G.TF, msg('daw-in-time-hint'), ['follow', 'div', 'groove', 'human', 'shuffle', 'clock'], { lists: { div: M.DIVS } }), ...every(PP, G.PF, msg('daw-how-it-plays'), ['algo', 'glide', 'glideMode', 'keep', 'priority', 'again', 'voices', 'accent', 'choke', 'player', 'handling', 'board', 'sympathy', 'hammerNoise', 'speech', 'drv', 'chip', 'rackCube']), ...(!pic && i.some(k => window.S88ModelShapes.of(ops[k])) ? every(PP, G.PF, msg('parts-microphones'), G.MICS) : []), ...every(T, G.TF, 'MIDI', ['midiCh', 'midiPort', 'midiOutCh', 'midiLocal'])], have) },
     { id: 'filter' + t, name: msg('daw-filter'), sections: [{ list: [patchKnob(PP, 'cut', { max: 127, def: 110, hear, about: msg('daw-how-much-of-the-top-you') }), M.filterUses(M.FILTERS.indexOf(tr.patch.filter) >= 0 ? M.FILTERS.indexOf(tr.patch.filter) : tr.patch.filter | 0, 'res') && patchKnob(PP, 'res', { max: 127, def: 10, hear, about: msg('daw-a-peak-where-the-top-is') }), patchKnob(PP, 'fenv', { min: -127, max: 127, def: 0, mid: true, hear, about: msg('daw-opens-or-shuts-as-each-note') }), patchKnob(PP, 'keytrack', { max: 100, def: 30, hear, about: msg('daw-high-notes-are-brighter') }), G.one(PP.concat('fshape'), G.PF.fields.fshape, c)] }], more: have => D.parts(G.filters(PP, c), have) },
@@ -607,7 +607,7 @@ function drums(tr, t, brief) {
   const ops = layers.flatMap((o,k) => o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []);
   const d0 = ops.length ? layers[ops[0]].env.d : 100;
   const Env = window.S88EnvelopeBox, env = { t, pad: pd, which: Env.places(t, pd)[0].which };
-  const len = knob({ id: 'pad.len', label: msg('daw-length'), value: Math.cbrt(d0 / 8000) * 100, ofSong: v => Math.cbrt(v / 8000) * 100, color: c, format: v => Units.ms((v / 100) ** 3 * 8000), set: (v, id) => { const n = Math.round((v / 100) ** 3 * 8000); edit(ops.map(k => O.set(P0.concat('ops', k, 'env', 'd'), clamp(Math.round(d0 > 0 ? layers[k].env.d * n / d0 : n), 0, 10000))), 'PAD LENGTH', id); hear(); }, done: paint });
+  const len = knob({ id: 'pad.len', label: msg('daw-length'), value: Math.cbrt(d0 / 8000) * 100, ofSong: v => Math.cbrt(v / 8000) * 100, color: c, format: v => Units.ms((v / 100) ** 3 * 8000), set: (v, id) => { const n = Math.round((v / 100) ** 3 * 8000); C.exec('env.put', { where: 'layers', env: { d: ops.map(k => window.S88D.envAlong('d', layers[k].env.d, d0, n)) } }, { label: 'PAD LENGTH', merge: id, at: { track: t, pad: pd } }); hear(); }, done: paint });
   /** and with More, the way to sounds that are like this one */
   const alike = l => !A.shelves?.alike || !l[0] ? l : [{ ...l[0], list: [...l[0].list, h('button', { type: 'button', class: 'pl-b', 'data-k': 'padalike', onclick: () => C.exec('library.alike', { t, pad: pd }) }, msg('alike-sounds-like-this'))] }, ...l.slice(1)];
   return [{ id: 'pads', title: window.S88InstrumentName?.button(t, nice(tr.name), 'synth:KIT'), name: msg('daw-pads'), actsW: 130, acts: [h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'sound', onclick: () => U.toSounds() }, msg('daw-change-the-kit'), icon('down', 13))], sections: [{ w: [4, 5, 99], body: w => h('div', { class: 'pads', style: { 'grid-template-columns': `repeat(${clamp(Math.floor(w / 80), 2, Math.max(4, Math.ceil(names.length / 2)))}, 1fr)` } }, names.map((n, k) => h('button', { type: 'button', class: 'padb', 'data-k': 'pad' + k, 'aria-pressed': String(k === pd), onpointerdown: () => heard(t, k, 110), onclick: e => { if (!e.detail) heard(t, k, 110); U.pad = k; paint(); } }, icon(window.S88DrumIcons.of(tr.kit[k]), 20), h('span', null, n)))) }] },
@@ -736,7 +736,7 @@ function chords(box) {
 
 // ======================================================================= Mix
 // a console for the whole song (docs/CONSOLES.md): which, how far, where it stands each part, and, asked for, what it does to each
-let turning = 0; const deskName = k => k ? k.name : msg('daw-no-console');
+let turning = 0, drags = 0; const deskName = k => k ? k.name : msg('daw-no-console');
 const useDesk = async k => { say(k ? msg('daw-mixing') : msg('daw-console-off-what-you-changed-since')); await window.S88C.exec(...(k ? ['mix.console', { value: k.name }] : ['mix.consoleOff'])); if (k) say(msg('daw-undo-brings-your-mix-back', { name: k.name })); paint(); };
 const stage = says => { const W = 216, H = 104, sat = !!says.hall, X0 = x => W / 2 + clamp(x, -1, 1) * (W / 2 - 14), all = says.rows.map((r, i) => ({ r, i, x: sat ? r.at[0] / 6 : r.at[0], y: sat ? clamp((r.at[1] - 2) / 12, 0, 1) : r.at[1] }));
   const label = sat ? msg('daw-stage-players') : msg('daw-stage-parts'), put = []; for (const p of all) { let x = X0(p.x), y = H - 26 - p.y * (H - 44); for (let k = 0; k < 8 && put.some(q => Math.hypot(q[0] - x, q[1] - y) < 13); ++k) x += (k & 1 ? -1 : 1) * 13 * (k + 1); x = clamp(x, 8, W - 8); put.push([x, y]); p.X = x; p.Y = y; }
@@ -753,7 +753,7 @@ function deskCard() {
   const A = window.S88App, now = A.consoleNow(), says = now && A.consoleSays(), pick = h('button', { type: 'button', class: 'pl-b', 'data-k': 'desk', 'aria-haspopup': 'menu', onclick: e => menu(e.currentTarget, deskItems(now)) }, deskName(now), icon('down', 14));
   const c = { id: 'console', name: msg('daw-console'), sections: [{ fits: true, w: now ? [4, 4, 4] : [2, 2, 3], body: h('div', { class: 'g-list words' }, pick,
     now ? h('div', { style: { display: 'flex', gap: '12px', 'align-items': 'center' } }, knob({ id: 'deskAmount', label: msg('daw-amount'), size: 'small', min: 1, max: 100, def: 100, value: says.amount, color: '#1c1e21', format: v => Units.percent(v),
-      set: v => { if (!turning) { turning = 1; A.consoleReady(); } edit(A.consoleAt(v), 'CONSOLE AMOUNT', 'desk'); }, done: () => { turning = 0; paint(); } }), stage(says)) : h('p', { style: { margin: 0, color: 'var(--pl-soft)', 'font-size': '13px' } }, msg('daw-mix-the-song-the-way-a')),
+      set: v => { if (!turning) turning = ++drags; act('mix.consoleAmount', { value: v, drag: turning }, 'desk'); }, done: () => { turning = 0; paint(); } }), stage(says)) : h('p', { style: { margin: 0, color: 'var(--pl-soft)', 'font-size': '13px' } }, msg('daw-mix-the-song-the-way-a')),
     now && A.mixChanges() && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'deskLearn', onclick: async () => { await window.S88C.exec('mix.learn', {}); say(msg('daw-learnt-the-next-console-starts-from')); paint(); } }, msg('daw-learn-my-changes')),
     A.habitSongs() > 0 && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'deskForget', onclick: async () => { await window.S88C.exec('mix.forget', {}); say(msg('daw-forgotten')); paint(); } }, msg('daw-forget-what-it-learnt'))) }] };
   if (!now) return c;
@@ -900,7 +900,7 @@ function frame() {
   if (on && U.view === 'arrange') X.run(k >= 0 ? inPart(k, b) : b); const { run } = window.S88Faults; run(X.drawFrame, on ? b : 0); run(window.S88Controls.follow); if (!window.S88Later || window.S88Later.ran('kit/model-pictures.js')) run(window.S88ModelPictures.tick); run(N.tick); // (a fault in one is told, and the others and the clocks go on)
   if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
   const secs = seen(on, b);
-  if (on) A.U.arrange.stopBar = secs;
+  if (on) C.front({ stop: secs });
   if (U.next != null && (!on || E.sectionAt(S(), secs)?.k === U.next)) { U.next = null; if (!P.dragging) paint(); } // (the part that was asked for has come)
   if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > LOOKS && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
   if (!U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of lamps) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
@@ -953,7 +953,7 @@ async function openPage() {
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ get TR() { return TR; }, U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon, ask, busName, busColor });
   N = window.S88DawNotes({ drumLevel: (t, pad) => TR.drumLevel(t, pad), U, nice, color, act, play, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
-  X = window.S88DawRows({ get TR() { return TR; }, U, wideOf, nice, color, busName, busColor, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, padsOf, fxName, K });
+  X = window.S88DawRows({ get TR() { return TR; }, U, wideOf, nice, color, busName, busColor, tint, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, padsOf, fxName, K });
   Doc.listeners.push((why, ops) => {
     if (was && (why === 'load' || why === 'undo' || why === 'redo' || ops.some(o => !o.path.length))) window.S88Hold.finish();
   });

@@ -570,7 +570,7 @@ const fell = (e, id, args, half) => {
 /** how a command ended, as whoever ran it has it: what it gave, or true; false when it could not be done; 'asked' when a person is asked first;
  * 'no' when it would have done something else than o.expect; and what it threw is thrown @param {import('../../lib/command-graph/index.js').LiveRan} r @returns {unknown} */
 const result = r => {
-  if (r.waits) return r.waits.then(x => x.ok && !x.asked ? x.gave : result(x));
+  if (r.waits) return r.waits.then(x => x.ok && !x.asked && !Array.isArray(x.gave) ? x.gave : result(x));
   if ('cause' in r) throw r.cause;
   return r.asked ? 'asked' : r.unlike ? 'no' : !r.ok ? false : Array.isArray(r.gave) ? true : r.gave ?? true;
 };

@@ -1263,9 +1263,9 @@ function face(options) {
       if (stale()) return;
       const keys = Object.keys(next.controls).filter(key => saved[key] !== next.controls[key]);
       if (keys.length && options.path) {
-        const path = options.path.split('.').map(p => /^\d+$/.test(p) ? Number(p) : p);
-        const ops = keys.map(key => root.S88Ops.set([...path, key], next.controls[key]));
-        if (!root.S88App.editBy(ops, name)) throw new Error(t('daw-that-can-t-be-done-here'));
+        const path = options.path.split('.'), [, track, kind, pad] = path, own = path.slice(kind === 'kit' ? 4 : 3);
+        const fields = keys.map(key => [[...own, key], next.controls[key]]);
+        if (root.S88C.exec('patch.set', { fields }, { label: name, at: { track: +track, ...(kind === 'kit' && { pad: +pad }) } }) === false) throw new Error(t('daw-that-can-t-be-done-here'));
       } else if (keys.length) {
         if (!options.change) throw new Error(t('daw-that-can-t-be-done-here'));
         for (const key of keys) options.change(key, next.controls[key], token);

@@ -508,6 +508,8 @@ const setOps = (song, t, key, value) => {
   if (m) { const list = rackList(tr); list[m.slot] = Math.round(P().norm(m, v) * 1000) / 1000; return { ops: [O().set(['tracks', t, 'patch', 'rack'], list)], error: '' }; }
   const next = clone(g); R().param(next, root.S88Micro.NODES, { id: p.node, name: p.param, value: v }); if (next.cube) for (const c of next.cube.corners) delete c[p.node + '.' + p.param]; /* (the same at every corner) */ return R().editOps(song, { design: a.design, table: a.table ?? -1 }, next, { gain: true });
 };
+/** several knobs, each set over the last @param {SongData} song @param {number} t @param {Record<string, number>} set @returns {Op[]} */
+const setMany = (song, t, set) => { let s = song; return Object.entries(set).flatMap(([key, v]) => { const x = setOps(s, t, key, +v).ops; if (x.length) s = O().applyAll(s, x); return x; }); };
 const isLog = (/** @type {HostKnob} */ p) => p.curve === 'log' && p.min > 0;
 /** a knob's value at X, 0..1 of its reach: what a lane or a controller means by its height */
 const fromNorm = (/** @type {HostKnob} */ p, /** @type {number} */ x) => (isLog(p) ? p.min * Math.pow(p.max / p.min, x) : p.min + x * (p.max - p.min));
@@ -1074,7 +1076,7 @@ const api = {
   knob, nativeFace, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
   saved, save, itemOf, dataOf, script, brought, saveState, forget, SLOTS,
   rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, known, get, at, mountOps,
-  takeOffOps, stateOps, soundOps, overwritesRecording, params, assignOps, slotFor, releaseOps, setOps, fromNorm,
+  takeOffOps, stateOps, soundOps, overwritesRecording, params, assignOps, slotFor, releaseOps, setOps, setMany, fromNorm,
   LANE_STEP, toNorm, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps
 };

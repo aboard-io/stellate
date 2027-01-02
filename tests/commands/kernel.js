@@ -549,16 +549,21 @@ module.exports = (H, assert) => {
     } finally { Doc.load(original); }
   };
 
-  T['song.edit: a page\'s change to the song is made by the command that has it, and by song.edit when none has'] = async () => {
+  T['song.edit: a page\'s change to the song is made by the command that has it, and refused in words when none has'] = async () => {
     const A = window.S88App, M0 = window.S88, original = V.clone(M.song), ran = f => { const n = C.ran.length ? C.ran[C.ran.length - 1] : null; f(); const out = []; for (let i = C.ran.length - 1; i >= 0 && C.ran[i] !== n; --i) out.unshift(C.ran[i].id); return out; };
     try {
       await C.exec('song.init', {}, { confirmed: true });
-      A.editBy([O.set(['mix'], Object.assign(M0.MIX_DEFAULTS(), { eq: M0.EQ_DEFAULTS() }))], 'MIX'); C.exec('insert.add', { t: 0, type: 'LIMITLAB' }); C.exec('bus.add', { type: 'VERBLAB' }); C.exec('bus.add', {});
-      A.editBy([O.set(['tracks', 0, 'eq'], M0.EQ_DEFAULTS())], 'EQ');
+      C.exec('song.edit', { ops: [O.set(['mix'], Object.assign(M0.MIX_DEFAULTS(), { eq: M0.EQ_DEFAULTS() }))] }); C.exec('insert.add', { t: 0, type: 'LIMITLAB' }); C.exec('bus.add', { type: 'VERBLAB' }); C.exec('bus.add', {});
+      const keys = M.song.tracks.findIndex(x => x.mode < 2);
       const cases = [[['bpm'], 97, 'song.bpm'], [['master'], 71, 'song.master'], [['tracks', 0, 'level'], 33, 'track.level'], [['tracks', 0, 'pan'], -20, 'track.pan'], [['tracks', 0, 'mute'], 1, 'track.mute'], [['tracks', 0, 'solo'], 1, 'track.solo'], [['tracks', 0, 'sends', 1], 40, 'track.send'],
         [['tracks', 0, 'eq', 'mid2'], 90, 'track.eq'], [['tracks', 0, 'eq', 'top'], 60, 'track.eq'], [['tracks', 0, 'eq', 'on'], 0, 'track.eqOn'], [['tracks', 0, 'inserts', 0, 'p', 1], 61, 'insert.param'], [['tracks', 0, 'inserts', 0, 'mix'], 55, 'insert.mix'], [['tracks', 0, 'inserts', 0, 'on'], 0, 'insert.bypass'],
-        [['mix', 'glue'], 12, 'mix.glue'], [['mix', 'bus'], 1, 'mix.bus'], [['mix', 'busThr'], -20, 'mix.busThr'], [['mix', 'busRatio'], 2.5, 'mix.busRatio'], [['mix', 'eq', 'top'], 30, 'mix.eq'], [['buses', 0, 'level'], 44, 'bus.level'], [['buses', 0, 'inserts', 0, 'p', 0], 22, 'insert.param'], [['tracks', 0, 'patch', 'cut'], 70, 'song.edit'], [['swing'], 60, 'song.swing']];
+        [['mix', 'glue'], 12, 'mix.glue'], [['mix', 'bus'], 1, 'mix.bus'], [['mix', 'busThr'], -20, 'mix.busThr'], [['mix', 'busRatio'], 2.5, 'mix.busRatio'], [['mix', 'eq', 'top'], 30, 'mix.eq'], [['buses', 0, 'level'], 44, 'bus.level'], [['buses', 0, 'inserts', 0, 'p', 0], 22, 'insert.param'], [['tracks', keys, 'patch', 'cut'], 70, 'patch.value'], [['tracks', 0, 'decay'], 70, 'track.decay'], [['swing'], 60, 'song.swing']];
       for (const [path, v, id] of cases) { const h = Doc.history.length; assert.deepStrictEqual(ran(() => assert.strictEqual(A.editBy([O.set(path, v)], 'X'), true, path.join('.'))), [id], path.join('.')); assert.strictEqual(O.get(M.song, path), v, path.join('.')); assert.strictEqual(Doc.history.length, h + 1, 'one step: ' + path.join('.')); }
+      // (a whole EQ has a command too)
+      const eq = { ...M0.EQ_DEFAULTS(), top: 61 }; assert.deepStrictEqual(ran(() => A.editBy([O.set(['tracks', 1, 'eq'], eq)], 'EQ')), ['eq.set']); assert.strictEqual(M.song.tracks[1].eq.top, 61);
+      const was = JSON.stringify(M.song), n = Doc.history.length, said = [], say = window.S88Host.say; window.S88Host.say = x => { said.push(x); };
+      try { for (const op of [O.set(['tracks', 0, 'nothing'], 1), O.set(['tracks', M.song.tracks.findIndex(x => x.mode === 3), 'patch', 'cut'], 12), O.replaceSound(['tracks', 0, 'patch'], M.patch({}))]) assert.strictEqual(A.editBy([op], 'X'), false); } finally { window.S88Host.say = say; }
+      assert.strictEqual(JSON.stringify(M.song), was); assert.strictEqual(Doc.history.length, n); assert.match(said[0], /tracks/);
     } finally { Doc.load(original); }
   };
 

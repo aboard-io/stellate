@@ -15,7 +15,7 @@ const split = (/** @type {string} */ at) => { const m = /^tracks\.(\d+)\.(.+)$/.
 /** the most of each part of an envelope that one control of the page reaches: milliseconds, and for the hold how loud */
 const REACH = /** @type {Record<string, number>} */ ({ a: 5000, d: 8000, s: 100, r: 8000 });
 /** the envelopes of the layers of a sound that are heard, as one setting: attack, decay, hold or release. Each layer moves by as
- *  much as the first does. value: 0..1. own(): is it the instrument's own still? read(u): what a place on it is, and place(v) where a time or a level is. ops(u): all of them put there */
+ *  much as the first does. value: 0..1. own(): is it the instrument's own still? read(u): what a place on it is, and place(v) where a time or a level is. to(u): what each of them is there, ops(u): all of them put there */
 A.layersShape = (/** @type {number} */ t, /** @type {string} */ f, song = S()) => {
   const patch = song.tracks[t]?.patch, loud = f === 's', most = REACH[f];
   const layers = M.layers(patch);
@@ -24,11 +24,8 @@ A.layersShape = (/** @type {number} */ t, /** @type {string} */ f, song = S()) =
   const read = (/** @type {number} */ u) => Math.round((loud ? u : u ** 3) * most);
   const place = (/** @type {number} */ v) => (loud ? v / most : Math.cbrt(v / most));
   const own = () => { const o = M.layers(S().tracks[t]?.patch)[heard[0]], D = window.S88D; return !!o && (D.envKind(o.env, o) === 'NATURAL' || (f === 'r' && D.envOwn(o) && !o.env.ring)); };
-  return { heard, value: place(first), read, place, own,
-    ops: (/** @type {number} */ u) => A.envHeard(heard.map((/** @type {number} */ k) => {
-      const n = read(u), to = loud ? was(k) + n - first : first > 0 ? was(k) * n / first : n;
-      return O.set(['tracks', t, 'patch', 'ops', k, 'env', f], Math.max(0, Math.min(loud ? 100 : 10000, Math.round(to))));
-    })) };
+  const to = (/** @type {number} */ u) => heard.map((/** @type {number} */ k) => window.S88D.envAlong(f, was(k), first, read(u)));
+  return { heard, value: place(first), read, place, own, to, ops: (/** @type {number} */ u) => A.envHeard(to(u).map((v, i) => O.set(['tracks', t, 'patch', 'ops', heard[i], 'env', f], v))) };
 };
 /** @param {string} at @returns {Any} */
 A.knobAt = (at, s = S()) => {
