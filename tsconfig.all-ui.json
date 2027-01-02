@@ -21,7 +21,8 @@
   "include": [
     "ui/types/*.d.ts",
     "ui/**/*.js",
-    "ui/**/*.mjs"
+    "ui/**/*.mjs",
+    "wasm/post.js"
   ],
   "exclude": [
     "ui/vendor/**",
