@@ -36,6 +36,7 @@ Table: Commands on this page
 | [`remix.hold`](#remix-hold) | Chooses how a transition pad works: while you hold it, or from one press to the next. |
 | [`remix.length`](#remix-length) | Sets the length of the transitions that the pads play. |
 | [`remix.mix`](#remix-mix) | Sets how much of the transition you hear against the sound without it. |
+| [`remix.move`](#remix-move) | Holds a transition over the song while it plays, until you let it go. |
 | [`remix.seed`](#remix-seed) | Sets the number that chooses the pattern of SHUFFLE, SCRATCH, AUTO, CHOPPER and SPLICER. |
 | [`remix.slice`](#remix-slice) | Sets the size of the pieces that STUTTER, SHUFFLE, CHOPPER and SPLICER cut. |
 | [`remix.target`](#remix-target) | Chooses what the transition pads act on: the whole mix or one track. |
@@ -562,6 +563,26 @@ remix.mix value=70
 The song does not change.
 
 See also: [`remix.target`](cmd-arrange.md#remix-target).
+
+## remix.move
+
+```text
+remix.move [move=TEXT] [on=TRUE] [track=WHOLE]
+```
+
+Holds a transition over the song while it plays, until you let it go.
+
+Table: Arguments of remix.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `move` | string | No |  |  | The transition, by its name: STUTTER, CHOPPER, REVERSE and the rest. |
+| `on` | true or false | No |  |  | On holds it. Off lets it go. |
+| `track` | whole number | No |  |  | The track it acts on. Without it, the whole song. |
+
+Needs: a song that plays. Changes: the sound, not the song.
+
+See also: [`remix.target`](cmd-arrange.md#remix-target), [`remix.hold`](cmd-arrange.md#remix-hold).
 
 ## remix.seed
 

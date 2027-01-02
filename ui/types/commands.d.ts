@@ -311,7 +311,9 @@ interface S88HostApi {
   lessonOrder?(): Record<string, string[]> | null;
   /** the page goes to a lesson of any kind, by its id on the shelf */ enterLesson?(uid: string): void;
   openStudio?(name:string,src?:string):void;
-  mic(on: boolean): Promise<boolean>;
+  mic(on: boolean): Promise<boolean>; click(high: boolean): void;
+  soundDevices(): Promise<{ inputs: S88Device[]; outputs: S88Device[] } | null>; soundOutput(id: string): Promise<boolean>; soundBuffer(way: string, playing: boolean): boolean;
+  midiInputs(changed: (list: S88Device[]) => void): Promise<S88Device[] | null>; midiHear(id: string | null, heard?: (status: number, key: number, velocity: number, ms: number) => void): void;
   micRead(): { buf: Float32Array; rate: number } | null;
   say(text: string): void; now(): number;
   confirm(q: { title: string; text: string; ok?: string }, yes: () => void): void;

@@ -616,6 +616,21 @@
    "see": [
     "marker.add"
    ]
+  },
+  "remix.move": {
+   "about": "Holds a transition over the song while it plays, until you let it go.",
+   "args": {
+    "move": "The transition, by its name: STUTTER, CHOPPER, REVERSE and the rest.",
+    "on": "On holds it. Off lets it go.",
+    "t": "The track it acts on. Without it, the whole song."
+   },
+   "needs": "a song that plays",
+   "changes": "the sound, not the song",
+   "example": "transport.play\nremix.move move=\"STUTTER\" on=true\nremix.move on=false",
+   "see": [
+    "remix.target",
+    "remix.hold"
+   ]
   }
  }
 }

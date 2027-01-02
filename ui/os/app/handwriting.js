@@ -316,6 +316,12 @@ function setError(c, a) {
   return Number.isFinite(a.value) && a.value >= low && a.value <= high && (!whole || Number.isInteger(a.value))
     ? '' : msg('hand-bad-value', { low, high });
 }
+/** the board as it is heard: the song's, or the one that is held up for trying; the one on track T, or the last */
+const held = t => { const song = M.previewPattern(M.song), all = boards(song); return board(song, all.includes(t) ? t : all.at(-1) ?? -1); };
+const feelError = a => {
+  const keys = ['on', ...KEYS], bad = !a.values || !Object.keys(a.values).length || Object.entries(a.values).some(([k, v]) => !keys.includes(k) || !Number.isFinite(v));
+  return bad ? msg('hand-bad-key', { keys: keys.join(', ') }) : held(a.t).slot < 0 ? msg('hand-missing') : '';
+};
 const written = (c, a) => {
   const b = find(c, a);
   return b.slot < 0 ? msg('hand-missing') : b.strokes.length ? '' : msg('hand-blank');
@@ -426,6 +432,15 @@ C.defs('hand', [
     when: (c, a) => !setError(c, a), whyNot: setError,
     gen: (c, r) => ({ key: 'angle', value: Math.floor(r() * 91) }),
     run: (c, a) => put(c.s, find(c, a), { set: { [a.key]: a.value } }) },
+  { id: 'hand.feel', args: { values: 'obj', t: 'int?' }, writes: [], noIcon: 'a pen on the board', label: 'THE PEN ON THE BOARD', words: ['play', 'pen', 'press'],
+    tip: 'What the hand does on a board now, heard and not written: live 100 takes the board in hand, pen is how hard it presses, place how far across it is, pace how fast. onward 100 reads what is written round and round while the song is still',
+    when: (_c, a) => !feelError(a), whyNot: (_c, a) => feelError(a), needs: c => boards(c.s).length ? null : ['hand.use', { preset: 'chalk' }], noGen: 'It is for a board that is there, while a hand is on it',
+    examples: [{ say: 'the chalk pressed in the middle of the board', args: { values: { on: 1, live: 100, pen: 60, pace: 20, place: 50 } } }, { say: 'lifted', args: { values: { live: 0, pen: 0 } } }],
+    run(_c, a) {
+      const b = held(a.t), path = ['tracks', b.t, 'inserts', b.slot];
+      if (a.values.live || a.values.onward) M.call('handOn', b.t); // (a song opened and not played yet keeps its effects hushed)
+      M.call('setValues', Object.entries(a.values).map(([k, v]) => k === 'on' ? [[...path, 'on'], v] : [[...path, 'p', at(k)], v]));
+    } },
   { id: 'hand.rub', args: { path: 'list', radius: 'num?', t: 'int?' }, writes: boardWrites, icon: 'eraser',
     needs: c => boards(c.s).length ? null : ['hand.use', { preset: 'chalk' }],
     label: () => msg('hand-rub'), tip: () => msg('hand-rub-tip'),

@@ -25,8 +25,9 @@ let typing = 0, pending = null;
 
 window.S88DawLyrics = (g, t, act) => {
 /** the section in front, open to type in (words.open) */
-W.openLyric = () => {
+W.openLyric = (_c, k) => {
   const at = g.U.t = A.U.track;
+  if (k != null) g.U.k = k;
   open.set(at, g.U.k);
   g.U.tab = 'sound'; g.U.shut = false; g.paint();
   requestAnimationFrame(() => document.querySelector(`[data-k="vocal.words.${g.U.k}"]`)?.focus());

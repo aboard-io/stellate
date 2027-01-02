@@ -128,6 +128,9 @@ let releaseChord = /** @type {null | (()=>void)} */ (null);
 const hear = (/** @type {ChordLike} */ ch, /** @type {Song} */ s) => A.hearNotes(H.spell(ch,s,60), s);
 /** chord I of a sequence, as it lies after the others there */
 const hearIn = (/** @type {ChordLike[]} */ chs, /** @type {number} */ i, /** @type {Song} */ s) => { const v = H.voiced(chs, s)[i]; if (v && v.notes.length) A.hearNotes(v.notes, s); };
+/** the chords that chord.hear plays from: those it is given, or the song's @param {CommandCtx} c @param {CommandArgs} a @returns {ChordLike[]} */
+const heardOf = (c, a) => a.chords || PS(c.s)[a.p ?? U.chords.p]?.chords || [];
+/** the second chord of a move, on its way @type {ReturnType<typeof setTimeout> | undefined} */ let thenChord;
 // notes heard for a moment on the track chosen (or the first that sounds): a chord edited, a note on VOICES pressed
 A.hearNotes = (notes, s) => {
   const audible=(/** @type {Track} */ tr)=>(tr.level??80)>0 && !A.trackListen(s,tr).silent &&
@@ -472,7 +475,15 @@ C.defs('global', [
       return sync(c.s, [O.insert(CP(a.p), at, ch)]); } },
   { id: 'chord.suggest', args: { chord: 'obj', i: 'int', p: 'int' }, label: 'WHAT COMES NEXT', icon: 'star', when: (c, a) => okChord(c, a) && !!a.chord, tip: (c, a) => a.chord ? 'Add ' + H.name(a.chord, c.s) + ' after this one' : '', gen: (c, r) => { const x = chordArgs(c, r); if (!x) return null; const sg = H.suggest(PS(c.s)[x.p].chords[x.i], c.s); return Object.assign(x, { chord: sg[rnd(r, sg.length)] }); },
     run: (c, a) => /** @type {RunnableCommand} */ (C.get('chord.add')).run(c, a) },
-  { id: 'chord.hear', args: { i: 'int', p: 'int' }, writes: [], label: 'HEAR THE CHORD', icon: 'speaker', requires: ['chords.chord'], when: okChord, whyNot: 'No such chord', tip: 'Play one chord as it lies among its neighbours', gen: chordArgs, run: (c, a) => hearIn(PS(c.s)[a.p]?.chords || [], a.i, c.s) },
+  { id: 'chord.hear', args: { i: 'int', p: 'int?', chords: 'list?', from: 'int?' }, writes: [], label: 'HEAR THE CHORD', icon: 'speaker', when: (c, a) => !!heardOf(c, a)[a.i] && (a.from == null || !!heardOf(c, a)[a.from]), whyNot: 'No such chord',
+    tip: 'Play one chord as it lies among its neighbours, or a move from one chord to another', gen: chordArgs, examples: [{ say: 'the first chord', args: { i: 0, p: 0 } }, { say: 'a change that is not in the song', args: { chords: [{ deg: 'V' }, { deg: 'I' }], from: 0, i: 1 } }],
+    run: (c, a) => {
+      if (M.onlyTried?.('noteOn')) return;
+      const chs = heardOf(c, a);
+      clearTimeout(thenChord); M.start?.();
+      if (a.from == null) return hearIn(chs, a.i, c.s);
+      hearIn(chs, a.from, c.s); thenChord = setTimeout(() => hearIn(chs, a.i, M.song), 600);
+    } },
   { id: 'chord.duplicate', args: { i: 'int', p: 'int' }, label: 'DUPLICATE THE CHORD', icon: 'dup', when: (c, a) => okChord(c, a) && PS(c.s)[a.p].chords.length < 512, tip: 'The same chord again, after it', gen: chordArgs, run: (c, a) => { const chs = PS(c.s)[a.p].chords; U.chords.sel = a.i + 1;
       if (hasPedal(chs)) return setProg(c, a.p, keepPedals(chs, (cs, rs) => { cs.splice(a.i + 1, 0, O.clone(cs[a.i])); rs.splice(a.i + 1, 0, rs[a.i]); return [cs, rs]; }));
       return sync(c.s, [O.insert(CP(a.p), a.i + 1, O.clone(chs[a.i]))]); } },

@@ -135,28 +135,28 @@ The console sends lists too. Words that set one value do run their command, and 
 
 ## 4. Keys and notes played by hand
 
-`keys.play` plays the track in front. `keys.hear` plays any track, but what it plays is not recorded. What is missing is one command that plays a track's key and is recorded. Every row here can then use it.
+`keys.play` plays the track in front. `keys.hear` plays any track: as it is, or through the track and into the recording, held or for a moment, a region of a sampler or a machine of a rack alone.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| The page's own keys and pads | [`daw-playing.js:27`](../ui/daw-playing.js#L27), [`daw-playing.js:28`](../ui/daw-playing.js#L28) | todo | `keys.hear`, widened: on a given track, and recorded |
-| Keys, plates and plunger of a rack | [`rack-studio.js:915`](../ui/rack-studio.js#L915) | todo | the same |
-| The Table's keys | [`table/page.js:703`](../ui/table/page.js#L703), [`table/page.js:708`](../ui/table/page.js#L708) | todo | the same. `room.play` strikes once |
-| A synth's keys in the Room | [`room/synth-hand.js:56`](../ui/room/synth-hand.js#L56) | todo | the same |
-| A drawn panel's keys in the Room | [`room/synth-live.js:36`](../ui/room/synth-live.js#L36) | todo | goes round `keys.hear` |
-| A key of a studio on a track | [`track-studio.js:35`](../ui/track-studio.js#L35) | todo | goes round `keys.hear` |
-| 3 Oscillator Mono: keys, and the riff that plays itself | [`kit/sketch-paper.js:500`](../ui/kit/sketch-paper.js#L500) | todo | goes round `keys.hear` |
-| Stellate 85 in a rack: its keys | [`stellate-85.js:114`](../ui/stellate-85.js#L114) | todo | goes round `keys.hear` |
-| A drum machine's step or voice, heard while the song is still | [`kit/classic-drums.js:196`](../ui/kit/classic-drums.js#L196) | todo | goes round `keys.hear`. Inside a rack it has no address yet |
-| The peg board's peg | [`kit/classic-pegs.js:76`](../ui/kit/classic-pegs.js#L76) | todo | goes round `keys.hear` |
-| Sampler: one region alone | [`room-sampler.js:187`](../ui/room-sampler.js#L187), [`room-sampler.js:176`](../ui/room-sampler.js#L176) | todo | `keys.hear`, widened with a region |
-| Acid and Pulse: a step is heard | [`loop-studio.js:192`](../ui/loop-studio.js#L192) | todo | goes round `keys.hear` |
-| Chord editor: a chord is heard | [`chord-flow.js:42`](../ui/chord-flow.js#L42) | todo | goes round `keys.hear` |
-| Transform: the result is heard | [`kit/transform-grid.js:331`](../ui/kit/transform-grid.js#L331) | todo | goes round `keys.hear` |
-| A wheel of the Machine Builder is turned by a finger | [`machine-builder.js:370`](../ui/machine-builder.js#L370) | todo | needs one: a touch in the `builder` family |
-| The same, on a track | [`track-studio.js:15`](../ui/track-studio.js#L15) | todo | the same |
-| Remix pads held: scratch, echo, brake | [`room-remix.js:24`](../ui/room-remix.js#L24) | todo | `remix.*` only sets how they behave |
-| Handwriting: the pen, and play while the song is still | [`handwriting.js:83`](../ui/handwriting.js#L83) | todo | `hand.set` writes the lasting knobs |
+| The page's own keys and pads | [`daw-playing.js:27`](../ui/daw-playing.js#L27), [`daw-playing.js:28`](../ui/daw-playing.js#L28) | map | `keys.hear`: `how: hand`, through the track and into the recording |
+| Keys, plates and plunger of a rack | [`rack-studio.js:915`](../ui/rack-studio.js#L915) | map | `keys.hear`: `how: take`, as it is and into the recording |
+| The Table's keys | [`table/page.js:703`](../ui/table/page.js#L703), [`table/page.js:708`](../ui/table/page.js#L708) | map | `keys.hear`: `how: hand` |
+| A synth's keys in the Room | [`room/synth-hand.js:56`](../ui/room/synth-hand.js#L56) | map | `keys.hear`: `how: take` |
+| A drawn panel's keys in the Room | [`room/synth-live.js:36`](../ui/room/synth-live.js#L36) | map | `keys.hear` |
+| A key of a studio on a track | [`track-studio.js:35`](../ui/track-studio.js#L35) | map | `keys.hear` |
+| 3 Oscillator Mono: keys, and the riff that plays itself | [`kit/sketch-paper.js:500`](../ui/kit/sketch-paper.js#L500) | map | `keys.hear` |
+| Stellate 85 in a rack: its keys | [`stellate-85.js:114`](../ui/stellate-85.js#L114) | map | `keys.hear` |
+| A drum machine's step or voice, heard while the song is still | [`kit/classic-drums.js:196`](../ui/kit/classic-drums.js#L196) | map | `keys.hear`, with the machine of the rack it is for (`unit`) |
+| The peg board's peg | [`kit/classic-pegs.js:76`](../ui/kit/classic-pegs.js#L76) | map | `keys.hear` |
+| Sampler: one region alone | [`room-sampler.js:187`](../ui/room-sampler.js#L187), [`room-sampler.js:176`](../ui/room-sampler.js#L176) | map | `keys.hear`, with a `region` |
+| Acid and Pulse: a step is heard | [`loop-studio.js:192`](../ui/loop-studio.js#L192) | map | `keys.hear` |
+| Chord editor: a chord is heard | [`chord-flow.js:42`](../ui/chord-flow.js#L42) | map | `chord.hear`, with chords that are not in the song, and a move from one to another |
+| Transform: the result is heard | [`kit/transform-grid.js:331`](../ui/kit/transform-grid.js#L331) | map | `keys.hear`, a phrase |
+| A wheel of the Machine Builder is turned by a finger | [`machine-builder.js:370`](../ui/machine-builder.js#L370) | map | `builder.touch` |
+| The same, on a track | [`track-studio.js:15`](../ui/track-studio.js#L15) | map | `builder.touch` |
+| Remix pads held: scratch, echo, brake | [`room-remix.js:24`](../ui/room-remix.js#L24) | map | `remix.move` |
+| Handwriting: the pen, and play while the song is still | [`handwriting.js:83`](../ui/handwriting.js#L83) | map | `hand.feel` |
 
 ## 5. Hearing something beside the song
 
@@ -193,7 +193,7 @@ Web Audio in the page. The song's engine does not know of them, so a script cann
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| The count before recording notes | [`daw-playing.js:129`](../ui/daw-playing.js#L129) | todo | see section 7 |
+| The count before recording notes | [`daw-playing.js:129`](../ui/daw-playing.js#L129) | map | `transport.rec` (`count`) |
 | Tuning: a step, or the scale | [`room-tuning.js:47`](../ui/room-tuning.js#L47) | todo | `tuning.*` has nothing to hear with |
 | Sung notes: a tone while one is moved | [`daw-sung.js:24`](../ui/daw-sung.js#L24) | todo | needs one: in the `sung` family |
 | Sung notes: the tuned voice, when it is let go | [`daw-sung.js:72`](../ui/daw-sung.js#L72) | todo | the same |
@@ -206,16 +206,16 @@ Web Audio in the page. The song's engine does not know of them, so a script cann
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Record notes, with a count, round the part | [`daw-playing.js:100`](../ui/daw-playing.js#L100) | todo | `transport.rec`, widened as `audio.record` is: from, count. The page does eight steps itself |
-| The pattern in hand, before it records | [`daw-playing.js:109`](../ui/daw-playing.js#L109) | todo | part of the row above. `pattern.launch` is near |
-| The pattern in hand, put back after an empty take | [`daw-playing.js:86`](../ui/daw-playing.js#L86) | todo | part of the same |
-| The pattern in hand, for a card of words | [`room-host.js:51`](../ui/room-host.js#L51) | todo | `cell.editNotes` does it for a clip of notes, not for words |
-| Hear yourself on a track | [`daw-voice.js:183`](../ui/daw-voice.js#L183) | todo | goes round `io.track.monitor`, which writes the setting only |
-| Recording room: choose a microphone | [`room-recording.js:63`](../ui/room-recording.js#L63) | todo | needs one: choose an input by its name. `audio.input` is only on or off |
-| Record round and round: back to the start | [`room-recording.js:104`](../ui/room-recording.js#L104) | todo | goes round `transport.locate`. `audio.record` could do it with a last bar |
-| Loss: capture starts the song at the beginning | [`loop-studio.js:675`](../ui/loop-studio.js#L675) | todo | goes round `transport.from` |
-| A MIDI pad learns to tap the tempo, or forgets | [`daw-performance.js:35`](../ui/daw-performance.js#L35) | todo | `midi.learn`, widened |
-| Sight-reading takes a MIDI keyboard for itself | [`room-sight.js:392`](../ui/room-sight.js#L392) | todo | `midi.web` gives it to the song |
+| Record notes, with a count, round the part | [`daw-playing.js:100`](../ui/daw-playing.js#L100) | map | `transport.rec` (`k`, `t`, `count`) |
+| The pattern in hand, before it records | [`daw-playing.js:109`](../ui/daw-playing.js#L109) | map | `transport.rec` |
+| The pattern in hand, put back after an empty take | [`daw-playing.js:86`](../ui/daw-playing.js#L86) | map | `transport.rec` |
+| The pattern in hand, for a card of words | [`room-host.js:51`](../ui/room-host.js#L51) | map | `words.open` (`k`, `t`) |
+| Hear yourself on a track | [`daw-voice.js:183`](../ui/daw-voice.js#L183) | map | `audio.input` (`t`, `monitor`) |
+| Recording room: choose a microphone | [`room-recording.js:63`](../ui/room-recording.js#L63) | map | `audio.input` (`t`, `device`) |
+| Record round and round: back to the start | [`room-recording.js:104`](../ui/room-recording.js#L104) | map | `audio.record` (`loop`) |
+| Loss: capture starts the song at the beginning | [`loop-studio.js:675`](../ui/loop-studio.js#L675) | map | `transport.locate` |
+| A MIDI pad learns to tap the tempo, or forgets | [`daw-performance.js:35`](../ui/daw-performance.js#L35) | map | `midi.tapPad` |
+| Sight-reading takes a MIDI keyboard for itself | [`room-sight.js:392`](../ui/room-sight.js#L392) | map | `midi.practise` |
 
 ## 8. Files and recordings coming in
 

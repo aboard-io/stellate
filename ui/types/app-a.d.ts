@@ -310,7 +310,11 @@ interface S88AppApi {
   sung: any; // (sung.js)
   CLIP_SETTINGS: Record<string, [number, number] | 'text' | 'word' | 'list'>;
   /** a page's loop of bars, for transport.loopBars: null ends it */
-  barLoop: { on(): boolean; range(): { from: number, to: number }; set(loop: { from: number, to: number } | null, on?: boolean): void; part(): { from: number, to: number }; held(): boolean; told(): void };
+  barLoop: { on(): boolean; range(): { from: number, to: number }; set(loop: { from: number, to: number } | null, on?: boolean): void; part(): { from: number, to: number }; told(): void };
+  /** notes recorded into a part that goes round (os/app/record-notes.js). round: the part, or -1 */
+  /** whether the track whose input is asked for is still in front: a page puts it in before audio.input */ inputSeen?: (() => boolean) | null;
+  practice: { input: string; inputs: S88Device[]; heard(status: number, key: number, velocity: number, ms: number): void; lost(): void; changed(): void };
+  notesTake: { on(): boolean; beginning(): boolean; counting(): { t: number; left: number; beat: number } | null; round(): number; begin(k: number, t: number, bars: number): Promise<boolean>; stopCount(): void; refusal(s: Song, k: number, t: number): string; told(): void };
   feel: { now(): { curves: FeelCurves }; on(): boolean };
   /** the song as a file, where a page makes its own: a floppy, the score that is open, or the project with its recordings */
   songFile?(kind: 'disk' | 'project' | 'score'): Promise<{ name: string; bytes: Uint8Array; mime: string } | null>;

@@ -106,7 +106,7 @@ add('view', at => [...VIEWS.map(([name, label]) => ({ run: 'go.shell', args: { n
 add('time', at => [{ part: 'tempo', label: 'app-tempo' }, '-',
   at.meter && { label: 'meter-title', choice: true, rows: of1('meter') }, at.key && { label: 'app-key-and-scale', rows: of1('key') },
   at.metro && { run: 'transport.metro', label: 'bar-metronome', check: true, on: !!M.transport?.metro }, at.start && { run: 'transport.locate', args: { bar: 0 }, label: 'app-back-to-start' }, '-',
-  { run: 'page.pad', label: A.capture.pad() == null ? 'tap-learn' : 'tap-forget' },
+  { run: 'midi.tapPad', label: A.capture.pad() == null ? 'tap-learn' : 'tap-forget' },
   at.fresh && { run: 'page.keep', label: 'keep-playing' }]);
 /** a menu as the smaller one of another @param {string} name @param {At} [at] @returns {() => Given[]} */
 const of1 = (name, at = {}) => () => all.get(name)?.(at) || [];

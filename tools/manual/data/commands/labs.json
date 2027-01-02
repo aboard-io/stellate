@@ -1997,6 +1997,15 @@
   "synthbook.sketch": {
    "about": "Draw the Synth Book by hand, or in clean lines and plain type. It is remembered",
    "example": "synthbook.page value=\"rooms/plate\" stay=true\nsynthbook.sketch value=true"
+  },
+  "hand.feel": {
+   "about": "Plays a board by hand without writing on it. What you send is heard at once.",
+   "args": {
+    "values": "What the hand does now. `live` at 100 takes the board in hand. `pen` is how hard it presses, `pace` how fast it moves and `place` how far across the board it is, each 0 to 100. `onward` at 100 reads what is written round and round while the song is still.",
+    "t": "The track of the board. Without it, the last board."
+   },
+   "changes": "the sound, not the song",
+   "example": "hand.use preset=\"chalk\"\nhand.feel values={live:100,pen:60,place:50}\nhand.feel values={live:0,pen:0}"
   }
  }
 }

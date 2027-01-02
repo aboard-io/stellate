@@ -138,12 +138,11 @@ const lendBar = what => {
   const changed = () => { const now = state(); if (now !== shown) { shown = now; window.S88Frames.stir(); paintBar(); } };
   return { changed, wrote() { mine = newest(); }, end() { if (inHand === lent) { inHand = A.lent = null; paintBar(); } } };
 };
-/** a part goes round only while it is recorded into (ui/daw-playing.js): U.loop. The loop on the ruler is TR's */
+/** (a part goes round only while it is recorded into: A.notesTake.round. The loop on the ruler is TR's) */
 const play = () => {
   if (inHand && !playing()) return inHand.play();
-  if (playing()) { stopTake(); Live.clear(); U.loop = false; C.exec('transport.stop'); }
+  if (playing()) { stopTake(); Live.clear(); C.exec('transport.stop'); }
   else if (U.view === 'remix') launch(sceneList()[0]);
-  else if (U.loop) loopHere();
   else {
     // (with the loop on, a song that stands outside it begins at its start)
     const r = A.barLoop.on() && TR.range();
@@ -159,13 +158,6 @@ const goBar = bar => {
   A.U.arrange.at = s.k;
   C.exec('transport.locate', { bar });
 };
-/** a scene going round, from the next bar, or at once when stopped. Straight to the engine: what is launched is not an edit, so it is no step of undo */
-const goRound = i => { from = playing() ? Math.floor(barNow()) + 1 : 0; C.exec('scene.launch', { i, light: true }); return from; };
-A.captureLoop = () => U.loop && S().sections[U.k] ? {
-  start:secStart(U.k)*16, length:S().sections[U.k].bars*16, origin:from*16
-} : null;
-const loopHere = () => { const i = E.sceneIndex(S(), S().sections[U.k].scene); if (i >= 0) goRound(i); };
-let from = 0; // (the bar a part going round began)
 const stopped = () => A.U.arrange.stopBar ?? 0;
 const heard = (t, n, v = 95, ms = 260) => C.exec('keys.hear', { t, notes: [n], vel: Math.round(v), ms });
 const homeNote = tr => { const all = tr.patterns.flatMap(p => p.notes.map(n => n.n)).sort((a, b) => a - b); return all.length ? all[all.length >> 1] : (n => M.octave(M.song, tr)?.near(n) ?? n)(roleOf(tr) === 'bass' ? 38 : 62); };
@@ -237,7 +229,7 @@ const exportSong = async o => { try { say(msg('daw-making-the-file')); const r =
 /** another song in place of this one. entry: the one under Songs, Yours that it is saved in */
 const open = (song, name, entry) => { if (C.exec('song.load', { song, name: name || undefined, entry: entry || undefined }) === false) { paint(); return false; } Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
 /** back to bar 1, once the engine has stopped */
-const home = () => { if (playing()) return; from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
+const home = () => { if (playing()) return; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
 /** the bar of a phone has no room for Undo: the song's menu has it there */
 const songMenu = el => {
   const bar = el.closest('header.bar'), keys = window.S88Keymaps;
@@ -255,7 +247,7 @@ const does = () => {
     'song.keep': () => F().keepIt(LENT), 'song.saveAs': () => F().saveAs(LENT, rows.under()), 'page.disk': () => F().save(LENT), 'page.midi': () => F().midi(LENT, rows.under()),
     'page.bounce': ({ t }) => t == null ? window.S88Performance.bounce(LENT, U.t, 'song') : window.S88Performance.bounce(helpers(), t),
     'page.keys': ({ name }) => { if (!name) keys.clearOverrides(); else { keys.setPreset(name); say(msg('song-menu-keymap-' + name)); } },
-    'page.pad': () => window.S88Performance.tapPad(), 'page.keep': () => window.S88Performance.keep(LENT, rows.under()),
+    'page.keep': () => window.S88Performance.keep(LENT, rows.under()),
     'page.theory': ({ kind }) => { window.S88Rooms.theoryAt = kind || 'scale'; LENT.enter('room:theory'); },
     'page.sounds': ({ t }) => { if (A.standOf(t)) return TR.openAt('sound', t); U.t = t; paint(); U.toSounds(); }, 'page.lanes': ({ t }) => X.laneMenu(rows.under(), t),
     'page.row': ({ id }) => X.show(id), 'page.snap': ({ value }) => TR.snapTo(Number.isNaN(Number(value)) ? value : Number(value)), 'page.learn': ({ at }) => window.S88MidiKnobs.ask(at),
@@ -888,11 +880,13 @@ function clock(b) {
 }
 let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true });
 let line = null, wasOn = false, wasLive = null, front = false, falling = false;
+/** where in the song a part that goes round stands at bar B @param {number} k @param {number} b */
+const inPart = (k, b) => secStart(k) + b % Math.max(1, S().sections[k]?.bars || 4);
 /** Where it is and how loud: the clocks, the meters and the playhead. Each frame, and at once where the page is made again, or they
  *  would be empty until the next one */
 function seen(on = playing(), b = on ? barNow() : stopped()) {
   if (!line?.isConnected) line = $('.surface .head2');
-  const secs = on && M.transport.mode === 'PATTERN' ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b;
+  const secs = on && M.transport.mode === 'PATTERN' ? inPart(U.k, b) : b;
   clock(b); falling = TR.frame();
   // (the same place written again is a change to a browser, on what goes alone)
   const x = Math.max(1, clamp(U.view === 'arrange' ? secs : b, 0, bars()) * U.ppb);
@@ -904,8 +898,8 @@ const lamps = document.getElementsByClassName('gr');
 const LOOKS = 10000; // (ms: whoever looks at another place in the song is left there so long)
 /** what follows the song (ui/kit/frames.js): whether it goes on */
 function frame() {
-  const on = playing(), b = on ? barNow() : stopped();
-  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); const { run } = window.S88Faults; run(X.drawFrame, on ? b : 0); run(window.S88Controls.follow); if (!window.S88Later || window.S88Later.ran('kit/model-pictures.js')) run(window.S88ModelPictures.tick); run(N.tick); // (a fault in one is told, and the others and the clocks go on)
+  const on = playing(), b = on ? barNow() : stopped(), k = A.notesTake.round();
+  if (on && U.view === 'arrange') X.run(k >= 0 ? inPart(k, b) : b); const { run } = window.S88Faults; run(X.drawFrame, on ? b : 0); run(window.S88Controls.follow); if (!window.S88Later || window.S88Later.ran('kit/model-pictures.js')) run(window.S88ModelPictures.tick); run(N.tick); // (a fault in one is told, and the others and the clocks go on)
   if (on !== wasOn) { wasOn = on; if (!on) { X.rest(); stopTake(); } if (!P.dragging) paint(); }
   const secs = seen(on, b);
   if (on) A.U.arrange.stopBar = secs;

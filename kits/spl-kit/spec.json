@@ -2967,7 +2967,10 @@
     ],
     "audio.import": [],
     "audio.input": [
-      "on"
+      "on",
+      "track",
+      "device",
+      "monitor"
     ],
     "audio.join": [
       "clip",
@@ -2987,7 +2990,8 @@
     "audio.record": [
       "from",
       "to",
-      "count"
+      "count",
+      "loop"
     ],
     "audio.recOut": [
       "value"
@@ -3293,6 +3297,13 @@
       "x",
       "y",
       "turn"
+    ],
+    "builder.touch": [
+      "wheel",
+      "turn",
+      "far",
+      "track",
+      "unit"
     ],
     "builder.transform": [
       "program",
@@ -3726,7 +3737,9 @@
     ],
     "chord.hear": [
       "chord",
-      "progression"
+      "progression",
+      "chords",
+      "from"
     ],
     "chord.inv": [
       "chord",
@@ -5867,6 +5880,10 @@
       "y",
       "name"
     ],
+    "hand.feel": [
+      "values",
+      "track"
+    ],
     "hand.lane": [
       "target",
       "what",
@@ -6273,7 +6290,10 @@
       "track",
       "length",
       "velocity",
-      "on"
+      "on",
+      "how",
+      "unit",
+      "region"
     ],
     "keys.modwheel": [
       "value"
@@ -6860,8 +6880,15 @@
       "port",
       "value"
     ],
+    "midi.practise": [
+      "on",
+      "input"
+    ],
     "midi.source": [
       "value"
+    ],
+    "midi.tapPad": [
+      "on"
     ],
     "midi.web": [],
     "mix.ab": [
@@ -7623,7 +7650,6 @@
     ],
     "page.midi": [],
     "page.original": [],
-    "page.pad": [],
     "page.piece": [],
     "page.row": [
       "id"
@@ -8672,6 +8698,11 @@
     ],
     "remix.mix": [
       "value"
+    ],
+    "remix.move": [
+      "move",
+      "on",
+      "track"
     ],
     "remix.seed": [
       "value"
@@ -11078,7 +11109,11 @@
     "transport.quant": [
       "value"
     ],
-    "transport.rec": [],
+    "transport.rec": [
+      "section",
+      "track",
+      "count"
+    ],
     "transport.stop": [],
     "transport.toggle": [],
     "tune.chord": [
@@ -11731,7 +11766,10 @@
       "syllables",
       "text"
     ],
-    "words.open": [],
+    "words.open": [
+      "section",
+      "track"
+    ],
     "words.pron": [
       "word",
       "value"

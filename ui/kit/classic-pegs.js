@@ -70,10 +70,10 @@ function peg(steps, i, n, k, long = 1) {
   return out;
 }
 const long = (steps, i) => { let k = 1; while (steps[i + k] && steps[i + k].t === 'hold') ++k; return k; };
-let heard = null;
+let heard = null; const key = (t, n, on) => root.S88C.exec('keys.hear', { t, notes: [n], vel: 96, on });
 /** the key under a peg, heard while the peg is in the hand; not over a pattern that plays, nor while the keys are writing */
 function sound(track, n) {
-  if (heard && heard.n === n) return; try { if (heard) M().noteOff(heard.track, heard.n); heard = null; if (n == null || LN().playing() || LN().state.write) return; if (M().start) M().start(); M().noteOn(track, n, 96); heard = { track, n }; } catch (_) { heard = null; }
+  if (heard && heard.n === n) return; if (heard) key(heard.track, heard.n, false); heard = null; if (n == null || LN().playing() || LN().state.write) return; if (key(track, n, true) !== false) heard = { track, n };
 }
 function bind(box, o, { put, redraw }) {
   const { pattern, read, state, PER } = LN(), holes = box.querySelector('[data-cl-holes]'), layer = box.querySelector('.cl-pegs'), low = o.lowest; let grips = 0;

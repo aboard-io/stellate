@@ -633,13 +633,12 @@ function mount(el, host) {
       const own = track(), t = own < 0 ? own : crew.hand(targetSlot, own);
       if (t < 0) return;
       if (targetSlot >= 0) lastPlayedSlot = targetSlot;
-      if (M.start) M.start();
-      M.liveNoteOn(t, n, how);
+      C.exec('keys.hear', { t, notes: [n], vel: how, on: true, how: 'hand' });
       last = '';
       down.set(id, { t, slot: targetSlot, n, count: 1 });
       stand?.liveNote?.(targetSlot, n, true);
     } else if (prev && --prev.count === 0) {
-      M.liveNoteOff(prev.t, n);
+      C.exec('keys.hear', { t: prev.t, notes: [n], on: false });
       last = '';
       down.delete(id);
       stand?.liveNote?.(prev.slot, n, false);

@@ -30,7 +30,7 @@ Table: Commands on this page
 | [`jam.offer`](#jam-offer) | Makes an invite code that connects two computers directly. |
 | [`jam.sync`](#jam-sync) | Sends your song to every player in the jam room. |
 | [`jam.syncPlay`](#jam-syncplay) | Starts or stops the song for every player in the jam room. |
-| [`keys.hear`](#keys-hear) | Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago. |
+| [`keys.hear`](#keys-hear) | Plays notes on a track: a chord to try, a note that was drawn a moment ago, or a short phrase. |
 | [`keys.modwheel`](#keys-modwheel) | Moves the modulation wheel. |
 | [`keys.note`](#keys-note) | Plays a note on the selected track, as a key of the computer keyboard does. |
 | [`keys.octDown`](#keys-octdown) | Moves the computer keyboard down an octave, to 3 octaves below its usual place at most. |
@@ -330,22 +330,25 @@ See also: [`jam.sync`](cmd-transport.md#jam-sync), [`transport.toggle`](cmd-tran
 ## keys.hear
 
 ```text
-keys.hear notes=LIST [track=WHOLE] [length=NUMBER] [velocity=WHOLE] [on=TRUE]
+keys.hear notes=LIST [track=WHOLE] [length=NUMBER] [velocity=WHOLE] [on=TRUE] [how=TEXT] [unit=TEXT] [region=WHOLE]
 ```
 
-Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago. It can also hold them until you let them go.
+Plays notes on a track: a chord to try, a note that was drawn a moment ago, or a short phrase. It can also hold them until you let them go. A key that is played by hand can go into the recording.
 
 Table: Arguments of keys.hear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `notes` | list | Yes |  |  | The notes, as MIDI numbers: 60 is middle C. |
+| `notes` | list | Yes |  |  | The notes, as MIDI numbers: 60 is middle C. A drum kit's pads start at 36. For a phrase, each note is {n, v, at, ms}: the key, how hard, when it starts and how long it sounds, both in milliseconds. |
 | `track` | whole number | No |  |  | The track. Without it, the selected track. |
 | `length` | number | No | 1 or more |  | How long they sound, in milliseconds. The default is 260. |
 | `velocity` | whole number | No | 1 to 127 |  | How hard, 1 to 127. The default is 100. |
 | `on` | true or false | No |  |  | On holds the notes. Off lets them go. Left out, they sound for the length given. |
+| `how` | string | No |  |  | How the keys are played. `sound` plays them as they are. `take` does too, and writes them down while the song records. `hand` plays them as a keyboard does, through what the track does to its keys, and writes them down while the song records. The default is `sound`. |
+| `unit` | string | No |  |  | The machine in the track's rack that plays them, by its id. |
+| `region` | whole number | No |  |  | One region of the track's sampler, counted from 0. Only that region sounds. |
 
-Errors: `keys.hear REFUSED` when there are no notes or the track does not exist.
+Errors: `keys.hear REFUSED` when there are no notes, when the track, the region or the machine does not exist, or when `how` is used on a track of recordings.
 
 > **Note:** The song does not change.
 

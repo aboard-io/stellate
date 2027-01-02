@@ -52,7 +52,6 @@ const { U, nice, color, tint, act, edit, paint } = g, hand = W.S88DawHands(g);
 /** which bars go round is the transport's (ui/os/app/bar-loop.js). The page says which part is open */
 const { range } = A.barLoop;
 A.barLoop.part = () => { const s = S().sections[U.k]; return s ? { from: g.secStart(U.k), to: g.secStart(U.k) + g.secBars(s) } : { from: 0, to: 4 }; };
-A.barLoop.held = () => !!U.loop;
 A.barLoop.told = paint;
 const toggleLoop = () => C.exec('transport.loopTurn');
 

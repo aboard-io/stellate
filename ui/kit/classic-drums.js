@@ -193,7 +193,7 @@ function drawMap(canvas, o, step) {
   canvas.dataset.dpFrames = String((+canvas.dataset.dpFrames || 0) + 1);
 }
 const playing = () => !!(M().status && M().status.transport && M().status.transport.playing);
-const strike = (o, k, vel = 100) => { stateOf(o).struck = { k, at: performance.now(), v: vel }; if (M().start) M().start(); const n = KEY + k, t = o.track, own = f => (inner(o) ? RT().aim(t, o.unit, f) : f()); own(() => M().noteOn(t, n, vel)); setTimeout(() => own(() => M().noteOff(t, n)), 60); };
+const strike = (o, k, vel = 100) => { stateOf(o).struck = { k, at: performance.now(), v: vel }; root.S88C.exec('keys.hear', { t: o.track, notes: [KEY + k], vel, ms: 60, ...(inner(o) && { unit: o.unit }) }); };
 
 function bind(el, o) {
   const box = el.querySelector('.cl-lane'); if (!box) return; const state = stateOf(o), map = box.querySelector('[data-cl-map]');

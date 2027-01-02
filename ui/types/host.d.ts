@@ -11,10 +11,19 @@ interface S88FilmEncoderOptions {
   asBlob?: boolean;
 }
 
+/** a way for sound or MIDI to come in or go out */
+interface S88Device { id: string; name: string }
+
 interface S88HostHandlers {
   pictures(): unknown;
   picturePanel(slot?: number, focus?: number): void;
   mic(on: boolean): Promise<boolean>;
+  click(high: boolean): void;
+  soundDevices(): Promise<{ inputs: S88Device[]; outputs: S88Device[] } | null>;
+  soundOutput(id: string): Promise<boolean>;
+  soundBuffer(way: string, playing: boolean): boolean;
+  midiInputs(changed: (list: S88Device[]) => void): Promise<S88Device[] | null>;
+  midiHear(id: string | null, heard?: (status: number, key: number, velocity: number, ms: number) => void): void;
   micRead(): { buf: Float32Array; rate: number } | null;
   say(text: string): void;
   now(): number;

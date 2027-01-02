@@ -25,14 +25,6 @@ function keep(g, el) {
     { label:msg('app-cancel'), go:() => {} }
   ],{ label:msg('keep-playing') });
 }
-/** the next pad that is struck is the one that taps the tempo, or there is none from now on */
-async function tapPad() {
-  if (A.capture.pad() != null) return A.capture.learn(false);
-  if (!A.U.zones.midi && C.when('midi.web')) await C.exec('midi.web');
-  if (!A.U.zones.midi) return;
-  A.capture.learn(true);
-  window.S88Host.say(msg('tap-next'));
-}
 /** @typedef {{ t: number; what: string; to: string; tap: string; tail: string; sends: boolean; from: number; end: number; bus: number; seconds: number; format: string; k: number; back?: { tab: string; bus: number | null; shut: boolean; t: number } }} BounceDraft */
 /** @typedef {{ U: { k: number; t: number; tab: string; bus: number | null; shut: boolean; bouncing?: BounceDraft }; TR: { midiInto(t: number): number }; secStart(k: number): number; secBars(sec: Section): number; say(msg: string): void; paint(): void; act(id: string, args: CommandArgs): unknown }} DawPerfG */
 /** @param {Track} tr */
@@ -176,6 +168,6 @@ function drawBounce(g,box) {
   };
   box.replaceChildren(form);
 }
-window.S88Performance={keep,tapPad,freeze:(/** @type {DawPerfG} */ g,/** @type {number} */ t)=>start(g,{t},'track.freeze'),frozen,bounce,drawBounce,
+window.S88Performance={keep,freeze:(/** @type {DawPerfG} */ g,/** @type {number} */ t)=>start(g,{t},'track.freeze'),frozen,bounce,drawBounce,
   quick:(/** @type {DawPerfG} */ g,/** @type {number} */ t,/** @type {string} */ what,/** @type {number} */ k,/** @type {Partial<BounceDraft>} */ range)=>start(g,defaults(g,t,what,k,range))};
 })();

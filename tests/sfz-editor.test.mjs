@@ -76,7 +76,7 @@ Reflect.set(window,'S88Keybed',{black:()=>false});
 Reflect.set(window,'S88MusicLabels',{noteName:String});
 Reflect.set(window,'S88SFZ',{});
 // (a key of the keyboard is heard by command: keys.hear)
-Reflect.set(window,'S88C',{exec:(/** @type {string} */ id,/** @type {{on?:boolean}} */ a)=>calls.push(id+(a?.on?' on':' off'))});
+Reflect.set(window,'S88C',{exec:(/** @type {string} */ id,/** @type {{on?:boolean,region?:number}} */ a)=>calls.push(id+(a?.on?' on':' off')+(a?.region==null?'':' '+a.region))});
 const row={sample:0,lokey:36,hikey:72,loop_mode:'loop_sustain',loop_start:64,loop_end:1000};
 Reflect.set(window,'S88',{song:{tracks:[{mode:0,patch:{sampler:{regions:[row]}}}]},
   samples:[{rate:48000,data:new Float32Array(4000)}],
@@ -107,7 +107,7 @@ try {
   key.onpointerdown?.({pointerId:2});
   key.onpointerup?.();
   find('Undo')?.onclick?.();
-  assert.deepEqual(calls,['noteOn','noteOff','keys.hear on','keys.hear off','keys.hear on','keys.hear off','undo']);
+  assert.deepEqual(calls,['keys.hear on 0','keys.hear off','keys.hear on','keys.hear off','keys.hear on','keys.hear off','undo']);
 } finally {Reflect.set(globalThis,'setTimeout',set);}
 row.loop_start=0;
 room.paint(true);

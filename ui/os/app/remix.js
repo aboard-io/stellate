@@ -31,9 +31,16 @@ const round = i => {
   if (M.transport) M.transport.mode = 'PATTERN';
   A.followEngine();
 };
+/** why a move cannot be held, or '' @param {CommandCtx} c @param {CommandArgs} a */
+const moveNo = (c, a) => a.on === false ? '' : !M.REMIX_MODES.includes(a.move) ? 'Choose a move: ' + M.REMIX_MODES.join(', ') : a.t != null && !c.s.tracks[a.t] ? 'There is no such track' : A.playing() ? '' : 'Play the song, then hold a move';
 C.defs('arrange', [
   { id: 'pattern.queue', args: { t: 'int', value: 'int', light: 'bool?' }, label: 'PLAY A PATTERN', noIcon: 'a choice', when: (c, a) => okTrack(c, a) && !!c.s.tracks[a.t].patterns[a.value], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' pattern, changes at the next bar',
     gen: (c, r) => { const t = rnd(r, c.s.tracks.length); return { t, value: rnd(r, c.s.tracks[t].patterns.length) }; }, run: (c, a) => { if (a.light) { M.flush(); M.queuePattern(a.t, a.value); return; } A.transport({ type: 'LAUNCH_PATTERN', t: a.t, p: a.value }); } },
+  { id: 'remix.move', args: { move: 'str?', on: 'bool?', t: 'int?' }, label: 'HOLD A MOVE', noIcon: 'a pad that is held', writes: [], words: ['stutter', 'scratch', 'brake', 'echo out', 'perform'],
+    tip: 'A move over the song while it plays, for as long as it is held: on the whole song, or on one track. With on off it is let go',
+    when: (c, a) => !moveNo(c, a), whyNot: moveNo, needs: () => A.playing() ? null : ['transport.play'], noGen: 'It needs a song that plays',
+    examples: [{ say: 'hold a stutter over everything', args: { move: 'STUTTER', on: true } }, { say: 'let it go', args: { on: false } }],
+    run: (_c, a) => { if (a.on === false) { M.remixStop(); return; } M.flush?.(); M.remix(a.move, { hold: 1, target: a.t ?? -1 }); } },
   { id: 'remix.length', args: { value: 'int' }, label: 'TRANSITION LENGTH', short: 'LEN', noIcon: 'a choice', tip: 'How many of the scene\'s last bars a pad plays over', get: () => RX().len, gen: (c, r) => ({ value: rnd(r, LENS.length) }), run: (c, a) => { RX().len = clamp(a.value | 0, 0, LENS.length - 1); } },
   { id: 'remix.hold', args: { v: 'int' }, label: 'HOLD OR LATCH', noIcon: 'its label', short: (c, a) => a.v ? 'HOLD' : 'LATCH', on: (c, a) => !!RX().hold === !!a.v, tip: (c, a) => a.v ? 'A pad runs while held, at once' : 'A pad runs its length up to the scene\'s end', gen: (c, r) => ({ v: rnd(r, 2) }), run: (c, a) => { RX().hold = a.v ? 1 : 0; } },
   { id: 'remix.target', args: { value: 'int' }, label: 'TRANSITION ON', short: 'ON', noIcon: 'a choice', tip: 'The transition on the master or one track', get: () => RX().target + 1, gen: (c, r) => ({ value: rnd(r, c.s.tracks.length + 1) }), run: (c, a) => { RX().target = clamp((a.value | 0) - 1, -1, M.song.tracks.length - 1); } },

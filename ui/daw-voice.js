@@ -8,7 +8,7 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const musicLabels = window.S88MusicLabels;
-const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
 const noteText = (/** @type {number} */ n) => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
 const fld = (/** @type {Node} */ b, /** @type {string | null | undefined} */ label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
 /** @typedef {{enter:(page:string)=>void, U:{t:number,pad:number,rackDetail:number}, Z:{shapeOf?:(tr:Track)=>unknown}}} VoiceHost */
@@ -177,13 +177,13 @@ function recordings(g, t) {
     const monitor = async (/** @type {number} */ v) => {
       const value = MONITORS[v];
       if (!value) return;
-      const set = () => { if (v !== mon) act('io.track.monitor', { t, value }); };
       if (value === 'IN') {
-        M.start();
-        const ok = await M.mic.listen(t, visible, set);
-        if (ok) g.say(warning);
-        if (ok === false) g.say(msg('recording-there-is-no-microphone-here-or'));
-      } else { M.mic.leave(); set(); }
+        A.inputSeen = visible;
+        if (await C.exec('audio.input', { on: true, t, monitor: true }) === true) g.say(warning);
+      } else {
+        C.exec('audio.input', { on: false, t });
+        if (v !== mon) act('io.track.monitor', { t, value });
+      }
       g.paint();
     };
     const choices = [msg('parts-off'), msg('parts-auto'), msg('recording-input')];

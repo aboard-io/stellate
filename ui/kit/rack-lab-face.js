@@ -21,8 +21,8 @@ function hold(track, face, hand, { id, busy = () => false, tell = () => {} }) {
     /** a command of the lab's own @returns {boolean} */
     run(name, args, label) { if (RS().state.turn) hand.done(); const ok = root.S88C.exec('rack.inside', { name: face.name, run: id + '.' + name, args: args || {} }, { label: label || face.name }) !== false; if (!ok) tell(root.S88App.rackError || ''); return ok; },
     set(set, label) { RS().faceSet(face.name, set, label); },
-    /** a command of the engine's to the unit itself, by its name: a finger on it */
-    hand(name, ...more) { M().call(name, track, root.S88RackNet.slotName(face.name), ...more); },
+    /** a finger on a wheel of the machine itself */
+    touch(wheel, turn, far) { root.S88C.exec('builder.touch', { t: track, unit: face.name, wheel, turn, far }); },
     stop() { said.stop(); },
   };
 }

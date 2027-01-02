@@ -319,17 +319,7 @@ function defaultHear(notes) {
   if (!first) return;
   const t0 = first.s || 0;
   const stepMs = 60000 / Math.max(40, (M.bpm || 120) * 4);
-  const track = M.track || 0;
-  if (typeof M.notePreview === 'function') {
-    const previewNote = M.notePreview.bind(M);
-    for (const x of sorted) {
-      const delay = Math.round(((x.s || 0) - t0) * stepMs);
-      const dur = Math.max(80, Math.round((x.l || 1) * stepMs));
-      window.setTimeout(() => { try { previewNote(track, x.n, x.v ?? 90, dur); } catch { /* quiet */ } }, delay);
-    }
-  } else if (typeof M.preview === 'function') {
-    try { M.preview(track, first.n, first.v ?? 90); } catch { /* quiet */ }
-  }
+  M.hear(sorted.map(x => ({ n: x.n, v: x.v ?? 90, at: Math.round(((x.s || 0) - t0) * stepMs), ms: Math.max(80, Math.round((x.l || 1) * stepMs)) })));
 }
 
 /** Compact readable label for tile face (full name is in inspector, title, aria-label, and tray).

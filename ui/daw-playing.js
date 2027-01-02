@@ -8,7 +8,7 @@
 'use strict';
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
-const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, P = window.S88Plain, { h, icon } = P, knob = window.S88Controls.control, S = () => M.song;
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, icon } = P, knob = window.S88Controls.control, S = () => M.song;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LETTERS = 'awsedftgyhujkolp', DRUMS = 'qwertyuiasdfghjk';
 const K = { type: false, touch: 100, oct: {}, count: 1 }, held = new Map(); // (held: what holds it, a letter or a finger: { t, n })
 let G = null; // (the page's helpers, as last given)
@@ -22,10 +22,10 @@ document.head.append(h('style', null, `
 // ======================================================================= notes held
 const drum = t => (S().tracks[t] || {}).mode === 3, plays = t => { const m = (S().tracks[t] || {}).mode; return m != null && m !== 4; };
 /** a drum's pads are played as the notes from 36 */
-const midi = (t, n) => drum(t) ? 36 + n : n;
+const midi = (t, n) => drum(t) ? 36 + n : n, hand = (t, n, a) => C.exec('keys.hear', { t, notes: [midi(t, n)], how: 'hand', ...a });
 const show = (n, on) => document.querySelectorAll(`[data-pn="${n}"]`).forEach(e => e.classList.toggle('on', on));
-function down(id, t, n, v) { up(id); if (n < 0 || n > 127 || !plays(t)) return; held.set(id, { t, n }); if (M.start) M.start(); M.liveNoteOn(t, midi(t, n), clamp(Math.round(v), 1, 127)); show(n, true); }
-function up(id) { const q = held.get(id); if (!q) return; held.delete(id); M.liveNoteOff(q.t, midi(q.t, q.n)); if (![...held.values()].some(x => x.n === q.n)) show(q.n, false); }
+function down(id, t, n, v) { up(id); if (n < 0 || n > 127 || !plays(t)) return; held.set(id, { t, n }); hand(t, n, { vel: clamp(Math.round(v), 1, 127), on: true }); show(n, true); }
+function up(id) { const q = held.get(id); if (!q) return; held.delete(id); hand(q.t, q.n, { on: false }); if (![...held.values()].some(x => x.n === q.n)) show(q.n, false); }
 const letGo = () => { for (const id of [...held.keys()]) up(id); };
 /** the C the letters start from: near where the sound plays, until it is moved */
 const keysOf = t => M.octave(S(), S().tracks[t]); // (where a tuning's octave is not twelve keys)
@@ -63,122 +63,33 @@ const isOn = n => [...held.values()].some(q => q.n === n) ? ' on' : '';
 const piano = (t, W, c) => playable(window.S88DawKeys({ track: S().tracks[t], from: base(t), W, colour: c, letters: K.type ? LETTERS : '', isOn }), t);
 const pads = (t, W, c) => { const names = G.padsOf(S().tracks[t]).slice(0, 16), cols = W > 500 && names.length > 8 ? 8 : 4; return playable(h('div', { class: 'py-pads', role: 'group', 'aria-label': msg('playing-drums'), style: { '--c': c, 'grid-template-columns': `repeat(${cols}, minmax(0, 1fr))` } }, names.map((x, i) => h('button', { type: 'button', 'data-pn': i, class: isOn(i).trim() }, icon(window.S88DrumIcons.of(S().tracks[t].kit[i]), 22), h('span', null, x), K.type && h('small', null, DRUMS[i].toUpperCase())))), t); };
 
-// ======================================================================= recording into the part
-const recording = () => !!(M.transport && M.transport.rec);
-/** empty notes for a part that rests, to record into. Record itself is no step of undo: they are the beginning of what is played, and
-    with nothing played they are gone again */
-function emptyFor(k, t, cur) {
-  const Doc = window.S88Doc, made = Doc.ready(() => G.act('cell.newNotes', { k, t, open: false })), p = G.patAt(k, t);
-  if (!made) return;
-  const notes = () => S().tracks[t]?.patterns[p]?.notes.length;
-  const heard = (why, ops, recorded) => {
-    if (why !== 'engine' || !recorded?.some(o => o.path[0] === 'tracks' && o.path[1] === t && o.path[3] === p)) return;
-    const step = Doc.history.find(q => q.ops === recorded);
-    if (step) { made.under(step); done(); }
-  };
-  const done = () => { clearInterval(look); Doc.listeners.splice(Doc.listeners.indexOf(heard), 1); };
-  Doc.listeners.push(heard);
-  // (what was played last can still be on its way when recording has stopped)
-  const start = performance.now(), look = setInterval(() => {
-    if (recording() || beginning || M.unheard?.() || performance.now() - start < 1500) return;
-    done();
-    if (notes() !== 0) return;
-    if (S().tracks[t].cur === p) A.editBy([O.set(['tracks', t, 'cur'], cur)], 'PATTERN IN HAND', null, { played: true });
-    made.back();
-    G.paint();
-  }, 100);
+// ======================================================================= recording into the part (ui/os/app/record-notes.js)
+const recording = () => !!(M.transport && M.transport.rec), Take = A.notesTake, counting = () => Take.counting();
+/** the part goes round, with what is played written into it. Pressed again, it stops */
+function record() {
+  const { U, stopTake } = G;
+  if (!Take.on()) stopTake?.();
+  const done = C.exec('transport.rec', Take.on() ? {} : { k: U.k, t: U.t, count: K.count });
+  G.paint();
+  return done;
 }
-/** it has been asked for, and the bars before it are being counted */ let beginning = false;
-/** the part goes round, with what is played written into it. The page's own repeat is put on, so its button says so too */
-async function record() {
-  if (counting) return stopCount();
-  if (beginning) return;
-  if (recording()) { C.exec('transport.rec'); return G.paint(); }
-  beginning = true;
-  try { await begin(); } finally { beginning = false; }
-}
-async function begin() {
-  const { U, act, play, playing, say, paint } = G;
-  const was = S().tracks[U.t].cur;
-  if (G.patAt(U.k, U.t) < 0) emptyFor(U.k, U.t, was);
-  const p = G.patAt(U.k, U.t);
-  if (p < 0) return say(msg('playing-this-part-has-no-room-for'));
-  // (the engine writes into the pattern in hand, so this part's is put there: no change to the song a person would undo)
-  // An older word from the engine can put the last one back, so it waits until the engine says it has it
-  const x = U.t, inHand = () => S().tracks[x].cur === p && (!M.status || !Array.isArray(M.status.cur) || M.status.cur[x] === p);
-  for (let i = 0; i < 40 && !inHand(); ++i) { if (S().tracks[x].cur !== p) A.editBy([O.set(['tracks', x, 'cur'], p)], 'PATTERN IN HAND', null, { played: true }); await new Promise(r => setTimeout(r, 25)); }
-  // (it stops first, and is heard to have: Play pressed before that is another Stop)
-  if (playing()) play();
-  for (let i = 0; i < 80 && playing(); ++i) await new Promise(r => setTimeout(r, 25));
-  U.loop = true;
-  if (K.count && !await countIn(x)) return paint();
-  const ahead = early.filter(q => performance.now() - q.when < 220); // (a hand that comes in just before the first beat means the first beat)
-  play();
-  C.exec('transport.rec');
-  if (recording()) for (const q of ahead) first(q, x, p);
-  if (!recording()) say(msg('playing-it-can-t-record-here'));
-  paint();
-}
-
-// ---- the bars that are counted before it: a click on every beat, and its number on the page. It is the page's own click, as nothing plays yet
-let counting = null, early = [], ac = null;
-function click(high) {
-  if (!window.AudioContext) return;
-  ac ||= new AudioContext();
-  ac.resume();
-  const o = ac.createOscillator(), v = ac.createGain(), now = ac.currentTime;
-  o.frequency.value = high ? 1760 : 1175;
-  v.gain.setValueAtTime(0.22, now);
-  v.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-  o.connect(v).connect(ac.destination);
-  o.start();
-  o.stop(now + 0.06);
-}
-/** true when all of it has been counted, false when Record was pressed again meanwhile */
-function countIn(t) {
-  const m = S().meter || { num: 4, den: 4 }, beats = m.num || 4, all = K.count * beats, each = 60000 / (S().bpm || 120) * 4 / (m.den || 4), t0 = performance.now() + 30;
-  early = [];
-  return new Promise(done => {
-    counting = { t, left: all, beat: 0, timer: 0, done };
-    const beat = k => {
-      if (k === all) { counting = null; told(); return done(true); }
-      Object.assign(counting, { left: Math.ceil((all - k) / beats), beat: k % beats + 1 });
-      click(k % beats === 0);
-      told();
-      counting.timer = setTimeout(beat, t0 + (k + 1) * each - performance.now(), k + 1);
-    };
-    counting.timer = setTimeout(beat, 30, 0);
-    G.paint();
-  });
-}
-const told = () => { for (const e of document.querySelectorAll('[data-count]')) e.textContent = counting?.beat ? String(counting.beat) : ''; };
-function stopCount() { const { timer, done } = counting; clearTimeout(timer); counting = null; told(); done(false); G.U.loop = false; G.paint(); }
-/** a note that began just before the first beat is written on it, as long as it is held */
-function first(q, t, p) {
-  const heardAt = window.S88Edits.sectionStart(S(), G.U.k) * 16;
-  const tr = S().tracks[t], began = performance.now(), n = tr.mode === 3 ? M.padOfKey(tr, q.key) : q.key;
-  q.gone = () => {
-    const pat = S().tracks[t]?.patterns[p], long = (performance.now() - began) / (60000 / S().bpm) * G.perBar(tr) / 4;
-    if (!pat || n < 0) return;
-    C.exec('note.add', { heardAt, notes: [{ s: 0, n, l: tr.mode === 3 ? 1 : clamp(Math.round(long), 1, pat.len), v: q.v }] }, { merge: 'take+' + (A.takes?.id() || 0) });
-  };
-  if (q.up) q.gone();
-}
+/** the number of the beat that is counted */
+const told = () => { const now = counting(); for (const e of document.querySelectorAll('[data-count]')) e.textContent = now?.beat ? String(now.beat) : ''; };
+let counted = false;
+Take.told = () => { told(); if (!G || counted && counting()) return; counted = !!counting(); G.paint(); };
 /** all that is played by hand, on a MIDI keyboard, the screen or the letters: (key, loudness or 0) */ const ears = [];
 const heardKey = M.playedKey;
 M.playedKey = (t, key, v, ...more) => {
   heardKey?.(t, key, v, ...more);
   if (mute) return;
-  if (v && counting) early.push({ key, v, when: performance.now() });
-  if (!v) for (const q of early) if (q.key === key && !q.up) { q.up = true; q.gone?.(); }
   for (const f of ears) f(key, v);
 };
 let mute = false;
 /** those who want to know that Record was pressed */ const starts = [];
 
 /** for the bar's Record (ui/daw-tracks.js), and for the note editor's own keys (ui/daw-note-record.js) */
-window.S88DawRecord = { on: () => recording() || !!counting, notes(g) { G = g; if (!recording() && !counting) for (const f of starts) f(); return record(); }, began(f) { starts.push(f); },
-  cards, use(g) { G = g; }, K, typing, shift, base, letGo, counting: () => counting, told, listen(f) { ears.push(f); },
+window.S88DawRecord = { on: () => Take.on(), notes(g) { G = g; if (!Take.on()) for (const f of starts) f(); return record(); }, began(f) { starts.push(f); },
+  cards, use(g) { G = g; }, K, typing, shift, base, letGo, counting, told, listen(f) { ears.push(f); },
   /** what is only sounded, and not played by a hand */ aside(f) { mute = true; try { return f(); } finally { mute = false; } },
   keys: (t, W, c) => drum(t) ? pads(t, W, c) : piano(t, W, c) };
 

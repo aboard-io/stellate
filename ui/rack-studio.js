@@ -911,8 +911,8 @@ function strike() { if (state.key) { const n = state.key; letGo(true); press(n);
 function lean(v) { const t = song() && song().tracks[state.track], ch = t && t.midiCh; if (ch && root.S88Web && root.S88Web.midi) root.S88Web.midi(0xD0 | ch - 1, Math.round(clamp(v, 0, 1) * 127), 0); }
 /** N struck; HOW hard, 1 to 127 */
 function press(n, how = 104) {
-  letGo(true); const E = M(); if (!E) return; state.key = n; state.held = { t: state.track, live: !!(E.transport && E.transport.rec) }; LP().key(n); // (while the song records, a key is played into it. It is let go the way it was pressed)
-  try { if (E.start) E.start(); E[state.held.live ? 'liveNoteOn' : 'noteOn'](state.track, n, how); } catch (_) { /* no engine yet */ }
+  letGo(true); if (!M()) return; state.key = n; state.held = state.track; LP().key(n);
+  root.S88C.exec('keys.hear', { t: state.track, notes: [n], vel: how, on: true, how: 'take' }); // (while the song records, a key is played into it)
   clearTimeout(state.ear); state.ear = setTimeout(silent, 250); // (once the key has sounded: listening takes a moment)
   showKeys(); clearInterval(state.watch); state.watch = setInterval(() => { if (!state.el || !state.el.isConnected || !state.el.offsetParent) letGo(); }, 400); // (the page left with a key down)
 }
@@ -921,7 +921,7 @@ function silent() {
   const now = rackNow(); if (!now || !now.at || !now.graph.case || state.asked === now.entry || state.turn || state.pick) return; state.asked = now.entry;
   const w = root.S88App.rackWhy(state.track); if (w) say(w.why + '.', true, w.mend); else if (state.mend) say('');
 }
-function letGo(quiet) { clearInterval(state.watch); if (!state.key) return; try { M()[state.held.live ? 'liveNoteOff' : 'noteOff'](state.held.t, state.key); } catch (_) { /* no engine */ } state.key = 0; LP().key(0); if (!quiet) { showKeys(); if (state.hold) running(); } }
+function letGo(quiet) { clearInterval(state.watch); if (!state.key) return; root.S88C.exec('keys.hear', { t: state.held, notes: [state.key], on: false }); state.key = 0; LP().key(0); if (!quiet) { showKeys(); if (state.hold) running(); } }
 // Two keyboards, the page's own along the bottom and the one printed on a KEYBOARD module, play the same track, so what is on
 // the module's PITCH, GATE and VELOCITY is what any key gives them. A key is lit while its note sounds, whoever plays it.
 const KEY = '[data-rk-key], [data-mx-key]', noteOf = b => Number(b.dataset.rkKey || b.dataset.mxKey); let sounding = [];

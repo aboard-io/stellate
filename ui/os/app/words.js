@@ -282,9 +282,20 @@ const onward = (c, k) => {
 const hasNote = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.pat.notes[a.i];
 const noteArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => c.pat.notes.length ? { i: rnd(r, c.pat.notes.length) } : null;
 C.need('words.note', hasNote, 'the note it names (i)');
+/** why there is nothing to write words under, or '' @param {CommandCtx} c @param {CommandArgs} a */
+const openNo = (c, a) => {
+  const tr = c.s.tracks[a.t ?? c.t], p = a.k == null ? tr?.cur : E.sceneOf(c.s, a.k)?.pats[a.t ?? c.t];
+  return !tr ? 'There is no such track' : tr.mode === 3 ? 'Drum hits sing no words' : p == null ? 'There is no such section' : tr.patterns[p]?.notes.length ? '' : 'This track has no notes there. Write some first';
+};
 C.defs('notes', [
-  { id: 'words.open', args: {}, label: 'LYRIC', short: 'LYRIC', icon: 'pVoice', requires: ['!drum', 'notes'], tip: 'Type the words for the notes picked, or for the whole pattern',
-    gen: () => ({}), run: c => { W.openLyric(c); } },
+  { id: 'words.open', args: { k: 'int?', t: 'int?' }, label: 'LYRIC', short: 'LYRIC', icon: 'pVoice', tip: 'Type the words for the notes picked, or for the whole pattern. Of a section and a track: its pattern is put in hand first',
+    when: (c, a) => !openNo(c, a), whyNot: openNo, gen: () => ({}), examples: [{ say: 'the words of the first section, on the second track', args: { k: 0, t: 1 } }],
+    run: (c, a) => {
+      const t = a.t ?? c.t, p = a.k == null ? c.s.tracks[t].cur : E.sceneOf(c.s, a.k).pats[t];
+      if (t !== c.t) A.selectTrack(t);
+      if (p !== c.s.tracks[t].cur) A.editBy([O.set(['tracks', t, 'cur'], p)], '', null, { history: false });
+      W.openLyric(C.ctx(), a.k);
+    } },
   { id: 'words.set', whyNot: c => c.drum ? 'Drums sing no words. Choose a track with notes' : 'Choose notes of this pattern, by their numbers, and a syllable for each', args: { idxs: 'list', syl: 'list' }, label: 'WRITE THE WORDS', icon: 'pencil', when: (c, a) => !c.drum && Array.isArray(a.idxs) && a.idxs.length > 0 && a.idxs.every(i => !!c.pat.notes[i]) && Array.isArray(a.syl),
     tip: 'Put the syllables typed onto the notes, one a note', gen: (c, r) => c.pat.notes.length ? { idxs: c.pat.notes.map((_, i) => i).filter(() => r() < 0.7).concat([0]), syl: ['la', 'lu-', 'ly', '-', '_', 'oh'].slice(rnd(r, 3)).map(w => ({ w })) } : null,
     run: (c, a) => W.write(c, a.idxs, a.syl) },

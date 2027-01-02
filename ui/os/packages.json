@@ -613,6 +613,7 @@
     "playground-mixer.js",
     "playground.js",
     "bar-loop.js",
+    "record-notes.js",
     "../../genre-qualities.js",
     "feel.js",
     "genre-intel-cmds.js",

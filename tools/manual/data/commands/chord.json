@@ -159,7 +159,11 @@
    "see": [
     "chord.duplicate",
     "chord.invert"
-   ]
+   ],
+   "args": {
+    "chords": "Chords to hear in place of the song's. They need not be in the song.",
+    "from": "The chord to hear first. The other chord follows after a moment, so you hear the move."
+   }
   },
   "chord.remove": {
    "about": "Takes a chord out of the sequence. The chords after it move earlier, unless `fill` is on.",

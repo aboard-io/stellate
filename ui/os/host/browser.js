@@ -34,6 +34,11 @@ if (!window.__S88_APP__) window.S88Host.openStudio = (name,src) => {
 };
 // the microphone, for karaoke's live line (video-panel.js): a stream into an analyser, whose newest window is read
 // each frame. Nothing is recorded or kept, and nothing of it reaches the speakers.
+/** @type {AudioContext | null} */ let clicks = null;
+/** what the browser was allowed of MIDI, for a page that hears a keyboard itself @type {MIDIAccess | null} */ let midi = null;
+/** @type {((list: S88Device[]) => void) | null} */ let midiChanged = null;
+/** the keyboard that is heard so @type {{ port: MIDIInput, to: (e: MIDIMessageEvent) => void } | null} */ let heardPort = null;
+const midiList = () => [...midi?.inputs.values() || []].filter(x => x.state !== 'disconnected').map(x => ({ id: x.id, name: x.name || '' }));
 /** @type {{ ctx: AudioContext, stream: MediaStream, an: AnalyserNode, buf: Float32Array<ArrayBuffer> } | null} */
 let mic = null;
 let karaoke = {};
@@ -72,6 +77,49 @@ window.S88Host.use({
         return true;
       } catch { micOff(); return false; }
     } catch { return false; }
+  },
+  // (nothing plays yet, so it is a click of the page's own)
+  click: high => {
+    if (!window.AudioContext) return;
+    clicks ||= new AudioContext();
+    clicks.resume();
+    const o = clicks.createOscillator(), v = clicks.createGain(), now = clicks.currentTime;
+    o.frequency.value = high ? 1760 : 1175;
+    v.gain.setValueAtTime(0.22, now);
+    v.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    o.connect(v).connect(clicks.destination);
+    o.start();
+    o.stop(now + 0.06);
+  },
+  soundDevices: async () => {
+    if (!navigator.mediaDevices?.enumerateDevices) return null;
+    const all = await navigator.mediaDevices.enumerateDevices(), of = (/** @type {string} */ kind) => all.filter(d => d.kind === kind).map(d => ({ id: d.deviceId, name: d.label }));
+    return { inputs: of('audioinput'), outputs: of('audiooutput') };
+  },
+  soundOutput: async id => {
+    const ac = /** @type {any} */ (window.S88Web?.context?.());
+    if (typeof ac?.setSinkId !== 'function') return false;
+    try { await ac.setSinkId(id); return true; } catch { return false; }
+  },
+  soundBuffer: (way, playing) => { const b = window.S88Web?.soundBuffer?.(); if (!b) return false; b.choose(way, playing); return true; },
+  midiInputs: async changed => {
+    if (!navigator.requestMIDIAccess) return null;
+    midiChanged = changed;
+    if (!midi) {
+      try { midi = await navigator.requestMIDIAccess(); } catch { return null; }
+      midi.addEventListener('statechange', () => midiChanged?.(midiList()));
+    }
+    return midiList();
+  },
+  midiHear: (id, heard) => {
+    const kept = window.S88MidiIO?.practiceInputs;
+    if (heardPort) { heardPort.port.removeEventListener('midimessage', heardPort.to); kept?.delete(heardPort.port.id); heardPort = null; }
+    const port = id != null && midi?.inputs.get(id);
+    if (!port || !heard) return;
+    const to = (/** @type {MIDIMessageEvent} */ e) => { const [status = 0, key = 0, velocity = 0] = e.data || []; heard(status, key, velocity, e.timeStamp > 0 ? e.timeStamp : performance.now()); };
+    kept?.add(port.id);
+    port.addEventListener('midimessage', to);
+    heardPort = { port, to };
   },
   micRead: () => { if (!mic) return null; mic.an.getFloatTimeDomainData(mic.buf); return { buf: mic.buf, rate: mic.ctx.sampleRate }; },
   // a file the person picks: an <input type=file>, clicked; its bytes when they choose one

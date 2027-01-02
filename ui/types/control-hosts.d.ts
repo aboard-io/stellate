@@ -55,8 +55,7 @@ interface S88PlainApi {
     scale?: string;
     bpm?: number;
     track?: number;
-    notePreview?: S88Model['notePreview'];
-    preview?: S88Model['preview'];
+    hear(notes: { n: number, v?: number, at?: number, ms?: number }[]): unknown;
     play(): boolean;
     tried(): void;
     select(program: TransformProgram): void;

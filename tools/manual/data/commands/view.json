@@ -332,14 +332,6 @@
    ],
    "why": "It needs the page, which opens it."
   },
-  "page.pad": {
-   "about": "Makes the next pad you strike the one that taps the tempo. Run it again to clear that.",
-   "needs": "the page, open",
-   "see": [
-    "tempo.here"
-   ],
-   "why": "It needs the page, which opens it."
-  },
   "page.keep": {
    "about": "Keeps what you just played, even though nothing was recording.",
    "needs": "the page, open",

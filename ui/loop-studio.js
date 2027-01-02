@@ -189,7 +189,7 @@ async function buildLoop(n, what, host, w) {
   const play = () => { M.start(); if (host.quiet) host.quiet(); endTake(); if (A.playing()) ex('transport.stop'); else { ex('section.launch', { k: index() });} pin(); };
   const loop = () => { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) { focus(); ex('transport.loop'); } else if (looping()) { ex('transport.play'); } else A.transport({ type: 'LAUNCH_SCENE', i: E.sceneIndex(M.song, sel), k: -1 }); pin(); };
   n.play = play;
-  const hear = (/** @type {number} */ note) => { M.start(); if (!A.playing()) A.notesParts.audition(note); };
+  const hear = (/** @type {number} */ note) => { if (!A.playing()) ex('keys.hear', { notes: [note], ms: 160 }); };
 
   // ---- sections: undo goes back to the one that was edited
   const edits = new WeakMap();
@@ -672,7 +672,7 @@ async function buildLoss(n, what, host, w) {
   const act = k.button(msg('loop-studio-capture'), () => main(), { icon: 'rec', main: true }), both = k.button(msg('loop-studio-capture-together'), () => capture(true), { icon: 'rec' });
   const solo = k.button(msg('loop-studio-loop-alone'), () => { M.start(); if (!set().solo && set().monitor) ex('loss.listen', { k: dk, key: 'monitor' }); ex('loss.listen', { k: dk, key: 'solo' }); }, { icon: 'mixSolo', pressed: false, title: msg('loop-studio-hear-this-recording-without-the-song') });
   const erase = sure('Erase', 'Tap again to erase', () => { if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.clear', { k: dk }); soon(); }, { icon: 'trash' });
-  function capture(/** @type {boolean} */ together) { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) { M.transport.mode = 'SONG'; M.flush(); M.call('locate', 0); } if (together) ex('loss.capture'); else ex('loop.rec', { k: dk }); }
+  function capture(/** @type {boolean} */ together) { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) ex('transport.locate', { bar: 0 }); if (together) ex('loss.capture'); else ex('loop.rec', { k: dk }); }
   function main() { const l = one(); if (l.state === 'EMPTY') { if (C.can('loop.rec', { k: dk })) capture(false); return; } M.start(); if (l.state === 'STOP') return ex('loop.play', { k: dk }); if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.stop', { k: dk }); }
   const peaks = (/** @type {number} */ i, /** @type {any} */ l) => {
     if (!l.media || !['PLAY', 'STOP'].includes(l.state)) return waves[i] = null;

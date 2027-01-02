@@ -530,12 +530,18 @@
    ]
   },
   "transport.rec": {
-   "about": "Turns recording on or off. What you play goes into the patterns of the scene that loops. With the music stopped, recording starts at the next **LOOP SCENE**.",
-   "example": "transport.rec\ntransport.rec",
+   "about": "Records what you play into the notes of a section, which goes round until you stop. Give it the section in `k`, and it counts in, starts the music and puts the pattern in hand. Without `k` it turns recording on or off for what is playing, and with nothing playing, recording starts at the next **LOOP SCENE**.",
+   "example": "transport.rec k=0 t=1\ntransport.rec\ntransport.stop",
    "see": [
     "transport.loop",
     "transport.metro"
-   ]
+   ],
+   "args": {
+    "k": "The section whose notes go round, from 0. A track that rests there is given notes of its own. If you play nothing, the track rests again.",
+    "t": "The track to record on, from 0. Without it, the selected track.",
+    "count": "How many bars are clicked first, from 0 to 4. Without it, recording starts at once."
+   },
+   "errors": "`transport.rec` is refused on an AUDIO track, which `audio.record` records. An empty take never loses an earlier one."
   },
   "transport.stop": {
    "about": "Stops the music and ends every note. The song stays at the section where it stopped, and a second call returns to the first section.",
@@ -555,19 +561,22 @@
    ]
   },
   "keys.hear": {
-   "about": "Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago. It can also hold them until you let them go.",
+   "about": "Plays notes on a track: a chord to try, a note that was drawn a moment ago, or a short phrase. It can also hold them until you let them go. A key that is played by hand can go into the recording.",
    "args": {
-    "notes": "The notes, as MIDI numbers: 60 is middle C.",
+    "notes": "The notes, as MIDI numbers: 60 is middle C. A drum kit's pads start at 36. For a phrase, each note is {n, v, at, ms}: the key, how hard, when it starts and how long it sounds, both in milliseconds.",
     "ms": "How long they sound, in milliseconds. The default is 260.",
     "vel": "How hard, 1 to 127. The default is 100.",
     "t": "The track. Without it, the selected track.",
-    "on": "On holds the notes. Off lets them go. Left out, they sound for the length given."
+    "on": "On holds the notes. Off lets them go. Left out, they sound for the length given.",
+    "how": "How the keys are played. `sound` plays them as they are. `take` does too, and writes them down while the song records. `hand` plays them as a keyboard does, through what the track does to its keys, and writes them down while the song records. The default is `sound`.",
+    "unit": "The machine in the track's rack that plays them, by its id.",
+    "region": "One region of the track's sampler, counted from 0. Only that region sounds."
    },
    "ranges": {
     "ms": "1 or more",
     "vel": "1 to 127"
    },
-   "errors": "`keys.hear REFUSED` when there are no notes or the track does not exist.",
+   "errors": "`keys.hear REFUSED` when there are no notes, when the track, the region or the machine does not exist, or when `how` is used on a track of recordings.",
    "notes": "The song does not change.",
    "example": "keys.hear notes=[60, 64, 67] length=300",
    "see": [

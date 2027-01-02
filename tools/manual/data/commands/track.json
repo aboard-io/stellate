@@ -1555,6 +1555,31 @@
    "see": [
     "track.remove"
    ]
+  },
+  "midi.practise": {
+   "about": "Gives a MIDI keyboard to the page that practises, such as sight-reading, so that its keys do not play the song.",
+   "args": {
+    "on": "`false` gives the keyboard back to the song.",
+    "input": "The keyboard, by its name or its id. Without it, the first that looks like a piano."
+   },
+   "errors": "`THE HOST SENDS THE MIDI` in the plugin. Without a keyboard, the command says so and gives `false`.",
+   "why": "It needs a browser that has MIDI, and a person to give permission",
+   "see": [
+    "midi.web",
+    "midi.tapPad"
+   ]
+  },
+  "midi.tapPad": {
+   "about": "Makes the next pad you strike the one that taps the tempo. Run it again to clear that.",
+   "args": {
+    "on": "`true` waits for a pad, and `false` forgets the one it had. Without it, the command does whichever was not done last."
+   },
+   "why": "It needs a MIDI keyboard, and a person to strike the pad",
+   "see": [
+    "midi.web",
+    "midi.learn",
+    "tempo.here"
+   ]
   }
  }
 }

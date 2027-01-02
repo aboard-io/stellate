@@ -18,6 +18,13 @@
 //   script: src -> Promise<bool>               a vendored script brought in when it is first wanted (once); headless: none
 //   mic: on -> Promise<bool>                   the microphone opened (true once it is listening) or closed; headless: none
 //   micRead: -> {buf, rate}|null               the newest window of what it hears (a Float32Array at rate), or null
+//   click: high                                a click of a count, before anything plays (high: a bar's first beat); headless: none
+//   soundDevices: -> Promise<{inputs, outputs}|null>   what sound can come in by and go out by, each {id, name}; headless: none
+//   soundOutput: id -> Promise<bool>           the sound goes out by that one ('': the system's own)
+//   soundBuffer: way, playing -> bool          how much sound is kept ready: AUTO, LIVE or SONGS (ui/sound-buffer.js)
+//   midiInputs: changed -> Promise<{id, name}[]|null>   the MIDI keyboards, once the person allows them (null: not allowed, or none
+//                                              can be had); changed(list) when one is plugged in or out
+//   midiHear: id|null, heard                   one of them plays heard(status, key, velocity, ms) and not the song; null: none
 //   encoder: {w, h, fps, rate, scale} -> Promise<{why} | encoder>   a film's encoder (os/host/encoder.js is a
 //                                              browser's, WebCodecs), or why there is none here. An encoder:
 //     kind ('WEBM VP9 + OPUS')   frame(rgba, k)   audio(left, right)   ready() -> Promise (room for more: wait on it)
@@ -46,6 +53,12 @@ const headless = {
   download: () => false,
   script: () => Promise.resolve(false),
   mic: () => Promise.resolve(false),
+  click: () => {},
+  soundDevices: () => Promise.resolve(null),
+  soundOutput: () => Promise.resolve(false),
+  soundBuffer: () => false,
+  midiInputs: () => Promise.resolve(null),
+  midiHear: () => {},
   micRead: () => null,
   pictures: () => null,
   picturePanel: () => {},
@@ -54,7 +67,7 @@ const headless = {
 /** @type {readonly (keyof S88HostHandlers)[]} */
 const KEYS = [
   'say', 'now', 'confirm', 'prompt', 'frame', 'hidden', 'gesture', 'go',
-  'pickFile', 'download', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'encoder',
+  'pickFile', 'download', 'script', 'mic', 'micRead', 'click', 'soundDevices', 'soundOutput', 'soundBuffer', 'midiInputs', 'midiHear', 'pictures', 'picturePanel', 'encoder',
 ];
 /** @type {S88HostHandlers} */
 let impl = { ...headless };
@@ -81,6 +94,12 @@ const Host = {
   download: (name, bytes, mime) => impl.download(name, bytes, mime),
   script: src => impl.script(src),
   mic: on => impl.mic(on),
+  click: high => impl.click(high),
+  soundDevices: () => impl.soundDevices(),
+  soundOutput: id => impl.soundOutput(id),
+  soundBuffer: (way, playing) => impl.soundBuffer(way, playing),
+  midiInputs: changed => impl.midiInputs(changed),
+  midiHear: (id, heard) => impl.midiHear(id, heard),
   micRead: () => impl.micRead(),
   pictures: () => impl.pictures(),
   picturePanel: (slot, focus) => impl.picturePanel(slot, focus),

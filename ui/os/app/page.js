@@ -21,7 +21,6 @@ C.defs('ui', [
   on('page.bounce', 'BOUNCE OPTIONS', 'save', 'Choose what of the song becomes audio, and how: with t, that track', { args: { t: 'int?' } }),
   on('page.midi', 'MIDI SETTINGS', 'piano', 'The keyboards and controllers that are plugged in, and what each is for'),
   on('page.keys', 'SHORTCUTS', 'piano', 'The set of keyboard shortcuts: stellate, classic or pencil. With no name, the ones you changed go back', { args: { name: 'str?' } }),
-  on('page.pad', 'TAP PAD', 'metro', 'The next pad that is struck sets the tempo from then on, or stops doing so'),
   on('page.keep', 'KEEP LAST TAKE', 'save', 'Keep what was just played, though nothing was recording'),
   on('page.theory', 'WORLD MUSIC', 'open', 'The shelf of scales, rhythms and tunings', { args: { kind: 'str?' } }),
   on('page.sounds', 'REPLACE INSTRUMENT', 'open', 'The sounds there are for a track, to choose another from', { args: { t: 'int' } }),

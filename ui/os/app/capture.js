@@ -203,7 +203,7 @@ function latest() {
 }
 /** a note this near the end of the time round, in steps, is the first of the next, played early */
 const EARLY = .6;
-/** ms: a note this little before the first beat of a recording is on it (ui/daw-playing.js writes it there) */
+/** ms: a note this little before the first beat of a recording is on it (record-notes.js writes it there) */
 const AHEAD = 220;
 /** the notes played last on a track, and which time round each belongs to */
 function rounds(t) {
@@ -219,6 +219,7 @@ function rounds(t) {
   const notes = list.slice(i);
   if (!last.playing) return { notes };
   // (nothing played yet when it began: its place and its end are told from the clock)
+  const rec = latestTake();
   while (i-- && last.loop && rec && !list[i].playing && list[i].ms <= rec.ms && rec.ms - list[i].ms < AHEAD) {
     const n = list[i], at = last.loop.origin || 0;
     notes.unshift({ ...n, playing:true, loop:last.loop, at,
@@ -379,12 +380,15 @@ function capture(c,a) {
 // ======================================================================= the takes of a recording
 // While a part goes round and is recorded, each time round is a take. All of them are in the notes until one is chosen; then the
 // notes are those from before the recording with that take alone. They can be chosen from until the notes are edited.
-/** @type {{ id: number, ms: number, was: Song, left: Song, by: number } | null} */ let rec = null;
+// One that nothing was recorded in gives way to the one before it: a take is never lost to an empty one, or to one that did not begin
+/** @typedef {{ id: number, ms: number, was: Song, left: Song, by: number, any: boolean, before: Recording | null }} Recording */
+/** @type {Recording | null} */ let rec = null;
+const latestTake = () => rec && !rec.any && rec.before || rec;
 let takes = 0;
 const notesOf = (s, t, p) => s.tracks[t]?.patterns[p]?.notes;
 /** each time round of the last recording, as notes of pattern p. Empty when there is nothing to choose */
 function takesOf(t, p) {
-  const now = notesOf(M.song,t,p), q = rec && rounds(t);
+  const rec = latestTake(), now = notesOf(M.song,t,p), q = rec && rounds(t);
   if (!now || !q?.passes || !O.equal(now, notesOf(rec.left,t,p))) return [];
   const tr = M.song.tracks[t], len = tr.patterns[p].len, div = [2,1,.5,4/3,2/3][tr.div ?? 1];
   const start = q.notes[0].loop?.start || 0, off = 1 - (M.transport.quant ?? 100) / 100;
@@ -400,9 +404,9 @@ function takesOf(t, p) {
   return list.size > 1 ? [...list.values()] : [];
 }
 /** which of them the notes are now, or -1: all */
-const takeNow = (t, p) => takesOf(t,p).length ? rec.by : -1;
+const takeNow = (t, p) => takesOf(t,p).length ? latestTake().by : -1;
 A.takes = {
-  began() { rec = { id:++takes, ms:H.now(), was:M.song, left:M.song, by:-1 }; },
+  began() { rec = { id:++takes, ms:H.now(), was:M.song, left:M.song, by:-1, any:false, before:latestTake() }; return rec.id; },
   id:() => rec?.id || 0, of:takesOf, now:takeNow,
 };
 /** whether anything was played that could be kept. Asked at every frame, so it only looks for a note */
@@ -410,7 +414,10 @@ const fresh = () => memory.some(list => list && list.length > 0);
 A.capture = { midi, recent, latest, fresh, guess, learn:on => { pad = on ? 'learn' : null; }, pad:() => pad };
 D.listeners.push((why,ops) => {
   // (what comes while it records, or from the engine a moment after, is the recording)
-  if (rec && (why === 'engine' || M.transport.rec) && why !== 'load') rec.left = M.song;
+  if (rec && (why === 'engine' || M.transport.rec) && why !== 'load') {
+    rec.left = M.song;
+    if (ops.some(x => x.path[0] === 'tracks' && x.path[2] === 'patterns' && x.path.length > 3)) { rec.any = true; rec.before = null; }
+  }
   if (why === 'load' || ops.some(x => !x.path.length)) {
     delete M.tappedBpm;
     memory = []; held.clear(); expression.clear(); pedal.clear(); taps = [];
@@ -460,7 +467,7 @@ C.defs('notes', [
     gen:() => null, // (it chooses from what a hand has played)
     next: c => takesOf(c.t,c.p).map((_,i) => ({ command:'take.use', args:{ i }, why:'Hear the notes of this time round' })),
     run:(c,a) => {
-      const l = takesOf(c.t,c.p), before = notesOf(rec.was,c.t,c.p) || [];
+      const rec = latestTake(), l = takesOf(c.t,c.p), before = notesOf(rec.was,c.t,c.p) || [];
       const view = a.heardAt != null && window.S88Heard.view(c.s, c.tr, a.heardAt);
       const played = a.i == null ? l.flat() : l[a.i];
       const take = view ? view.written(played) : { notes: played, missed: false };

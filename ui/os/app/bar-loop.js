@@ -19,7 +19,7 @@ function range() {
 }
 function turn() {
   const T = M.transport;
-  if (!T?.playing || T.mode !== 'SONG' || A.barLoop.held()) { turned = false; was = -1; return; }
+  if (!T?.playing || T.mode !== 'SONG' || A.notesTake.round() >= 0) { turned = false; was = -1; return; }
   const r = range(), bar = (T.posSteps || 0) / 16;
   if (bar < was - 0.25 || bar < r.to - 1 || bar >= r.to) turned = false;
   if (!turned && bar >= r.to - 1 && bar < r.to - 0.02) { turned = true; M.locate({ bar: r.from, at: r.to }); }
@@ -27,8 +27,8 @@ function turn() {
 }
 A.barLoop = {
   on: () => loop.on, range,
-  // (a page says which part is open on it, when it has a part going round of its own, and what shows the loop)
-  part: here, held: () => false, told: () => {},
+  // (a page says which part is open on it, and what shows the loop)
+  part: here, told: () => {},
   set(r, on = true) {
     if (r) Object.assign(loop, { from: Math.max(0, Math.round(r.from * 16) / 16), to: Math.max(1, Math.round(r.to * 16)) / 16, on }); else loop.on = false;
     turned = false; was = -1;

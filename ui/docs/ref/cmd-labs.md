@@ -111,6 +111,7 @@ Table: Commands on this page
 | [`drone.wire`](#drone-wire) | Draws a cord from a voice, an effect or the filter bank to another place. |
 | [`game.make`](#game-make) | Gives Stoats the levels of a [game block](../spl-games.md). |
 | [`hand.duplicate`](#hand-duplicate) | Duplicate this piece of paper on the canvas with all its writing and settings. |
+| [`hand.feel`](#hand-feel) | Plays a board by hand without writing on it. |
 | [`hand.lane`](#hand-lane) | Writes the stroke as an automation lane that goes round in the board's own length. |
 | [`hand.notes`](#hand-notes) | Writes the places where the chalk lands as notes of a drum track, each as early or late as it was. |
 | [`hand.place`](#hand-place) | Place a piece of paper at a bar and row on the canvas. |
@@ -2362,7 +2363,34 @@ song.scenes[0].pats length: was 9, now 10
 song.micro length: was 1, now 2
 ```
 
-See also: [`hand.lane`](cmd-labs.md#hand-lane), [`hand.notes`](cmd-labs.md#hand-notes).
+See also: [`hand.feel`](cmd-labs.md#hand-feel), [`hand.lane`](cmd-labs.md#hand-lane).
+
+## hand.feel
+
+```text
+hand.feel values=MAP [track=WHOLE]
+```
+
+Plays a board by hand without writing on it. What you send is heard at once.
+
+Table: Arguments of hand.feel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `values` | map | Yes |  |  | What the hand does now. `live` at 100 takes the board in hand. `pen` is how hard it presses, `pace` how fast it moves and `place` how far across the board it is, each 0 to 100. `onward` at 100 reads what is written round and round while the song is still. |
+| `track` | whole number | No |  |  | The track of the board. Without it, the last board. |
+
+Changes: the sound, not the song.
+
+```spl alone
+hand.use preset="chalk"
+hand.feel values={live:100,pen:60,place:50}
+hand.feel values={live:0,pen:0}
+```
+
+The song does not change.
+
+See also: [`hand.duplicate`](cmd-labs.md#hand-duplicate), [`hand.lane`](cmd-labs.md#hand-lane), [`hand.notes`](cmd-labs.md#hand-notes).
 
 ## hand.lane
 

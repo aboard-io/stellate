@@ -2,7 +2,7 @@
 // (ui/daw.js remix, launch, stopTake). Fills S88Rooms.made.remix.
 (function () {
 'use strict';
-const { h, choice } = window.S88Plain, M = window.S88, msg = window.S88L10n.t;
+const { h, choice } = window.S88Plain, M = window.S88, C = window.S88C, msg = window.S88L10n.t;
 const MOVES = window.S88L10n.table(() => [
   ['STUTTER', msg('remix-stutter'), msg('remix-stutter-about')],
   ['CHOPPER', msg('remix-chopper'), msg('remix-chopper-about')],
@@ -21,7 +21,7 @@ const MOVES = window.S88L10n.table(() => [
 function pads(g) {
   const { U, playing, say, nice, paint } = g;
   return [{ w: [6, 8, 99], tall: true, whole: true, el: h('div', { class: 'moves' }, MOVES.map(([m, n, about], i) => { let on = false; const b = h('button', { type: 'button', class: 'move', 'data-held': '', 'data-k': 'mv' + i, 'aria-label': msg('daw-hold-it-while-the-song-plays', { value: n, about }) }, n, h('small', null, about));
-    const go = () => { if (on) return; if (!playing()) { say(msg('daw-play-the-song-then-hold-a')); return; } on = true; b.classList.add('on'); if (M.flush) M.flush(); M.remix(m, { hold: 1, target: U.only ? U.t : -1 }); }, end = () => { if (!on) return; on = false; b.classList.remove('on'); M.remixStop(); };
+    const go = () => { if (on) return; if (!playing()) { say(msg('daw-play-the-song-then-hold-a')); return; } if (C.exec('remix.move', { move: m, on: true, ...(U.only && { t: U.t }) }) === false) return; on = true; b.classList.add('on'); }, end = () => { if (!on) return; on = false; b.classList.remove('on'); C.exec('remix.move', { on: false }); };
     b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); go(); }); b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } }); b.addEventListener('keyup', end); b.addEventListener('blur', end); return b; })) },
     { id: 'moveson', name: msg('daw-what-they-move'), sections: [{ w: [3, 3, 3], body: h('div', { class: 'g-list words' }, choice(msg('daw-moves-on'), [[false, msg('daw-everything')], [true, nice(M.song.tracks[U.t].name)]], !!U.only, v => { U.only = v; paint(); }), h('p', null, msg('daw-hold-a-move-while-the-song'))) }] }];
 }
