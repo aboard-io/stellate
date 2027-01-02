@@ -4460,9 +4460,9 @@ B.build = (song, o) => {
     const tiles=root.S88Transforms||(typeof require==='function'&&require('./os/music/transforms.js'));
     intel?.transform(out,g,tiles);
   }
-  writeScore(/** @type {BandBuiltSong} */ (out),g);
-  if (root.S88App?.genreRun && (g.actions?.length || units.secs.some(u=>u.own?.transition||u.role==='DROP'||u.role==='BUILD')))
-    Object.assign(out,root.S88App.genreRun(/** @type {Song} */ (/** @type {unknown} */ (out)),g,units.secs));
+  writeScore(out,g);
+  if (S88.performGenre && (g.actions?.length || units.secs.some(u=>u.own?.transition||u.role==='DROP'||u.role==='BUILD')))
+    Object.assign(out,S88.performGenre({...out,name:out.name??g.name,buses:out.buses??[],mix:out.mix??{},progs:out.progs??[]},g,units.secs));
   if (typeof B.smartMix === 'function') B.smartMix(out); // (SMART MIX, when the engine has it: the levels refined by measure)
   return out;
 };
@@ -5083,7 +5083,8 @@ B.moreLike = (song0, o) => {
   info.scale = song.scale;
   if (a >= 0.5) {
     // A USER program number is local to its song. Bind it in the destination.
-    const master = { .../** @type {SongMix} */ (T.R.mix || {}) };
+    /** @type {SongMix} */
+    const master = { ...T.R.mix };
     delete master.inserts; delete master.joins;
     Object.assign(song.mix || (song.mix = {}), master);
     B.finishProduction(song, T.g);
@@ -5732,7 +5733,9 @@ function wordsOfBuild(out, g, gx, units, o) {
 // An address is a source section, repeat, player and musical bar. Scene,
 // pattern and track numbers can all change when the band is recast.
 B.scoreBars = (song, meter) => {
-  const band=/** @type {BandRecord|undefined|null} */ (song.band), steps=B.pulse(meter).steps;
+  /** @type {BandRecord | null | undefined} */
+  const band=song.band;
+  const steps=B.pulse(meter).steps;
   /** @type {GenreBar[]} */
   const cells=[];
   if (!band?.units || !band.form) return cells;
@@ -5759,8 +5762,16 @@ B.scoreBars = (song, meter) => {
       });
       if(!pat?.len)return;
       const before=passes.get(pat)||0,loops=Math.ceil(u.bars*steps/pat.len);
+      // Imported patterns may omit duration and velocity. The performer
+      // expects the same defaults as generated notes.
+      /** @param {Note} n */
+      const fill=n=>({...n,l:n.l??1,v:n.v??90});
+      /** @type {BandPattern} */
+      const played={...pat,notes:pat.notes.map(fill),subs:(pat.subs||[]).map(({life,vars,...sub})=>({
+        ...sub,...life&&{life},vars:vars.map(v=>({...v,notes:v.notes.map(fill)}))
+      }))};
       for(let pass=0;pass<loops;pass++){
-        const notes=B.notesAtPass(/** @type {BandPattern} */ (pat),pass,{song,tr,drum:tr.mode===3,before});
+        const notes=B.notesAtPass(played,pass,{song,tr,drum:tr.mode===3,before});
         for(const note of notes){
           const s=pass*pat.len+note.s;
           rows[Math.floor(s/steps)]?.notes.push({...note,s:s%steps});
@@ -5810,7 +5821,7 @@ function writeScore(song,genre){
     const notes=rows.flatMap((row,i)=>row.notes.filter(n=>n.s>=0&&n.s<steps).map(n=>({...n,s:n.s+i*steps,l:n.l??1,v:n.v??90})));
     const lanes=(pat?.lanes||[]).map(l=>!l.vals.length||l.vals.length>=len?l:
       {...l,vals:Array.from({length:len},(_,i)=>l.vals[i%l.vals.length]??0)});
-    const next={name:scene.name||'BAR',mangles:[],...pat,len,notes,lanes};
+    const next={...pat,name:pat?.name??(scene.name||'BAR'),mangles:pat?.mangles??[],len,notes,lanes};
     delete next.subs;
     if(!pat||song.scenes.some(s=>s!==scene&&s.pats[t]===pi)){
       scene.pats[t]=tr.patterns.push(next)-1;

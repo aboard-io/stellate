@@ -43,24 +43,13 @@ Table: The song menu
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **New song** | Button | Opens an empty song in place of this one. |
-| **New piano piece…** | Button | Opens an empty piece for two hands. |
-| **Compose…** | Button | Opens the Compose room, where you start from a genre or from an idea of your own. |
-| **Open…** | Button | Opens the Library at Songs, with yours first. |
-| **Open file…** | Button | Opens a file from your computer. [Files](../files.md) lists the kinds. |
+| **New** | Button | Opens a menu: an empty song, a piece for two hands, the Compose room, Playground, Genre studio and the start page. |
+| **Open** | Button | Opens a menu: the songs in the Library, a file from your computer, and the copies that STELLATE kept as you worked. [Files](../files.md) lists the kinds of file. |
 | **Save** | Button | Saves the song in this browser, under Songs, Yours, in place of what was saved before. |
 | **Save as…** | Button | Saves the song under another name. What was saved before stays as it was. |
-| **Save as disk** | Button | Saves a picture of a disk with the whole song inside it. |
 | **Rename…** | Button | Changes the name of the song. |
-| **Previous versions…** | Button | Lists the copies that STELLATE kept as you worked. Choose one to go back to it. |
-| **Export…** | Button | Opens the Export room, for sound, notes and video. |
-| **Copy link** | Button | Copies a link that holds the whole song. |
-| **Chords** | Button | Opens the chords of the song in the editor. |
-| **Video** | Button | Opens the video of the song in the editor. |
-| **Start page** | Button | Shows the choices that the page began with. |
-| **Language…** | Button | Chooses the words on the screen. |
-| **Note names…** | Button | Chooses how notes are named. |
-| **Shortcuts…** | Button | Chooses the keys for the most used commands. |
+| **Share** | Button | Opens a menu: bounce the song, export sound, notes and video, save the song as a disk, and copy a link that holds it. |
+| **Settings** | Button | Opens a menu: MIDI setup, the language, how notes are named, the shortcuts, and the open source list. |
 
 ## The tempo menu
 

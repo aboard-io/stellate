@@ -176,6 +176,7 @@ interface S88BenchDial {
 
 interface S88BenchApi {
   readonly generation: number;
+  /** the row of a menu that puts a scope on a place */ item(at: { t?: number; g?: number; slot?: number }): { label: string; go(): unknown };
   live(slot: number | null | undefined): boolean;
   inputs(song: Song, thing: VideoThing): BenchInput[];
   enginePlace(song: Song, at: BenchPlace): BenchPlace;
@@ -316,7 +317,15 @@ interface S88ExportPageApi {
   listenWorker(opts: { job: Record<string, unknown>; measure(l: Float32Array, r: Float32Array): void }, signal: AbortSignal): Promise<void>;
 }
 
+/** where a route goes: a setting of a track's sound, or of a drum's */
+interface S88MoverTo { t: number; pad: number; id: string; key?: string }
 interface S88MoversApi {
+  /** the sources of a route, as places in M.MOD_SRCS */ LFOS: number[]; ENVELOPES: number[]; PLAYED: number[]; OTHERS: number[]; ALL: number[];
+  lfo(src: number): number; name(src: number | string): string; route(to: S88MoverTo, src: number): { k: number; r: unknown } | null;
+  /** what mod.wire is told */ wiring(to: S88MoverTo, src: number, o?: { amt?: number; lfo?: object }): CommandArgs;
+  short(src: number): string; first(id: string): number; uses(r: unknown, src: number): boolean;
+  at(place: string, page: { pad: number; t: number }): S88MoverTo | null; wire(to: S88MoverTo, src: number, o?: { amt?: number; lfo?: object; merge?: string }): unknown;
+  sync(to: S88MoverTo, k: number, value: number): unknown; amount(to: S88MoverTo, k: number, value: number, merge?: string): unknown; off(to: S88MoverTo, k: number, merge?: string): unknown;
   sound(target: { t: number; pad: number }): { lfo?: unknown[] } | null;
 }
 

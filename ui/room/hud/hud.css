@@ -1,6 +1,11 @@
 /* Inside the Room (ui/room/hud/): full screen, edge to edge, safe areas respected.
-   Grown-up studio hardware feel: no white panels, no app bars, no scrolling. */
+   Grown-up studio hardware feel: no white panels, no app bars, no scrolling.
+   The buttons stand in two bars and nowhere else. Above: Menu and Undo, then what changes the view. Below: what is chosen,
+   then Builder and Sheet, and over them what was asked for from the Menu. One look (.rh-sign), one height, one gap. */
 .rh-root {
+  --rh-gap: 6px;
+  --rh-edge: 12px;
+  --rh-foot: max(var(--rh-edge), env(safe-area-inset-bottom, 0px));
   position: fixed;
   inset: 0;
   width: 100%;
@@ -25,26 +30,31 @@
 .rh-canvas:focus { outline: none; }
 .rh-canvas:focus-visible { outline: 3px solid #0b1018; outline-offset: -4px; box-shadow: inset 0 0 0 5px #fff9e2; }
 
-/* Heads-up top line: few bare signs, no plates behind them unless needed to be read */
-.rh-top {
+/* (where the page's own bar is over the Room, it has kept clear of the top of the screen already) */
+.rh-top, .rh-dock {
   position: absolute;
   z-index: 20;
-  top: max(8px, env(safe-area-inset-top, 0px));
-  left: max(12px, env(safe-area-inset-left, 0px));
-  right: max(12px, env(safe-area-inset-right, 0px));
+  left: max(var(--rh-edge), env(safe-area-inset-left, 0px));
+  right: max(var(--rh-edge), env(safe-area-inset-right, 0px));
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--rh-gap);
   pointer-events: none;
   transition: opacity 0.45s ease;
 }
+.rh-top { top: max(var(--rh-edge), env(safe-area-inset-top, 0px)); }
+.rh-root[data-barred] .rh-top { top: var(--rh-edge); }
+.rh-dock { bottom: var(--rh-foot); justify-content: flex-end; }
 .rh-root[data-idle="1"] .rh-top { opacity: 0.86; }
-.rh-root[data-idle="1"] .rh-top:focus-within { opacity: 1; }
+.rh-root[data-idle="1"] .rh-dock { opacity: 0.86; }
+.rh-root[data-idle="1"] :is(.rh-top, .rh-dock):focus-within { opacity: 1; }
 
 .rh-top-gap { flex: 1 1 auto; }
 
 .rh-root .rh-sign {
   pointer-events: auto;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -63,13 +73,14 @@
   cursor: pointer;
   touch-action: manipulation;
 }
+.rh-root .rh-sign[hidden] { display: none; }
 .rh-root .rh-sign:hover { background: rgba(20, 22, 28, 0.94); }
-.rh-sign:active { transform: translateY(1px); }
+button.rh-sign:active { transform: translateY(1px); }
 .rh-sign:disabled { color: #bdb6a8; opacity: 1; cursor: default; }
-.rh-root .rh-sign:focus-visible { outline: 3px solid #0b1018; outline-offset: 2px; box-shadow: 0 0 0 5px #fff9e2; background: rgba(12, 14, 18, 0.96); }
+.rh-root :is(.rh-sign, .rh-name > button, .tb-tray button):focus-visible { outline: 3px solid #0b1018; outline-offset: 2px; box-shadow: 0 0 0 5px #fff9e2; background: rgba(12, 14, 18, 0.96); }
 
 .rh-sign[data-on="1"] { color: #ffb661; }
-.rh-sign svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
+.rh-sign svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
 
 .rh-bar {
   pointer-events: none;
@@ -87,46 +98,64 @@
 }
 .rh-bar[data-playing="1"] { color: #ffb661; }
 
-/* Tools to throw: compact belt at the hand edge, fades with HUD when idle */
-.rh-root .tb-tray {
-  position: absolute;
-  z-index: 18;
-  left: max(12px, env(safe-area-inset-left, 0px));
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
-  display: flex;
-  flex-direction: column;
+/* The view: closer, farther, along, and all of it */
+.rh-nav { display: flex; gap: var(--rh-gap); }
+.rh-nav[hidden], .rh-nav [data-hud="minus"] span, .rh-nav [data-hud="plus"] span { display: none; }
+.rh-root .rh-nav .rh-sign[aria-pressed="true"] { background: #ffbf77; color: #171411; text-shadow: none; }
+.rh-root[data-pan="1"] .rh-canvas { cursor: grab !important; }
+.rh-root[data-pan="1"] .rh-canvas:active { cursor: grabbing !important; }
+
+/* What is chosen: its lock, and its name, which chooses another instrument where it can */
+.rh-root .rh-name { padding: 0; gap: 0; cursor: default; min-width: 0; max-width: 100%; }
+.rh-dock .rh-name { margin-inline-end: auto; }
+.rh-root .rh-name > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
-  transition: opacity 0.45s ease;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
+.rh-root .rh-unlock > [data-k="room-unlock"] { color: #ffb661; }
+.rh-root .rh-name .instrument-name {
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 6px !important;
+  text-align: start;
+  line-height: 18px;
+}
+.rh-name .instrument-name :is(img, [aria-hidden]) { flex: none; object-fit: contain; }
+.rh-name .instrument-name > [aria-hidden] svg { width: 24px; height: 24px; }
+.rh-name .instrument-name > [aria-hidden]:last-child svg { width: 18px; height: 18px; }
+.rh-root .rh-name .instrument-label { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.rh-root .rh-name > button[hidden] { display: none; }
+.rh-name > button[hidden] + .rh-object-name { padding-inline-start: 12px; }
+.rh-object-name { padding-inline: 0 12px; line-height: 18px; overflow-wrap: anywhere; cursor: default; }
+
+/* On a phone the signs that say it all are signs alone */
 @media (max-width: 699px) {
-  .rh-root .tb-tray {
-    flex-direction: row;
-    bottom: max(10px, env(safe-area-inset-bottom, 0px));
-  }
+  .rh-root { --rh-gap: 4px; --rh-edge: 10px; }
+  .rh-top :is([data-hud="undo"], [data-hud="pan"], [data-hud="overview"]) span { display: none; }
 }
 
+/* While the Menu or a plate is open, or the Room is locked to a thing, the bar below is out of its way: only what is said is left. */
+.rh-root:is([data-modal="1"], [data-locked="1"]) .rh-dock > :not(.rh-said) { display: none; }
+.rh-root[data-locked="1"] .rh-nav { display: none; }
+
 /* Room Session Sheet (score stand / wall chart): large 44px targets, phone-safe */
-.rs-toggle {
-  position: absolute;
-  z-index: 22;
-  right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
-  min-width: 76px;
-  min-height: 44px;
-}
-.rs-builder {
-  position: absolute;
-  z-index: 22;
-  right: max(98px, calc(env(safe-area-inset-right, 0px) + 98px));
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
-  min-width: 78px;
-  min-height: 44px;
-}
 .rs-sheet {
   position: absolute;
   z-index: 25;
   right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: max(64px, calc(env(safe-area-inset-bottom, 0px) + 64px));
+  bottom: calc(var(--rh-foot) + 44px + var(--rh-gap));
   width: min(620px, calc(100vw - 24px));
   max-height: min(74vh, 580px);
   display: flex;
@@ -219,14 +248,13 @@
 .rs-pad.is-next { border: 2px dashed #9dd4a8; color: #9dd4a8; }
 .rs-pad.rs-add-loop { min-width: 44px; font-size: 18px; font-weight: 700; }
 @media (max-width: 699px) {
-  .rs-sheet { left: 8px; right: 8px; width: auto; bottom: 118px; max-height: 70vh; padding: 10px; }
-  /* (the tray of tools has the lowest row) */
-  .rs-toggle { right: 10px; bottom: 66px; }
-  .rs-builder { right: 94px; bottom: 66px; }
+  .rs-sheet { left: 8px; right: 8px; width: auto; max-height: 70vh; padding: 10px; }
 }
-.rh-root[data-idle="1"] .tb-tray { opacity: 0.34; }
-.rh-root[data-idle="1"] .tb-tray:focus-within { opacity: 1; }
-.rh-root[data-modal="1"] .tb-tray { display: none; }
+
+/* Things to throw, brought out from the Menu: a row of their own over the bar */
+.rh-root .tb-tray { pointer-events: auto; display: flex; flex-wrap: wrap; gap: var(--rh-gap); max-width: 100%; margin-inline-end: auto; }
+/* (eight of them on a phone that has no room for eight are two rows of four) */
+@media (max-width: 399px) { .rh-root .tb-tray:has(.bin:not([hidden])) { max-width: calc(4 * 44px + 3 * var(--rh-gap)); } }
 .rh-root .tb-tray[hidden], .rh-root .tb-tray button[hidden] { display: none; }
 .rh-root .tb-tray button {
   width: 44px;
@@ -236,15 +264,14 @@
   place-items: center;
   border: 0;
   border-radius: 6px;
-  background: rgba(20, 22, 26, 0.76);
+  background: rgba(12, 14, 18, 0.88);
   color: #7eb4ff;
-  box-shadow: inset 0 0 0 1px rgba(241, 236, 226, 0.24), 0 2px 6px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(246, 242, 232, 0.14);
   cursor: grab;
   touch-action: none;
 }
-.rh-root .tb-tray .bin { color: #f1ece2; cursor: pointer; }
-.rh-root .tb-tray button:hover { background: rgba(34, 38, 44, 0.82); }
-.rh-root .tb-tray button:focus-visible { outline: 3px solid #0b1018; outline-offset: 2px; box-shadow: 0 0 0 5px #fff9e2; }
+.rh-root .tb-tray :is(.bin, .shut) { color: #f6f2e8; cursor: pointer; }
+.rh-root .tb-tray button:hover { background: rgba(20, 22, 28, 0.94); }
 .rh-root .tb-tray.takes { outline: 2px dashed #5a94eb; outline-offset: 3px; border-radius: 8px; }
 .rh-root .tb-tray svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 
@@ -266,53 +293,38 @@
 }
 .rh-say-float[hidden] { display: none; }
 
-/* Brief status whisper & floor placement prompt */
+/* Brief status whisper & floor placement prompt: over the buttons of the bar below, in a row of its own */
+.rh-row { flex: 0 0 100%; display: flex; }
 .rh-status {
-  position: absolute;
-  z-index: 19;
-  left: 50%;
-  bottom: max(14px, env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  margin: 0;
+  margin: 0 auto;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 4px 12px;
   border-radius: 5px;
   background: rgba(16, 18, 22, 0.78);
   color: #f1ece2;
   font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
   pointer-events: none;
   text-shadow: 0 1px 2px #000;
 }
-@media (max-width: 699px) {
-  .rh-status {
-    bottom: max(118px, calc(env(safe-area-inset-bottom, 0px) + 118px)); /* above Builder and Sheet */
-  }
-}
-/* While locked, place status whispers in the top chrome band so they never cover the scribble bar or module meter. */
-.rh-root[data-locked="1"] .rh-status {
-  bottom: auto;
-  top: max(16px, calc(env(safe-area-inset-top, 0px) + 16px));
-  left: max(108px, calc(env(safe-area-inset-left, 0px) + 108px));
-  transform: none;
-}
-@media (max-width: 699px) {
-  .rh-root[data-locked="1"] .rh-status {
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: calc(100vw - 210px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
 .rh-status:empty { display: none; }
+/* While locked it is said in the band of the top bar, so it never covers the scribble bar or the module meter. */
+.rh-root[data-locked="1"] .rh-status {
+  position: fixed;
+  top: calc(var(--rh-edge) + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+}
+@media (max-width: 699px) { .rh-root[data-locked="1"] .rh-status { top: calc(var(--rh-edge) + 50px); } }
 
 /* Edge pin slider for off-screen grips (e.g. clavkeys mute) */
 .rh-root .tb-pin {
   position: absolute;
   z-index: 19;
   right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--rh-foot) + 2 * (44px + var(--rh-gap)));
   width: 48px;
   height: min(42%, 220px);
   border-radius: 8px;
@@ -381,9 +393,10 @@
 
 /* High contrast mode */
 @media (prefers-contrast: more) {
-  .rh-root .rh-sign { background: rgba(0, 0, 0, 0.92); border: 1px solid #fff; color: #fff; text-shadow: none; }
+  .rh-root :is(.rh-sign, .tb-tray button) { background: rgba(0, 0, 0, 0.92); border: 1px solid #fff; color: #fff; text-shadow: none; }
+  .rh-root .rh-name > button { border: 0; }
   .rh-bar { background: rgba(0, 0, 0, 0.92); border: 1px solid #fff; color: #fff; text-shadow: none; }
-  .rh-root[data-idle="1"] .rh-top { opacity: 0.92; }
+  .rh-root[data-idle="1"] :is(.rh-top, .rh-dock) { opacity: 1; }
   .rh-proxy:focus-visible, .rh-sign:focus-visible, .rh-root .tb-tray button:focus-visible {
     outline: 3px solid #000;
     box-shadow: 0 0 0 6px #fff, inset 0 0 0 2px #fff;
@@ -393,111 +406,17 @@
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .rh-top, .rh-root .tb-tray { transition: none; }
+  .rh-top, .rh-dock { transition: none; }
 }
 
-/* Landscape phone: tighten top safe area */
-@media (max-height: 460px) {
-  .rh-top { top: max(4px, env(safe-area-inset-top, 0px)); }
-  .rh-sign { min-height: 44px; padding: 0 10px; font-size: 13px; }
-}
+/* Landscape phone: tighten the margins */
+@media (max-height: 460px) { .rh-root { --rh-edge: 6px; } }
 
-/* Camera controls stay reachable even when the instrument fills the frame. */
-.rh-nav { display:flex; gap:3px; }
-.rh-nav[hidden], .rh-nav [data-hud="minus"] span, .rh-nav [data-hud="plus"] span { display:none; }
-.rh-nav .rh-sign[aria-pressed="true"] { background:#ffbf77; color:#171411; text-shadow:none; }
-.rh-root[data-pan="1"] .rh-canvas { cursor:grab !important; }
-.rh-root[data-pan="1"] .rh-canvas:active { cursor:grabbing !important; }
-@media (max-width: 760px) {
-  .rh-nav { position:absolute; top:49px; right:0; }
-  .rh-nav .rh-sign { padding:0 8px; font-size:13px; }
-}
 @media (forced-colors: active) {
-  .rh-proxy:focus-visible, .rh-top button:focus-visible {
+  .rh-proxy:focus-visible, :is(.rh-top, .rh-dock) button:focus-visible {
     outline: 3px solid Highlight;
     outline-offset: 2px;
   }
-}
-
-/* Lock-in device chip, active unlock button, and wide-console scribble strip (app's plain parts, soft shadow, >= 44 px, zero sideways overflow) */
-.pl .rh-lock-chip {
-  position: absolute;
-  z-index: 21;
-  left: 0;
-  top: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  max-width: calc(100vw - 24px);
-  padding: 0 14px;
-  border: 0;
-  border-radius: 22px;
-  background: rgba(251, 251, 250, 0.96);
-  color: #141619;
-  font: 700 14px/1.15 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: 0 6px 20px rgba(24, 30, 34, 0.28), 0 1px 3px rgba(24, 30, 34, 0.14);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.pl .rh-lock-chip[hidden] { display: none; }
-.pl .rh-lock-chip:hover { background: #ffffff; color: #141619; }
-.pl .rh-lock-chip > [data-k=room-lock-chip] svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #22875a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-.pl .rh-unlock {
-  position: absolute;
-  z-index: 24;
-  left: 50%;
-  top: max(8px, env(safe-area-inset-top, 0px));
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  max-width: min(340px, calc(100vw - 148px));
-  padding: 0 14px;
-  border: 0;
-  border-radius: 22px;
-  background: rgba(251, 251, 250, 0.97);
-  color: #141619;
-  font: 700 14px/1.15 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: 0 8px 24px rgba(24, 30, 34, 0.30), 0 1px 3px rgba(24, 30, 34, 0.14);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.pl .rh-unlock[hidden] { display: none; }
-.pl .rh-unlock:hover { background: #ffffff; color: #141619; }
-.pl .rh-unlock > [data-k=room-unlock] svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #c02a45; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.pl .rh-unlock > [data-k=room-unlock] span { color: #141619; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-@media (max-width: 699px) {
-  .pl .rh-unlock {
-    top: max(58px, calc(env(safe-area-inset-top, 0px) + 52px));
-    max-width: calc(100vw - 24px);
-  }
-}
-
-/* Transform stands beside Menu and looks like it. */
-.rh-root [data-k="room-transform"] {
-  position: absolute;
-  left: max(108px, calc(env(safe-area-inset-left, 0px) + 108px));
-  top: max(8px, env(safe-area-inset-top, 0px));
-  z-index: 14;
-}
-
-/* While locked in, tuck away room navigation & throw tray so controls fill the screen cleanly. */
-.rh-root[data-locked="1"] .rh-nav,
-.rh-root[data-locked="1"] .tb-tray,
-.rh-root[data-locked="1"] .rs-toggle,
-.rh-root[data-locked="1"] .rs-builder,
-.rh-root[data-locked="1"] [data-k="room-transform"] {
-  display: none;
 }
 
 /* Scribble strip bar for moving along a wide locked console (phone & desktop) */
@@ -505,17 +424,17 @@
   position: absolute;
   z-index: 23;
   left: 50%;
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  bottom: var(--rh-foot);
   transform: translateX(-50%);
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
-  max-width: calc(100vw - 24px);
+  max-width: calc(100vw - 2 * var(--rh-edge));
   padding: 4px;
-  border-radius: 12px;
-  background: rgba(251, 251, 250, 0.96);
-  box-shadow: 0 10px 28px rgba(24, 30, 34, 0.30), 0 1px 3px rgba(24, 30, 34, 0.14);
+  border-radius: 6px;
+  background: rgba(12, 14, 18, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(246, 242, 232, 0.14);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -533,34 +452,33 @@
   min-height: 44px;
   padding: 0 11px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: transparent;
-  color: #141619;
+  color: #f6f2e8;
   font: 700 13px/1.1 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   white-space: nowrap;
   cursor: pointer;
   touch-action: pan-x;
 }
-.pl .rh-scribble-tab:hover { background: rgba(28, 30, 33, 0.08); color: #141619; }
+.pl .rh-scribble-tab:hover { background: rgba(246, 242, 232, 0.12); color: #f6f2e8; }
 .pl .rh-scribble-tab[aria-pressed="true"] {
-  background: #141619;
-  color: #fbfbfa;
+  background: #f6f2e8;
+  color: #141619;
 }
 .pl .rh-scribble-tab.is-master {
-  color: #c02a45;
+  color: #ff8e9f;
 }
 .pl .rh-scribble-tab.is-master[aria-pressed="true"] {
   background: #c02a45;
   color: #ffffff;
 }
-.rh-tape-open, .rh-tape-panel {
-  position:absolute; right:max(12px,env(safe-area-inset-right)); z-index:12;
+.rh-tape-panel {
+  position:absolute; right:max(var(--rh-edge),env(safe-area-inset-right)); z-index:25;
   border:1px solid #52605c; border-radius:10px; box-sizing:border-box;
 }
-.rh-tape-open { top:72px; padding:0 16px; background:#20272b; color:white; min-height:44px; font:inherit }
-.rh-tape-panel.pl { top:122px; padding:10px; width:min(380px,100% - 24px); max-height:calc(100% - 150px);
+.rh-tape-panel.pl { bottom:calc(var(--rh-foot) + 44px + var(--rh-gap)); padding:10px; width:min(380px,100% - 2 * var(--rh-edge)); max-height:calc(100% - 150px);
   overflow:auto; touch-action:pan-y; background:#eceeed; color:#1a2125 }
-.rh-root .rh-tape-panel[hidden],.rh-root .rh-tape-open[hidden] { display:none }
+.rh-root .rh-tape-panel[hidden] { display:none }
 .rh-tape-panel section, .rh-tape-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center }
 .rh-tape-panel h3 { width:100%; margin:10px 0 2px }
 .rh-tape-panel.pl button { min-width:44px; min-height:44px; white-space:normal }
@@ -577,16 +495,3 @@
 .rh-root .pl-pop > button[aria-checked="true"] { background: #141619; color: #fbfbfa; }
 .rh-root .pl-pop > button .wing-ico,
 .rh-root .pl-pop > button .wing-glyph { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; font-size: 16px; line-height: 1; }
-
-.pl :is(.rh-lock-chip, .rh-unlock) { padding: 0; gap: 0; border-radius: 12px; cursor: default }
-.pl :is(.rh-lock-chip, .rh-unlock) > button { min-height: 48px; min-width: 48px; background: none; box-shadow: none }
-.pl :is(.rh-lock-chip, .rh-unlock) .instrument-name {
-  min-width: 0; height: auto; max-width: 100%; padding: 3px 6px !important;
-  text-align: start; line-height: 18px; border-inline-start: 1px solid var(--pl-soft);
-}
-.instrument-name > :is(img, [aria-hidden]) { flex: none; object-fit: contain }
-.instrument-name > [aria-hidden] svg { width: 24px; height: 24px }
-.instrument-name > [aria-hidden]:last-child svg { width: 18px; height: 18px }
-.pl .rh-object-name { padding-inline: 6px 12px; white-space: normal; overflow-wrap: anywhere; cursor: default }
-.pl :is(.rh-lock-chip, .rh-unlock) .instrument-label { white-space: normal; overflow-wrap: anywhere }
-.pl :is(.rh-lock-chip, .rh-unlock) > button:focus-visible { outline-offset: -3px }

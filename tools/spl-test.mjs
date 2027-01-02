@@ -10,6 +10,7 @@
 //     --json FILE   what each test came to, as JSON       --seed N    the tries a failure printed, again
 //     --tries N     how many tries a test FOR ANY has     --jobs N    how many at once
 //     --if-any      no such test is no failure            --limit S   seconds a test may take (30)
+//     --some [N]    of each table over 60 rows, one row in four: another quarter each day, or the Nth
 //     --coverage    what no test touches                  --write     put right tests.json and the known gaps
 //
 // A run of everything also says what no test touches, and fails when something new is not in
@@ -36,8 +37,12 @@ process.stdout.on('error', () => process.exit(0));
   const i = argv.indexOf('--' + name);
   return i < 0 ? undefined : argv[i + 1];
 };
-const VALUED = ['--json', '--seed', '--tries', '--jobs', '--limit'];
-const names = argv.filter((a, i) => !a.startsWith('--') && !VALUED.includes(argv[i - 1]));
+const VALUED = ['--json', '--seed', '--tries', '--jobs', '--limit', '--some'];
+/** which quarter of the long tables a quick run plays: the day's, so four days play them all */
+const EVERY = flag('some') ? 4 : 1,
+  some = Number(option('some')),
+  TURN = (Number.isInteger(some) ? some : Math.floor(Date.now() / 864e5)) % EVERY;
+const names = argv.filter((a, i) => !a.startsWith('--') && (!VALUED.includes(argv[i - 1]) || (argv[i - 1] === '--some' && !/^\d+$/.test(a))));
 const num = (/** @type {string} */ name) => (option(name) === undefined ? undefined : Number(option(name)));
 /**
  * how long one test may take before it is stopped, however it is stuck; a table's row begins again from
@@ -162,7 +167,7 @@ async function run(jobs, tell) {
         }, LIMIT);
         c.on('message', end);
         c.on('exit', gone);
-        c.send({ ...job, budget: BUDGET, seed: num('seed'), tries: num('tries') });
+        c.send({ ...job, budget: BUDGET, every: EVERY, turn: TURN, seed: num('seed'), tries: num('tries') });
       });
       --busy;
       for (const t of got.touched || []) touched.add(t);
@@ -208,7 +213,10 @@ async function once({ jobs, errors, all }) {
   const cases = done.reduce((n, r) => n + r.cases, 0),
     expects = done.reduce((n, r) => n + r.expects, 0);
   let ok = !bad.length && !errors.length;
-  const cover = all || flag('coverage') ? report(touched) : null;
+  // (what no test touches can only be told when everything ran)
+  const cover = EVERY > 1 ? null : all || flag('coverage') ? report(touched) : null;
+  if (EVERY > 1)
+    console.log(`\nof each long table one row in ${EVERY}, the quarter --some ${TURN}. Without --some it is every row`);
   if (cover && all) {
     if (flag('write') && ok) cover.write();
     const g = gaps(cover);

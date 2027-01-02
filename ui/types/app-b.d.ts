@@ -7,10 +7,13 @@ interface ScorePiece {
   subtitle?: string; catalogue?: string; movement?: number; instruments?: string; key?: string;
   work?: string; workVersions?: number; workBest?: number; edition?: string; meter?: string; metre?: string;
   tags?: string; genres?: string; family?: string; beginner?: boolean; set?: string; about?: string; level?: string;
-  builtIn?: boolean; versions?: ScorePiece[]; credit?: string; source?: string; note?: string;
+  builtIn?: boolean; no?: number; versions?: ScorePiece[]; credit?: string; source?: string; note?: string;
 }
+/** a composer, a kind of music, or the pieces of one title (set) */
+interface ScoreFolder { name: string; count: number; set?: boolean; items: (ScoreFolder | ScorePiece)[] }
+interface ScoreFilter { q?: string; instrument?: string; tag?: string; level?: string; meter?: string }
 interface ScoreSummary {
-  counts: { available: number };
+  counts: { available: number; works?: number };
   shelves: { name: string; count: number; works?: number }[];
 }
 interface S88AppApi {
@@ -814,6 +817,14 @@ interface S88AppApi {
 }
 
 interface Window {
+  /** the library's families by name, in the person's language (ui/library-families.js) */
+  S88LibraryFamilies: {
+    title(name: string): string;
+    shelf(id: string): { name: string; note?: string };
+    howMade(e: unknown, patchOf: unknown): string;
+    rackGroups(list: readonly unknown[]): { name: string; items: unknown[]; families: { name: string; items: unknown[] }[] }[];
+    studios(list: readonly unknown[], rooms: readonly unknown[]): { video: unknown[]; world: unknown[]; experiments: unknown[] };
+  };
   S88Scripts: {
     recording: boolean;
     read(key: string): Record<string, string>;
@@ -840,21 +851,18 @@ interface S88ScoreCreditInput {
 }
 interface S88ScoresApi {
   refresh(song: Song, title?: string): Promise<Song>;
-  available(): boolean;
-  missing(): boolean;
   check(): Promise<boolean>;
   /** everything on a shelf, asked for once and kept */
   shelf(name: string): Promise<ScorePiece[]>;
   creditForBuiltIn(entry: S88ScoreCreditInput | null | undefined): string;
-  summary(): ScoreSummary | null;
+  count(own: number): number;
   reset(): void;
-  builtIn?(): Promise<ScorePiece[]>;
-  find?(params: {
-    shelf?: string; group?: string; from?: number; work?: string; composer?: string;
-    instrument?: string; tag?: string; level?: string; key?: string; meter?: string; q?: string;
-  }): Promise<{ items?: ScorePiece[]; more?: boolean; total?: number }>;
-  arrangements?(work: string): Promise<ScorePiece[]>;
-  openBuiltIn?(entry: S88ScoreCreditInput & { id: string }): Promise<unknown>;
+  builtIn(): Promise<ScorePiece[]>;
+  all(): Promise<ScorePiece[]>;
+  works(pieces: ScorePiece[]): ScorePiece[];
+  tree(works: ScorePiece[]): ScoreFolder[];
+  matches(piece: ScorePiece, filter: ScoreFilter): boolean;
+  ownSong(piece: ScorePiece): Promise<Song>;
 }
 interface Window {
   S88Scores?: S88ScoresApi;

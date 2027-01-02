@@ -1,6 +1,10 @@
 // English control names used in manual instructions, including labels assembled at runtime.
 import { readdirSync, readFileSync } from 'node:fs';
 import { FluentBundle, FluentResource } from '@fluent/bundle';
+import { machine } from './machine.mjs';
+
+/** the menus a chapter may send a reader to, and what each is opened for */
+const MENUS = { song: { small: true }, view: {}, time: { meter: true, key: true, metro: true, start: true, fresh: true }, track: { t: 0 }, section: { k: 0 } };
 
 const root = new URL('../../ui/', import.meta.url);
 /** @param {string} path */
@@ -60,23 +64,20 @@ export const songSubmenus = new Map();
 /** @type {Set<string>} */
 export const uiMenus = new Set();
 {
-  const filesSrc = read('daw-files.js');
-  for (const match of filesSrc.matchAll(/\{\s*label:\s*msg\('([^']+)'\),\s*items:\s*\[([\s\S]*?)\]\s*\}/g)) {
-    const parentKey = match[1];
-    const body = match[2];
-    if (!parentKey || !body) continue;
-    const parent = textOf(parentKey);
-    if (!parent) continue;
-    for (const childMatch of body.matchAll(/msg\('([^']+)'\)/g)) {
-      const childKey = childMatch[1];
-      if (!childKey) continue;
-      const child = textOf(childKey);
-      if (!child) continue;
-      const full = parent + ' > ' + child;
-      songSubmenus.set(child, full);
-      uiMenus.add(full);
+  const { C, w } = await machine();
+  // (the copies kept of a song are the browser's: here there are none, and the row is there all the same)
+  if (!('S88KeptSong' in w)) Object.assign(w, { S88KeptSong: { getSnapshots: async () => [] } });
+  /** @typedef {{ name: string, rows?: MenuSaid[] }} MenuSaid */
+  /** @param {MenuSaid[]} rows @param {string} over the menus it is under @param {boolean} song */
+  const take = (rows, over, song) => {
+    for (const { name, rows: under } of rows) {
+      const full = over ? over + ' > ' + name : name;
+      labels.add(name);
+      if (over) { uiMenus.add(full); if (song) songSubmenus.set(name, full); }
+      if (Array.isArray(under)) take(under, full, song);
     }
-  }
+  };
+  for (const [name, at] of Object.entries(MENUS)) take((await C.exec('view.menu', { name, at })).rows, '', name === 'song');
   const scoreSrc = read('room-score.js');
   const scoreFile = /function fileMenu\([^)]*\)\s*\{[\s\S]*?\],\s*\{\s*label:\s*msg\('([^']+)'\)\s*\}/.exec(scoreSrc);
   const scoreParentKey = scoreFile?.[1];

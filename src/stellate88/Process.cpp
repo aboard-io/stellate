@@ -176,6 +176,7 @@ void Engine::runCommand(const Command& c) {
         if (c.a >= 0 && c.a < numTracks) { trk[size_t(c.a)].cur = c.b; trk[size_t(c.a)].queued = -1; trk[size_t(c.a)].barDirty = true; }
         break;
     case Command::Say: say(c.a); break;
+    case Command::HandOn: if (c.a >= 0 && c.a < numTracks) insHush[c.a] = busHush = false; break;
     case Command::AllOff: allOff(); clearLive(); hushInserts(); break;
     case Command::AllOffSoft: allOffSoft(); clearLive(); break;
     case Command::SetMode:

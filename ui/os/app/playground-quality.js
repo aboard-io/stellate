@@ -20,7 +20,9 @@ function score(lines,roles,length){
   const sounding=Array.from({length},()=>[]);
   let rests=0,active=0,offset=0,notes=0;
   const parts=roles.map((role,i)=>{
-    const keys=/** @type {Set<number>} */ (new Set()),occupied=new Uint8Array(length);
+    /** @type {Set<number>} */
+    const keys=new Set();
+    const occupied=new Uint8Array(length);
     let weight=0;
     if(role!=='production')lines[i]?.forEach((bar,b)=>{
       for(const note of bar){
@@ -104,7 +106,8 @@ function assess({lines,original,roles,width,phrase,practices}){
   const bars=width>0?Math.floor(steps/width):0,phrases=phrase>0?Math.floor(bars/phrase):0;
   /** @type {Set<number>[]} */
   const statements=Array.from({length:phrases},()=>new Set());
-  const signatures=Array.from({length:bars},()=>/** @type {number[]} */ ([]));
+  /** @type {number[][]} */
+  const signatures=Array.from({length:bars},()=>[]);
   let common=0,union=0;
   const sum=parts.reduce((a,b)=>a+b.weight,0);
   const squares=parts.reduce((a,b)=>a+b.weight*b.weight,0);
@@ -131,11 +134,11 @@ function assess({lines,original,roles,width,phrase,practices}){
     const both=overlap(previous,current);
     changed+=both.union-both.common;compared+=both.union;
   }
-  const cues=Object.keys(played.cues).flatMap(practice=>{
+  const baseline=new Map(Object.entries(source.cues));
+  const cues=Object.entries(played.cues).flatMap(([practice,{measure,value}])=>{
     if(!players.some(p=>p.practice===practice))return [];
-    const key=/** @type {keyof typeof played.cues} */ (practice);
-    const {measure,value}=played.cues[key];
-    return [{practice,measure,source:source.cues[key].value,played:value}];
+    const prior=baseline.get(practice);
+    return prior?[{practice,measure,source:prior.value,played:value}]:[];
   });
   // Effective number of active contributors, scaled from one to the full band.
   const balance=active>1?percent(sum*sum-squares,(active-1)*squares):0;

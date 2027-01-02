@@ -62,9 +62,6 @@ async function mine(add) {
     add('scripts', 'Yours', { id: 'spl:mine/' + name, open: true, name,
       says: msg('browse-script'), icon: 'studyCode', del: () => C.exec('macro.remove', { name }) });
   }
-  // (the scores room opens both offline built-in works and the PDMX server library when running)
-  const hasServer = await A.scores?.check();
-  if (hasServer) add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.summary()?.counts.works ?? A.scores.summary()?.counts.available ?? 0 }), icon: 'studyNotes', open: true });
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }
 /** a thing of yours thrown away */
@@ -199,12 +196,10 @@ async function songOf(e) {
     if (!r.ok) throw new Error(msg('browse-that-song-did-not-open'));
     return { song: await r.json() };
   }
+  if (e.src.kind === 'repertoire') return { song: await A.scores.ownSong(e.src.raw) };
   await need('kernel.js', 'song-runner.js');
   const r = await root.S88Songs.run(await (await fetch(e.src.path)).text());
   if (!r.ok) throw new Error(r.error);
-  if (e.src.kind === 'repertoire' && r.song) await root.S88Scores?.refresh(r.song);
-  const credit = e.src?.kind === 'repertoire' && root.S88Scores?.creditForBuiltIn?.(e.src.raw);
-  if (credit && r.song && !r.song.note) r.song.note = credit;
   return r;
 }
 /** the ops that put an effect, or what changes the notes, on the sound and the part of a song of one track, or null: it is not one */
@@ -425,9 +420,9 @@ async function make() {
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!ids.has(e.id)) { ids.set(e.id, e); all.push(e); } return e; };
   await mine(add);
-  if (!ids.has('room:scores') && idx.repertoire.length) {
-    add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: idx.repertoire.length }), icon: 'studyNotes', open: true });
-  }
+  // (the one door to the scores: those that come with Stellate, and a server's with them)
+  await A.scores.check();
+  add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.count(idx.repertoire.length) }), icon: 'studyNotes', open: true });
   if (M.hosting && M.host && typeof M.host.listPlugins === 'function') {
     const listed = await M.host.listPlugins().catch(() => []);
     for (const p of Array.isArray(listed) ? listed : []) {
@@ -471,7 +466,7 @@ async function make() {
   const cat = root.S88SysModules.buildCatalog({ libIndex: idx, labApps: root.S88StudioLabs.APPS, customGenres: [], courses: (scripts.courses || []).map(c => ({ id: c.id, title: c.name })), tutorials: idx.tutorials, genresCatalog: genres });
   const rank = new Map(cat.all.map(it => [it, Sh.rank(it)])), inOrder = cat.all.slice().sort((a, b) => rank.get(a) - rank.get(b)); // (what teaches, from easy to hard)
   for (const it of inOrder) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
-    const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), ...(it.kind === 'repertoire' ? { set: at.set, no: it.raw.no || 0, plays: Sh.plays(it) } : null), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
+    const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), ...(it.kind === 'repertoire' ? { plays: Sh.plays(it) } : null), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
   // (a whole room to begin with. The page has its name in the person's language, and its address is room/ID)
   for (const e of all) if (e.src?.kind === 'room') Object.assign(e, { table: e.src.id, name: (e.src.path ? '♪ ' : '') + (e.src.id === 'first' ? msg('tabletop-start-first') : e.src.id === 'air' ? msg('tabletop-start-air') : root.S88L10n.fromKey('tablething-start-' + e.src.id)), hear: false, open: true });
   for (const i of worn) if (ids.has('aging:' + i.ref)) ids.set(i.id, ids.get('aging:' + i.ref));

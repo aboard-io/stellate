@@ -42,10 +42,17 @@
 .string::before { content: ""; position: absolute; inset: 20px 0 auto; height: 1px; background: #1285c9 }
 .string s::before, .string::after { content: ""; position: absolute; top: 12px; left: -2px; width: 4px; height: 18px; border-radius: 2px; background: #24272b } .string::after { top: 15px; left: auto; right: -1px; width: 2px; height: 12px }
 .loading.failed .string svg { stroke: #9aa1a5 } .loading.failed .string::before { background: #9aa1a5 } .loading.failed path { animation: none }
+/* a place that opens in the page (S88Loading.place): the same string, in the dark of the Room that comes after it */
+.coming-in { --p: 0; position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #0d0f12; color: #f6f2e8; font: 600 18px/24px "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
+.coming-in > div { width: min(492px, 100% - 60px); min-height: 190px }
+.coming-in p { margin: 12px 0 0; font: 500 14px/21px "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
+.coming-in p button { display: block; margin-top: 12px; min-height: 45px; padding: 0 18px; border: 0; border-radius: 6px; font: inherit; font-weight: 600; color: #0d0f12; background: #f6f2e8; cursor: pointer }
+.coming-in .string u { background-image: linear-gradient(#f6f2e8, #f6f2e8) } .coming-in .string s::before, .coming-in .string::after { background: #f6f2e8 } .coming-in .string svg { stroke: #4fb2ec } .coming-in .string::before { background: #4fb2ec }
+.coming-in.failed .string { display: none } .coming-in.gone { pointer-events: none; opacity: 0; transition: opacity .2s }
 .loading.gone { pointer-events: none; opacity: 0; transition: opacity .2s .15s }
 @keyframes come { from { opacity: 0 } }
 @keyframes sound { from { opacity: 1 } to { opacity: .5 } }
-@media (prefers-reduced-motion: reduce) { .loading *, .loading.gone { animation: none !important; transition: none !important } .string path { animation: none } .string path + path { opacity: .5 } }
+@media (prefers-reduced-motion: reduce) { .coming-in *, .loading *, .loading.gone { animation: none !important; transition: none !important } .string path { animation: none } .string path + path { opacity: .5 } }
 </style>
 </head>
 <body class="pl">

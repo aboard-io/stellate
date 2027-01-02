@@ -4,23 +4,30 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const window={};
-runInNewContext(readFileSync(new URL('../ui/os/app/playground-relations.js',import.meta.url),'utf8'),{window});
-const {apply}=window.S88FieldRelations;
+const loaded=runInNewContext(readFileSync(new URL('../ui/os/app/playground-relations.js',import.meta.url),'utf8')+
+  '\nwindow.S88FieldRelations.apply',{window:{}});
+/** @param {unknown} value @returns {value is ((frame:ReturnType<typeof duet>,opts:object)=>{mode:string;changed:boolean;from:number;to:number;step:number})} */
+function callable(value){return typeof value==='function';}
+assert(callable(loaded));
+const apply=loaded;
 const scale=[0,2,4,5,7,9,11];
+/** @param {number} i @param {string} role @param {number[]} starts @param {(number|number[])[]} pitches */
 function player(i,role,starts,pitches){
-  const line=starts.flatMap((s,j)=>[pitches[j]].flat().map(n=>({s,n,l:3,v:90,a:1})));
+  const line=starts.flatMap((s,j)=>[pitches[j]??[]].flat().map(n=>({s,n,l:3,v:90,a:1})));
   return {i,role,starts,line};
 }
 function duet(){
   return {players:[player(0,'melody',[0,4,8],[60,62,64]),player(1,'harmony',[0,4,8],[67,67,67])],
     turn:{lead:0,answer:-1,step:-1,bars:3,position:2}};
 }
+/** @param {ReturnType<typeof duet>} frame @param {string} mode @param {object} extra */
 function play(frame,mode,extra={}){
   return apply(frame,{mode,amount:100,from:-1,to:-1,bar:2,width:14,scale,practices:[],...extra});
 }
-const starts=p=>Array.from(p.starts);
-const pitches=p=>Array.from(p.line,n=>n.n);
+/** @param {ReturnType<typeof player>|undefined} p */
+const starts=p=>Array.from(p?.starts||[]);
+/** @param {ReturnType<typeof player>|undefined} p */
+const pitches=p=>Array.from(p?.line||[],n=>n.n);
 
 test('interlock fills uneven groups and carries the whole voicing',()=>{
   const f=duet();
@@ -39,7 +46,7 @@ test('gradual convergence and divergence use the reported phrase position',()=>{
       f.turn.position=position;
       if(mode==='converge')f.players[1]=player(1,'harmony',[2,6,11],[67,67,67]);
       play(f,mode);
-      phases.push(f.players[1].starts[0]);
+      phases.push(f.players[1]?.starts[0]);
     }
     assert.deepEqual(phases,mode==='converge'?[2,1,0]:[0,1,2]);
   }
@@ -56,24 +63,25 @@ test('shadow follows late, heterophony outlines, counterpoint moves contrary',()
   const counter=duet();
   play(counter,'counterpoint');
   const line=pitches(counter.players[1]);
-  assert(line[0]>line[2]);
+  assert(line[0]!==undefined&&line[2]!==undefined&&line[0]>line[2]);
   assert(line.every(n=>scale.includes(n%12)));
 });
 test('pedal sustains a bass, trade passes the foreground, space keeps the breath',()=>{
   const f=duet();
   f.players.push(player(2,'bass',[1,6],[41,43]));
   play(f,'pedal');
-  assert.deepEqual(f.players[2].line,[{s:1,n:41,l:13,v:90,a:1}]);
+  assert.deepEqual(f.players[2]?.line,[{s:1,n:41,l:13,v:90,a:1}]);
   for(const bar of [0,1]){
     const pair=duet();
     play(pair,'trade',{bar});
-    assert(pair.players[bar].line[0].v>pair.players[1-bar].line[0].v);
+    const a=pair.players[bar]?.line[0],b=pair.players[1-bar]?.line[0];
+    assert(a&&b&&a.v>b.v);
   }
   const open=duet();
   open.players[1]=player(1,'harmony',[0,3,4],[60,62,64]);
   play(open,'space');
   assert.deepEqual(starts(open.players[1]),[3]);
-  assert.equal(open.players[1].line[0].l,1);
+  assert.equal(open.players[1]?.line[0]?.l,1);
 });
 test('auto listens to the practice, attacks and written dialogue',()=>{
   for(const [practice,expected] of [['HETEROPHONY','heterophony'],['DRONE','pedal'],['INTERLOCK','interlock'],['FLEXIBLE','space'],['RESPONSE','trade'],['','interlock']]){

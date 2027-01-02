@@ -24,7 +24,7 @@ Table: The ways to keep a song
 | --- | --- | --- |
 | **Save** | The song in this browser, under Songs, Yours in the Library. | As you work. |
 | **Save as…** | Another one there, under another name. | For versions of a song. |
-| **Export > Save as disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
+| **Share > Save as disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
 | Copy a link | An address that holds the song. | To send a small song in a message. |
 
 > **Warning:** A link does not have the recordings of the song. A disk has them.
@@ -47,26 +47,26 @@ Table: The menu of the song
 
 | Item | Function |
 | --- | --- |
-| **New song** | Opens an empty song with four tracks. |
+| **New > New song** | Opens an empty song with four tracks. |
 | **New > New piano piece…** | Opens an empty piece for two hands. |
 | **New > Compose…** | Opens the Compose room: see [Genres](genres.md). |
-| **Open…** | Opens the Library at the songs, with yours first. |
-| **Open file…** | Opens a file from your computer. |
+| **New > Playground**, **New > Genre studio** | Make a song from genres, or design one. |
+| **New > Start page** | Shows the choices that the page began with. |
+| **Open > Songs…** | Opens the Library at the songs, with yours first. |
+| **Open > File…** | Opens a file from your computer. |
+| **Open > Previous versions** | Opens the song as it was before. |
 | **Save** | Saves the song in this browser, in place of what you saved before. |
 | **Save as…** | Saves the song under another name, and leaves what you saved before as it was. |
 | **Rename…** | Changes the name of the song. |
-| **Previous versions…** | Opens the song as it was before. |
-| **Export > Bounce song** | Renders the song to an audio take. |
-| **Export > Bounce options…** | Sets range, format, and destination before bouncing. |
-| **Export > Export…** | Opens [the Export room](exporting.md). |
-| **Export > Save as disk** | Saves the picture that holds the song. |
-| **Export > Copy link** | Copies the address that holds the song. |
-| **Start page** | Shows the choices that the page began with. |
-| **MIDI setup…** | Choose inputs, outputs, controllers and a clock. |
-| **Settings > Language…** | Chooses the language of the page. |
-| **Settings > Note names…** | Chooses how notes are called. |
-| **Settings > Shortcuts…** | Chooses the keys for the most used commands. |
-| **Settings > Chords**, **Settings > Video** | Open the chord or video editor. |
+| **Share > Bounce song** | Renders the song to an audio take. |
+| **Share > Bounce options…** | Sets range, format, and destination before bouncing. |
+| **Share > Export…** | Opens [the Export room](exporting.md). |
+| **Share > Save as disk** | Saves the picture that holds the song. |
+| **Share > Copy link** | Copies the address that holds the song. |
+| **Settings > MIDI setup…** | Choose inputs, outputs, controllers and a clock. |
+| **Settings > Language** | Chooses the language of the page. |
+| **Settings > Note names** | Chooses how notes are called. |
+| **Settings > Shortcuts** | Chooses the keys for the most used commands. |
 | **Settings > Open source** | Opens [the credits and licenses](credits.md). |
 
 ![The menu of the song: 1 the name that opens it, 2 opens a file, 3 saves the song, 4 opens the Export room, 5 saves a disk, 6 copies a link](img/files-picture.png)
@@ -90,7 +90,7 @@ To keep a version and go on with another:
 
 To open a saved song:
 
-1. Choose **Open…** in the menu of the song.
+1. Choose **Open > Songs…** in the menu of the song.
    The Library opens at the songs.
 2. Click **Yours**.
 3. Click the song.
@@ -99,11 +99,11 @@ To open a saved song:
 
 ## Saving a disk and opening it
 
-To save a song as a disk, choose **Export > Save as disk** in the song menu. The browser saves a picture with the name of the song. The dots on its label are the song.
+To save a song as a disk, choose **Share > Save as disk** in the song menu. The browser saves a picture with the name of the song. The dots on its label are the song.
 
 To open a disk:
 
-1. Choose **Open file…** in the menu of the song.
+1. Choose **Open > File…** in the menu of the song.
    The browser asks for a file.
 2. Choose the picture.
    The song replaces the open one.
@@ -112,7 +112,7 @@ The dots have spare information, so a picture that a message service has changed
 
 ## Dropping a file on the window
 
-You can also drag a file from the desktop onto the window instead of choosing **Open file…**.
+You can also drag a file from the desktop onto the window instead of choosing **Open > File…**.
 
 Table: The files that STELLATE opens
 
@@ -150,7 +150,7 @@ Most programs for music can save MIDI, and most programs for notation can save M
 
 To open such a file:
 
-1. Choose **Open file…** in the menu of the song, or drop the file on the window.
+1. Choose **Open > File…** in the menu of the song, or drop the file on the window.
    The notes become a new song, and a card opens.
 2. Read the card.
    It lists each part with the sound that plays it. Under **Not quite the same** it says what could not be taken over.
@@ -165,7 +165,7 @@ Undo brings back the song that was open. A song has 32 tracks at most, so a song
 
 To send a song as a link:
 
-1. Choose **Export > Copy link** in the song menu.
+1. Choose **Share > Copy link** in the song menu.
    A message says that the link is copied.
 2. Paste the link in a message.
 

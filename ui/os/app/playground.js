@@ -167,7 +167,8 @@ function conductor(){
         (preferred?12:0)+(!singer&&vocal?(role==='melody'?-4:-15):0);
       return {tr,i,rank,vocal};
     }).filter(({tr})=>(tr.mode===3)===drum).sort((a,b)=>b.rank-a.rank);
-    if(copy&&ranked.length>1)ranked.push(/** @type {typeof ranked[number]} */ (ranked.shift()));
+    const first=copy&&ranked.length>1?ranked.shift():undefined;
+    if(first)ranked.push(first);
     let pick=ranked[0];
     /** @type {BandNote[][]} */
     let rows=[];
@@ -335,7 +336,7 @@ function conductor(){
   const settings=(s,/** @type {string} */ name)=>({
     balance:B.smartMixOpts(name).profile.roleDb,
     key:s.key,scale:s.scale,tuning:s.tuning,bpm:s.bpm,swing:s.swing,swingDiv:s.swingDiv,
-    buses:s.buses,mix:/** @type {SongMix|undefined} */(s.mix),micro:s.micro,members:s.band.members.map(i=>{
+    buses:s.buses,mix:s.mix,micro:s.micro,members:s.band.members.map(i=>{
       const tr=s.tracks[i];
       return {sends:tr?.sends,inserts:(tr?.inserts||[]).filter(f=>(f.key??-1)<0&&f.on&&f.mix)};
     })
@@ -615,7 +616,9 @@ function conductor(){
     const pitched=active.filter(p=>p.role!=='drums').sort((a,b)=>
       order.indexOf(a.role)-order.indexOf(b.role)||b.starts.length-a.starts.length);
     const [first,second]=pitched;
-    const turn={pulse:pulse?.i??-1,lead:first?.i??-1,answer:-1,step:-1,echo:/** @type {number[]} */ ([]),
+    /** @type {number[]} */
+    const echo=[];
+    const turn={pulse:pulse?.i??-1,lead:first?.i??-1,answer:-1,step:-1,echo,
       basis:'open',bars:0,position:0};
     const seat=first&&seats[first.i];
     if(!seat||!first||first.role==='bass')return {players,turn};
@@ -808,10 +811,13 @@ function conductor(){
 
     // Share slots across compatible chains, including different settings
     // of one vinyl program. Absent chains run dry. Keep serial order.
-    const slots=/** @type {Insert[]} */ ([]);
-    const programs=/** @type {MicroProg[]} */ ([]);
+    /** @type {Insert[]} */
+    const slots=[];
+    /** @type {MicroProg[]} */
+    const programs=[];
     const chains=rows.map(({mix,micro})=>{
-      const active=/** @type {Map<number,Insert>} */ (new Map());
+      /** @type {Map<number,Insert>} */
+      const active=new Map();
       let after=-1;
       for(const fx of mix.inserts||[]){
         let prog=fx.prog;
@@ -1206,7 +1212,8 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
     const next=structuredClone(seats),lead=next[index];
     if(!lead||lead.pin||review)return false;
     try{
-      const spec=/** @type {FieldTransfer} */ ({...pair,mode});
+      /** @type {FieldTransfer} */
+      const spec={...pair,mode};
       if(mode==='sample'){
         message=msg('pg-printing');
         spec.audio=same&&old.audio||await band.print(pair);
@@ -1366,7 +1373,8 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   }
   /** @returns {StudioMapPlacement[]} */
   function project(){
-    const out=/** @type {StudioMapPlacement[]} */ ([]);
+    /** @type {StudioMapPlacement[]} */
+    const out=[];
     const {seats,dialogue,ensemble:settings}=viewing(),ctx=band.context(seats,settings);
     const {turns,width,bars,quality}=band.ensemble(seats,ctx,dialogue);
     const at=measure()%bars*16+stepInBar();

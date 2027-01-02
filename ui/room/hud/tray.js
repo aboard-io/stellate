@@ -43,6 +43,9 @@ const SECTIONS = tbl(() => [
   { id: 'mix', label: msg('desk-mix'), command: 'room.menu', args: { open: true, section: 'mix' }, ready: true },
   { id: 'film', label: msg('hud-film'), command: 'room.menu', args: { open: true, section: 'film' }, ready: true },
   { id: 'songs', label: msg('hud-songs'), command: 'room.menu', args: { open: true, section: 'songs' }, ready: true },
+  // (these two open outside the case)
+  { id: 'throw', label: msg('tabletop-throw'), command: 'room.menu', args: { open: true, section: 'throw' }, ready: true },
+  { id: 'transform', label: msg('tx-title'), command: 'room.menu', args: { open: true, section: 'transform' }, ready: true },
 ]);
 
 /** @type {readonly HudTrayShelfDef[]} */
@@ -909,13 +912,13 @@ function layout(state, viewport, T, C, starts, extras = {}) {
     };
   };
 
-  // ---- Front door: Touring flight case (NO title bar, 6 large fitted recesses)
+  // ---- Front door: Touring flight case (NO title bar, 8 large fitted recesses)
   if (!section) {
-    const cols = phone && !landscapePhone ? 2 : 3;
+    const cols = phone && !landscapePhone ? 2 : 4;
     const rows = Math.ceil(SECTIONS.length / cols);
     const cw = Math.floor((w - pad * 2 - (cols - 1) * gap) / cols);
-    const ch = landscapePhone ? 88 : (phone ? 118 : 148);
     const topY = headH + 2;
+    const ch = Math.min(landscapePhone ? 88 : (phone ? 118 : 148), Math.floor((maxH - topY - pad - (rows - 1) * gap) / rows));
     /** @type {HudTrayCell[]} */
     const cells = SECTIONS.map((s, i) => ({
       kind: 'section',
@@ -1710,7 +1713,7 @@ function paintKeyOverlay(ctx, _w, _h, pal, lay) {
 }
 
 /**
- * Emit one of the six large, brightly lit 3D silhouettes in the touring case.
+ * Emit one of the eight large, brightly lit 3D silhouettes in the touring case.
  * @param {HudEmitFn} emit
  * @param {string} id
  * @param {number} cx
@@ -1831,6 +1834,30 @@ function emitSectionSilhouette(emit, id, cx, cy, cw, ch, spinAngle, reelSpin) {
     emit('box', 'damperFelt', [0.56, 0.08, 0.09], {
       x: cx + bw * 0.16, y: by - bh * 0.48, z: bz + 0.10, tip: 0.12, size: [0.18, bh * 0.34, 0.06],
     }, 0);
+  } else if (id === 'throw') {
+    // A brick with its three holes, and a tennis ball in front of it.
+    const bw = w * 0.74, bh = h * 0.56;
+    emit('box', 'enamel', [0.52, 0.19, 0.11], {
+      x: cx - bw * 0.08, y: by, z: bz, tip: 0.14, size: [bw, bh, 0.62],
+    }, 0);
+    for (let i = -1; i <= 1; ++i) emit('disc', 'dark', [0.10, 0.035, 0.022], {
+      x: cx - bw * 0.08 + i * bw * 0.27, y: by + i * bw * 0.038, z: bz + 0.30, roll: Math.PI * 0.5, size: [bh * 0.20, 0.5, bh * 0.20],
+    }, 0);
+    const r = Math.min(w, h) * 0.24;
+    emit('led', 'damperFelt', [0.72, 0.84, 0.16], {
+      x: cx + w * 0.30, y: by - h * 0.22, z: bz + 0.46, roll: Math.PI * 0.5, size: [r, r, r],
+    }, 0);
+  } else if (id === 'transform') {
+    // Notes on a grid, and the same notes turned over.
+    const n = 4, step = w * 0.84 / (n * 2 + 1);
+    emit('box', 'dark', [0.05, 0.052, 0.058], { x: cx, y: by, z: bz - 0.14, size: [w * 0.94, h * 0.92, 0.24] }, 0);
+    for (let i = 0; i < n * 2; ++i) {
+      const turned = i >= n, at = (turned ? n * 2 - 1 - i : i) / (n - 1) - 0.5;
+      emit('box', 'enamel', turned ? [0.95, 0.60, 0.20] : [0.20, 0.46, 0.86], {
+        x: cx - w * 0.42 + (i + (turned ? 1.5 : 0.5)) * step, y: by + at * h * 0.62, z: bz + 0.10, size: [step * 0.84, h * 0.15, 0.22],
+      }, 0.12);
+    }
+    emit('box', 'aluminium', [0.80, 0.82, 0.84], { x: cx, y: by, z: bz + 0.06, size: [0.07, h * 0.84, 0.10] }, 0);
   }
 }
 

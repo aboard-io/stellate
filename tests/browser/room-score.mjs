@@ -5,7 +5,7 @@
 //   - MusicXML source view & import, .svg / .musicxml / .mxl downloads
 //   - Top-bar View:notation & bare Escape closing parity, 390x844 mobile fit
 //   - Long-score virtualized windowing (chopin-fantaisie-impromptu.spl, drawn < 12) & playhead tracking
-import { chromium, home } from './site.mjs';
+import { chromium, home, row } from './site.mjs';
 import assert from 'node:assert/strict';
 
 const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -106,6 +106,7 @@ try {
       sys.querySelector('svg').getBoundingClientRect().width <= e.clientWidth + 1));
   assert.ok(await fits(), 'numbered systems fit the page');
   await p.locator('[data-k=attr-menu]').click();
+  await p.locator('.pl-pop > button', { hasText: 'Meter' }).click(); // (each heading of a long menu is a row that opens)
   await p.locator('[data-k=beats]').selectOption({ index: 2 });
   assert.equal((await state()).meter.num, 3, 'the metre is the song\u2019s');
 
@@ -157,7 +158,7 @@ try {
   });
   await p.mouse.click(visPt[0], visPt[1]);
   await p.locator('[data-k=mark-menu]').click();
-  await p.getByRole('menuitem', { name: 'p', exact: true }).click();
+  await (await row(p, /^p$/)).click();
   await p.waitForTimeout(120);
   assert.ok((await state()).score?.marks?.some(m => m.kind === 'dy' && m.value === 'p'), 'dynamic p applied via markings menu');
 
@@ -195,10 +196,10 @@ try {
   }, lateNotePt.bar);
   await p.mouse.click(lateNotePt.x, lateNotePt.y);
   await p.locator('[data-k=mark-menu]').click();
-  await p.getByRole('menuitem', { name: 'sfz', exact: true }).click();
+  await (await row(p, /^sfz$/)).click();
   await p.waitForTimeout(120);
   await p.locator('[data-k=mark-menu]').click();
-  await p.getByRole('menuitem', { name: 'staccato', exact: true }).click();
+  await (await row(p, /^staccato$/i)).click();
   await p.waitForTimeout(150);
   const lateMarkCheck = await p.evaluate(bar => {
     const marks = window.S88.song.score?.marks || [];
@@ -218,7 +219,7 @@ try {
   assert.ok(lateMarkCheck.staccDots > beforeBarStacc, `bar ${lateNotePt.bar} renders staccato dot in SVG`);
 
   await p.locator('[data-k=repeat-menu]').click();
-  await p.getByRole('menuitem', { name: /×2/ }).click();
+  await (await row(p, /×2/)).click();
   await p.waitForTimeout(200);
   assert.ok((await state()).score?.repeats?.length >= 1, 'repeat wrapped via repeats menu');
   await p.evaluate(() => {
@@ -234,7 +235,7 @@ try {
   const beforeVary = await state();
   await p.locator('.r-score .paper').click({ button: 'right', position: { x: 220, y: 120 } });
   await p.locator('.pl-pop').waitFor({ timeout: 5000 });
-  await p.getByRole('menuitem', { name: /Exact repeat/i }).click();
+  await (await row(p, /Exact repeat/i)).click();
   await p.waitForTimeout(200);
   const afterVary = await state();
   assert.equal(afterVary.hist, beforeVary.hist + 1, 'right-click variation executes in one command-graph undo step');

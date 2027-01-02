@@ -58,6 +58,7 @@ function draw() {
   const keyLabel = Labels.noteName(s.key || 0) + ' ' + (W.S88World.now(s).scale?.name || g.nice(s.scale).toLowerCase());
   const small = wide < 821, map = view === 'map', bare = view !== 'classic', step = id => () => { if (C.when(id)) C.exec(id); };
   // Keep the song title and transport reachable when five view names won't fit.
+  const viewMenu = (/** @type {{ currentTarget: HTMLElement }} */ e) => W.S88MenuRows.open(e.currentTarget, 'view', { view }, { label: msg('app-view'), do: { 'go.shell': r => page.go(r.args.name) } });
   const compactViews = wide < (matchMedia('(pointer: coarse)').matches ? 1270 : 1050);
   const mine = hearing && button('hear-mine', msg('ref-hearing') + '. ' + msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' });
   // (an edit is being recorded as a script: the sign stands until it is kept or let go)
@@ -69,8 +70,8 @@ function draw() {
     // (narrower, it is in the song's menu)
     wide > 1560 && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }));
   const metre = its?.metre || s.meter || { num: 4, den: 4 };
-  const lcd = h('div', { class: 'lcd' },
-    h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') }),
+  const pos = h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') });
+  const lcd = small && !its ? g.timeButton(pos) : h('div', { class: 'lcd' }, pos,
     wide > 1240 && h('span', { class: 'clock', title: msg('bar-time'), 'aria-label': msg('bar-time') }),
     !small && its && [h('span', { class: 'its' }, h('b', null, String(its.bpm)), h('small', null, msg('bar-bpm'))),
       h('span', { class: 'its' }, metre.num + '/' + metre.den)],
@@ -98,8 +99,8 @@ function draw() {
     wide <= 940 && button('master', msg('daw-master'), loudMenu, icon('volume', 20), { 'aria-haspopup': 'menu', ...idle }),
     // (what is under the bar)
     // (the song three ways. A phone has room for the name of the one it is in, and the others under it)
-    compactViews ? button('view', msg('app-view'), e => P.menu(e.currentTarget, VIEWS().map(([id, label]) => ({ label, on: id === view, go: () => page.go(id) })), { label: msg('app-view') }), wide <= 425 ? P.sign(VIEW_SIGNS[view] || VIEW_SIGNS.classic) : VIEWS().find(v => v[0] === view)?.[1] || msg('app-arrange'), { class: 'pl-b', 'aria-haspopup': 'menu' })
-      : P.choice(msg('app-view'), VIEWS(), view, page.go, VIEW_SIGNS),
+    compactViews ? button('view', msg('app-view'), viewMenu, wide <= 425 ? P.sign(VIEW_SIGNS[view] || VIEW_SIGNS.classic) : VIEWS().find(v => v[0] === view)?.[1] || msg('app-arrange'), { class: 'pl-b', 'aria-haspopup': 'menu' })
+      : [P.choice(msg('app-view'), VIEWS(), view, page.go, VIEW_SIGNS), button('view', msg('app-view'), viewMenu, icon('more'), { 'aria-haspopup': 'menu' })],
     W.S88Feedback.buttons(),
     h('button', { type: 'button', class: 'song brand-menu', 'data-k': 'song', 'aria-haspopup': 'menu', title: msg('bar-song-menu', { name: g.nice(s.name) }), 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget), html: MARK }));
   el.classList.toggle('small', small);

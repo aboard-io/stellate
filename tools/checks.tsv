@@ -1097,3 +1097,6 @@ native	s88_test_clap_bundle	tests/s88_test_clap_bundle.cpp	none	-
 native	s88app	tests/s88app.cpp	none	-
 native	s88hosttrial	tests/s88hosttrial.cpp	none	-
 command	genre-intel	tests/commands/genre-intel.js	commands	5.9
+command	from-the-page	tests/commands/from-the-page.js	commands	1.2
+command	genre-slide	tests/commands/genre-slide.js	commands	1.0
+command	playground	tests/commands/playground.js	commands	1.0

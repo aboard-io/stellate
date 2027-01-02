@@ -92,8 +92,9 @@ function cleanPoints(pts) {
 
 /** Get all song automation lanes safely @returns {AutoLane[]} */
 function lanes(song=M.song) {
-  const s = /** @type {any} */ (song);
-  return s && Array.isArray(s.automation) ? s.automation : [];
+  /** @type {unknown} */
+  const list=song?.automation;
+  return Array.isArray(list) ? list : [];
 }
 
 // Resolve typed names once, including lanes created by the recorder or a room.

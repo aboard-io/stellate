@@ -122,11 +122,29 @@ interface S88EngineModule {
   _s88_load_library(json: number, p: number, n: number): number | boolean;
   _s88_load_card(name: number, json: number, p: number, n: number): number;
   _s88_load_tables(json: number, p: number, n: number): number | boolean;
+  _s88_need(includePending: number): number; _s88_piece(id: number, n: number): number;
+  _s88_pieces_done(): number; _s88_lacked(): number;
 }
+/** a file an engine is given: whole in hand or in a blob, and where its data is when that is known */
+type EngineFile = ({ buf: ArrayBuffer | Uint8Array; blob?: undefined } | { blob: Blob; buf?: undefined }) & ({ at: number; bytes: number } | { at?: undefined });
+/** the data of a file, read a piece at a time */
+interface EngineSource { bytes: number; read(at: number, n: number): Uint8Array }
 /** a file read at once, a piece of it (wasm/post.js) */
 type PieceReader = (file: string, at: number, bytes: number) => Uint8Array | null;
 interface EnginePieces {
-  open(files: { lib?: object; tables?: object; cards?: object[] }): PieceReader;
+  list(kind: 'library' | 'tables' | 'card', json: string, bytes: number, name?: string): boolean;
+  need(includePending?: boolean): [id: number, file: string, at: number, bytes: number][];
+  put(id: number, bytes: Uint8Array | null): boolean;
+  done(): boolean;
+  lacked(): boolean;
+  feed(read: PieceReader): void;
+  open(files: { lib?: EngineFile & { json: string }; tables?: EngineFile & { json: string }; cards?: (EngineFile & { name: string; json?: string })[] }): PieceReader;
   run<T>(read: PieceReader, give: () => T): T;
 }
-declare var S88Engine: { (o: { wasmBinary: ArrayBuffer; print(): void; printErr(): void }): Promise<S88EngineModule>; of(program: WebAssembly.Module | ArrayBuffer, o: { print(): void; printErr(): void }): Promise<S88EngineModule>; pieces(m: S88EngineModule): EnginePieces };
+interface EngineOptions {
+  wasmBinary?: ArrayBuffer; print(): void; printErr(): void;
+  instantiateWasm?(imports: WebAssembly.Imports, done: (made: WebAssembly.Instance, program: WebAssembly.Module) => void): object;
+}
+declare var S88Engine: { (o: EngineOptions): Promise<S88EngineModule>; of(program: WebAssembly.Module | ArrayBuffer, o: { print(): void; printErr(): void }): Promise<S88EngineModule>; pieces(m: S88EngineModule): EnginePieces; wavData(head: ArrayBuffer | Uint8Array): { at: number; bytes: number } | null };
+/** in a worker alone: a blob read at once */
+declare var FileReaderSync: { new(): { readAsArrayBuffer(b: Blob): ArrayBuffer } };

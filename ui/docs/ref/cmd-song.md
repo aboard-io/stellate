@@ -36,6 +36,8 @@ Table: Commands on this page
 | [`limits.converter`](#limits-converter) | Sets the converter for every track that has none of its own. |
 | [`limits.preset`](#limits-preset) | Replaces all the limits of the song with a named set. |
 | [`limits.set`](#limits-set) | Sets one limit on what the song may use of the engine, or removes it. |
+| [`scores.list`](#scores-list) | Lists the scores the way the Scores room files them: composers, then kinds of music, then the pieces. |
+| [`scores.open`](#scores-open) | Opens a score as the song, one track for each part. |
 | [`song.audition`](#song-audition) | Puts a song in the place of the one you have, to hear it before you choose. |
 | [`song.auditionEnd`](#song-auditionend) | Ends a listen that `song.audition` began: keeps the song that is heard, or puts the one you had back. |
 | [`song.bpm`](#song-bpm) | Sets the tempo in beats per minute. |
@@ -45,6 +47,7 @@ Table: Commands on this page
 | [`song.feel`](#song-feel) | Shapes how the song feels from bar to bar, by changing its notes, swing and sounds. |
 | [`song.import`](#song-import) | Opens a MIDI or MusicXML file as a new song, or adds its parts to the song that is open. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
+| [`song.keep`](#song-keep) | Saves the song with your songs and says where it went. |
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
 | [`song.line`](#song-line) | Makes a whole song from one line of text, or adds one part to the song that is open. |
 | [`song.lineExplain`](#song-lineexplain) | Says what each piece of a song in one line does. |
@@ -60,6 +63,7 @@ Table: Commands on this page
 | [`song.ref`](#song-ref) | Sets the pitch that the song is tuned from. |
 | [`song.restore`](#song-restore) | Opens the song as it was at an earlier time. |
 | [`song.save`](#song-save) | Saves the song with your songs and returns its name. |
+| [`song.saveAs`](#song-saveas) | Asks for a name, saves the song under it, and goes on with that one. |
 | [`song.scale`](#song-scale) | Sets the scale of the song. |
 | [`song.swell`](#song-swell) | Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. |
 | [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
@@ -639,6 +643,65 @@ say song.limits
 
 See also: [`limits.preset`](cmd-song.md#limits-preset), [`limits.converter`](cmd-song.md#limits-converter), [Limits](../limits.md).
 
+## scores.list
+
+```text
+scores.list [composer=TEXT] [kind=TEXT] [text=TEXT] [from=WHOLE]
+```
+
+Lists the scores the way the Scores room files them: composers, then kinds of music, then the pieces. Without anything it gives the composers.
+
+Table: Arguments of scores.list
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `composer` | string | No |  |  | Part of a composer's name. It gives the kinds of music by that composer, or the pieces when there are only a few. |
+| `kind` | string | No |  |  | Part of the name of a kind, such as "Nocturnes". It gives the pieces. |
+| `text` | string | No |  |  | Words to look for in the title, the composer and the instruments. |
+| `from` | whole number | No |  |  | Where to start in a long list, counted from 0. It gives 100 pieces at a time. |
+
+> **Note:** A program that runs the command gets a map: `n`, `folders`, `scores` and `more`. Each piece has the `id` that `scores.open` takes.
+
+```spl alone
+scores.list composer="Chopin" kind="Nocturnes"
+```
+
+The song does not change.
+
+See also: [`scores.open`](cmd-song.md#scores-open), [`library.find`](cmd-view.md#library-find).
+
+## scores.open
+
+```text
+scores.open id=TEXT
+```
+
+Opens a score as the song, one track for each part.
+
+Table: Arguments of scores.open
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id, as `scores.list` gives it. |
+
+Changes: the whole song. Undo brings the last one back.
+
+Errors: It says so, and the song stays as it was, when there is no score with that id.
+
+```spl alone
+scores.open id="chopin-nocturne-op15-1"
+```
+
+```result
+song.limits: removed
+song.name: was "UNTITLED", now "NOCTURNE OP. 15 NO. 1"
+song.bpm: was 120, now 69
+song.key: was 0, now 5
+and 13 more changes
+```
+
+See also: [`scores.list`](cmd-song.md#scores-list).
+
 ## song.audition
 
 ```text
@@ -905,6 +968,20 @@ say len(song.tracks)
 
 See also: [`song.put`](cmd-song.md#song-put), [`init.part`](cmd-song.md#init-part), [`edit.undo`](cmd-song.md#edit-undo).
 
+## song.keep
+
+```text
+song.keep
+```
+
+Saves the song with your songs and says where it went.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`song.save`](cmd-song.md#song-save), [`song.saveAs`](cmd-song.md#song-saveas).
+
 ## song.key
 
 ```text
@@ -1006,7 +1083,7 @@ See also: [`song.save`](cmd-song.md#song-save), [`song.export`](cmd-song.md#song
 ## song.load
 
 ```text
-song.load song=MAP [fresh=TRUE]
+song.load song=MAP [name=TEXT] [entry=TEXT] [fresh=TRUE]
 ```
 
 Puts a whole song in the place of this one. `edit.undo` brings the old one back.
@@ -1016,9 +1093,11 @@ Table: Arguments of song.load
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `song` | map | Yes |  |  | The whole song, as its file holds it. It has a track at least. |
+| `name` | string | No |  |  | What the song is called from now on. Without it, its own name. |
+| `entry` | string | No |  |  | The one of your saved songs that it is, so that `song.save` writes there. Without it, the next save makes a new one. |
 | `fresh` | true or false | No |  |  | `true` starts the undo history again, with nothing to go back to. |
 
-Changes: the whole song, as one step of undo; with `fresh`, with no step.
+Changes: the whole song, as one step of undo; with `fresh`, with no step. The music stops, unless `fresh`.
 
 Errors: `song.load REFUSED` when the song has no track.
 
@@ -1302,6 +1381,20 @@ song.name: was "UNTITLED", now "TAKE TWO"
 ```
 
 See also: [`disk.open`](cmd-song.md#disk-open), [`song.link`](cmd-song.md#song-link).
+
+## song.saveAs
+
+```text
+song.saveAs
+```
+
+Asks for a name, saves the song under it, and goes on with that one. The song saved before stays as it was.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`song.save`](cmd-song.md#song-save), [`song.keep`](cmd-song.md#song-keep).
 
 ## song.scale
 

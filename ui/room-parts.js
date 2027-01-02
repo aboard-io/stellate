@@ -85,8 +85,9 @@ const STYLES = {
 };
 for (const k of ['stoats', 'handwriting', 'third-copy', 'advance-notice', 'unruly', 'yard', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
 /** the groups of a lab that has not one of its own name */
-const LABS = /** @type {Record<string, string[]>} */ ({ playground:['genre-studio'], 'machine-builder': ['builder'], 'stellate-85': ['eightyfive'],
-  motion: ['yard'], frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], radiophonic: ['benches'], 'chord-harp': ['benches'] });
+/** @type {Record<string, string[]>} */
+const LABS = { playground:['genre-studio'], 'machine-builder': ['builder'], 'stellate-85': ['eightyfive'],
+  motion: ['yard'], frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], radiophonic: ['benches'], 'chord-harp': ['benches'] };
 const FACES = /** @type {Record<string, string>} */ ({ builder: 'builder', s85: 'eightyfive', drone: 'drone', frame: 'studio' });
 const VIDEO = ['visuals']; // (a television of the Room asks for it when there is one: ui/videotape.js)
 

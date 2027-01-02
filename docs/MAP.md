@@ -1,16 +1,16 @@
 # The ledger: what changes the song or makes sound with no command
 
 Everything Stellate can do should be a command (docs/GRAPH.md). This is the list of what is not one yet, as it
-stood on 1 January 2027, at `db20b97ce`, with 2323 commands. No code was changed to make it.
+stood on 1 January 2027, at `db20b97ce`, with 2323 commands. Rows are changed as the work is done.
 A new way to change something that has no command gets a row here. A row that is done says `map`.
 
-**219 ways were looked at. 172 are `todo`.** Of those, 92 go round a command that exists already, though some of
-these commands must take a little more first. 80 need a new command, or a clearly wider one.
-Another 17 are `out`: they are to have no command. 14 are done by a command (`map`) and 16 only look (`view`).
+**219 ways were looked at. 155 are `todo`.** Of those, 73 go round a command that exists already, though some of
+these commands must take a little more first. 82 need a new command, or a clearly wider one.
+Another 17 are `out`: they are to have no command. 31 are done by a command (`map`) and 16 only look (`view`).
 
 | Section | Rows | Goes round a command | Needs one | `out` | `map` | `view` |
 | --- | --- | --- | --- | --- | --- | --- |
-| [1. Opening and replacing the song](#1-opening-and-replacing-the-song) | 23 | 21 | 2 |  |  |  |
+| [1. Opening and replacing the song](#1-opening-and-replacing-the-song) | 23 | 2 | 4 |  | 17 |  |
 | [2. Changes to the song that the page works out](#2-changes-to-the-song-that-the-page-works-out) | 30 | 17 | 13 |  |  |  |
 | [3. The console's words](#3-the-consoles-words) | 9 | 9 |  |  |  |  |
 | [4. Keys and notes played by hand](#4-keys-and-notes-played-by-hand) | 18 | 9 | 9 |  |  |  |
@@ -24,7 +24,7 @@ Another 17 are `out`: they are to have no command. 14 are done by a command (`ma
 | [12. Counted by a check, and done by a command already](#12-counted-by-a-check-and-done-by-a-command-already) | 14 |  |  |  | 14 |  |
 | [13. It only looks, or is the other side of a command](#13-it-only-looks-or-is-the-other-side-of-a-command) | 16 |  |  |  |  | 16 |
 | [14. The world: nobody presses anything here](#14-the-world-nobody-presses-anything-here) | 15 |  |  | 15 |  |  |
-| **All** | **219** | **92** | **80** | **17** | **14** | **16** |
+| **All** | **219** | **73** | **82** | **17** | **31** | **16** |
 
 ## How to read it
 
@@ -43,7 +43,6 @@ Most of the rows are not in the check's numbers, because the check knows only so
 
 - A store that is called `doc()` or `d`, and not `Doc`. **Stellate 85 and the instrument picker write to the store this way,
   so the count of pages that write to it is not really nought.**
-- `A.setSong` and `g.openSong`, which put another song in place of this one.
 - `song.edit`, when a page runs it with a list of its own. It counts as a command, and the act has no name.
 - The engine, when it is reached through `M()` and not `M`.
 - Web Audio, and what is kept with `localStorage` or IndexedDB.
@@ -53,33 +52,33 @@ draws one.
 
 ## 1. Opening and replacing the song
 
-Every one of these ends in `open` in `ui/daw.js` or in `A.setSong`, and no command runs. `song.load` exists. It needs a name for the step of undo, and to say which entry of the library the song came from. Then all of them are one command.
+Nearly all of these run `song.load` since 1 January 2027, most of them through `open` in `ui/daw.js`. What is left is reading a file or an address, and three places that are not an open.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| What every "open" below ends in | [`daw.js:229`](../ui/daw.js#L229) | todo | goes round `song.load`, widened with a name and an entry |
-| New song, in the song menu | [`daw-files.js:260`](../ui/daw-files.js#L260) | todo | goes round `song.init` |
-| "Blank" on the start page | [`home.js:164`](../ui/home.js#L164) | todo | goes round `song.init` |
-| The example song on the start page | [`home.js:145`](../ui/home.js#L145) | todo | goes round `song.load` |
-| Open or drop a song file: PNG, JSON, S88, SPL | [`daw-files.js:26`](../ui/daw-files.js#L26) | todo | goes round `song.load`. Reading the file needs a command that takes its bytes, as `song.import` does |
-| Open or drop a .dawproject | [`daw-files.js:67`](../ui/daw-files.js#L67) | todo | goes round `song.import`, widened to this kind of file |
-| Open a link to a song | [`daw-files.js:195`](../ui/daw-files.js#L195) | todo | `song.link` makes the address, and nothing opens one |
+| What every "open" below ends in | [`daw.js:229`](../ui/daw.js#L229) | map | `song.load`, which takes a name and the entry it is saved in |
+| New song, in the song menu | [`daw-files.js:260`](../ui/daw-files.js#L260) | map | `song.load`. The page's blank song has sounds and chords; the one of `song.init` is another |
+| "Blank" on the start page | [`home.js:164`](../ui/home.js#L164) | map | `song.load`, the same |
+| The example song on the start page | [`home.js:145`](../ui/home.js#L145) | map | `song.load` |
+| Open or drop a song file: PNG, JSON, S88, SPL | [`daw-files.js:26`](../ui/daw-files.js#L26) | todo | needs one: the song goes in by `song.load`. Reading the file needs a command that takes its bytes, as `song.import` does |
+| Open or drop a .dawproject | [`daw-files.js:67`](../ui/daw-files.js#L67) | todo | needs one: the song goes in by `song.load`. Reading it needs `song.import`, widened to this kind of file |
+| Open a link to a song | [`daw-files.js:195`](../ui/daw-files.js#L195) | todo | needs one: the song goes in by `song.load`. `song.link` makes the address, and nothing reads one |
 | Open a link to a sound | [`daw-files.js:198`](../ui/daw-files.js#L198) | todo | goes round `sound.put`. It is `song.edit` now |
-| Compose: open what was composed | [`room-compose.js:213`](../ui/room-compose.js#L213) | todo | goes round `song.load` (`band.newSong` makes one of its own) |
-| Compose: open a world study | [`room-compose.js:233`](../ui/room-compose.js#L233) | todo | goes round `song.load` |
-| First song: Open in Notes | [`room-first.js:231`](../ui/room-first.js#L231) | todo | goes round `song.load` |
-| House tune: Open in Notes | [`room-house.js:207`](../ui/room-house.js#L207) | todo | goes round `song.load` |
-| Keep as my song, from a studio, a lab or a lesson | [`room-host.js:61`](../ui/room-host.js#L61) | todo | goes round `song.load` |
-| Open a song composed in a studio | [`room-host.js:85`](../ui/room-host.js#L85) | todo | goes round `song.load` |
-| Console: `genre NAME`, `genre hear` | [`room-script.js:151`](../ui/room-script.js#L151) | todo | goes round `band.newSong` |
-| Make an example in the manual the song | [`doc-cells-plane.js:95`](../ui/doc-cells-plane.js#L95) | todo | goes round `song.load` |
-| Open the song that came with a comment | [`surface-feedback.js:57`](../ui/surface-feedback.js#L57) | todo | goes round `song.load` |
+| Compose: open what was composed | [`room-compose.js:213`](../ui/room-compose.js#L213) | map | `song.load` (`band.newSong` makes one of its own) |
+| Compose: open a world study | [`room-compose.js:233`](../ui/room-compose.js#L233) | map | `song.load` |
+| First song: Open in Notes | [`room-first.js:231`](../ui/room-first.js#L231) | map | `song.load` |
+| House tune: Open in Notes | [`room-house.js:207`](../ui/room-house.js#L207) | map | `song.load` |
+| Keep as my song, from a studio, a lab or a lesson | [`room-host.js:61`](../ui/room-host.js#L61) | map | `song.load` |
+| Open a song composed in a studio | [`room-host.js:85`](../ui/room-host.js#L85) | map | `song.load` |
+| Console: `genre NAME`, `genre hear` | [`room-script.js:151`](../ui/room-script.js#L151) | map | `song.load` |
+| Make an example in the manual the song | [`doc-cells-plane.js:95`](../ui/doc-cells-plane.js#L95) | map | `song.load` |
+| Open the song that came with a comment | [`surface-feedback.js:57`](../ui/surface-feedback.js#L57) | map | `song.load` |
 | Genre Studio, write a note on a single pass | [Played bars](../ui/genre-studio-recipe.js) | `design.genre.event` | Restore a bar to hear the generator again |
 | Canvas, sketch a phrase or drum intensity | [Rhythm menu](../ui/lock-pick.js) | `chalk.rhythm`, `chalk.line`, `chalk.draw` | The genre brush pins a generated rhythm to each line |
-| Genre Studio: begin a genre's song | [`genre-studio-map.js:197`](../ui/genre-studio-map.js#L197) | todo | goes round `song.load` |
-| Acid and Pulse: the last draft comes back | [`loop-studio.js:135`](../ui/loop-studio.js#L135) | todo | goes round `song.load` |
-| Loss: a kept song or a copy of yours comes in | [`loop-studio.js:650`](../ui/loop-studio.js#L650) | todo | goes round `song.load` |
-| Stellate 85: open as a new song | [`stellate-85.js:408`](../ui/stellate-85.js#L408) | todo | goes round `song.load` |
+| Genre Studio: begin a genre's song | [`genre-studio-map.js:197`](../ui/genre-studio-map.js#L197) | map | `song.load` |
+| Acid and Pulse: the last draft comes back | [`loop-studio.js:135`](../ui/loop-studio.js#L135) | map | `song.load` |
+| Loss: a kept song or a copy of yours comes in | [`loop-studio.js:650`](../ui/loop-studio.js#L650) | map | `song.load` |
+| Stellate 85: open as a new song | [`stellate-85.js:408`](../ui/stellate-85.js#L408) | map | `song.load` |
 | Instrument picker: back to the first instrument | [`instrument-picker.js:219`](../ui/instrument-picker.js#L219) | todo | goes round `edit.undo`, or `track.instrument`. It puts the whole song back |
 | The first page with a draft that cannot be read | [`daw.js:1016`](../ui/daw.js#L1016) | todo | needs one: the blank song is `song.load`. That the draft is given up is not said by any command |
 
@@ -376,9 +375,8 @@ On 1 January 2027 the owner left these to be chosen, and asked for what is simpl
 
 ## An order that would pay
 
-1. `song.load`, with a name. Most of section 1 goes at once.
-2. A key that is played on a given track and recorded. Most of section 4.
-3. `song.hear`. About half of section 5.
-4. `transport.rec`, which should do the count and the loop that the page does now.
-5. The 92 rows that only go round a command: mostly small, and one file at a time.
-6. Teach the check the names it does not know, so that none of this comes back.
+1. A key that is played on a given track and recorded. Most of section 4.
+2. `song.hear`. About half of section 5.
+3. `transport.rec`, which should do the count and the loop that the page does now.
+4. The 73 rows that only go round a command: mostly small, and one file at a time.
+5. Teach the check the other names it does not know, so that none of this comes back.

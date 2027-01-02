@@ -822,6 +822,9 @@ interface S88MusicLabelsApi {
   NOTE_SYSTEMS: string[];
   noteSystem(): string;
   setNoteSystem(names: string): string;
+  NOTE_SYSTEM_LABELS: { [system: string]: string };
+  /** the time signatures there is a name for; kind: uneven, tala or free, and none for the plain ones */
+  METER_PRESETS: { id: string; kind?: string; num: number; den: number; groups: number[]; unmetered: number; cycleName?: string; label(): string }[];
 }
 
 interface S88ControlsCubeEl extends HTMLElement {
@@ -879,7 +882,7 @@ interface S88GenreQualApi {
 }
 declare var S88GenreQual: S88GenreQualApi;
 /** the songs the page keeps by itself (ui/kept-song.js) */
-declare var S88KeptSong: { getSnapshots(): Promise<{ ts: number, name: string, song: Song }[]> };
+declare var S88KeptSong: { hasOriginals?: boolean; getSnapshots(): Promise<{ ts: number, name: string, song: Song }[]> };
 declare var S88MusicLabels: S88MusicLabelsApi | undefined;
 declare var S88LabStore: S88LabStoreApi;
 declare var S88Controls: S88ControlsApi | undefined;

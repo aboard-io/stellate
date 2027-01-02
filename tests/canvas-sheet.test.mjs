@@ -402,11 +402,17 @@ test('undo duplicate returns to the source Paper',()=>{
   assert.equal(+byClass('pl hw hs-paper-card')?.dataset.track,t);
   byKey('close-paper').onclick();
 });
-test('plain menu leaves the range arrows to the browser',async()=>{
+test('plain menu leaves the range arrows to the browser',async (t)=>{
   const mock=window.S88Plain;
+  const style=globalThis.getComputedStyle;
+  t.after(()=>{
+    window.S88Plain=mock;
+    if(style)globalThis.getComputedStyle=style;
+    else Reflect.deleteProperty(globalThis,'getComputedStyle');
+  });
   await import('../ui/kit/plain.js');
   const plain=globalThis.S88Plain;
-  Object.assign(globalThis,{Node:El,innerHeight:800,innerWidth:390});
+  Object.assign(globalThis,{Node:El,innerHeight:800,innerWidth:390,getComputedStyle:()=>({scrollMarginTop:'8px',direction:'ltr'})});
   Object.assign(document,{body:el,querySelector:()=>el,createElement:tag=>h(tag)});
   const slider=h('input',{type:'range'}), other=h('button');
   slider.matches=sel=>sel.includes('input[type="range"]');
@@ -419,7 +425,7 @@ test('plain menu leaves the range arrows to the browser',async()=>{
       assert(fire(pop,'keydown',{key}),key);
       assert.equal(document.activeElement,slider);
     }
-  } finally { plain.closeMenu(); window.S88Plain=mock; }
+  } finally { plain.closeMenu(); }
 });
 test('loading another song keeps Canvas playback and export together',()=>{
   window.S88Doc.load(H.clone(M.song));
@@ -505,7 +511,7 @@ test('Canvas assigns an unused loop, changes the instrument and jumps to the exa
 });
 test('Room plus creates and assigns one loop with one undo',async()=>{
   await import('../ui/room/session.js');
-  const stage=h('div'),r=window.S88RoomSession.make({stage,run:(id,a)=>C.exec(id,a),host:{selectedTrack:()=>1}});
+  const stage=h('div'),r=window.S88RoomSession.make({stage,dock:h('div'),run:(id,a)=>C.exec(id,a),host:{selectedTrack:()=>1}});
   r.toggle();
   const d=window.S88Doc,n=d.history.length,was=M.song;
   stage.find(x=>x.class==='rs-pad rs-add-loop').onclick();
@@ -748,27 +754,28 @@ test('genre drums · a touch arch reaches the full dynamic range without scrolli
   Sheet.stop();
   C.get('band.newSong');
   await M.band.ready;
-  await window.S88Drawers.ready('genres');
-  const doc=window.S88Doc;
+  const drawers=Reflect.get(window,'S88Drawers'),doc=Reflect.get(window,'S88Doc');
+  await drawers.ready('genres');
   doc.load(await A.bandMake('ACID HOUSE',88,true));
   const before=M.song,t=before.band.members[0];
   Sheet.mount(el,{selectedTrack:()=>t});
   await new Promise(resolve=>setImmediate(resolve));resize();
   const surface=byClass('hs-sheet');
   const off=C.hand.put('canvas-arch',{
-    box:()=>({x:0,y:0,w:390,h:480}),point:p=>p,
-    down:e=>fire(surface,'pointerdown',e),move:e=>{fire(win,'pointermove',e);frame(190);},
-    up:e=>fire(win,'pointerup',e)
+    box:()=>({x:0,y:0,w:390,h:480}),point:(/** @type {{x:number,y:number}} */ p)=>p,
+    down:(/** @type {PointerEvent} */ e)=>fire(surface,'pointerdown',e),
+    move:(/** @type {PointerEvent} */ e)=>{fire(win,'pointermove',e);frame(190);},
+    up:(/** @type {PointerEvent} */ e)=>fire(win,'pointerup',e)
   });
   try {
     const gesture=C.hand.drag('canvas-arch',{x:55,y:466},{x:380,y:466},{touch:true},[{x:185,y:65},{x:240,y:65}]);
     assert.deepEqual(gesture.did,['chalk.draw']);
-    const mark=K.board(M.song,t).list.find(r=>r.q.lock?.rhythm?.id==='genre');
-    const strengths=K.points(mark.q).map(p=>p[1]);
+    const mark=K.board(M.song,t).list.find((/** @type {StageStroke} */ r)=>r.q.lock?.rhythm?.id==='genre');
+    const strengths=K.points(mark.q).map((/** @type {[number,number]} */ p)=>p[1]);
     const top=(M.padsOf(before.tracks[t])-1)*100+50;
     assert(Math.max(...strengths)>top*.93);
     assert(strengths[0]<top*.1 && strengths.at(-1)<top*.1);
-    assert(new Set(mark.notes.map(n=>n.pad)).size>=3);
+    assert(new Set(mark.notes.map((/** @type {StageStrokeNote} */ n)=>n.pad)).size>=3);
     doc.undo();
     assert.deepEqual(M.song,before);
   } finally {off();Sheet.stop();}

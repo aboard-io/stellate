@@ -8,6 +8,9 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { cpus } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { COMMAND_PAGES, facts, root } from './facts.mjs';
 import { diff, machine } from './machine.mjs';
 import { index as bookIndex } from '../docs_index.mjs';
@@ -15,8 +18,8 @@ import { controls } from './controls.mjs';
 import * as modules from './modules.mjs';
 
 const DATA = join(root, 'tools/manual/data'), OUT = join(root, 'ui/docs/ref');
-const read = (f, or = {}) => (existsSync(join(DATA, f)) ? JSON.parse(readFileSync(join(DATA, f), 'utf8')) : or);
-const slug = s => String(s).toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
+const read = (/** @type {string} */ f, or = {}) => (existsSync(join(DATA, f)) ? JSON.parse(readFileSync(join(DATA, f), 'utf8')) : or);
+const slug = (/** @type {unknown} */ s) => String(s).toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
 
 /** the sentences: every file of data/, and what was missing or left over when they were asked for */
 export const words = { commands: {}, libraries: {}, tables: {}, functions: read('functions.json'), args: read('args.json'), examples: read('examples.json'), keywords: read('keywords.json'), repl: read('repl.json'), controls: controls() };
@@ -36,11 +39,15 @@ export async function outcome(src) {
   if (d.total > d.length) text.push('and ' + (d.total - d.length) + ' more changes');
   return { ok: true, text: text.join('\n') };
 }
-const KEPT = read('results.json'), again = process.argv.includes('--all'), used = {}; export const broken = [];
+let again = process.argv.includes('--all'); const KEPT = read('results.json'), used = {}; export const broken = [];
 
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : ''; let now = '';
+/** `--share 2/8`: run the examples of that share of the pages alone, and print what they left (write() starts these) */
+const SHARE = process.argv.includes('--share') ? String(process.argv[process.argv.indexOf('--share') + 1]).split('/').map(Number) : null;
+const shareOf = (/** @type {string} */ page) => parseInt(createHash('sha1').update(page).digest('hex').slice(0, 6), 16) % (SHARE?.[1] || 1);
 async function result(src, where) {
   if (ONLY && now !== ONLY) return '';
+  if (SHARE && shareOf(now) !== SHARE[0]) return '';
   const key = createHash('sha1').update(src).digest('hex').slice(0, 12);
   if (!(key in KEPT) || again) { const t0 = Date.now(); if (process.env.SLOW) process.stderr.write(now + ' ' + where + ' '); const r = await outcome(src); if (!r.ok) { broken.push(where + ': line ' + r.line + ': ' + r.error); return null; } const s = await outcome(src); KEPT[key] = s.text === r.text ? r.text : r.text.split('\n').map(l => l.replace(/: (was|added) .*$/, ': changed')).join('\n'); if (process.env.SLOW) process.stderr.write(Date.now() - t0 + 'ms\n');  }
   used[key] = KEPT[key]; return KEPT[key];
@@ -218,7 +225,22 @@ if (ONLY) {
   for (const [k, id] of m) console.log('no ' + k + ': ' + id); for (const [k, id] of l) console.log('not there: ' + k + ' ' + id); for (const b of broken) console.log('does not run: ' + b); for (const b of rules) console.log('[' + b.rule + '] ' + b.why + '  <- ' + (lines[b.line - 1] || '').slice(0, 90));
   console.log(ONLY + ': ' + m.length + ' missing, ' + l.length + ' not there, ' + broken.length + ' broken, ' + rules.length + ' against the standard'); process.exit(m.length + l.length + broken.length + rules.length ? 1 : 0);
 }
+/** every example again, a share of the pages to a process: what each left is kept, and the pages are then made from that */
+async function runAll() {
+  const many = +(process.env.SHARES || 0) || Math.max(1, Math.min(10, cpus().length >> 1));
+  /** @typedef {{ used: Record<string, string>, broken: string[] }} Share */
+  const got = await Promise.all(Array.from({ length: many }, (_, i) => new Promise((/** @type {(s: Share) => void} */ done, fail) => {
+    const p = spawn(process.execPath, [fileURLToPath(import.meta.url), '--all', '--share', i + '/' + many], { stdio: ['ignore', 'pipe', 'inherit'] }); let out = '';
+    p.stdout.on('data', d => { out += d; }); p.on('error', fail);
+    p.on('close', code => { const line = out.split('\n').find(l => l.startsWith('SHARE ')); if (code || !line) fail(new Error('share ' + i + ' of the examples stopped: ' + code)); else done(JSON.parse(line.slice(6))); });
+  })));
+  for (const k of Object.keys(KEPT)) delete KEPT[k];
+  for (const g of got) { Object.assign(KEPT, g.used); broken.push(...g.broken); }
+  again = false;
+}
+if (SHARE) { await pages(); await new Promise(done => process.stdout.write('SHARE ' + JSON.stringify({ used, broken }) + '\n', () => done(null))); process.exit(0); }
 export async function write({ check = false } = {}) {
+  if (again) await runAll();
   const made = await pages(), old = []; mkdirSync(OUT, { recursive: true });
   for (const [n, text] of made.pages) { const f = join(OUT, n + '.md'); if (existsSync(f) && readFileSync(f, 'utf8') === text) continue; old.push(n); if (!check) writeFileSync(f, text); }
   for (const f of readdirSync(OUT)) if (f.endsWith('.md') && !made.pages.has(f.slice(0, -3)) && !/^index-/.test(f)) { old.push(f.slice(0, -3) + ' (gone)'); if (!check) rmSync(join(OUT, f)); }

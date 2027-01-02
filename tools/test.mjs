@@ -5,8 +5,9 @@
 //   node tools/test.mjs rack        one product's own tests (products/products.json): unit, SPL, engine, browser
 //   node tools/test.mjs together    the products with each other (tests/together)
 //   node tools/test.mjs             the fast suite: the command tests, the unit tests but the long ones, and then every test
-//                                   written in SPL (docs/SPL-TESTS.md) and what no test touches; a few minutes
-//   node tools/test.mjs gate        before a release: the fast suite, the long unit tests, the type and copy checks, ctest (less
+//                                   written in SPL (docs/SPL-TESTS.md). Of the slow unit tests and the longest tables it takes a
+//                                   quarter, another each day; about two minutes
+//   node tools/test.mjs gate        before a release: all of the above whole, what no test touches, the long unit tests, the type and copy checks, ctest (less
 //                                   the CPU-time tests, which want a quiet machine: zsh tools/check.sh full)
 //
 // A long unit test is one that tools/checks.tsv gives LONG seconds or more. Nearly all of them play every instrument or turn every
@@ -25,7 +26,7 @@ const arg = process.argv[2] || '', GATE = arg === 'gate', t0 = Date.now();
 const N = Math.max(2, Math.min(4, cpus().length));
 // every tests/NAME.test.mjs but those ctest runs with the engine (so a new unit file needs no line here)
 const UNIT = readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'tests')).filter(f => /\.test\.mjs$/.test(f) && !/^(bridge|voice|wasm)\./.test(f)).sort().map(f => `tests/${f}`);
-const LONG = 30, WIDE = Math.max(4, Math.floor(cpus().length * 0.6)); // (WIDE: how many unit tests at once)
+const LONG = 30, SLOW = 8, WIDE = Math.max(4, Math.floor(cpus().length * 0.6)); // (WIDE: how many unit tests at once)
 /** the seconds of each unit test, by its file @type {Map<string, number>} */
 const SECONDS = new Map(readFileSync(join(ROOT, 'tools/checks.tsv'), 'utf8').split('\n').filter(l => l.startsWith('node\t')).map(l => { const x = l.split('\t'); return [x[2] ?? '', Number(x[4]) || 0]; }));
 const secs = (/** @type {string} */ f) => SECONDS.get(f) ?? 0;
@@ -183,7 +184,9 @@ if (arg && !GATE) { // one pattern: the command tests it names, here, as they ru
   const jobs = [];
   for (let k = 0; k < WIDE; ++k) jobs.push([`commands ${k + 1}/${WIDE}`, 'node', ['tests/commands/run.js'], { SHARD: `${k}/${WIDE}` }]);
   // (the longest first, so that none is left running by itself at the end)
-  const units = UNIT.filter(u => GATE || secs(u) < LONG).sort((a, b) => secs(b) - secs(a));
+  // The quick run leaves the long ones out, and of the slow ones takes a quarter: another each day, so four days run them all.
+  const day = Math.floor(Date.now() / 864e5), slow = UNIT.filter(u => secs(u) >= SLOW && secs(u) < LONG);
+  const units = UNIT.filter(u => GATE || (slow.includes(u) ? slow.indexOf(u) % 4 === day % 4 : secs(u) < LONG)).sort((a, b) => secs(b) - secs(a));
   for (const u of units) if (!ALONE.includes(u)) jobs.push([u, 'node', [u]]);
   if (GATE) {
     /** @type {[string, string, ...string[]][]} */
@@ -195,11 +198,12 @@ if (arg && !GATE) { // one pattern: the command tests it names, here, as they ru
   const done = [];
   await Promise.all(Array.from({ length: WIDE }, async () => { for (let job; (job = jobs.shift());) done.push(await run(...job)); }));
   for (const u of ALONE) if (units.includes(u)) done.push(await run(u, 'node', [u]));
-  if (!GATE) console.log(`left to the gate: ${UNIT.length - units.length} long unit tests`);
+  if (!GATE) console.log(`left to the gate: ${UNIT.length - units.length} slow unit tests. A quarter of those of ${SLOW} to ${LONG} s ran: another quarter tomorrow`);
   if (GATE && existsSync(join(ROOT, 'build', 'CTestTestfile.cmake'))) // (after the rest: ctest wants the cores)
     done.push(await run('ctest', 'ctest', ['--test-dir', 'build', '-j', String(N - 1), '-E', TIMED, '--output-on-failure']));
   // (alone too: they are shared among as many machines as there are free cores, and have a time limit each)
-  done.push(await run('SPL', 'node', ['tools/spl-test.mjs']));
+  // (the quick run plays a quarter of the long tables, every sound and song of a kind, and another quarter tomorrow)
+  done.push(await run('SPL', 'node', ['tools/spl-test.mjs', ...(GATE ? [] : ['--some'])]));
   let bad = 0;
   for (const r of done) {
     const ok = r.code === 0; if (!ok) bad++;

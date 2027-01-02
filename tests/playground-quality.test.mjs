@@ -3,10 +3,15 @@ import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const window={};
-runInNewContext(readFileSync(new URL('../ui/os/app/playground-quality.js',import.meta.url),'utf8'),{window});
-const {assess}=window.S88FieldQuality;
+const loaded=runInNewContext(readFileSync(new URL('../ui/os/app/playground-quality.js',import.meta.url),'utf8')+
+  '\nwindow.S88FieldQuality.assess',{window:{}});
+/** @param {unknown} value @returns {value is ((options:object)=>{players:{identity:number;share:number}[];cues:{practice:string;source:number;played:number}[];coherence:number;identity:number;clarity:number;balance:number;breathing:number;development:number;variety:number;tension:number;phrases:number;bars:number;pitchedSteps:number;attackSteps:number})} */
+function callable(value){return typeof value==='function';}
+assert(callable(loaded));
+const assess=loaded;
+/** @param {number} s @param {number} pitch */
 const n=(s,pitch,l=1,v=90)=>({s,n:pitch,l,v});
+/** @param {ReturnType<typeof n>[][][]} lines @param {object} options */
 const duet=(lines,options={})=>assess({lines,original:lines,width:16,phrase:1,roles:['melody','harmony'],practices:[],...options});
 
 test('separate entrances and coordinated attacks have different signatures',()=>{
@@ -20,8 +25,8 @@ test('separate entrances and coordinated attacks have different signatures',()=>
   const turns=duet([lead,reply],{original,practices:['INTERLOCK','RESPONSE']});
   assert.equal(turns.coherence,0);
   assert.equal(turns.attackSteps,4);
-  assert.equal(turns.players[0].identity,100);
-  assert.equal(turns.players[1].identity,0);
+  assert.equal(turns.players[0]?.identity,100);
+  assert.equal(turns.players[1]?.identity,0);
   assert.equal(turns.identity,33); // two shared out of six
   for(const cue of turns.cues){
     assert.equal(cue.played,100);
@@ -32,7 +37,7 @@ test('separate entrances and coordinated attacks have different signatures',()=>
 
 test('held notes cross a transport bar, pitch classes and register are different measurements',()=>{
   const low=[[n(14,60,5)],[]];
-  const pair=pitch=>duet([low,[[],[n(0,pitch,4)]]]);
+  const pair=(/** @type {number} */ pitch)=>duet([low,[[],[n(0,pitch,4)]]]);
   const tight=pair(61);
   assert.equal(tight.coherence,0);
   assert.equal(tight.pitchedSteps,3);
@@ -57,7 +62,7 @@ test('a block chord is one attack by one player, while dynamics affect contribut
   const lines=[[[...chord].reverse()],[[n(4,72,12,45)]]];
   const before=structuredClone(lines);
   const quiet=duet(lines,{original});
-  assert.equal(quiet.players[1].share,20);
+  assert.equal(quiet.players[1]?.share,20);
   assert(quiet.balance<balanced.balance);
   assert.equal(quiet.identity,100);
   assert.deepEqual(lines,before);
@@ -72,6 +77,7 @@ test('native phrases ignore incomplete endings and free time has no invented reg
   assert.equal(steady.phrases,2);
   assert.equal(steady.development,0);
   assert.equal(steady.variety,0);
+  assert(line[2]?.[0]);
   line[2][0].n=62;
   const moved=duet([line],options);
   assert.equal(moved.variety,33);
@@ -85,10 +91,10 @@ test('practice cues compare with the original score and exclude silent chairs',(
     original:[a,c,c,[]],practices:['DRONE','HETEROPHONY','FLEXIBLE','INTERLOCK']});
   assert.equal(report.players.length,3);
   assert.equal(report.cues.length,3);
-  assert.equal(report.cues.find(c=>c.practice==='DRONE').played,100);
-  assert.equal(report.cues.find(c=>c.practice==='HETEROPHONY').played,100);
-  assert.equal(report.cues.find(c=>c.practice==='FLEXIBLE').played,33);
-  assert.equal(report.cues.find(c=>c.practice==='FLEXIBLE').source,0);
+  assert.equal(report.cues.find(c=>c.practice==='DRONE')?.played,100);
+  assert.equal(report.cues.find(c=>c.practice==='HETEROPHONY')?.played,100);
+  assert.equal(report.cues.find(c=>c.practice==='FLEXIBLE')?.played,33);
+  assert.equal(report.cues.find(c=>c.practice==='FLEXIBLE')?.source,0);
 });
 
 test('silence is reported without fabricated evidence or non-finite values',()=>{
@@ -97,7 +103,7 @@ test('silence is reported without fabricated evidence or non-finite values',()=>
     assert.equal(report.players.length,0);
     assert.equal(report.attackSteps,0);
     assert.equal(report.pitchedSteps,0);
-    for(const key of ['coherence','variety','clarity','identity','tension','development','balance','breathing'])
+    for(const key of /** @type {const} */ (['coherence','variety','clarity','identity','tension','development','balance','breathing']))
       assert.equal(report[key],0,key);
   }
 });

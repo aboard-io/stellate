@@ -29,7 +29,8 @@ const before=music(),prior=JSON.stringify(notes(8,'bass'));
 assert.equal(sections().length,M.song.band.form?.length);
 assert.equal(part(0,'bass',0).first,1);
 assert.equal(part(1,'bass',0).first,9);
-const calls=/** @type {string[]} */ ([]);
+/** @type {string[]} */
+const calls=[];
 const {stop,locate,play,replaceSoon}=M,original={stop,locate,play,replaceSoon};
 for(const k of /** @type {const} */ (['stop','play','locate','replaceSoon'])){
   M[k]=(...args)=>{calls.push(k);return original[k]?.(...args);};

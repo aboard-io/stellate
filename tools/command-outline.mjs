@@ -12,7 +12,13 @@ mkdirSync(here,{recursive:true});
 const graph=JSON.parse(readFileSync(new URL('../ui/spl/commands.json',import.meta.url),'utf8'));
 const env=headless.boot();
 await env.ready;
-const {S88:M,S88TransformTiles:tiles}=/** @type {Catalog} */ (/** @type {unknown} */ (globalThis.window));
+/** @param {unknown} w @returns {w is Catalog} */
+function isCatalog(w){
+  return !!w && typeof w==='object' && 'S88' in w && !!w.S88 && 'S88TransformTiles' in w && !!w.S88TransformTiles;
+}
+const catalog=globalThis.window;
+if(!isCatalog(catalog))throw Error('The instrument and transformation catalogs did not load');
+const {S88:M,S88TransformTiles:tiles}=catalog;
 /** @param {string} s */
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 /** @returns {Branch} */

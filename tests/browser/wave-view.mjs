@@ -95,13 +95,11 @@ try {
     await job.waitFor({state:'detached'});
     assert.equal(await p.evaluate(()=>JSON.stringify(Reflect.get(window,'S88').song)),before);
     assert.equal(await steps(),n);
-    assert.ok(await p.evaluate(()=>{
-      const g=Reflect.get(window,'S88Surface').page.g;
-      return [Reflect.get(window,'S88Performance').trackItems(g,0),Reflect.get(window,'S88DawFiles').items(g)].every((/** @type {({ label: string; icon?: string } | false | null | undefined)[]} */ menu)=>{
-        const buttons=menu.filter((item)=>Boolean(item&&/bounce/i.test(item.label)));
-        return buttons.length>=2&&buttons.every(item=>Boolean(item&&!item.icon));
-      });
-    }));
+    assert.deepEqual(await p.evaluate(()=>{
+      const menus=Reflect.get(window,'S88Menus');
+      return [['track',{t:0}],['song',{}]].map(([name,at])=>menus.of(name,at).flatMap((/** @type {'-' | {rows?: () => ('-' | {run?: string})[]}} */ r)=>r==='-'||!r.rows?[]:[r.rows()].flat())
+        .filter((/** @type {'-' | {run?: string}} */ r)=>r!=='-'&&/bounce/.test(r.run||'')).length>=2);
+    }),[true,true],'the track and the song each bounce, with options');
     await p.evaluate(()=>Reflect.get(window,'S88Surface').page.g.enter('room:recording'));
     const room=p.locator('.r-recording');
     await room.getByRole('button',{name:'Bounce',exact:true}).waitFor();

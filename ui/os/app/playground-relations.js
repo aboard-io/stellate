@@ -5,7 +5,8 @@
 
 /** @param {FieldPlayer} player */
 function attacks(player){
-  const groups=/** @type {Map<number,Note[]>} */ (new Map());
+  /** @type {Map<number,Note[]>} */
+  const groups=new Map();
   for(const note of player.line){
     const group=groups.get(note.s);
     if(group)group.push(note);else groups.set(note.s,[note]);

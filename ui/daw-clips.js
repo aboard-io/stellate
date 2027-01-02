@@ -310,8 +310,11 @@ function viewport(axis,room,t,index,view,limit,min,paint) {
   return {stop,put(/** @type {number} */ start,/** @type {number} */ span,y=0) {
     const by=view.span/size(span);
     const x=by===1?(start-view.start)*width()/view.span:0;
-    if (by!==1) C.exec('pointer.pinch',{on,by,at:{start:start/limit}});
-    if (x||y) C.exec('pointer.scroll',{on,x,y});
+    // (the press of a button, or the fingers, may still be under way: this is a motion of its own)
+    C.hand.apart(()=>{
+      if (by!==1) C.exec('pointer.pinch',{on,by,at:{start:start/limit}});
+      if (x||y) C.exec('pointer.scroll',{on,x,y});
+    });
   }};
 }
 /** @param {HTMLElement} box @param {HTMLElement} axis @param {number} limit @param {number} min

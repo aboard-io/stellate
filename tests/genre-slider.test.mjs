@@ -286,8 +286,8 @@ async function main() {
   assert.deepEqual(writtenNotes(printed), writtenNotes(builtMinuet));
   assert.deepEqual(printed.meter, builtMinuet.meter);
   assert.deepEqual(printed.sections, builtMinuet.sections);
-  assert(printed.mix.inserts.some(x => x.type === 'FILTERLAB'));
-  assert.equal(printed.micro[printed.mix.inserts.find(x => x.type === 'USER').prog].name, 'VINYL');
+  assert(printed.mix.inserts.some((/** @type {StageInsert} */ x) => x.type === 'FILTERLAB'));
+  assert.equal(printed.micro[printed.mix.inserts.find((/** @type {StageInsert} */ x) => x.type === 'USER').prog].name, 'VINYL');
   assert.deepEqual(S.validate(printed), []);
   for (const [genre, blendGenre] of [['MINUET', 'TECHNO'], ['TECHNO', 'MINUET'], ['YAYUE', 'TECHNO']]) {
     const target = GS.makeTarget({ M, band, S }, { genre, blendGenre, mix: 50 });

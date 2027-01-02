@@ -939,7 +939,8 @@ function recipe(){
     const branches=[];
     if(A.designGenreHearing()){
       const {tracks,sections,band}=M.song;
-      const calls=/** @type {GenreCall[]} */ (band?.performed||[]);
+      /** @type {GenreCall[]} */
+      const calls=band?.performed||[];
       for(const [t,tr] of tracks.entries()){
         const rows=calls.filter(c=>c.t===t&&!c.command.startsWith('section.'));
         /** @type {GenreTransformStep[]} */

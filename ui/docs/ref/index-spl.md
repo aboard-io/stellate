@@ -464,6 +464,7 @@ This index lists every function, library function, command and block word of SPL
 - [chord.deg](cmd-chord.md#chord-deg), Chord and progression commands
 - [chord.duplicate](cmd-chord.md#chord-duplicate), Chord and progression commands
 - [chord.fifth](cmd-chord.md#chord-fifth), Chord and progression commands
+- [chord.hear](cmd-chord.md#chord-hear), Chord and progression commands
 - [chord.inv](cmd-chord.md#chord-inv), Chord and progression commands
 - [chord.invert](cmd-chord.md#chord-invert), Chord and progression commands
 - [chord.kind](cmd-chord.md#chord-kind), Chord and progression commands
@@ -2275,6 +2276,24 @@ This index lists every function, library function, command and block word of SPL
 - [pad.whole](cmd-drum.md#pad-whole), Drum and pad commands
 - [padbutton](lib-studio.md#padbutton), The studio library
 - [padsays](lib-verse.md#padsays), The verse library
+- [page.blank](cmd-view.md#page-blank), View and page commands
+- [page.bounce](cmd-view.md#page-bounce), View and page commands
+- [page.disk](cmd-view.md#page-disk), View and page commands
+- [page.file](cmd-view.md#page-file), View and page commands
+- [page.keep](cmd-view.md#page-keep), View and page commands
+- [page.keys](cmd-view.md#page-keys), View and page commands
+- [page.lanes](cmd-view.md#page-lanes), View and page commands
+- [page.learn](cmd-view.md#page-learn), View and page commands
+- [page.midi](cmd-view.md#page-midi), View and page commands
+- [page.original](cmd-view.md#page-original), View and page commands
+- [page.pad](cmd-view.md#page-pad), View and page commands
+- [page.piece](cmd-view.md#page-piece), View and page commands
+- [page.row](cmd-view.md#page-row), View and page commands
+- [page.snap](cmd-view.md#page-snap), View and page commands
+- [page.songs](cmd-view.md#page-songs), View and page commands
+- [page.sounds](cmd-view.md#page-sounds), View and page commands
+- [page.start](cmd-view.md#page-start), View and page commands
+- [page.theory](cmd-view.md#page-theory), View and page commands
 - [paint.addFrame](cmd-paint.md#paint-addframe), Paint commands
 - [paint.beats](cmd-paint.md#paint-beats), Paint commands
 - [paint.bg](cmd-paint.md#paint-bg), Paint commands
@@ -3011,7 +3030,8 @@ This index lists every function, library function, command and block word of SPL
 - [score.shade](cmd-additional.md#score-shade), More SPL commands
 - [score.under](cmd-additional.md#score-under), More SPL commands
 - [score.write](cmd-additional.md#score-write), More SPL commands
-- [scores.open](cmd-additional.md#scores-open), More SPL commands
+- [scores.list](cmd-song.md#scores-list), Song and file commands
+- [scores.open](cmd-song.md#scores-open), Song and file commands
 - [sdk_step](lib-sdk.md#sdk-step), The sdk library
 - [sdk.builder](cmd-mangle.md#sdk-builder), Mangle commands
 - [sdk.builder.add](cmd-mangle.md#sdk-builder-add), Mangle commands
@@ -3234,6 +3254,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.feel](cmd-song.md#song-feel), Song and file commands
 - [song.import](cmd-song.md#song-import), Song and file commands
 - [song.init](cmd-song.md#song-init), Song and file commands
+- [song.keep](cmd-song.md#song-keep), Song and file commands
 - [song.key](cmd-song.md#song-key), Song and file commands
 - [song.line](cmd-song.md#song-line), Song and file commands
 - [song.lineExplain](cmd-song.md#song-lineexplain), Song and file commands
@@ -3249,6 +3270,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.ref](cmd-song.md#song-ref), Song and file commands
 - [song.restore](cmd-song.md#song-restore), Song and file commands
 - [song.save](cmd-song.md#song-save), Song and file commands
+- [song.saveAs](cmd-song.md#song-saveas), Song and file commands
 - [song.scale](cmd-song.md#song-scale), Song and file commands
 - [song.swell](cmd-song.md#song-swell), Song and file commands
 - [song.swing](cmd-song.md#song-swing), Song and file commands
@@ -3848,6 +3870,7 @@ This index lists every function, library function, command and block word of SPL
 - [view_score](lib-app.md#view-score), The app library
 - [view_stage](lib-app.md#view-stage), The app library
 - [view_transport](lib-app.md#view-transport), The app library
+- [view.menu](cmd-view.md#view-menu), View and page commands
 - [visualLab.add](cmd-labs.md#visuallab-add), Lab commands
 - [visualLab.choose](cmd-labs.md#visuallab-choose), Lab commands
 - [visualLab.clear](cmd-labs.md#visuallab-clear), Lab commands

@@ -3,7 +3,7 @@
 // step of undo. SHOTS=folder keeps pictures of it.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium, home } from './site.mjs';
+import { chromium, home, row } from './site.mjs';
 import { room, whole } from './room.mjs';
 
 const REEL = 'openroad'; // a clip of the library that has a sound
@@ -178,13 +178,13 @@ try {
   await p.locator('.v-clip[data-id="' + id + '"]').press('Enter');
   await p.locator('[data-k="Settings:effects"]').click();
   await key('addFx').click();
-  await one('an effect', () => p.locator('.pl-pop button', { hasText: 'Bit rot' }).click());
+  await one('an effect', () => row(p, 'Bit rot').then(r => r.click()));
   assert.equal((await get()).fx[0].type, 'JPEG');
   await p.page.waitForTimeout(700);
   await shot(p, 'editor-effects');
   await key('addFx').click();
   await reversible('JPEG crush', () =>
-    p.locator('.pl-pop button', { hasText: 'JPEG crush' }).click());
+    row(p, 'JPEG crush').then(r => r.click()));
   // Undo selected the remaining slot. Pick the restored one again.
   await p.locator('[data-k="Effect:1"]').click();
   await reversible('JPEG preset', () => key('preset').selectOption({ label: 'Deep fried' }));
@@ -226,11 +226,11 @@ try {
   // how a scene comes in
   await key('seam1').click();
   await key('change').click();
-  f = await one('a change', () => p.locator('.pl-pop button', { hasText: 'Bit rot' }).first().click());
+  f = await one('a change', () => row(p, 'Bit rot').then(r => r.click()));
   assert.equal(f.scenes[1].trans.mode, 'JPEG');
   await key('change').click();
   await reversible('JPEG collapse', () =>
-    p.locator('.pl-pop button', { hasText: 'JPEG collapse' }).click());
+    row(p, 'JPEG collapse').then(r => r.click()));
   await reversible('wipe quality', () => key('tfloor').press('ArrowUp'));
   assert.equal((await film(p)).scenes[1].trans.set.floor, 8);
   assert.equal(await key('preset').inputValue(), 'Custom');

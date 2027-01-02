@@ -135,6 +135,10 @@ A.genreRun=(song,g,units)=>{
   return s;
 };
 
+// Register the command runner on the model so the standalone composer
+// still works without loading the command core.
+M.performGenre=A.genreRun;
+
 const AMOUNTS = [25, 50, 75, 100];
 /** @type {Map<string, GenreRow>} */
 const recCache = new Map();

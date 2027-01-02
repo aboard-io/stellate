@@ -417,7 +417,7 @@ interface BandSong extends SongData {
   /** the genre’s effect slots while arranging */
   fxOrder?: number[];
   key: number; scale: string; bpm: number; swing: number;
-  tracks: BandTrack[]; band?: BandRecord | null; fx?: BandFx[]; mix?: Record<string, number>; machine?: { dsp?: string; [k: string]: unknown };
+  tracks: BandTrack[]; band?: BandRecord | null; fx?: BandFx[]; mix?: SongMix; machine?: { dsp?: string; [k: string]: unknown };
 }
 /** a note of a pattern in a band's song: its length and velocity always there (writeMember's; the schema's) */
 type BandPatternNote = Note & { l: number; v: number; hush?: number };

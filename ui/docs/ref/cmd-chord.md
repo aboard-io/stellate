@@ -32,6 +32,7 @@ Table: Commands on this page
 | [`chord.deg`](#chord-deg) | Sets a chord to a step of the scale, from `I` to `VII`. |
 | [`chord.duplicate`](#chord-duplicate) | Copies a chord and puts the copy after it. |
 | [`chord.fifth`](#chord-fifth) | Moves one chord a step round the circle of fifths. |
+| [`chord.hear`](#chord-hear) | Plays one chord of a sequence, in the same voicing it has there. |
 | [`chord.inv`](#chord-inv) | Sets the inversion of a chord: which of its notes is the lowest. |
 | [`chord.invert`](#chord-invert) | Turns a chord to its next inversion up or down, in the order of the lowest note, as it lies after the chord before it. |
 | [`chord.kind`](#chord-kind) | Make the chord any kind there is: by its symbol, or by its notes over the root |
@@ -268,6 +269,30 @@ song.progs[0].chords[2].root: was "F", now "C"
 ```
 
 See also: [`prog.fifth`](cmd-chord.md#prog-fifth), [`chord.semitone`](cmd-chord.md#chord-semitone), [`chord.walk`](cmd-chord.md#chord-walk).
+
+## chord.hear
+
+```text
+chord.hear chord=WHOLE progression=WHOLE
+```
+
+Plays one chord of a sequence, in the same voicing it has there.
+
+Table: Arguments of chord.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.hear progression=0 chord=1
+```
+
+The song does not change.
+
+See also: [`chord.duplicate`](cmd-chord.md#chord-duplicate), [`chord.invert`](cmd-chord.md#chord-invert).
 
 ## chord.inv
 

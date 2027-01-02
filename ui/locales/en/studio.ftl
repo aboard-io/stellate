@@ -207,6 +207,8 @@ chords-cut = longer than what is left of { $part }
 chords-earlier = Move earlier
 chords-edit = Edit
 chords-hear = Hear
+# In a chord's menu: what opens Invert up and Invert down.
+chords-invert = Invert
 chords-in = { $chord } in { $part }
 chords-later = Move later
 chords-longer = Lengthen
@@ -476,6 +478,8 @@ count-times = { $count ->
 daw-a-peak-where-the-top-is = A peak where the top is cut
 daw-accent = Accent
 daw-add = Add
+# In the menu of a clip: what opens the ways to change its notes.
+daw-change = Change
 daw-age = Age
 daw-all-of-it = All of it
 daw-all-of-it-shorter-or-longer = All of it, shorter or longer than it was made
@@ -575,6 +579,8 @@ daw-mic-at = { $name }, { $distance }
 daw-microphone = Microphone
 daw-microphone-for = Microphone for { $name }
 daw-microphone-item = Microphone…
+# In the menu of a track, a part or a chord: what opens Move up and Move down, or Move earlier and Move later.
+daw-move = Move
 daw-mix-the-song-the-way-a = Mix the song the way a kind of record is mixed.
 daw-mixing = Mixing…
 daw-move-down = Move down
@@ -1042,7 +1048,6 @@ folder-bands = Bands
 # Bass guitars and basses.
 folder-bass = Bass
 folder-beats-and-lines = Beats and lines
-folder-beginner = Beginner
 folder-bent-and-shaped-waves = Bent and shaped waves
 folder-blues-country-and-folk = Blues, country and folk
 folder-bowed-strings = Bowed strings
@@ -1055,7 +1060,6 @@ folder-chains = Chains
 # Commands for the sound chips of old games.
 folder-chips = Chips
 folder-chords = Chords
-folder-christmas-carols = Christmas carols
 folder-classical-and-early = Classical and early
 folder-creatures-and-chaos = Creatures and chaos
 folder-demo-songs = Demo songs
@@ -1070,7 +1074,6 @@ folder-drums = Drums
 folder-dynamics = Dynamics
 # Two schools of synthesizer in the United States: the coasts.
 folder-east-and-west = East and west
-folder-easy-pieces = Easy pieces
 folder-effect-circuits = Effect circuits
 folder-effects-and-mix = Effects and mix
 folder-examples = Examples
@@ -1158,7 +1161,6 @@ folder-rhythm = Rhythm
 folder-rock = Rock
 folder-rooms = Rooms
 folder-sampled = Sampled
-folder-scores = Scores
 # Music for films and games.
 folder-screen = Screen
 folder-song = Song
@@ -1634,6 +1636,10 @@ meter-tala-jhaptal = Jhaptal (2+3+2+3)
 meter-tala-rupak = Rupak (3+2+2)
 meter-tala-teental = Teental (4+4+4+4)
 meter-title = Time signature
+# In the list of time signatures: those with beats of unequal length.
+meter-uneven = Uneven beats
+# In the list of time signatures: the cycles of Indian music.
+meter-talas = Talas
 meter-tresillo = 8/8 Tresillo (3+3+2)
 
 ## Mixer
@@ -2282,6 +2288,9 @@ recording-title = Recordings
 ## Room
 
 room-open-error = This room did not open: { $error }
+# Shown over the 3D Room until its first picture is drawn.
+room-loading = Loading the Room
+room-load-failed = The Room did not load. Check your connection.
 
 ## Rooms
 
@@ -2340,6 +2349,10 @@ rows-draw-part-as = Draw { $name } as
 # A bar of music, a measure.
 rows-each-bar = Each bar
 rows-feel = Feel
+# In the menu of rows: what opens the list of chords, transitions, feel, tempo and video.
+rows-of-the-song = Song rows
+# In the menu of rows: what opens the automation of each bus.
+rows-buses = Buses
 rows-follow-music-scenes = Follow the song’s parts
 rows-hear-it = Hear it
 rows-how-it-comes-in = How it comes in
@@ -2558,7 +2571,7 @@ shelves-yours = Yours
 ## Song
 
 song-menu-copy-link = Copy link
-song-menu-earlier = Previous versions…
+song-menu-earlier = Previous versions
 song-menu-earlier-none = No previous versions yet
 song-menu-export = Export…
 song-menu-save = Save
@@ -2566,22 +2579,24 @@ song-menu-save-as = Save as…
 song-menu-keymap-classic = Classic
 song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }
-song-menu-language = Language…
+song-menu-language = Language
 song-menu-learn-compose = Start page
 song-menu-open-source = Open source
 song-menu-new-song = New song
 # How notes are called: C D E or do re mi.
-song-menu-note-naming = Note names…
+song-menu-note-naming = Note names
 song-menu-note-system-cde = { -notes-letters }
 song-menu-note-system-german = { -notes-german }
 song-menu-note-system-solfege = { -notes-syllables }
-song-menu-open = Open…
-song-menu-open-file = Open file…
+song-menu-open = Songs…
+song-menu-open-file = File…
 song-menu-metre = Time signature
 song-menu-rename = Rename…
+# In the song's menu: what opens the ways to give the song away, as sound, as a file or as a link.
+song-menu-share = Share
 song-menu-reset-shortcuts = Reset shortcuts
 song-menu-save-disk = Save as disk
-song-menu-shortcuts = Shortcuts…
+song-menu-shortcuts = Shortcuts
 song-menu-new-piece = New piano piece…
 song-menu-write-new-song = Compose…
 
@@ -4389,6 +4404,8 @@ song-lane-width = Width
 control-cube-hint = Drag the point. Past the sheet’s edge, the sheet comes too
 # Read aloud for a list of choices that has no other name.
 control-menu = Menu
+# The field at the top of a long menu. What is typed in it leaves only the rows that match.
+control-find = Find
 # The hover says this of a knob or a fader the first few times: a press of the right mouse button opens its menu.
 hint-right-button = Right-click for more
 hint-hold = Hold for more
@@ -4565,6 +4582,9 @@ midi-knobs-lay-out-its-settings = Lay out its settings
 midi-knobs-midi = MIDI
 # Over the LFOs, envelopes and so on in the menu of a control: each is ticked where it moves the control.
 midi-knobs-moved-by = Moved by
+# What can move a control, in two groups beside the LFOs: envelopes, and how the notes are played.
+moving-envelopes = Envelopes
+moving-played = Playing
 midi-knobs-its-line = A line drawn over the song
 midi-knobs-no-longer-teaching-knobs = No longer teaching knobs
 midi-knobs-put-it-back = Put it back
@@ -5590,6 +5610,8 @@ theory-this-song = This song
 theory-more-rhythms = More rhythms…
 # Musical scales.
 theory-more-scales = More scales…
+# What opens the shelf of scales, rhythms and tunings.
+theory-shelf = World music…
 theory-all-rhythms = All rhythms
 # Musical scales.
 theory-all-scales = All scales
@@ -7072,6 +7094,10 @@ scale-family-colour = Rare colors
 scale-family-thaat = Thaats
 scale-family-melakarta = The 72 melakartas
 scale-family-more = Others
+scale-by-family = By family
+scale-by-region = By region
+# What opens a field that takes a scale as notes, steps or a name.
+scale-written = Type a scale…
 
 # A track of notes only, which plays another track's instrument
 midi-only = MIDI-only track
@@ -8073,6 +8099,7 @@ hud-focus-look = { $name } look
 hud-prev-page = Previous page
 hud-next-page = Next page
 hud-room-controls = Room controls
+hud-dock = What is chosen, and the session
 hud-place-touch = Drag, tap Set down
 hud-place-click = Click to set down
 hud-set-down = Set down

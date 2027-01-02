@@ -11,7 +11,7 @@ type StageMeta = {
   source?: string; column?: number; motif?: { notes: { w?: string }[] };
 };
 interface StageItem extends StageMapItem { meta: StageMeta }
-interface StageNote { s: number; n: number; l?: number; v?: number; a?: number; g?: number; w?: string }
+interface StageNote { ink?:number; s: number; n: number; l?: number; v?: number; a?: number; g?: number; w?: string }
 interface StagePattern { len: number; notes: StageNote[]; lanes: { dst: string; vals: number[] }[] }
 interface StageTrack {
   sounds?: { kit?: (StagePatch | null)[] | null }[];
@@ -96,7 +96,13 @@ interface StageRecipe extends StageMap {
   now(step?: number): (StageBar & { beat: number; steps: number }) | null; voices(): StageBar[]; impact(): StageImpact | null; coverage(): StageCoverage[];
 }
 
+interface StageStrokeNote {at:number;v:number;c:number;pad?:number;len:number}
+interface StageStroke {
+  i:number; notes:StageStrokeNote[];
+  q:{layer?:number;m?:number;source?:object;straight?:boolean;lock?:{rhythm?:{id:string;period:number}}};
+}
 interface StageModel {
+  padsOf(track:StageTrack):number;
   INSERT_TYPES:{name:string; params:object[]}[];
   song: StageSong; transport: { playing: boolean };
   band: {
@@ -109,12 +115,20 @@ interface StageModel {
 }
 interface StageExportJob { error?: string }
 interface GenreStage {
+  S88Chalk:{
+    board(song:StageSong,t:number):{list:StageStroke[]};
+    stroke(layer:number,points:number[][]):StageJson;
+    sketch(song:StageSong,t:number,turn:number):object;
+    brush(song:StageSong,t:number):{period:number;hits:number[]}|null;
+  };
   S88: StageModel;
   S88C: {
+    can(id:string,args:StageJson):boolean;
     argErrors: string[]; get(id: string): object | undefined; exec(id: string, args?: StageJson): unknown;
     front(at?: { track: number; pattern: number }): { track: number }; surface(spec: StageMapSpec): StageMap;
   };
   S88App: {
+    chalk:{ready():Promise<void>};
     genreRun(s:StageSong,g:{actions:object[]},units:object[]):StageSong;
     genreTrack(s:StageSong,seat:string):number;
     designGenreParts: { current(): { genre: StageGenre | null; seed: number }; selSec(): number };
@@ -143,7 +157,7 @@ interface GenreStage {
   S88Schema: { validate(song: object): string[]; readSong(raw:string):StageSong };
   S88Automation:{forEngine(song:StageSong):{at:string;lo:number;hi:number;pts:number[]}[]};
   S88Heard: { view(song: StageSong, tr: StageTrack, at: number): { read(note: StageNote): { n: number } } };
-  S88Lock: { tuned(song: StageSong, tr: StageTrack, n: number): number };
+  S88Lock: { linesAt(song:StageSong,track:StageTrack,lock:{to:string},at:number):{c:number}[]; tuned(song: StageSong, tr: StageTrack, n: number): number };
   S88ExportPage: { plan(song: StageSong, how: object): StageExportJob };
   S88GenreStudio: {
     prepare(name: string, seed?: number): Promise<StagePrep>; start(prep: StagePrep, blank?: boolean): void;

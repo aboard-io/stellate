@@ -131,6 +131,24 @@ for (const preset of hand.PRESETS) {
   ok('stopped it is silent, the room can make it go on, and wiped it is off');
 }
 
+// ---- a song just opened hushes what sounds by itself, until it plays, a note is struck or a hand is on the board
+{
+  const song = { ...fresh('chalk'), master: 100 }, t = hand.boards(song)[0], { slot } = board();
+  const heard = async (/** @type {boolean} */ on) => {
+    const eng = await openAt(RATE);
+    eng.call('setSong', JSON.stringify(song), 1);
+    for (let i = 0; i < 50; i++) eng.process(128);
+    if (on) eng.call('handOn', t);
+    eng.call('setValues', [[['tracks', t, 'inserts', slot, 'p', hand.at('onward')], 100]]);
+    let top = 0;
+    for (let i = 0; i < 750; i++) top = Math.max(top, peak(eng.process(128)[0]));
+    return top;
+  };
+  assert.equal(await heard(false), 0, 'opening a song starts it');
+  assert(await heard(true) > .02, 'a hand on a song that has not played yet is silent');
+  ok('a song just opened is silent until a hand is on its board');
+}
+
 // ---- a hand at the board: heard at once, and only while it presses
 {
   const song = fresh('chalk'), { slot } = board();

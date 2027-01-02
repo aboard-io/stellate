@@ -3724,6 +3724,10 @@
       "chord",
       "progression"
     ],
+    "chord.hear": [
+      "chord",
+      "progression"
+    ],
     "chord.inv": [
       "chord",
       "progression",
@@ -7641,6 +7645,40 @@
       "what",
       "value"
     ],
+    "page.blank": [],
+    "page.bounce": [
+      "track"
+    ],
+    "page.disk": [],
+    "page.file": [],
+    "page.keep": [],
+    "page.keys": [
+      "name"
+    ],
+    "page.lanes": [
+      "track"
+    ],
+    "page.learn": [
+      "at"
+    ],
+    "page.midi": [],
+    "page.original": [],
+    "page.pad": [],
+    "page.piece": [],
+    "page.row": [
+      "id"
+    ],
+    "page.snap": [
+      "value"
+    ],
+    "page.songs": [],
+    "page.sounds": [
+      "track"
+    ],
+    "page.start": [],
+    "page.theory": [
+      "kind"
+    ],
     "paint.addFrame": [],
     "paint.beats": [
       "value",
@@ -9551,6 +9589,12 @@
       "notes",
       "track"
     ],
+    "scores.list": [
+      "composer",
+      "kind",
+      "text",
+      "from"
+    ],
     "scores.open": [
       "id"
     ],
@@ -10004,6 +10048,7 @@
       "add"
     ],
     "song.init": [],
+    "song.keep": [],
     "song.key": [
       "value"
     ],
@@ -10017,6 +10062,8 @@
     "song.link": [],
     "song.load": [
       "song",
+      "name",
+      "entry",
       "fresh"
     ],
     "song.master": [
@@ -10058,6 +10105,7 @@
       "as",
       "name"
     ],
+    "song.saveAs": [],
     "song.scale": [
       "value"
     ],
@@ -11292,6 +11340,10 @@
       "slot",
       "key",
       "value"
+    ],
+    "view.menu": [
+      "name",
+      "at"
     ],
     "visualLab.add": [
       "type",

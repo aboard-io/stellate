@@ -44,7 +44,8 @@ body.pl { background: var(--pl-ground) }
 .pl .padb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; border-radius: 6px; min-height: 60px; font-weight: 600; background: linear-gradient(#fff, #e9ecec); box-shadow: var(--pl-lift); padding: 3px 6px; overflow: hidden }
 .padb span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 1.15 } .padb svg { flex: none }
 .pl .padb:active { transform: translateY(1px); box-shadow: var(--pl-sunk) } .pl .padb[aria-pressed=true] { background: var(--c); color: #fff }
-.roll { flex: 1; min-width: 0; overflow: auto; border-radius: 12px; background: #fff; box-shadow: var(--pl-sunk), 0 0 0 1px var(--pl-line); position: relative; overscroll-behavior: contain }
+/* (none, not contain: with contain an iPhone stretches the box past its end, and the keyboard pinned in it goes along) */
+.roll { flex: 1; min-width: 0; overflow: auto; border-radius: 12px; background: #fff; box-shadow: var(--pl-sunk), 0 0 0 1px var(--pl-line); position: relative; overscroll-behavior: none }
 .roll, .roll canvas { touch-action: pan-x pan-y } .roll { overflow-anchor: none } .roll canvas { display: block } .nel, .nel canvas { touch-action: none }
 .side { width: 222px; flex: none; display: flex; flex-direction: column; gap: 12px; overflow: auto; padding: 1px 2px }
 .side label { display: block; font-size: 14px; font-weight: 600 } .side p { margin: 0; color: var(--pl-soft); font-size: 14px }

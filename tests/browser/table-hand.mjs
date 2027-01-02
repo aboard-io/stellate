@@ -668,6 +668,11 @@ function makeHand(p, cdp, width, height) {
     beside: q => stroke([q, offset(q, 42, -42)]),
     /** @param {Pt} q */
     async throwBall(q) {
+      await p.evaluate(() => {
+        /** @type {Partial<RoomGlobals>} */ const g = window;
+        if (!g.S88C) throw new Error('Room globals missing');
+        return g.S88C.exec('room.menu', { section: 'throw', open: true });
+      });
       const box = await p.locator('.tb-tray [data-k="throwball"]').boundingBox();
       assert(box, 'throwball button missing from .tb-tray');
       /** @type {Pt} */

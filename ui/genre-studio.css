@@ -45,7 +45,7 @@
 .gs-tools input { min-width:150px; flex:1; padding:var(--mod); border:1px solid var(--pl-fine); border-radius:var(--pl-r); font:inherit }
 
 .gs-bank, .gs-chords { display:flex; flex-wrap:wrap; gap:var(--mod); position:relative; padding:4px; margin:0 0 var(--mod) }
-.gs-editor .gs-grid { overscroll-behavior-x:contain; touch-action:pan-x pan-y; scrollbar-width:auto }
+.gs-editor .gs-grid { overscroll-behavior-x:none; touch-action:pan-x pan-y; scrollbar-width:auto }
 .gs-bank button, .gs-chords button { flex:0 0 auto; min-width:96px; max-width:220px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:var(--mod); cursor:pointer; border:1px solid var(--pl-line); background:var(--pl-paper); color:var(--pl-ink); border-radius:var(--pl-r); font:inherit }
 .gs-chords button { flex-basis:80px; gap:4px }
 .gs-bank svg { width:100%; color:var(--gs-accent); margin-bottom:4px }
@@ -115,7 +115,7 @@
 
 /* Independent performance levels and their reference marks. */
 .gs-editor :is(article,.gs-explore)[hidden] { display:none }
-.gs-editor .gs-pages, .gs-pan { overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin }
+.gs-editor .gs-pages, .gs-pan { overflow-x:auto; overscroll-behavior-x:none; scrollbar-width:thin }
 .gs-pages { display:flex; align-items:stretch; gap:var(--mod); padding-inline:var(--mod); border-bottom:1px solid var(--pl-line) }
 .gs-editor .gs-pages button, .gs-editor .gs-chart button {
   font:inherit; font-size:var(--said); font-weight:bold; text-align:left; color:var(--pl-soft);
@@ -399,3 +399,24 @@
 .pf-inspector input[type=checkbox] { width:18px; height:18px; flex:none }
 .pf-inspector summary { cursor:pointer; font-weight:700 }
 .pf-inspector details,.pf-inspector .pl-b { margin-top:10px }
+
+/* On a phone the map has most of the window, and everything else wraps. Its zoom stands beside the hint, in the margin that the dots never
+   reach, and two fingers do the same. */
+@media(max-width:750px) {
+ .pf.pl { height:auto; min-height:100dvh; display:flex; flex-direction:column }
+ .pf .pf-body { flex:1 0 auto }
+ .pf-surface { flex:1 0 max(320px,44dvh) }
+ .pf header strong { display:none }
+ .pf .pf-roles { grid-template-columns:repeat(4,minmax(0,1fr)); max-height:none; overflow:visible }
+ .pf-roles > .pl-b { grid-column:span 2 }
+ .pf-scale { top:auto; bottom:6px; right:6px }
+ .pf .pf-hint { left:6px; right:156px; bottom:6px; min-height:45px; box-sizing:border-box; display:grid; align-content:center; text-align:start; white-space:normal; font-size:12px; line-height:1.2 }
+ .pf-surface:has(.pf-blend:not([hidden])) .pf-scale { bottom:66px }
+ .gs-banks { flex-wrap:wrap }
+ .gs-editor .gs-banks button { flex:1 1 auto; justify-content:center }
+ .gs-editor :is(.gs-pages,.gs-monitor,.gs-shape-actions) { flex-wrap:wrap; overflow-x:visible }
+ .gs-editor .gs-pages button { flex:1 1 auto }
+ .gs-editor .gs-monitor { position:static }
+ .pg-entry { flex-wrap:wrap }
+ .pg-entry .pl-b { flex:none }
+}

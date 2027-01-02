@@ -163,7 +163,7 @@ A copied voice carries its own input. A generated part starts from silence. When
 
 ### 2.7 Commands in the graph (`transform.*`)
 
-Registered in `ui/os/app/transforms.js`, with argument metadata in `ui/os/app/args.js` and menu home `Track > Pattern > Transform` in `ui/os/core/menu.js`:
+Registered in `ui/os/app/transforms.js`, with argument metadata in `ui/os/app/args.js` and menu home `Track > Clip > Transform` in `ui/os/core/menu.js`:
 
 - `transform.make`: create a new empty or preset program in `song.transforms`.
 - `transform.open`: open a saved program, built-in preset, or SPL source into the active editor/song.

@@ -40,7 +40,7 @@ assert.equal((await page.evaluate(() => window.__data)).back, 0, 'the recording 
 // the finder: every list, and still not the files the drawers are made of
 await page.evaluate(() => window.S88Surface.page.g.find(''));
 await page.waitForFunction(() => window.S88Surface.whole, null, { timeout: 30000 });
-await page.waitForFunction(() => { const s = window.S88Surface.page.g.browse.shelves; return ['sounds', 'genres', 'studios'].every(id => s.find(x => x.id === id)?.n > 100); }, null, { timeout: 20000 });
+await page.waitForFunction(() => { const s = window.S88Surface.page.g.browse.shelves; return ['sounds', 'genres', 'racks'].every(id => s.find(x => x.id === id)?.n > 100); }, null, { timeout: 20000 });
 assert.deepEqual(never.filter(f => got.has(f)), []);
 assert.deepEqual(errors, []);
 console.log(`start-data: ${Math.round(sum(first) / 1000)} KB read and ${Math.round(at.parsed / 1000)}K characters parsed before a song plays; ${Math.round((sum(got)) / 1000)} KB with what comes after`);

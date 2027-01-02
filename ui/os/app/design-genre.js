@@ -1623,9 +1623,12 @@ C.defs('design',[
     }},
   {id:'design.genre.transition',args:{i:'int',field:'str',value:'any'},label:'Transition out',noIcon:'form',
     tip:'The final bar of this section, even when it was split into several patterns.',
-    when:(_,a)=>inSecs(a.i)&&(/** @type {Record<string,()=>boolean>} */ ({mode:()=>['AUTO','OFF',...M.REMIX_MODES].includes(a.value),
-      length:()=>M.REMIX_LENGTHS.includes(a.value),mix:()=>Number.isInteger(a.value)&&a.value>=0&&a.value<=100,
-      amount:()=>Number.isInteger(a.value)&&a.value>=0&&a.value<=100}))[String(a.field)]?.()===true,
+    when:(_,a)=>{
+      if(!inSecs(a.i))return false;
+      if(a.field==='mode')return ['AUTO','OFF',...M.REMIX_MODES].includes(a.value);
+      if(a.field==='length')return M.REMIX_LENGTHS.includes(a.value);
+      return (a.field==='mix'||a.field==='amount')&&Number.isInteger(a.value)&&a.value>=0&&a.value<=100;
+    },
     whyNot:'Choose a section and transition setting',gen:()=>null,
     run:(_,a,o)=>edit(g=>{
       const section=secsOf(g)[a.i];if(!section)return;

@@ -20,6 +20,9 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
   `S88VideoPatch` reads the patch on a Table thing and checks connections.
 - `picture-bus.js` defines `S88PictureBus` and the `optics.*` commands for display cables and the video insert.
 - `scope.js` registers the `scope.*` commands. `S88Bench` says where a probe is, what the scope is set to, and holds the temporary one of the mixer.
+- `menus.js` has the rows of every menu, each with its command, and exposes `S88Menus` (`of`, `run`, `names`). `view.menu` answers the same to a script.
+- `genre-network.js` exposes `S88GenreNetwork`: the tendencies genres share, and how much of each one has.
+- `genre-qualities.js` exposes `S88GenreQual`: what is measured of a genre.
 - `scores.js` adds score credits and exposes `S88Scores` (`creditForBuiltIn`).
 - `notation.js` registers the `notation.*` commands (`notation.note.put`, `notation.note.edit`, `notation.erase`,
   `notation.bar.insert`, `notation.bar.remove`, `notation.attr.set`, `notation.repeat.set`, `notation.ending.set`,

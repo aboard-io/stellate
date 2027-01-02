@@ -289,7 +289,9 @@ function capture(g){
 /** @param {BandGenre} g */
 function mixOf(g){
   const saved=design().gpull, current=capture(g);
-  return saved?.last===current?saved:{base:current,last:current,amounts:/** @type {Vector} */ ({})};
+  /** @type {Vector} */
+  const amounts={};
+  return saved?.last===current?saved:{base:current,last:current,amounts};
 }
 /** @type {StudioNetworkApi['validBlend']} */
 const validBlend=mix=>{tendencies();return !!mix&&typeof mix==='object'&&!Array.isArray(mix)&&Object.keys(mix).length<=3&&

@@ -296,6 +296,7 @@ interface S88Model {
   sampleHost?: Pick<S88WebApi, 'native' | 'memoryMiB' | 'offline'>;
   /** the cast, which the page reads before its composer (ui/stellate.js) is used */
   castRead?: any;
+  performGenre?: S88AppApi['genreRun'];
   vinylRead?: MicroProg | null;
   hosts?: typeof S88Hosts;
   SUNG: number;

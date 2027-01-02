@@ -367,7 +367,8 @@ function shade(P, k, l) {
   return { bands, loud, notes };
 }
 /** @param {{lock?:unknown}} q */
-const isSketch=q=>(/** @type {ChalkLock|undefined} */ (q.lock))?.rhythm?.id==='genre';
+const isSketch=({lock})=>!!lock && typeof lock==='object' && 'rhythm' in lock && !!lock.rhythm &&
+  typeof lock.rhythm==='object' && 'id' in lock.rhythm && lock.rhythm.id==='genre';
 // Sample the gesture at generated attacks, never at pointer frequency.
 // Use the song's actual scale/tuning and consult the harmony at each attack.
 /** @param {ChalkPaper} P @param {ChalkLock} k @param {Array<[number, number, number]>} l @param {BeatGrid} g */

@@ -8,7 +8,7 @@ A test of anything made in SPL is written in SPL, beside what it tests. The same
     node tools/spl-test.mjs theory --watch again at each change to a file
     node tools/spl-test.mjs --help         the rest
 
-`node tools/test.mjs "/pattern/"` finds SPL tests by name along with the command tests, and `node tools/test.mjs rack` runs a product's own. With no argument it runs them all, as part of the fast suite. While working, run the file you changed: most take about a second.
+`node tools/test.mjs "/pattern/"` finds SPL tests by name along with the command tests, and `node tools/test.mjs rack` runs a product's own. With no argument it runs them all, as part of the fast suite, with one row in four of each table of more than 60 (`--some`): every drum, every genre and the like. Each day plays another quarter, and the gate plays every row. While working, run the file you changed: most take about a second.
 
 ## Where a test goes
 

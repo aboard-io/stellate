@@ -19,10 +19,16 @@ A.ready = () => going || (going = (async () => {
   const page = Boolean(Reflect.get(A, 'onPage')), sounds = page ? [] : ['patches', 'kits', 'ops'];
   await Promise.all([...sounds, 'inserts', 'fx', 'grooves', 'mangles', 'consoles', 'mics', 'masters', 'speakers', 'habits'].map(k => L.presetsReady(k)));
   // (the page's composer, ui/stellate.js, waits until it is used, and has its lists from here at once)
+  /** @param {unknown} value @returns {value is MicroProg} */
+  function isProgram(value) {
+    return !!value && typeof value==='object' && 'name' in value && value.name==='VINYL' &&
+      'mc' in value && typeof value.mc==='number' && 'lines' in value && Array.isArray(value.lines) &&
+      'init' in value && Array.isArray(value.init) && 'code' in value && Array.isArray(value.code);
+  }
   if (page && !used('stellate.js')) {
     const [cast, vinyl] = await Promise.all([L.fetchJSON('cast.json'), L.fetchJSON('micro/vinyl.json'), ...['genres', 'studies'].map(window.S88Drawers.labels)]);
     M.castRead = cast || {};
-    M.vinylRead = /** @type {MicroProg | null} */ (vinyl);
+    M.vinylRead = isProgram(vinyl) ? vinyl : null;
   }
   else if (M.band && M.band.ready) await M.band.ready;
   if (!page) await Promise.all(['genres', 'studies'].map(window.S88Drawers.ready));

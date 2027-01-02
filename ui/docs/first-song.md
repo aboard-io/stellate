@@ -47,15 +47,15 @@ Use **Arrange** in the view selector at the right of the bar. On a phone, tap th
 
 To set up a song in A minor:
 
-1. Under **Compose** on the start page, choose **Start from scratch**. From an open song, choose **New song** in the song menu.
+1. Under **Compose** on the start page, choose **Start from scratch**. From an open song, choose **New > New song** in the song menu.
    The song has four tracks called Drums, Bass, Keys and Lead. Its first part, Verse, lasts eight bars.
-2. Press the tempo number in the top bar. On a phone, choose **Tempo…** in the song menu.
+2. Press the tempo number in the top bar. On a phone, tap the time.
 3. Drag **Tempo** to 118 and close the menu.
-4. Press the key in the bar. If it is hidden, choose **Key and scale…** in the song menu.
+4. Press the key in the bar. If it is hidden, press the time and choose **Key and scale**.
 5. Choose A.
 6. Open the same menu again and choose **Minor**.
 
-On a phone, tap **Tracks** to choose a track or part. Tap **Clip** to return to the editor. To try notes before you write, select the Keys track and turn on **Keys** in **Clip**. Tap the piano or press A, S and D. Turn **Keys** off when you finish.
+On a phone, tap **Arrange** to choose a track or part. Tap **Clip** to return to the editor. To try notes before you write, select the Keys track and turn on **Keys** in **Clip**. Tap the piano or press A, S and D. Turn **Keys** off when you finish.
 
 ## Writing the drums
 
@@ -97,13 +97,13 @@ To write a bass line:
 
 To try another bass sound:
 
-1. Open the three dots on the Bass track. On a phone, hold its name in **Tracks**.
+1. Open the three dots on the Bass track. On a phone, hold its name in **Arrange**.
    Tapping the name opens **Sound** instead. The three dots on the instrument card also open the menu.
 2. Choose **Replace instrument…**.
 3. Type `fat saw` in the search field at the top of the browser.
 4. Choose the preset *Fat saw bass*.
    The Bass track keeps its notes and uses the new sound.
-5. Press B to hide the browser. On a phone, tap **Tracks**.
+5. Press B to hide the browser. On a phone, tap **Arrange**.
 
 ## Writing chords
 
@@ -136,7 +136,7 @@ To bring in the bass at bar 9:
 6. Press the bar ruler near the end of bar 8 and press **Play**.
    Listen for the bass as Verse 2 begins.
 7. Stop playback.
-8. Press **Back to start** in the bar. If it is hidden, choose it in the song menu.
+8. Press **Back to start** in the bar. If it is hidden, press the time and choose it there.
 9. Press **Play** to hear both parts.
 
 To repeat the change, drag across the strip above the bar numbers. Turn on **Loop** to repeat the marked bars.
@@ -147,7 +147,7 @@ Use the part menu to rename Verse 2 if you prefer Chorus.
 
 The browser keeps the song after each change. Choose **Save** in the song menu to add it to [your songs](files.md).
 
-For a WAV file, choose **Export > Export…** in the song menu. Leave **The song** on and turn the other outputs off. Choose **The whole song**, then **Export**. See [Exporting](exporting.md).
+For a WAV file, choose **Share > Export…** in the song menu. Leave **The song** on and turn the other outputs off. Choose **The whole song**, then **Export**. See [Exporting](exporting.md).
 
 ## Making a beat in SPL
 

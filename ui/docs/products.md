@@ -76,7 +76,7 @@ Use it for every song that you want to finish. The other products lead here.
 
 The Studio is what you see when STELLATE opens: the song, with the editor of what you choose under it. To come back to it from another place, click the cross of that place, or **Arrange** in the bar.
 
-It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Export > Export…** in the song menu makes files for other programs.
+It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Share > Export…** in the song menu makes files for other programs.
 
 Read next: [The window](studio-window.md), [Arranging a song](timeline.md) and [Mixing](mixing.md).
 
