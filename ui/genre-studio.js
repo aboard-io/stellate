@@ -654,12 +654,14 @@ function fieldControl(item,send){
   }
   if(f.kind==='text'){
     const input=h('input',{value:f.value,'data-key':item.key,'aria-label':item.label,
-      required:true,maxlength:item.meta.max,spellcheck:'false'});
+      required:f.required??true,maxlength:item.meta.max,spellcheck:'false'});
     return h('form',{onsubmit:(/** @type {SubmitEvent} */ e)=>{
       e.preventDefault();input.blur?.();return send(item,{[f.name]:input.value});
     }},
       input,P.action(item.label,{type:'submit',disabled:!item.enabled}));
   }
+  if(f.kind==='boolean')return P.action(item.label,{'aria-pressed':String(!!f.value),disabled:!item.enabled,
+    onclick:()=>send(item,{[f.name]:!f.value})});
   if(f.kind==='number') return h('div',{title:item.meta.condition||item.meta.description},plain());
   const choices=f.choices||[];
   return h('label',{class:'gs-field',title:item.why||item.meta.condition||item.meta.description||item.tip},h('b',{},item.label),
@@ -669,40 +671,96 @@ function fieldControl(item,send){
   function choose(e){ return send(item,{[item.fields[0]?.name||'value']:choices[Number(e.target.value)]?.value}); }
 }
 
-// Only instantiate a branch's controls when it opens. There can be thousands
-// of note placements, all reached by the same key as in a scripted rehearsal.
-/** @param {StudioRecipeMap} studio @param {StudioSend} send */
-function outline(studio,send,query=''){
+// Expand just the paths the musician opens. Branch keys survive changes to
+// names, note counts and pitches. No polling or DOM lookup in the compiler.
+/** @param {StudioRecipeMap} studio @param {StudioSend} send @param {string} query @param {Set<string>} opened */
+function outline(studio,send,query,opened){
   const items=new Map(studio.read().map(p=>[p.key,p]));
   const input=h('input',{type:'search',placeholder:msg('gs-filter-map'),'aria-label':msg('gs-filter-map')});
   input.value=query;
-  const list=h('div',{});
-  const branches=studio.outline();
+  const list=h('div',{}),branches=studio.outline();
+  /** @param {StudioRecipeItem} item */
+  function control(item){
+    if(item.fields.length<=1)return fieldControl(item,send);
+    return h('div',{class:'gs-event-fields'},item.fields.map(f=>{
+      const part={...item,key:item.key+'-'+f.name,label:f.label,fields:[f]};
+      return fieldControl(part,(_,values,group)=>send(item,values,group));
+    }));
+  }
+  /** @param {string} key @param {string} title @param {boolean} expand @param {(rows:HTMLElement)=>void} fill */
+  function folder(key,title,expand,fill){
+    const rows=h('div',{}),detail=h('details',{'data-branch':key},h('summary',{},title),rows);
+    const paint=()=>{if(detail.open&&!rows.childElementCount)fill(rows);};
+    detail.ontoggle=paint;
+    if(opened.has(key)||expand){detail.open=true;paint();}
+    return detail;
+  }
+  /** @param {StudioScoreNode} branch @param {string[]} words */
+  function scoreNode(branch,words){
+    const label=branch.title+(branch.written?' · '+msg('gs-written'):'');
+    const text=(label+' '+(branch.search||'')).toLowerCase();
+    const rest=words.filter(w=>!text.includes(w));
+    const detail=folder(branch.key,label,!!words.length&&branch.children.length>0,rows=>{
+      const controls=studio.expand(branch.key),tools=h('div',{class:'gs-score-tools'});
+      for(const item of controls){
+        if(item.bind.op==='remove')continue;
+        if(item.bind.op==='edit'){
+          const remove=controls.find(x=>x.bind.op==='remove'&&x.bind.i===item.bind.i);
+          rows.append(folder(item.key,item.label+' · '+item.meta.detail,false,box=>{
+            box.append(control(item),h('div',{class:'gs-score-command'},h('code',{},item.command),remove&&control(remove)));
+          }));
+        }else tools.append(control(item));
+      }
+      if(tools.childElementCount)rows.append(tools);
+      for(const child of branch.children){
+        if(rest.length&&!matches(child,rest))continue;
+        rows.append(scoreNode(child,rest));
+      }
+    });
+    if(branch.first!=null){detail.dataset.first=String(branch.first);detail.dataset.last=String(branch.last);}
+    return detail;
+  }
+  /** @param {StudioScoreNode} b @param {string[]} words @returns {boolean} */
+  function matches(b,words){
+    const text=(b.title+' '+(b.search||'')).toLowerCase();
+    const rest=words.filter(w=>!text.includes(w));
+    return !rest.length||b.children.some(child=>matches(child,rest));
+  }
   function filter(){
-    const words=input.value.toLowerCase().trim().split(/\s+/);
+    const words=input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     list.replaceChildren();
-    for(const {title,entries} of branches){
+    for(const [index,{title,entries,children}] of branches.entries()){
+      if(children){
+        const terms=words.filter(w=>!title.toLowerCase().includes(w)&&!('design.genre.event').includes(w));
+        const hits=terms.length?children.filter(b=>matches(b,terms)):children;
+        if(hits.length)list.append(h('h4',{},title),...hits.map(b=>scoreNode(b,terms)));
+        continue;
+      }
       const found=entries.filter(e=>{
         const text=[title,e.id,e.label,e.key,e.detail].join(' ').toLowerCase();
         return words.every(w=>text.includes(w));
       });
       if(!found.length)continue;
-      const rows=h('div',{});
-      const detail=h('details',{},h('summary',{},title+' · '+found.length),rows);
-      detail.ontoggle=()=>{
-        if(!detail.open||rows.childElementCount)return;
+      list.append(folder('branch-'+index,title+' · '+found.length,!!words.length&&found.length<=20,rows=>{
         for(const e of found){
           const p=e.key&&items.get(e.key);
           rows.append(h('div',{class:'gs-map-entry'},h('div',{},h('code',{},e.id),h('small',{},e.detail)),
-            p&&p.fields.length<=1?fieldControl(p,send):h('b',{},e.label)));
+            p?control(p):h('b',{},e.label)));
         }
-      };
-      list.append(detail);
-      if(input.value.trim()&&found.length<=20)detail.open=true;
+      }));
     }
   }
+  const here=P.action(msg('gs-open-playing'),{onclick:()=>{
+    const now=studio.now();if(!now)return;
+    input.value='';filter();
+    const section=Array.from(list.querySelectorAll('details[data-first]')).find(el=>
+      Number(el.getAttribute('data-first'))<=now.absolute&&Number(el.getAttribute('data-last'))>=now.absolute);
+    section?.setAttribute('open','');
+    section?.scrollIntoView({block:'nearest'});
+  }});
   input.oninput=filter;filter();
-  return h('article',{class:'gs-outline'},h('h3',{},msg('gs-map')),h('p',{},msg('gs-map-help')),input,list);
+  return h('article',{class:'gs-outline'},h('h3',{},msg('gs-map')),h('p',{},msg('gs-score-help')),
+    h('div',{class:'gs-score-command'},input,items.has('studio-hear')?control(sure(items.get('studio-hear'),'hear')):here),list);
 }
 
 // Layout is defined by the projection. The renderer has no genre names,
@@ -898,11 +956,10 @@ function editor(box,map,back,studio,host){
     for(const article of articles)article.hidden=article.dataset.part!==page;
     if(page==='outline'){
       const search=body.querySelector('.gs-outline input[type=search]');
-      articles.push(outline(studio,send,search instanceof HTMLInputElement?search.value:''));
+      const opened=new Set(Array.from(body.querySelectorAll('.gs-outline details[open]')).map(el=>el.getAttribute('data-branch')||''));
+      articles.push(outline(studio,send,search instanceof HTMLInputElement?search.value:'',opened));
     }
-    const openBranches=new Set(Array.from(body.querySelectorAll('.gs-outline details[open]')).map(el=>el.querySelector('summary')?.textContent));
     body.replaceChildren(head,h('div',{class:'gs-live'},monitor,nav,cue),explore,...articles);
-    if(!switching)for(const el of body.querySelectorAll('.gs-outline details'))if(openBranches.has(el.querySelector('summary')?.textContent))el.setAttribute('open','');
     /** the button of each section @type {Map<number, HTMLElement>} */
     const sections=new Map();
     /** @type {{ group: string, line: HTMLElement, count: number, k: unknown }[]} */
@@ -930,6 +987,8 @@ function editor(box,map,back,studio,host){
       const now=studio.now(),stamp=now?[now.absolute,now.beat,now.index].join('/'):'';
       if(!explore.hidden) song.follow(now);
       if(stamp!==previous||lastParts!==now?.playing){
+        if(page==='outline')for(const el of body.querySelectorAll('.gs-outline details[data-first]'))
+          el.classList.toggle('gs-sounding',!!now&&now.absolute>=Number(el.getAttribute('data-first'))&&now.absolute<=Number(el.getAttribute('data-last')));
         lastParts=now?.playing;
         previous=stamp;
         const text=impact?told(impact,now):'';

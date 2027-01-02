@@ -373,3 +373,10 @@
 .gs-editor .gs-outline summary { padding:var(--mod); font-weight:bold; cursor:pointer; border-block-start:1px solid var(--pl-line) }
 .gs-editor .gs-map-entry { margin-inline-start:var(--mod); padding:var(--mod); border-inline-start:2px solid var(--gs-accent); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:var(--mod); overflow-wrap:anywhere }
 .gs-editor .gs-map-entry small { display:block }
+.gs-editor .gs-outline details { min-width:0; margin:0; padding:0 }
+.gs-editor .gs-outline details details { margin-inline-start:clamp(6px,1vw,18px); border-inline-start:2px solid var(--pl-line) }
+.gs-editor .gs-outline .gs-sounding > summary { background:var(--pl-active); color:var(--pl-active-ink) }
+.gs-editor .gs-score-tools,.gs-editor .gs-event-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr)); gap:var(--mod); padding:var(--mod) }
+.gs-editor .gs-score-command { display:flex; align-items:center; gap:var(--mod); justify-content:space-between; padding:var(--mod) }
+.gs-editor .gs-score-command input,.gs-editor .gs-event-fields input { min-width:0; flex:1 }
+.gs-editor .gs-event-fields form { display:flex; gap:var(--mod) }

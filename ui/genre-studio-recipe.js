@@ -91,6 +91,22 @@ function pattern(put,theme,pulse,t,k,link,slides){
   }
 }
 
+/** @param {BandGenreSection} sec */
+function transitionFields(sec){
+  const tx=sec.own?.transition;
+  const modes=[{value:'AUTO',label:msg('gs-transition-auto')},{value:'OFF',label:msg('gs-off')},
+    ...M.TRANSITIONS.map(q=>({value:q.name,label:q.name}))];
+  /** @type {{id:string,field:string,label:string,fields:StudioTake[]}[]} */
+  const controls=[{id:'transition',field:'mode',label:msg('gs-transition'),fields:[choice('value',tx?.mode||'AUTO',modes)]}];
+  if(tx&&tx.mode!=='OFF'){
+    controls.push({id:'length',field:'length',label:msg('gs-transition-length'),
+      fields:[choice('value',tx.length||'1 BAR',M.REMIX_LENGTHS.map(value=>({value,label:value})))]});
+    for(const field of /** @type {const} */ (['mix','amount']))controls.push({
+      id:'transition-'+field,field,label:msg('gs-transition-'+field),fields:number(tx[field]??100,0,100)});
+  }
+  return controls;
+}
+
 /** a mode as the app's scale menus name it @param {string} mode */
 const modeName=mode=>W.S88Scale.name(band().scaleLabel(mode));
 
@@ -294,17 +310,8 @@ function project(order,score){
     for(const id of ['role','reps','keep']) shape(id,'sec.'+id,{i},msg('gs-'+id),{kind:'setting'},null);
     shape('bars','sec.size',{i},msg('gs-size'),{kind:'setting'},number(sec.bars||g.secbars||4,1,64,'bars'));
     model.section(shape,i);
-    const tx=sec.own?.transition;
-    const modes=[{value:'AUTO',label:msg('gs-transition-auto')},{value:'OFF',label:msg('gs-off')},
-      ...M.TRANSITIONS.map(q=>({value:q.name,label:q.name}))];
-    shape('transition','transition',{i,field:'mode'},msg('gs-transition'),{kind:'setting',source:'form.sections.transition'},
-      [choice('value',tx?.mode||'AUTO',modes)]);
-    if(tx&&tx.mode!=='OFF'){
-      shape('length','transition',{i,field:'length'},msg('gs-transition-length'),{kind:'setting',source:'form.sections.transition'},
-        [choice('value',tx.length||'1 BAR',M.REMIX_LENGTHS.map(value=>({value,label:value})))]);
-      for(const field of /** @type {const} */ (['mix','amount']))shape('transition-'+field,'transition',{i,field},msg('gs-transition-'+field),
-        {kind:'setting',source:'form.sections.transition'},number(tx[field]??100,0,100));
-    }
+    for(const {id,field,label,fields} of transitionFields(sec))
+      shape(id,'transition',{i,field},label,{kind:'setting',source:'form.sections.transition'},fields);
     for(const seat of players){
       const sweep=model.sweep(sec,seat);
       if(!sweep) continue;
@@ -687,6 +694,143 @@ function clock(score){
   };
 }
 
+// A full take can have thousands of notes. Index the bar addresses once
+// per publication, then ask the command graph for one open branch at a time.
+function scoreTree(){
+  /** @type {Map<string,()=>StudioMapPlacement[]>} */
+  const sources=new Map();
+  /** @type {Map<string,StudioCommandMap>} */
+  const maps=new Map();
+  /** @type {StudioScoreNode[]} */
+  const roots=[];
+  const genre=sure(A.designGenreParts.current().genre,'genre'), song=M.song;
+  const D=A.designGenreParts, bank=D.partsOf(band().rollGenre(genre,D.current().seed));
+  const sections=genre.sections||[],scope=A.designGenreHearing()?.i;
+  /** @param {string} key @param {string} title @param {()=>StudioMapPlacement[]} project */
+  function node(key,title,project){
+    sources.set(key,project);
+    /** @type {StudioScoreNode} */
+    const branch={key,title,children:[]};
+    return branch;
+  }
+  /** @param {string} parent @returns {(id:string,command:string,bind:StudioJson,label:string,fields?:StudioField[]|null,detail?:string)=>StudioMapPlacement} */
+  function put(parent){
+    return (id,command,bind,label,fields=[],detail='')=>({
+      key:parent+'/'+id,group:'score',command:'design.genre.'+command,bind,label,
+      ...fields&&{fields},meta:{kind:'score',title:label,detail,source:'form.sections',...id==='select'&&{target:'form'}}
+    });
+  }
+  /** @param {string} key @param {number} i */
+  function structure(key,i){
+    const place=put(key),q=sections[i];
+    if(!q)return [];
+    const selected=D.playsOf(i)?.prog;
+    return [
+      ...bank.progs.map((p,value)=>({...place('prog'+value,'sec.prog',{i,value},msg('gs-chords')+' · '+p.name),meta:{kind:'tile',title:p.name,on:value===selected}})),
+      ...transitionFields(q).map(({id,field,label,fields})=>place(id,'transition',{i,field},label,fields.map(f=>({...f,label})))),
+      place('size','sec.size',{i},msg('gs-size'),[{name:'bars',kind:'number',min:1,max:64,step:1,value:q.bars||genre.secbars||4,label:msg('gs-size')}]),
+      ...['role','reps','keep'].map(id=>place(id,'sec.'+id,{i},msg('gs-'+id),null)),
+      place('earlier','sec.move',{i,by:-1},msg('gs-earlier')),
+      place('later','sec.move',{i,by:1},msg('gs-later')),
+      place('copy','sec.copy',{i},msg('gs-duplicate')),
+      place('delete','sec.remove',{i},msg('gs-remove')),
+      place('select','sec.pick',{i},msg('gs-edit-source')),
+    ];
+  }
+  /** @param {string} key @param {GenreBar} row */
+  function events(key,row){
+    const place=put(key),{t,source,section,repeat,seat,bar,steps}=row;
+    const tr=sure(song.tracks[t],'track'),drum=tr.mode===3,limit=drum?M.padsOf(tr)-1:127;
+    const saved=A.genreBarEdit(row),notes=saved?.notes||row.notes;
+    const bind={source,section,repeat,seat,bar};
+    /** @type {StudioMapPlacement[]} */
+    const out=[];
+    notes.forEach((note,i)=>{
+      const pitch=drum?tr.kit?.[note.n]?.name||msg('gs-pad',{number:note.n+1}):M.noteName(note.n,tr);
+      const name=[pitch,note.w].filter(Boolean).join(' · ');
+      /** @type {StudioField[]} */
+      const fields=[];
+      /** @param {string} name @param {string} label @param {number} value @param {number} min @param {number} max */
+      function field(name,label,value,min,max,step=1){
+        fields.push({name,label:msg(label),value,min,max,step,kind:'number'});
+      }
+      field('n',drum?'gs-drum-pad':'gs-pitch',note.n,0,limit);
+      field('s','gs-onset',note.s,0,steps-1);
+      field('l','gs-length',note.l??1,.125,Math.max(steps,note.l??1),.125);
+      field('v','gs-velocity',note.v??90,0,127);
+      field('p','gs-probability',note.p??100,0,100);
+      for(const id of ['a','g'])fields.push({name:id,kind:'choice',label:msg(id==='a'?'gs-accent':'gs-slide'),
+        choices:[{value:0,label:msg('gs-off')},{value:1,label:msg('gs-enabled')}],value:id==='a'?note.a||0:note.g||0});
+      if(!drum)fields.push({name:'w',kind:'text',label:msg('gs-syllable'),value:note.w||''});
+      out.push(place('note-'+i,'event',{...bind,i,op:'edit'},name,fields,
+        msg('gs-attack',{step:note.s+1,length:note.l??1,velocity:note.v??90})));
+      out.push(place('remove-'+i,'event',{...bind,i,op:'remove'},msg('gs-remove')));
+    });
+    const empty=series(steps).find(s=>!notes.some(n=>n.s===s))??0;
+    out.push(place('add','event',{...bind,op:'add',s:empty,n:notes.at(-1)?.n??(drum?0:60)},msg('gs-new-note')));
+    if(notes.length)out.push(place('clear','event',{...bind,op:'clear'},msg('gs-bar-clear')));
+    if(saved)out.push(place('reset','event',{...bind,op:'reset'},msg('gs-bar-reset')));
+    return out;
+  }
+  const seen=new Set();
+  /** @type {Map<number,StudioScoreNode>} */
+  const plays=new Map();
+  /** @type {Map<string,StudioScoreNode>} */
+  const parts=new Map();
+  for(const row of A.genreBars().values()){
+    const {source,section,seat,repeat,t,absolute,bar}=row,tr=sure(song.tracks[t],'track');
+    const form=song.band?.form?.[section];
+    if(!form)continue;
+    let play=plays.get(section);
+    if(!play){
+      const key='score/'+section;
+      const name=sections[source]?.name||form.role;
+      const title=(section+1)+' · '+name+' · '+msg('gs-bars',{bars:form.bars})+
+        (repeat?' · '+msg('gs-pass',{number:repeat+1}):'');
+      play=node(key,title,()=>structure(key,source));
+      play.first=absolute+1;play.last=absolute+form.bars;
+      plays.set(section,play);seen.add(source);roots.push(play);
+    }
+    const key=play.key+'/'+t;
+    let part=parts.get(key);
+    if(!part){
+      const q=sections[source],on=!q?.with||q.with.includes(seat);
+      part=node(key,tr.name+' · '+seat,()=>{
+        if(!q||seat.startsWith('@'))return [];
+        const place=put(key), i=source, play=D.playsOf(i);
+        const c=['bass','chords','lead'].indexOf(seat), drum=seat==='drums';
+        const list=drum?bank.beats:bank.tunes[c]||[];
+        const selected=drum?play?.beat:play?.tunes[c];
+        return [place('join','sec.player',{i,seat},msg(on?'gs-rest-section':'gs-play-section')),
+          ...list.map((theme,value)=>({...place('theme'+value,drum?'sec.beat':'sec.tune',
+            {i,...!drum&&{c},value},theme.name),meta:{kind:'tile',title:theme.name,on:on&&value===selected,
+            motif:motif(theme,band().pulse(genre.meter)),detail:msg(on&&value===selected?'gs-assigned':'gs-assign')}}))];
+      });
+      parts.set(key,part);play.children.push(part);
+    }
+    const path=key+'/'+bar;
+    const notes=row.notes.map(n=>[tr.mode===3?tr.kit?.[n.n]?.name||String(n.n):M.noteName(n.n,tr),n.w].filter(Boolean).join(' '));
+    const title=msg('gs-bar',{number:absolute+1,clip:notes.slice(0,6).join('  ')+(notes.length>6?' …':'')||msg('gs-resting')});
+    const child=node(path,title,()=>events(path,row));
+    child.first=child.last=absolute+1;
+    child.search=notes.join(' ');child.written=!!A.genreBarEdit(row);
+    part.children.push(child);
+  }
+  if(scope==null)sections.forEach((q,i)=>{
+    if(seen.has(i))return;
+    const key='score/source-'+i;
+    roots.push(node(key,(i+1)+' · '+(q.name||q.role)+(plays.size?' · '+msg('gs-skipped'):''),()=>structure(key,i)));
+  });
+  /** @param {string} key */
+  function get(key){
+    const project=sources.get(key);
+    if(!project)return;
+    if(!maps.has(key))maps.set(key,C.surface({placements:project}));
+    return maps.get(key);
+  }
+  return {roots,get};
+}
+
 /** @returns {StudioRecipeMap} */
 function recipe(){
   // Keep the order stable while the musician writes, including when an
@@ -725,13 +869,21 @@ function recipe(){
   let items=[];
   /** @type {StudioScore | null} */
   let shown=null;
+  /** @type {ReturnType<typeof scoreTree>|undefined} */
+  let tree;
+  function arrangement(){return tree??=scoreTree();}
+  /** @param {string} key */
+  function expand(key){
+    read();
+    return arrangement().get(key)?.read().filter(placed).map(item=>item.meta.on===undefined?item:{...item,pressed:item.meta.on})||[];
+  }
   function read(){
     const D=A.designGenreParts;
     const current=JSON.stringify([D.current(),A.genreLab,D.selSec(),A.designGenreHearing(),A.designGenreForm(),
       history.canUndo,history.canRedo,W.S88L10n.lang?.(),W.S88State.U.design.gpull?.amounts]);
     const take=score();
     if(current===signature&&shown===take) return items;
-    shown=take;
+    shown=take;tree=undefined;
     items=map.read().filter(placed).map(item=>{
       const {on=item.pressed,locked}=item.meta;
       return {...item,...on!==undefined&&{pressed:on},enabled:item.enabled&&!locked};
@@ -741,7 +893,9 @@ function recipe(){
   }
   /** @type {StudioRecipeMap['run']} */
   async function run(key,values,how){
-    const place=read().find(p=>p.key===key);
+    const base=read();
+    const nested=key.startsWith('score/')?arrangement().get(key.slice(0,key.lastIndexOf('/'))):undefined;
+    const place=(nested?nested.read().filter(placed):base).find(p=>p.key===key);
     if(!place||place.meta.locked) return {ok:false,why:msg('gs-changed')};
     if(place.meta.confirm&&!how?.confirmed) return {ok:false,why:place.meta.confirm};
     const name=String(values?.value||'').trim().toUpperCase();
@@ -759,7 +913,7 @@ function recipe(){
       return M.song===before?{ok:false,why:msg('gs-failed')}:{ok:true};
     }
     const before=score(),previous=M.song;
-    const result=await map.run(key,values,how);
+    const result=await (nested||map).run(key,values,how);
     if(result.ok&&(audition||place.command==='design.genre.hearStop')){revision++;impact=null;}
     else if(result.ok&&before&&!place.meta.target&&place.command!=='design.genre.sec.pick'&&!place.meta.saved){
       const token=++revision;
@@ -817,7 +971,8 @@ function recipe(){
         p.bind.k!=null?'k='+p.bind.k:''].filter(Boolean).join(' · '):'';
       branch.entries.push({id:p.command,label:p.label,key:p.key,detail:[target,p.enabled?p.tip:p.why].filter(Boolean).join(' · ')});
     }
-    return [...branches.filter(b=>b.entries.length),...groups.values()];
+    return [{group:'score',title:msg('gs-current-score'),entries:[],children:arrangement().roots},
+      ...branches.filter(b=>b.entries.length),...groups.values()];
   }
   const coverage=()=>rulesOf(sure(A.designGenreParts.current().genre,'genre')).coverage(read());
   /** @type {StudioRecipeMap['subscribe']} */
@@ -826,7 +981,7 @@ function recipe(){
     listeners.add(fn);
     return ()=>{listeners.delete(fn);off();};
   }
-  return {...map,outline,read,run,subscribe,history,order,network:()=>W.S88GenreNetwork.network(),now:clock(score),coverage,impact:()=>impact,
+  return {...map,outline,expand,read,run,subscribe,history,order,network:()=>W.S88GenreNetwork.network(),now:clock(score),coverage,impact:()=>impact,
     voices:()=>score()?.bars||[]};
 }
 /** what a press would replace, to ask before it is done: a genre of yours that is not the one open ('' nothing)

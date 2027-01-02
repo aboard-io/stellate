@@ -20,6 +20,10 @@
       "jobs": "Find a sounding part, change its lyrics, filter or mute state and verify the result at the same bar",
       "play": ["tools/compose/rehearse-genre-navigation.mjs"]
     },
+    "genre-score": {
+      "jobs": "Write a bar in one pass, move its section, then edit a kit and a singer while playing",
+      "play": ["tools/compose/rehearse-genre-score.mjs"]
+    },
     "genre-performance": {
       "jobs": "Open the genre outline and check a performed voice, delay automation, transform and transition",
       "play": ["tools/compose/rehearse-genre-performance.mjs"]

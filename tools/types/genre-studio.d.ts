@@ -27,7 +27,7 @@ interface StageSong {
   bpm: number; meter?: { num: number; den: number }; key?: number;
   tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { transition?:{mode:string;mix:number}; scene: string; pc?: number[]; vowel?: string[] }[];
   automation?: {points:{val:number}[]}[];
-  band: { members: number[]; genre?: string; performed?:{command:string}[]; transformApplied?:boolean };
+  band: { members: number[]; form?:object[]; genre?: string; performed?:{command:string}[]; transformApplied?:boolean };
   // (compared whole, never read)
   tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: {inserts?:StageInsert[]; tape?:number; glue?:number; monoHz?:number}; micro?:{name:string}[]; master?: number; stage?: object;
   buses: { level: number; inserts: StageInsert[] }[];
@@ -80,8 +80,10 @@ interface StageRules {
   values: { harmony?: object }; players: string[]; coverage(items: StageItem[]): StageCoverage[];
   controls(put: StagePutRule, seat: string | undefined, sounds: object): void;
 }
+interface StageScoreNode {title:string;key:string;children:StageScoreNode[];first?:number;last?:number;written?:boolean}
 interface StageRecipe extends StageMap {
-  outline():{title:string; entries:{key?:string;id:string;label:string;detail:string}[]}[];
+  expand(key:string):StageItem[];
+  outline():{children?:StageScoreNode[];title:string; entries:{key?:string;id:string;label:string;detail:string}[]}[];
   network(): {
     points: {name:string; x:number; y:number; group:number}[];
     links: {i:number; j:number}[]; groups: number[][];

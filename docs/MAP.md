@@ -74,6 +74,8 @@ Every one of these ends in `open` in `ui/daw.js` or in `A.setSong`, and no comma
 | Console: `genre NAME`, `genre hear` | [`room-script.js:151`](../ui/room-script.js#L151) | todo | goes round `band.newSong` |
 | Make an example in the manual the song | [`doc-cells-plane.js:95`](../ui/doc-cells-plane.js#L95) | todo | goes round `song.load` |
 | Open the song that came with a comment | [`surface-feedback.js:57`](../ui/surface-feedback.js#L57) | todo | goes round `song.load` |
+| Genre Studio, write a note on a single pass | [Played bars](../ui/genre-studio-recipe.js) | `design.genre.event` | Restore a bar to hear the generator again |
+| Canvas, sketch a phrase or drum intensity | [Rhythm menu](../ui/lock-pick.js) | `chalk.rhythm`, `chalk.line`, `chalk.draw` | The genre brush pins a generated rhythm to each line |
 | Genre Studio: begin a genre's song | [`genre-studio-map.js:197`](../ui/genre-studio-map.js#L197) | todo | goes round `song.load` |
 | Acid and Pulse: the last draft comes back | [`loop-studio.js:135`](../ui/loop-studio.js#L135) | todo | goes round `song.load` |
 | Loss: a kept song or a copy of yours comes in | [`loop-studio.js:650`](../ui/loop-studio.js#L650) | todo | goes round `song.load` |

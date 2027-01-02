@@ -216,6 +216,13 @@ if(process.argv.includes('--engine')){
   await open('MINUET');
   await run('studio-hear');
   const original=JSON.stringify(M.song);
+  const second=sure(source().outline().find(b=>b.children)?.children?.[0]?.children.find(n=>n.title.endsWith(' · bass'))?.children[1],'second bar');
+  const erase=sure(source().expand(second.key).find(p=>p.bind.op==='clear'),'clear bass');
+  await run(erase.key,{}, {confirmed:true});
+  await A.designGenreSettled();
+  const written=JSON.stringify(M.song);
+  await run('studio-undo');
+  await A.designGenreSettled();
   await run('lead-sound',{sound:'PATCH:Accordion, model'});
   await A.designGenreSettled();
   assert.equal(player(3).patch.name,'Accordion, model');
@@ -270,6 +277,10 @@ if(process.argv.includes('--engine')){
   assert(playing.slice(-24000).some(v=>Math.abs(v)>.01),'silent after switching to four bars');
   console.log('WASM · four-bar bass · playback advanced throughout, output audible');
   const control=await render(original), edit=await render(changed);
+  const changedBar=await render(written);
+  const diff=changedBar.findIndex((v,i)=>Math.abs(v-(control[i]??NaN))>1e-5);
+  assert(diff>128*400 && diff<changedBar.length,'expected an audible bass change, got frame '+diff);
+  console.log('WASM · second bar cleared · playback advanced throughout · first audio difference at '+(diff/48000).toFixed(3)+' s');
   const first=edit.findIndex((v,i)=>Math.abs(v-(control[i]??NaN))>1e-5);
   assert(first>128*400 && first<edit.length,'expected a delayed audible change, got frame '+first);
   console.log('WASM · violin → accordion · playback advanced throughout · first audio difference at '+(first/48000).toFixed(3)+' s');

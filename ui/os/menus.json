@@ -1799,6 +1799,7 @@
 "design.genre.hearStop": "Design > Genre > Stop",
 "design.genre.make": "Design > Genre > Make the song",
 "design.genre.fromSong": "Design > Genre > New genre from this song",
+"design.genre.event": "Design > Genre > Write a performed note",
 "design.genre.lab": "Design > Genre > Explore a lab",
 "design.genre.action": "Design > Genre > Perform a genre command",
 "design.genre.transition": "Design > Genre > Transition out",

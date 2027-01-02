@@ -53,6 +53,8 @@ function mount(el, host) {
   }
   const T = () => (hand.fresh ? song().tracks.length - 1 : hand.t);
   const track = () => song().tracks[T()] || song().tracks[0];
+  const brush=()=>K.brush(song(),T());
+  const contour=()=>drums() && brush()?.id==='genre';
   const drums = () => track()?.mode === 3;
   const ink = () => ({...A.chalk.inkOf(track()),strokes:K.board(song(),T()).strokes});
   const nice = (/** @type {string} */ n) => (n === n.toUpperCase() ? n.charAt(0) + n.slice(1).toLowerCase() : n);
@@ -262,7 +264,7 @@ function mount(el, host) {
     A.selectTrack(opening.t);
     if (host?.selectedTrack?.() !== opening.t) host?.changed?.(opening.t);
   }
-  const lock = Pick.row({ song,
+  const lock = Pick.row({ song, canvas:true,
     choose:args=>run('chalk.rhythm',{...args,...(sel.length?{list:sel}:{})}), track: () => T(), set: (args, merge) => run('track.lock', args, merge && 'lock' + merge) });
   const [scale, pull, grid] = lock.el?.children || [];
   const swatch = (t, i = 0) => h('i', { class: 'hs-stub', style: { '--c': colorOf(t), opacity: shade(i) } });
@@ -830,7 +832,7 @@ function mount(el, host) {
   function rule() {
     const g = clear(ruleEl), top = TOP(), left = LEFT(), dark = !paperKind, tone = a => (dark ? `rgba(233,240,230,${a})` : `rgba(58,52,84,${a})`), s = song();
     const songL = Math.max(left, X(0)), right = Math.min(width, X(long()));
-    const k = L.of(track());
+    const k = {...L.of(track()),rhythm:brush()};
 
     // canvas desk margins when zoomed out past the song edges
     g.fillStyle = dark ? 'rgba(0,0,0,.32)' : 'rgba(90,70,40,.14)';
@@ -971,7 +973,7 @@ function mount(el, host) {
     g.fillStyle = tone(.82);
     g.font = '700 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
     g.textAlign = 'right';
-    const gridTag = k.rhythm ? (k.rhythm.name || 'RHYTHM').slice(0, 8) : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : String(k.grid));
+    const gridTag = k.rhythm?.id==='genre'?msg('rh-genre'):k.rhythm ? (k.rhythm.name || 'RHYTHM').slice(0, 8) : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : String(k.grid));
     if (left >= 60) g.fillText(gridTag, left - 6, 31, left - 36); // (beside the + in the corner; the label at the right says it too)
     g.restore();
 
@@ -1301,11 +1303,11 @@ function mount(el, host) {
     statusBadge.style.top = (TOP() + 8) + 'px';
     statusBadge.style.background = paperKind ? 'rgba(255,252,243,.88)' : 'rgba(18,24,22,.76)';
     statusBadge.style.color = paperKind ? '#2c2640' : '#f3efe2';
-    const k = L.of(track()), tr = track();
+    const k = {...L.of(track()),rhythm:brush()}, tr = track();
     const soundName = drums() ? 'Drums' : (tr?.patch?.name || tr?.name || 'Sound');
     const modeLabel = msg(TOOL_LABEL[TOOL_IDS[tool]] || 'sheet-line');
     const lockTag = drums() ? `${rows()} pads` : (k.to === 'free' ? 'Free pitch' : k.to === 'chord' ? `Chord (${k.pull}%)` : k.to === 'semi' ? 'Chromatic' : `Scale (${k.pull}%)`);
-    const gridTag = k.rhythm ? (k.rhythm.name || 'Rhythm') : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : `${k.grid}`);
+    const gridTag = k.rhythm?.id==='genre'?msg(drums()?'rh-drum-tip':'rh-genre-tip'):k.rhythm ? (k.rhythm.name || 'Rhythm') : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : `${k.grid}`);
     write(statusBadge, `${nameOf(T())} (${soundName}) · ${modeLabel} · ${lockTag} · ${gridTag}`);
     undo.disabled = !root.S88Doc.canUndo();
     redo.disabled = !root.S88Doc.canRedo();
@@ -1418,7 +1420,7 @@ function mount(el, host) {
     }
     if(index==null && handleOnly) return false;
     if(index==null) start[0]=handleTime(a,L.of(track()));
-    live={straight:true,start,index,x,y,far:0,l:[start,start],lock:index==null?L.of(track()):K.board(song(),T()).strokes[index].lock};
+    live={straight:true,start,index,x,y,far:0,l:[start,start],lock:index==null?{...L.of(track()),rhythm:brush()}:K.board(song(),T()).strokes[index].lock};
     hint.hidden=true;
     lineTo(x,y);
     return true;
@@ -1430,7 +1432,7 @@ function mount(el, host) {
   }
   function lineTo(x,y) {
     const [a,b]=musicAt(x,y),[x0,y0,v]=live.start;
-    const level=drums() || Math.abs(y-Y(y0))<=Math.max(6,Math.min(14,Math.abs(x-X(x0))*.045));
+    const level=drums() && !contour() || Math.abs(y-Y(y0))<=Math.max(6,Math.min(14,Math.abs(x-X(x0))*.045));
     live.l[1]=[handleTime(a,live.lock),level?y0:b,v];
     live.far=Math.max(live.far,Math.hypot(x-live.x,y-live.y));
     stale=true;
@@ -1455,7 +1457,7 @@ function mount(el, host) {
     const k = L.of(track());
     live = { px: [[x, y, p]], l: [[a, b, p]], at: performance.now(), speed: 0, x, y, startX: x, startY: y, far: 0 };
     hint.hidden=true; stale=true;
-    if (drums() && (tool === 0 || tool === 1)) {
+    if (drums() && (tool === 0 || tool === 1) && !(tool===0 && contour())) {
       const pad = clamp(Math.floor(b / 100), 0, rows() - 1);
       const qStep = snapAt(k,a);
       const existing = K.drumHitAt(song(), T(), qStep, pad, k.rhythm ? .18 : Math.max(.35, k.grid * .45));
@@ -1467,6 +1469,7 @@ function mount(el, host) {
       if (!existing) strike(pad, 92);
       return;
     }
+    if (contour() && tool===0)return;
     way.y = b; way.d = 0; struck = a;
     if (tool < 4) { if (voice.t < 0 || hand.fresh) M.flush?.(); audition(a, b, drums() ? 90 : p, true); }
   }
@@ -1481,7 +1484,7 @@ function mount(el, host) {
     live.px.push([x, y, p]); live.l.push([a, b, p]);
 
     // Intuitive drum grid interaction
-    if (drums() && (tool === 0 || tool === 1)) {
+    if (drums() && (tool === 0 || tool === 1) && !(tool===0 && contour())) {
       const k = L.of(track());
       const dx = Math.abs(x - live.startX), dy = Math.abs(y - live.startY);
       if (live.drumMode === 'pending' && dx > Math.max(10, k.grid * view.px * .45) && dx >= dy) {
@@ -1513,7 +1516,9 @@ function mount(el, host) {
       }
     }
 
-    if (live.far > 5) voice.sample = [a, b, p];
+    if (!(contour() && tool===0)) {
+      if (live.far > 5) voice.sample = [a, b, p];
+    }
     stale = true;
   }
   function lift() {
@@ -1524,7 +1529,7 @@ function mount(el, host) {
       stale=true; return;
     }
 
-    if (drums() && (tool === 0 || tool === 1)) {
+    if (drums() && (tool === 0 || tool === 1) && !(tool===0 && contour())) {
       const k = L.of(track()), padY = q.drumPad * 100 + 50;
       if (q.drumMode === 'sweep-erase') {
         rubEnd();
@@ -2480,7 +2485,23 @@ function mount(el, host) {
     }
 
     if (live) {
-      if (live.straight) {
+      const grid=live.straight?live.lock?.rhythm:tool===0?brush():null;
+      if(grid?.id==='genre' && live.l.length>1) {
+        // Preview the same projection that chalk.draw and chalk.line commit.
+        if(live.straight)traceLine(g,live.l);
+        else pen.line(live.px);
+        const l=live.straight && live.l[0][0]>live.l[1][0]?[...live.l].reverse():live.l;
+        const q={...K.stroke(0,l),straight:live.straight,lock:{...k,rhythm:grid}};
+        const hits=K.read(K.paper(song(),t),q).notes;
+        g.save(); g.fillStyle=colorOf(t);
+        for(const z of hits){
+          g.globalAlpha=.45+z.v/240;
+          g.beginPath();g.arc(X(z.at),Y(z.c??z.pad*100+50),2+z.v/48,0,Math.PI*2);g.fill();
+        }
+        g.restore();
+        const [at,y]=live.l.at(-1);
+        drawPill(X(at),Y(y),msg('rh-count',{n:hits.length}));
+      } else if (live.straight) {
         traceLine(g,live.l);
         // Preview quantized rhythmic attacks along the line before release
         const [a0, y0] = live.l[0], [a1, y1] = live.l[1];

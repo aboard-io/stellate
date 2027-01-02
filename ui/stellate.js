@@ -4383,7 +4383,7 @@ B.build = (song, o) => {
   keepBand(out, K, form, H, Object.assign({ genre: g.name, themes: gx.texts, members, seed, ...(o.takes && Object.keys(o.takes).length ? { takes: clone(o.takes) } : {}), words: res.words, lift }, ch ? { text: ch.text } : {}));
   if (K.free) out.band.free = 1;
   { const c = B.castOf(g); if (c && c.voice) out.band.cast = { voice: c.voice.style, sing: c.voice.sing }; } // (the singer's style and its targets: section 27)
-  out.band.units = units.secs.map(u => ({ start: u.start, bars: u.bars, si: u.si }));
+  out.band.units = units.secs.map(u => ({ start: u.start, bars: u.bars, si: u.si, ...u.gi!=null&&{gi:u.gi} }));
   out.band.style = gx.style;
   out.band.palette = palette;
   if (added.length) out.band.added = added;
@@ -4460,6 +4460,7 @@ B.build = (song, o) => {
     const tiles=root.S88Transforms||(typeof require==='function'&&require('./os/music/transforms.js'));
     intel?.transform(out,g,tiles);
   }
+  writeScore(/** @type {BandBuiltSong} */ (out),g);
   if (root.S88App?.genreRun && (g.actions?.length || units.secs.some(u=>u.own?.transition||u.role==='DROP'||u.role==='BUILD')))
     Object.assign(out,root.S88App.genreRun(/** @type {Song} */ (/** @type {unknown} */ (out)),g,units.secs));
   if (typeof B.smartMix === 'function') B.smartMix(out); // (SMART MIX, when the engine has it: the levels refined by measure)
@@ -5725,6 +5726,96 @@ function wordsOfBuild(out, g, gx, units, o) {
     else if (!/^((ooh?|a+h|mm+|la|men)( |$))+$/.test(tr.lyric || '')) singWords(out, i, units, bank, own, false, false, [], laid);
   });
   out.band.sung = { track: t, bank: o && o.lyric ? 'COMPOSE' : bank.key, lang: bank.lang, notes: n, rap: !!gx.rap };
+}
+
+// Read the actual scene assignments, including rests and SUB variations.
+// An address is a source section, repeat, player and musical bar. Scene,
+// pattern and track numbers can all change when the band is recast.
+B.scoreBars = (song, meter) => {
+  const band=/** @type {BandRecord|undefined|null} */ (song.band), steps=B.pulse(meter).steps;
+  /** @type {GenreBar[]} */
+  const cells=[];
+  if (!band?.units || !band.form) return cells;
+  const scenes=new Map(song.scenes.map(s=>[s.id,s]));
+  /** @type {Map<Pattern,number>} */
+  const passes=new Map();
+  const seats=song.tracks.map((_,t)=>{
+    const member=band.members?.indexOf(t)??-1;
+    return ['drums','bass','chords','lead'][member] || band.added?.find(q=>q.track===t)?.seat || '@'+t;
+  });
+  band.units.forEach((u,k)=>{
+    const form=band.form?.[u.si], scene=scenes.get(song.sections[k]?.scene??'');
+    if(!form||!scene)return;
+    const source=u.gi??-1;
+    const repeat=source<0?0:new Set(band.units?.slice(0,k).filter(v=>v.gi===source&&v.si!==u.si).map(v=>v.si)).size;
+    song.tracks.forEach((tr,t)=>{
+      const pi=scene.pats[t]??-1,pat=tr.patterns[pi],seat=seats[t]??'@'+t;
+      const rows=Array.from({length:u.bars},(_,local)=>{
+        /** @type {GenreBar} */
+        const cell={source,section:u.si,repeat,seat,bar:u.start-form.start+local,absolute:u.start+local,
+          k,t,pi,steps,notes:[]};
+        cells.push(cell);
+        return cell;
+      });
+      if(!pat?.len)return;
+      const before=passes.get(pat)||0,loops=Math.ceil(u.bars*steps/pat.len);
+      for(let pass=0;pass<loops;pass++){
+        const notes=B.notesAtPass(/** @type {BandPattern} */ (pat),pass,{song,tr,drum:tr.mode===3,before});
+        for(const note of notes){
+          const s=pass*pat.len+note.s;
+          rows[Math.floor(s/steps)]?.notes.push({...note,s:s%steps});
+        }
+      }
+      passes.set(pat,before+loops);
+    });
+  });
+  return cells;
+};
+
+// Keep the compact generated patterns unless a command writes a bar.
+// Realize only that unit, forking a shared scene or pattern on first write.
+/** @param {BandBuiltSong} song @param {BandGenre} genre */
+function writeScore(song,genre){
+  if(!genre.writtenBars?.length&&!genre.sections?.some(q=>q.writtenBars?.length))return;
+  /** @type {Map<string,GenreBar[]>} */
+  const groups=new Map();
+  for(const cell of B.scoreBars(song,genre.meter)){
+    const id=cell.k+'/'+cell.t;
+    const rows=groups.get(id)||[];
+    rows.push(cell);groups.set(id,rows);
+  }
+  for(const rows of groups.values()){
+    const first=rows[0];if(!first)continue;
+    const {k,t,pi,source,section,seat,repeat,steps}=first,tr=song.tracks[t];
+    const owner=genre.sections?.[source];
+    if(owner?.with && !owner.with.includes(seat))continue;
+    const edits=source<0?genre.writtenBars?.filter(q=>q.section===section):owner?.writtenBars;
+    if(!edits?.length)continue;
+    let changed=false;
+    for(const row of rows){
+      const edit=edits.find(q=>q.seat===seat&&q.repeat===repeat&&q.bar===row.bar);
+      if(!edit)continue;
+      changed=true;
+      row.notes=edit.notes;
+    }
+    if(!changed)continue;
+    const unit=song.sections[k];if(!unit||!tr)continue;
+    let scene=song.scenes.find(s=>s.id===unit.scene);
+    if(!scene)continue;
+    if(song.sections.some((u,j)=>j!==k&&u.scene===unit.scene)){
+      scene={...scene,id:'s'+(song.scenes.length+1),pats:scene.pats.slice()};
+      song.scenes.push(scene);unit.scene=scene.id;
+    }
+    const pat=tr.patterns[pi],len=steps*rows.length;
+    const notes=rows.flatMap((row,i)=>row.notes.filter(n=>n.s>=0&&n.s<steps).map(n=>({...n,s:n.s+i*steps,l:n.l??1,v:n.v??90})));
+    const lanes=(pat?.lanes||[]).map(l=>!l.vals.length||l.vals.length>=len?l:
+      {...l,vals:Array.from({length:len},(_,i)=>l.vals[i%l.vals.length]??0)});
+    const next={name:scene.name||'BAR',mangles:[],...pat,len,notes,lanes};
+    delete next.subs;
+    if(!pat||song.scenes.some(s=>s!==scene&&s.pats[t]===pi)){
+      scene.pats[t]=tr.patterns.push(next)-1;
+    }else tr.patterns[pi]=next;
+  }
 }
 
 // a pattern's notes on a pass of it: each SUB's variant for the pass in place of the notes in its box (the engine's buildBar)

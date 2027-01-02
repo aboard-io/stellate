@@ -207,7 +207,14 @@ const INTO = { steps: 1, 'leads in': 1 };
 /** "steps", "leads in", or how many bars before the section the band starts to turn */
 const intoOk = v => typeof v === 'number' ? (Number.isInteger(v) && v >= 1 && v <= 16 ? '' : 'needs whole bars, 1 to 16') : word(INTO)(v);
 const intoIn = v => typeof v === 'number' ? v : v.toLowerCase();
+/** @param {unknown} v */
+const scoreOk = v => Array.isArray(v)&&v.length<=4096&&v.every(q=>isMap(q)&&typeof q.seat==='string'&&
+  !whole(0,255)(q.bar)&&!whole(0,7)(q.repeat)&&(q.section==null||!whole(0,255)(q.section))&&
+  Array.isArray(q.notes)&&q.notes.length<=512&&q.notes.every(n=>isMap(n)&&!whole(0,255)(n.s)&&
+    !whole(0,127)(n.n)&&typeof n.l==='number'&&n.l>0&&n.l<=256&&!whole(0,127)(n.v)&&
+    (n.w==null||typeof n.w==='string')))?'':'needs musical bars with a player, pass and valid notes';
 const SECTION = {
+  writtenBars: ['written bars of this section, by player and pass',scoreOk],
   transition: ['the outgoing transition, length, wet mix and strength', (/** @type {unknown} */ x) => isMap(x)&&typeof x.mode==='string'&&
     (x.mode==='OFF'||root.S88?.REMIX_MODES?.includes(x.mode)||(!root.S88?.REMIX_MODES&&/^[A-Z -]{1,24}$/.test(x.mode)))&&
     (x.length==null||['1/4 BAR','1/2 BAR','1 BAR','2 BARS','4 BARS','8 BARS'].includes(String(x.length)))&&
@@ -246,6 +253,7 @@ const same1 = v => copy(v), OWN_MUSIC = {
 };
 const sectionOut = s => {
   const o = { role: s.role.toLowerCase() };
+  if (s.writtenBars) Object.assign(o,{writtenBars:copy(s.writtenBars)});
   if (s.name) o.name = s.name; if (s.bars) o.bars = s.bars; if (s.reps > 1) o.times = s.reps; if (s.keep < 100) o.chance = s.keep;
   if (s.with) o.with = s.with.slice(); if (s.calls) o.calls = s.calls.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = s.into;
   for (const k in OWN_MUSIC) if (s.own?.[k] !== undefined) o[k] = OWN_MUSIC[k][0](s.own[k]);
@@ -253,6 +261,7 @@ const sectionOut = s => {
 };
 const sectionIn = s => {
   const o = { role: s.role.toUpperCase(), bars: s.bars || 0, reps: s.times || 1, keep: s.chance ?? 100, use: [-1, -1, -1] }, own = {};
+  if (s.writtenBars) Object.assign(o,{writtenBars:copy(s.writtenBars)});
   if (s.name) o.name = s.name; if (s.with) o.with = s.with.slice(); if (s.calls) o.calls = s.calls.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = intoIn(s.into);
   for (const k in OWN_MUSIC) if (s[k] !== undefined && s[k] !== false) own[k] = OWN_MUSIC[k][1](s[k]);
   if (Object.keys(own).length) o.own = own;
@@ -470,6 +479,7 @@ grouped('performer', 'amount', number(0, 100), 'Strength of the regional intonat
 grouped('performer', 'ornament', word(Intel.PERFORMER_ORNAMENTS), 'PerformerKit plucked-string ornament style' + UNUSED, Intel.PERFORMER_ORNAMENTS);
 grouped('performer', 'timing', word(Intel.PERFORMER_TIMINGS), 'Expressive timing archetype' + UNUSED, Intel.PERFORMER_TIMINGS);
 grouped('performer', 'articulation', word(Intel.PERFORMER_ARTICULATIONS), 'Default note articulation character' + UNUSED, Intel.PERFORMER_ARTICULATIONS);
+kept('writtenBars','writtenBars',scoreOk,'Written bars in a generated form');
 kept('actions','actions', v=>Array.isArray(v)&&v.length<=512&&v.every(x=>isMap(x)&&typeof x.seat==='string'&&
   typeof x.command==='string'&&(/^(insert\.(type|param|mix|lab|row)|auto\.points|voice\.[a-zA-Z.]+)$/.test(x.command))&&
   (x.value==null||num(x.value)))?'':'needs player commands with a seat and numeric values',

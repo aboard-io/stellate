@@ -47,12 +47,17 @@ type BandReturns = { turn?: boolean } & { [player: string]: string[] | boolean |
 type GenreAction={args?:CommandArgs;seat:string;command:string;lab?:string;k?:number;value?:number;preset?:string};
 type GenreCall={command:string;args:CommandArgs;t:number;lab?:string;preset?:string;follow?:number};
 interface S88AppApi {
+  genreBars():Map<string,GenreBar>;
+  genreBarEdit(cell:GenreBar):GenreScoreBar|undefined;
   genreLab?:{seat:string;lab:string};
   genreTrack(song:Song,seat:string):number;
   genreContext(song:Song,t:number):CommandCtx;
   genreRun(song:Song,g:Pick<BandGenre,'actions'> & {meter?:BandMeter},units:BandUnit[]):Song;
 }
+interface GenreScoreBar { seat:string; bar:number; repeat:number; section?:number; notes:Note[] }
+interface GenreBar extends GenreScoreBar { section:number; source:number; absolute:number; k:number; t:number; pi:number; steps:number }
 interface BandGenre {
+  writtenBars?: GenreScoreBar[];
   actions?:GenreAction[];
   silent?: string[];
   motion?: { m: number; type: string; part?: string; low: number; high: number }[];
@@ -189,7 +194,7 @@ interface BandFormShown { bpm: number; total: number; lift: BandLift | null; sec
 /** a theme's variation (B.varText): worked out from the theme (UP SHIFT THIN ORN REV, by n) or written (EDIT, text); w its weight 0..9 */
 interface BandVar { kind: string; n?: number; w?: number; text?: string; name?: string }
 /** a section of a genre's own form: role, bars (0 the genre's), reps, keep (percent), use per theme (-1 any, 0 the theme, k variation k) */
-interface BandGenreSection { role: string; bars: number; reps: number; keep: number; use: number[];
+interface BandGenreSection { writtenBars?: GenreScoreBar[]; role: string; bars: number; reps: number; keep: number; use: number[];
   /** the named parts it plays: an index, -1 or none the default (progression by role, theme A, bar A), -2 ANY */
   prog?: number; tunes?: number[]; beat?: number;
   /** what it is called, who plays in it, its speed in hundredths of the song's: one, or from its start to its end */
@@ -390,7 +395,7 @@ interface BandRecord extends Partial<BandKept> {
   performed?:GenreCall[];
   study?: { staff?: number } & Pick<BandStudy, 'title' | 'author' | 'edition' | 'url' | 'source' | 'encoding'>;
   text?: BandChantText; cast?: { voice: string; sing: Record<string, number> };
-  units?: { start: number; bars: number; si: number }[]; style?: string;
+  units?: { start: number; bars: number; si: number; gi?: number }[]; style?: string;
   produced?: { density: number; reverbScale: number }; mixProfile?: string;
   /** the slots one shared space emptied, and each track's sends to them (spaceSong; B.addMember puts them back) */
   space?: { fx: BandFx[]; was: [number, number][] };
@@ -709,6 +714,7 @@ interface BandApi {
   rapBar(bar: number, inn: number, BN: number): BandLineNote[];
   players(list: unknown, steps: number): BandPlayer[];
   membersWanted(ms: BandMembersWanted): number[];
+  scoreBars(song:SongData & {band?:BandRecord|null},meter:BandMeter):GenreBar[];
   notesAtPass(pat: BandPattern, pass: number, at?: { song: SongData; tr?: Track; drum: boolean; before: number }): BandPatternNote[];
   feelOf(name: string | null | undefined): BandFeel;
   NOT_DEVELOP: Record<string, string>;

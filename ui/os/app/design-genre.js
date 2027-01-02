@@ -547,9 +547,9 @@ const playsLine = (g, q) => { if (q.prog == null && q.tunes == null && q.beat ==
 /** @param {BandGenre} g @param {{ drums?: string, themes?: string, cycles?: boolean, run?: string }} [o] drums, themes: a grooves function that says them; cycles: named changes are the grooves library's; run: how to run it */
 // what a genre keeps of the one it came from that GENRE DESIGN has no control for
 const IDIOM = ['theory', 'plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'air', 'chant', 'voice', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'then', 'timeline', 'turns', 'octaves', 'free', 'written', 'mutes', 'loops', 'opens', 'chop',
-  'played', 'returns', 'words', 'into', 'wait', 'console', 'room', 'era', 'space', 'stage3d', 'performer', 'actions', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal', 'tuning', 'score'];
+  'played', 'returns', 'words', 'into', 'wait', 'console', 'room', 'era', 'space', 'stage3d', 'performer', 'actions', 'writtenBars', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal', 'tuning', 'score'];
 // the fields only `field` can write, for a genre changed from the one it came from
-const FIELD_KEYS = ['free', 'written', 'mutes', 'loops', 'opens', 'chop', 'room', 'era', 'space', 'stage3d', 'performer', 'actions', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal'];
+const FIELD_KEYS = ['free', 'written', 'mutes', 'loops', 'opens', 'chop', 'room', 'era', 'space', 'stage3d', 'performer', 'actions', 'writtenBars', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal'];
 const FIELD_ONLY = ['drums.loop', 'lead.phrases', 'lead.line', 'lead.chop', 'lead.vocal', 'console', 'room', 'era', 'score', 'tuning',
   ...['bass', 'chords', 'lead'].flatMap(m => [m + '.mute', m + '.loop', m + '.opens', m + '.depth', m + '.height', m + '.mic', m + '.mic_near', m + '.space_lfo']),
   ...['repeats', 'dynamics', 'accents', 'strums', 'room'].map(k => 'played.' + k),
@@ -1495,6 +1495,92 @@ A.designGenreParts = {
 // A command named by a recipe is data. Only song reducers admitted by
 // genreRun can execute. Try the change on the current audition before adding
 // it to the draft, so a full DSP budget never leaves an unplayable recipe.
+// Cache one published take. While the next bar is queued, another gesture
+// must edit the draft's latest written notes, not overwrite it with the old take.
+/** @type {Song | null} */
+let barSong=null;
+/** @type {Map<string,GenreBar>} */
+const barIndex=new Map();
+A.genreBars=()=>{
+  const g=draft(),hearing=A.designGenreHearing();
+  if(!g||!hearing){barSong=null;barIndex.clear();return barIndex;}
+  if(barSong!==M.song){
+    barSong=M.song;barIndex.clear();
+    for(const cell of band().scoreBars(M.song,g.meter)){
+      if(hearing.i!=null)cell.source=hearing.i;
+      barIndex.set([cell.section,cell.seat,cell.bar].join('/'),cell);
+    }
+  }
+  return barIndex;
+};
+/** @param {GenreBar} cell */
+function writtenBar(cell){
+  const g=draft(),owner=cell.source<0?g:g?.sections?.[cell.source];
+  return owner?.writtenBars?.find(q=>q.seat===cell.seat&&q.bar===cell.bar&&q.repeat===cell.repeat&&
+    (cell.source>=0||q.section===cell.section));
+}
+A.genreBarEdit=writtenBar;
+/** @param {CommandArgs} a */
+function activeBar(a){
+  const row=A.genreBars().get([a.section,a.seat,a.bar].join('/'));
+  if(!row||row.source!==a.source||row.repeat!==a.repeat)return;
+  if(row.source>=0&&!inSecs(row.source))return;
+  return row;
+}
+/** @param {CommandArgs} a */
+function canWriteNote(a){
+  const row=activeBar(a);
+  if(!row)return false;
+  const saved=writtenBar(row),notes=saved?.notes||row.notes;
+  if(a.op==='reset')return !!saved;
+  const members=draft()?.sections?.[row.source]?.with;
+  if(members&&!members.includes(row.seat))return false;
+  if(a.op==='clear')return !!notes.length;
+  if(a.op==='remove')return !!notes[a.i];
+  if(a.op==='edit'?!notes[a.i]:a.op!=='add'||notes.length>=512)return false;
+  const tr=M.song.tracks[row.t];if(!tr)return false;
+  const drum=tr.mode===3;
+  return (a.s==null||Number.isInteger(a.s)&&a.s>=0&&a.s<row.steps)&&
+    (a.n==null||Number.isInteger(a.n)&&a.n>=0&&a.n<(drum?M.padsOf(tr):128))&&
+    (a.l==null||a.l>0&&a.l<=256)&&(a.v==null||a.v>=0&&a.v<=127)&&
+    (a.p==null||a.p>=0&&a.p<=100)&&(a.w==null||!drum&&a.w.length<=128)&&
+    (a.a==null||a.a===0||a.a===1)&&(a.g==null||a.g===0||a.g===1);
+}
+C.defs('design',[
+  {id:'design.genre.event',label:'Write a performed note',noIcon:'score',
+    args:{source:'int',section:'int',repeat:'int',seat:'str',bar:'int',op:'str',i:'int?',n:'int?',s:'int?',l:'num?',v:'int?',p:'int?',a:'int?',g:'int?',w:'str?'},
+    tip:'Edit, add or remove a note in one played bar. Clear the bar or reset it to the generator. Positions start at zero.',
+    when:(_,a)=>canWriteNote(a),whyNot:'Audition the current bar and choose a valid note or pad in it',gen:()=>null,
+    run:(_,a,o)=>{
+      const cell=activeBar(a);if(!cell)return false;
+      const {seat,bar,source,section,repeat,t}=cell;
+      const saved=writtenBar(cell);
+      /** @type {Note[]} */
+      const notes=clone(saved?.notes||cell.notes);
+      if(a.op==='remove')notes.splice(a.i,1);
+      if(a.op==='clear')notes.length=0;
+      if(a.op==='edit'||a.op==='add'){
+        const drum=M.song.tracks[t]?.mode===3;
+        const note=a.op==='edit'?notes[a.i]:{s:0,n:drum?0:60,l:1,v:92,p:100,c:0,r:1,o:0};
+        if(!note)return false;
+        for(const field of /** @type {const} */ (['n','s','l','v','p','a','g']))if(a[field]!=null)note[field]=a[field];
+        if(a.w!=null&&a.w!==(note.w||'')){
+          delete note.ph;
+          if(a.w)note.w=a.w;else delete note.w;
+        }
+        if(a.op==='add')notes.push(note);
+        notes.sort((x,y)=>x.s-y.s||(x.o||0)-(y.o||0)||x.n-y.n);
+      }
+      edit(g=>{
+        const owner=source<0?g:g.sections?.[source];if(!owner)return;
+        const next=(owner.writtenBars||[]).filter(q=>q!==saved);
+        if(a.op!=='reset')next.push({seat,bar,repeat,notes,...source<0&&{section}});
+        if(next.length)owner.writtenBars=next;else delete owner.writtenBars;
+      },o?.merge);
+      return true;
+    }}
+]);
+
 const labTypes=()=>M.INSERT_TYPES.filter(t=>M.LABS[t.name]||t.name==='LOOPLAB').map(t=>t.name);
 const voiceAction=(/** @type {string} */ id)=>id.startsWith('voice.')&&(!!C.get(id)?.value||
   ['voice.square','voice.aimPoint','voice.pathOn','voice.pathLoop','voice.pathClear','voice.leg','voice.member'].includes(id));

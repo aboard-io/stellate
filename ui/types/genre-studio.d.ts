@@ -52,9 +52,11 @@ interface StudioRecipeItem extends StudioMapItem { meta: StudioRecipeMeta }
 interface StudioHow { group?: string; confirmed?: boolean }
 /** a player's place in the band: t 0 bass, 1 chords, 2 lead, 3 drums */
 interface StudioSeat extends StudioPriority { seat: string; t: number }
-type StudioBranch={title:string;group:string;entries:{id:string;label:string;key?:string;detail:string}[]};
+type StudioScoreNode={key:string;title:string;children:StudioScoreNode[];first?:number;last?:number;search?:string;written?:boolean};
+type StudioBranch={children?:StudioScoreNode[];title:string;group:string;entries:{id:string;label:string;key?:string;detail:string}[]};
 interface StudioRecipeMap extends StudioCompiledMap {
   outline(): StudioBranch[];
+  expand(key:string): StudioRecipeItem[];
   network():StudioNetwork|undefined;
   read(): StudioRecipeItem[];
   run(key: string, values?: StudioJson, how?: StudioHow): Promise<StudioRan>;
