@@ -593,6 +593,8 @@ Table: Arguments of builder.touch
 
 Changes: the sound, not the song.
 
+This command has no example here. The machine is heard in a browser, and nothing plays here.
+
 See also: [`builder.take`](cmd-builder.md#builder-take), [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.transform`](cmd-builder.md#builder-transform), [`builder.use`](cmd-builder.md#builder-use).
 
 ## builder.transform

@@ -138,7 +138,7 @@
     "unit": "The machine in the track's rack, by its name."
    },
    "changes": "the sound, not the song",
-   "example": "builder.play\nbuilder.touch wheel=0 turn=0.5 far=20\nbuilder.touch wheel=-1"
+   "why": "The machine is heard in a browser, and nothing plays here"
   }
  }
 }

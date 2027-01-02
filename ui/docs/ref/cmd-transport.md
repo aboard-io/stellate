@@ -70,7 +70,7 @@ Table: Commands on this page
 | [`transport.metro`](#transport-metro) | Turns the metronome on or off. |
 | [`transport.play`](#transport-play) | Plays the song from the chosen section, or stops it if it is playing. |
 | [`transport.quant`](#transport-quant) | Sets how far a recorded note moves onto the steps. |
-| [`transport.rec`](#transport-rec) | Turns recording on or off. |
+| [`transport.rec`](#transport-rec) | Records what you play into the notes of a section, which goes round until you stop. |
 | [`transport.stop`](#transport-stop) | Stops the music and ends every note. |
 | [`transport.toggle`](#transport-toggle) | Stops the music if it plays. |
 
@@ -1223,14 +1223,25 @@ See also: [`transport.rec`](cmd-transport.md#transport-rec), [`sel.quantize`](cm
 ## transport.rec
 
 ```text
-transport.rec
+transport.rec [section=WHOLE] [track=WHOLE] [count=WHOLE]
 ```
 
-Turns recording on or off. What you play goes into the patterns of the scene that loops. With the music stopped, recording starts at the next **LOOP SCENE**.
+Records what you play into the notes of a section, which goes round until you stop. Give it a section, and it counts in, starts the music and puts the pattern in hand. Without a section it turns recording on or off for what is playing, and with nothing playing, recording starts at the next **LOOP SCENE**.
+
+Table: Arguments of transport.rec
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `section` | whole number | No |  |  | The section whose notes go round, from 0. A track that rests there is given notes of its own. If you play nothing, the track rests again. |
+| `track` | whole number | No |  |  | The track to record on, from 0. Without it, the selected track. |
+| `count` | whole number | No |  |  | How many bars are clicked first, from 0 to 4. Without it, recording starts at once. |
+
+Errors: `transport.rec` is refused on an AUDIO track, which `audio.record` records. An empty take never loses an earlier one.
 
 ```spl alone
+transport.rec section=0 track=1
 transport.rec
-transport.rec
+transport.stop
 ```
 
 The song does not change.

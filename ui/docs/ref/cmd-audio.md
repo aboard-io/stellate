@@ -26,7 +26,7 @@ Table: Commands on this page
 | [`audio.fx`](#audio-fx) | Chooses the effect that `audio.effect` writes into a take. |
 | [`audio.gain`](#audio-gain) | Sets how much the edit GAIN changes the level. |
 | [`audio.import`](#audio-import) | Opens the computer's file window to choose a WAV, AIFF or FLAC file, and puts it on the next free bar as a clip. |
-| [`audio.input`](#audio-input) | Turns the audio input on or off: the microphone, or what is plugged in. |
+| [`audio.input`](#audio-input) | Opens or closes the audio input: the microphone, or what is plugged in. |
 | [`audio.join`](#audio-join) | Moves the next clip against the chosen one, with a short crossfade between them. |
 | [`audio.place`](#audio-place) | Puts a take that the song has already on the track again, as a new clip. |
 | [`audio.recCount`](#audio-reccount) | Sets how many bars of clicks play before a recording starts. |
@@ -371,18 +371,21 @@ See also: [`audio.sample`](cmd-audio.md#audio-sample), [`audio.record`](cmd-audi
 ## audio.input
 
 ```text
-audio.input on=TRUE
+audio.input on=TRUE [track=WHOLE] [device=TEXT] [monitor=TRUE]
 ```
 
-Turns the audio input on or off: the microphone, or what is plugged in.
+Opens or closes the audio input: the microphone, or what is plugged in. With a track, the input is for that track, which is made ready to record.
 
 Table: Arguments of audio.input
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `on` | true or false | Yes |  |  | `true` lets the input in, and asks the browser for its permission. `false` closes it. |
+| `track` | whole number | No |  |  | The AUDIO track the input is for, from 0. |
+| `device` | string | No |  |  | The input to open, by its name or its id. Without it, the one the computer uses. |
+| `monitor` | true or false | No |  |  | `true` lets you hear yourself through the track. Wear headphones, or the sound goes round. |
 
-Errors: `audio.input` says there is no microphone when there is none, or it is refused.
+Errors: `audio.input` says there is no microphone when there is none, or it is refused. A name that no input has is refused with the names there are.
 
 This command has no example here. It asks the browser for a microphone, and a script with no page has none to give.
 
@@ -545,7 +548,7 @@ See also: [`audio.record`](cmd-audio.md#audio-record), [`audio.recOut`](cmd-audi
 ## audio.record
 
 ```text
-audio.record [from=NUMBER] [to=NUMBER] [count=WHOLE]
+audio.record [from=NUMBER] [to=NUMBER] [count=WHOLE] [loop=TRUE]
 ```
 
 Records the audio input onto the track, from the bar of `audio.recIn` to the bar of `audio.recOut`. The song plays while it records.
@@ -557,6 +560,7 @@ Table: Arguments of audio.record
 | `from` | number | No |  |  | The bar to start at, counted from 0. Without it, the bar of `audio.recIn`. |
 | `to` | number | No |  |  | The bar to stop at, counted from 0. Without it, the recording goes on until STOP. |
 | `count` | whole number | No |  |  | How many bars are counted in first. Without it, the count of `audio.recCount`. |
+| `loop` | true or false | No |  |  | `true` records the bars from `from` to `to` round and round until STOP. Each time round is a take. |
 
 Needs: an AUDIO track, an audio input, and the browser's permission to use it.
 

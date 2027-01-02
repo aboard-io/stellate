@@ -530,8 +530,8 @@
    ]
   },
   "transport.rec": {
-   "about": "Records what you play into the notes of a section, which goes round until you stop. Give it the section in `k`, and it counts in, starts the music and puts the pattern in hand. Without `k` it turns recording on or off for what is playing, and with nothing playing, recording starts at the next **LOOP SCENE**.",
-   "example": "transport.rec k=0 t=1\ntransport.rec\ntransport.stop",
+   "about": "Records what you play into the notes of a section, which goes round until you stop. Give it a section, and it counts in, starts the music and puts the pattern in hand. Without a section it turns recording on or off for what is playing, and with nothing playing, recording starts at the next **LOOP SCENE**.",
+   "example": "transport.rec section=0 track=1\ntransport.rec\ntransport.stop",
    "see": [
     "transport.loop",
     "transport.metro"

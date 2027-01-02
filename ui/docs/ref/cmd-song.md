@@ -24,6 +24,7 @@ Table: Commands on this page
 | [`io.bus.add`](#io-bus-add) | Names a mono or stereo input or output of the sound card. |
 | [`io.bus.remove`](#io-bus-remove) | Takes an input or output off the list. |
 | [`io.bus.rename`](#io-bus-rename) | Gives an input or output another name. |
+| [`io.device`](#io-device) | Chooses where the sound goes out, and how it is made ready. |
 | [`io.hwInsert.ping`](#io-hwinsert-ping) | Sends a click through outside gear and measures how late it comes back. |
 | [`io.hwInsert.set`](#io-hwinsert-set) | Keeps the output, the input and the delay of an effect outside the computer. |
 | [`io.lowLatency`](#io-lowlatency) | Leaves out the effects that make an armed track late, while you play. |
@@ -312,6 +313,28 @@ song.io: added a map
 ```
 
 See also: [`io.bus.add`](cmd-song.md#io-bus-add).
+
+## io.device
+
+```text
+io.device [output=TEXT] [rate=NUMBER] [buffer=WHOLE|TEXT]
+```
+
+Chooses where the sound goes out, and how it is made ready. This belongs to the computer, and the song does not keep it.
+
+Table: Arguments of io.device
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `output` | string | No |  |  | The output, by its name or its id. Use an empty text for the one the system uses. |
+| `rate` | number | No |  |  | How many samples a second, such as 48000. Only the app can change it: a browser chooses its own. |
+| `buffer` | whole number or string | No |  |  | In the app, a number of samples, such as 256. In a browser, `"AUTO"`, `"LIVE"` for a small buffer that answers a hand at once, or `"SONGS"` for a large one. |
+
+Errors: An output that is not there is refused, with the names of those that are.
+
+This command has no example here. It changes the sound of a computer, and the machine that makes this page has no output.
+
+See also: [`io.lowLatency`](cmd-song.md#io-lowlatency), [`audio.input`](cmd-audio.md#audio-input).
 
 ## io.hwInsert.ping
 

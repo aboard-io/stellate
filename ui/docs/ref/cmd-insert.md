@@ -34,6 +34,7 @@ Table: Commands on this page
 | [`insert.keyHp`](#insert-keyhp) | Takes the low sounds out of the control sound of an insert, so that bass does not set it off. |
 | [`insert.lab`](#insert-lab) | Recall the settings and movement of a lab together. |
 | [`insert.lay`](#insert-lay) | Moves the first three settings of an insert along a path that the song keeps. |
+| [`insert.listen`](#insert-listen) | Lets you hear only what an insert changes, or one band of it. |
 | [`insert.makeRoom`](#insert-makeroom) | Dips a track each time that another track hits, so that the other is heard. |
 | [`insert.mix`](#insert-mix) | Sets how much of the effect you hear against the sound that came in. |
 | [`insert.move`](#insert-move) | Moves an insert to another place or another track. |
@@ -419,7 +420,7 @@ song.tracks[2].inserts[0].mix: was 100, now 70
 song.tracks[2].inserts[0].labRecall: added 1
 ```
 
-See also: [`insert.key`](cmd-insert.md#insert-key), [`insert.keyHp`](cmd-insert.md#insert-keyhp), [`insert.lay`](cmd-insert.md#insert-lay), [`insert.makeRoom`](cmd-insert.md#insert-makeroom).
+See also: [`insert.key`](cmd-insert.md#insert-key), [`insert.keyHp`](cmd-insert.md#insert-keyhp), [`insert.lay`](cmd-insert.md#insert-lay), [`insert.listen`](cmd-insert.md#insert-listen).
 
 ## insert.lay
 
@@ -451,6 +452,37 @@ song.tracks[2].patterns[0].lanes length: was 0, now 3
 ```
 
 See also: [`insert.path`](cmd-insert.md#insert-path), [`prog.keep`](cmd-chord.md#prog-keep), [Wave cubes](../cubes.md).
+
+## insert.listen
+
+```text
+insert.listen slot=WHOLE [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [on=TRUE] [band=WHOLE]
+```
+
+Lets you hear only what an insert changes, or one band of it. The song is not changed.
+
+Table: Arguments of insert.listen
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The position of the insert, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
+| `on` | true or false | No |  |  | `false` gives you the whole sound again. |
+| `band` | whole number | No |  |  | One band of an insert that has several, from 0. Without it, all that the insert changes. |
+
+Errors: `insert.listen` is refused where there is no insert.
+
+```spl alone
+insert.add track=1 type="LIMITLAB"
+insert.listen track=1 slot=0
+insert.listen track=1 slot=0 on=false
+```
+
+The song does not change.
+
+See also: [`insert.key`](cmd-insert.md#insert-key), [`insert.bypass`](cmd-insert.md#insert-bypass).
 
 ## insert.makeRoom
 

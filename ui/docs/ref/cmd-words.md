@@ -85,10 +85,17 @@ See also: [`words.section`](cmd-words.md#words-section), [`words.set`](cmd-words
 ## words.open
 
 ```text
-words.open
+words.open [section=WHOLE] [track=WHOLE]
 ```
 
 Opens a field for the words of the whole pattern, or of the selected notes. You type the text, and it is divided over the notes.
+
+Table: Arguments of words.open
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `section` | whole number | No |  |  | The section, from 0. |
+| `track` | whole number | No |  |  | The track, from 0. |
 
 Needs: notes in the pattern.
 

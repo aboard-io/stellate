@@ -630,7 +630,7 @@
    },
    "needs": "a song that plays",
    "changes": "the sound, not the song",
-   "example": "transport.play\nremix.move move=\"STUTTER\" on=true\nremix.move on=false",
+   "why": "A transition is held over music that plays, and nothing plays here",
    "see": [
     "remix.target",
     "remix.hold"

@@ -54,7 +54,6 @@ Table: Commands on this page
 | [`page.learn`](#page-learn) | Makes a control follow the next knob you turn on your controller. |
 | [`page.midi`](#page-midi) | Opens the MIDI settings. |
 | [`page.original`](#page-original) | Saves a copy of a song that could not be read, exactly as it was. |
-| [`page.pad`](#page-pad) | Makes the next pad you strike the one that taps the tempo. |
 | [`page.piece`](#page-piece) | Starts a piano piece for two hands, shown as notation. |
 | [`page.row`](#page-row) | Shows or hides a row above the tracks. |
 | [`page.snap`](#page-snap) | Sets what clips snap to when you drag them. |
@@ -872,20 +871,6 @@ Needs: the page, open.
 This command has no example here. It needs the page, which opens it.
 
 See also: [`song.versions`](cmd-song.md#song-versions).
-
-## page.pad
-
-```text
-page.pad
-```
-
-Makes the next pad you strike the one that taps the tempo. Run it again to clear that.
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which opens it.
-
-See also: [`tempo.here`](cmd-song.md#tempo-here).
 
 ## page.piece
 

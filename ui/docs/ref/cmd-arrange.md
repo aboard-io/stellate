@@ -582,6 +582,8 @@ Table: Arguments of remix.move
 
 Needs: a song that plays. Changes: the sound, not the song.
 
+This command has no example here. A transition is held over music that plays, and nothing plays here.
+
 See also: [`remix.target`](cmd-arrange.md#remix-target), [`remix.hold`](cmd-arrange.md#remix-hold).
 
 ## remix.seed
@@ -659,7 +661,7 @@ See also: [`remix.mix`](cmd-arrange.md#remix-mix).
 ## scene.launch
 
 ```text
-scene.launch scene=WHOLE [light=TRUE]
+scene.launch scene=WHOLE [light=TRUE] [loop=TRUE]
 ```
 
 Plays a scene. During playback the change comes at the start of a bar.
@@ -670,6 +672,7 @@ Table: Arguments of scene.launch
 | --- | --- | --- | --- | --- | --- |
 | `scene` | whole number | Yes |  |  | The scene, counted from 0. |
 | `light` | true or false | No |  |  | `true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is. |
+| `loop` | true or false | No |  |  | `true` plays the scene round and round, even where the song has a section of it. |
 
 ```spl alone
 scene.launch scene=0
@@ -999,7 +1002,7 @@ See also: [`section.copy`](cmd-arrange.md#section-copy), [`section.unlink`](cmd-
 ## section.launch
 
 ```text
-section.launch section=WHOLE
+section.launch section=WHOLE [only=TRUE]
 ```
 
 Plays the song from the start of a section. During playback the change comes at the next bar.
@@ -1009,6 +1012,7 @@ Table: Arguments of section.launch
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `section` | whole number | Yes |  |  | The section, counted from 0. |
+| `only` | true or false | No |  |  | `true` lets you hear the section and leaves your place in the song as it is, so that you can compare two sections. |
 
 ```spl alone
 section.append scene=0
