@@ -137,6 +137,7 @@ struct Command {
         SetMonitor,   // a: bit 0 MONO (section 35: the master folded to mono where it leaves, for listening; not the song's)
         AudioRec,     // section 44: a: the AUDIO track, b: punch in (bar), c: punch out (bar; -1 until stopped), d: count-in bars; sink, cap (frames)
         AudioRecStop, // the recording ends here (the transport plays on)
+        HandOn,       // a: a track a hand plays by its effects' own controls (a board drawn on): they are heard again, as after a note (hushInserts)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
         Table,        // THE TAPE TABLE: a its TapeAct; reel, seq: the tape handed over, and its number (tableSeen)
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers

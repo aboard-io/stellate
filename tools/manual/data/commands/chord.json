@@ -153,6 +153,14 @@
     "prog.duplicate"
    ]
   },
+  "chord.hear": {
+   "about": "Plays one chord of a sequence, in the same voicing it has there.",
+   "example": "prog.write text=\"C Am F G\"\nchord.hear progression=0 chord=1",
+   "see": [
+    "chord.duplicate",
+    "chord.invert"
+   ]
+  },
   "chord.remove": {
    "about": "Takes a chord out of the sequence. The chords after it move earlier, unless `fill` is on.",
    "args": {

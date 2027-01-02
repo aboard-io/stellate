@@ -168,7 +168,7 @@
     "chords": "(string) The chords, numerals with spaces between them."
    },
    "returns": "a map for `verse`, `chorus`, `bridge` or `changes`",
-   "example": "use \"genres\"\nlet blues = named(\"TWELVE\", \"I I I I IV IV I I V IV I I\")\nsay blues\nverse(blues)",
+   "example": "use \"genres\"\ndesign.genre.blank\nlet blues = named(\"TWELVE\", \"I I I I IV IV I I V IV I I\")\nsay blues\nverse(blues)",
    "see": [
     "verse",
     "grooves:cycle"

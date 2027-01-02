@@ -75,15 +75,16 @@ double corner(const std::vector<float>& v, size_t from) { double m = 0; for (siz
 void organRecovery() {
     Studio st;
     st.prepare(SR, B);
-    st.setSong(std::string(R"({"v":5,"tracks":[{"patch":{"ops":[{"type":"PHYS","wave":33}]}}]})"));
+    st.setSong(std::string(R"({"v":5,"tracks":[{"patch":{"ops":[{"type":"PHYS","wave":34},{"type":"PHYS","wave":33}]}}]})"));
     auto& e = st.engine();
     float l[B], r[B];
     e.process(l, r, nullptr, B);
     auto& room = SpaceTest::organ(e);
-    room.air[0] = room.wall[0] = std::numeric_limits<float>::quiet_NaN();
+    check(room.room != nullptr, "the pipe organ has its room");
+    room.room->air[0] = room.wall[0] = std::numeric_limits<float>::quiet_NaN();
     room.echo = 100;
     SpaceTest::recover(e);
-    check(!room.echo && !room.wall[0] && !room.air[0], "master recovery clears poisoned pipe reflections");
+    check(!room.echo && !room.wall[0] && !room.room->air[0], "master recovery clears poisoned pipe reflections");
     room.echo = 0;
     room.load(6, 1);
     room.load(1, 4800);

@@ -52,7 +52,7 @@
 .mxst.off .foot { filter: saturate(.35) opacity(.75) }
 /* ---- a phone: a row for each channel. The faders begin at one edge */
 .pl .mxback { display: flex; align-items: center; gap: 3px; min-height: var(--tap); padding: 0 12px 0 3px !important; font-weight: 600 }
-.mxtop { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); padding-inline: 6px }
+.mxtop { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); padding: 6px }
 /* (every channel's sign, over the one that is open) */
 .mxgo { display: flex; gap: 3px; overflow: auto hidden; scrollbar-width: none; margin-bottom: 6px }
 .pl .mxgo button { flex: 1 0 var(--tap); height: var(--tap); display: grid; place-items: center; color: var(--c); border-radius: 6px }

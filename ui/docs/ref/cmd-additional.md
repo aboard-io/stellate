@@ -1397,14 +1397,6 @@ score.write [heardAt=NUMBER] [bar=WHOLE] [right=TEXT] [left=TEXT] [notes=TEXT] [
 
 Write notes for one or both hands from the chosen bar. This replaces those bars and adds more if needed.
 
-## scores.open
-
-```text
-scores.open id=TEXT
-```
-
-Open a score from the server as a song, with its credit in the song’s note.
-
 ## seq.add
 
 ```text

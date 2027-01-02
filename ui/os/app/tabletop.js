@@ -264,6 +264,8 @@ const roomSong = (/** @type {any} */ c, /** @type {any} */ a, /** @type {string}
   }
   return { ops, s: O.applyAll(c.s, ops), t: to };
 };
+/** what the Room's menu opens */
+const MENU = ['add', 'rooms', 'room', 'mix', 'film', 'songs', 'throw', 'transform'];
 C.defs('tabletop', [
   { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: [...E.removeTrackWrites, 'name', 'note', 'tapeTable', 'bpm', 'key', 'scale', 'mix'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
@@ -506,12 +508,20 @@ C.defs('tabletop', [
   // ---- inside the Room: menu case, adjust plates, and camera framing (ui/room/hud/)
   { id: 'room.menu', args: { open: 'bool?', section: 'str?', shelf: 'str?' }, writes: [], icon,
     label: () => 'Room menu', tip: () => 'Open or close the flight-case menu inside the Room',
-    opts: () => ['add', 'rooms', 'room', 'mix', 'film', 'songs'].map(value => ({ label: value[0].toUpperCase() + value.slice(1), value })),
-    when: (_c, a) => a.section == null || ['', 'add', 'rooms', 'room', 'mix', 'film', 'songs'].includes(String(a.section)),
-    whyNot: () => 'Choose a section from add, rooms, room, mix, film, or songs.',
+    opts: () => MENU.map(value => ({ label: value[0].toUpperCase() + value.slice(1), value })),
+    when: (_c, a) => a.section == null || ['', ...MENU].includes(String(a.section)),
+    whyNot: () => 'Choose a section from ' + MENU.slice(0, -1).join(', ') + ', or ' + MENU.at(-1) + '.',
     gen: () => ({ open: true, section: 'add' }),
     run: (_c, a) => {
       const ui = A.roomUi;
+      // Two of them are no drawer of the case: the things to throw stand in the bar below, and the transforms have a sheet.
+      if (a.section === 'throw' || a.section === 'transform') {
+        if (ui.menu.open) { ui.menu = { open: false, section: '', shelf: '' }; ui.emit?.('menu', ui.menu); }
+        const on = a.open ?? (a.section === 'transform' || !ui.throwing);
+        if (a.section === 'throw') ui.throwing = on;
+        ui.emit?.(a.section, { open: on });
+        return { open: on, section: a.section };
+      }
       const open = a.open ?? (a.section != null ? true : !ui.menu.open);
       ui.menu = { open: !!open, section: open ? String(a.section ?? ui.menu.section ?? '') : '', shelf: open ? String(a.shelf ?? ui.menu.shelf ?? '') : '' };
       ui.emit?.('menu', ui.menu);
@@ -637,7 +647,7 @@ C.defs('tabletop', [
 ]);
 /** @type {number | null} */
 const noSlot = null;
-A.roomUi = { menu: { open: false, section: '', shelf: '' }, plates: /** @type {number[]} */ ([]), look: { at: 'all', slot: /** @type {number | null} */ (null) }, lock: { on: false, slot: noSlot, pan: 0 }, emit: /** @type {any} */ (null) };
+A.roomUi = { menu: { open: false, section: '', shelf: '' }, throwing: false, plates: /** @type {number[]} */ ([]), look: { at: 'all', slot: /** @type {number | null} */ (null) }, lock: { on: false, slot: noSlot, pan: 0 }, emit: /** @type {any} */ (null) };
 // what somebody at the table might do next
 C.hints('tabletop', (/** @type {any} */ c) => {
   const t = trackOf(c.s); if (t < 0 || !C.help.asked.slice(-3).some((/** @type {any} */ q) => /^room\./.test(q.command))) return []; // (to somebody at the table)

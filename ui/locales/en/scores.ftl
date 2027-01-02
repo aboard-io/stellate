@@ -5,13 +5,14 @@ scores-open-label = OPEN SCORE
 # Short label for opening a score.
 scores-open-short = OPEN SCORE
 # Description of the scores.open command.
-scores-open-tip = Open a score from the server as a song, with its credit in the song’s note
-# Shown when the server does not serve a score library.
-scores-none = This server has no score library
+scores-open-tip = Open a score as a song, with its credit in the song’s note
+scores-list-label = LIST SCORES
+# Description of the scores.list command.
+scores-list-tip = What scores there are: the composers, the kinds of music of one composer, or the pieces
 # Shown when no valid score id was given to scores.open.
 scores-need-id = Give the id of a score to open
 # Shown when the requested score id is not on the server.
-scores-not-found = That score is not on this server
+scores-not-found = There is no score with that id
 # Shown when a score script is not a plain song file.
 scores-bad-file = That score could not be opened safely
 scores-looking = Looking…
@@ -29,15 +30,11 @@ scores-count = { $count ->
     [one] 1 score
    *[other] { $count } scores
 }
-# The folder of pieces whose composer nobody noted.
-scores-unknown = Unknown composer
 
-scores-built-in = Built-in repertoire
 scores-traditional = Traditional
 scores-beginner = Beginner
 scores-easy = Easy
 scores-versions = { $count } versions
-scores-partial = { $count } of { $total } works
 scores-works = { $count } works
 scores-filter-clear = Clear
 scores-filter-explore-scores = Explore scores
@@ -45,6 +42,5 @@ scores-filter-instruments = Instruments
 scores-filter-no-scores-match-these-tags = No scores match these tags.
 scores-filter-search-composer-work-instrument-key-meter = Search composer, work, instrument, key, meter, tag…
 scores-filter-search-scores = Search scores
-scores-filter-show-more = Show more
 scores-filter-tags-and-level = Tags and level
 scores-filter-tags = Tags

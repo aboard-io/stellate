@@ -226,7 +226,7 @@ song.name: was "UNTITLED", now "Playground"
 song.bpm: was 120, now 116
 song.swing: was 50, now 52
 song.key: was 0, now 7
-and 23 more changes
+and 18 more changes
 ```
 
 See also: [`playground.record`](cmd-playground.md#playground-record), [`playground.listen`](cmd-playground.md#playground-listen).
@@ -251,7 +251,7 @@ song.name: was "UNTITLED", now "Playground"
 song.bpm: was 120, now 116
 song.swing: was 50, now 52
 song.key: was 0, now 7
-and 23 more changes
+and 18 more changes
 ```
 
 See also: [`playground.keep`](cmd-playground.md#playground-keep), [`playground.record`](cmd-playground.md#playground-record).

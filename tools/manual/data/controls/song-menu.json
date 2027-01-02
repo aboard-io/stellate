@@ -8,29 +8,14 @@
  "in": ".pl-pop",
  "controls": [
   {
-   "name": "New song",
+   "name": "New",
    "range": "Button",
-   "about": "Opens an empty song in place of this one."
+   "about": "Opens a menu: an empty song, a piece for two hands, the Compose room, Playground, Genre studio and the start page."
   },
   {
-   "name": "New piano piece…",
+   "name": "Open",
    "range": "Button",
-   "about": "Opens an empty piece for two hands."
-  },
-  {
-   "name": "Compose…",
-   "range": "Button",
-   "about": "Opens the Compose room, where you start from a genre or from an idea of your own."
-  },
-  {
-   "name": "Open…",
-   "range": "Button",
-   "about": "Opens the Library at Songs, with yours first."
-  },
-  {
-   "name": "Open file…",
-   "range": "Button",
-   "about": "Opens a file from your computer. [Files](files.md) lists the kinds."
+   "about": "Opens a menu: the songs in the Library, a file from your computer, and the copies that STELLATE kept as you worked. [Files](files.md) lists the kinds of file."
   },
   {
    "name": "Save",
@@ -43,59 +28,19 @@
    "about": "Saves the song under another name. What was saved before stays as it was."
   },
   {
-   "name": "Save as disk",
-   "range": "Button",
-   "about": "Saves a picture of a disk with the whole song inside it."
-  },
-  {
    "name": "Rename…",
    "range": "Button",
    "about": "Changes the name of the song."
   },
   {
-   "name": "Previous versions…",
+   "name": "Share",
    "range": "Button",
-   "about": "Lists the copies that STELLATE kept as you worked. Choose one to go back to it."
+   "about": "Opens a menu: bounce the song, export sound, notes and video, save the song as a disk, and copy a link that holds it."
   },
   {
-   "name": "Export…",
+   "name": "Settings",
    "range": "Button",
-   "about": "Opens the Export room, for sound, notes and video."
-  },
-  {
-   "name": "Copy link",
-   "range": "Button",
-   "about": "Copies a link that holds the whole song."
-  },
-  {
-   "name": "Chords",
-   "range": "Button",
-   "about": "Opens the chords of the song in the editor."
-  },
-  {
-   "name": "Video",
-   "range": "Button",
-   "about": "Opens the video of the song in the editor."
-  },
-  {
-   "name": "Start page",
-   "range": "Button",
-   "about": "Shows the choices that the page began with."
-  },
-  {
-   "name": "Language…",
-   "range": "Button",
-   "about": "Chooses the words on the screen."
-  },
-  {
-   "name": "Note names…",
-   "range": "Button",
-   "about": "Chooses how notes are named."
-  },
-  {
-   "name": "Shortcuts…",
-   "range": "Button",
-   "about": "Chooses the keys for the most used commands."
+   "about": "Opens a menu: MIDI setup, the language, how notes are named, the shortcuts, and the open source list."
   }
  ]
 }

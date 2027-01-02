@@ -112,13 +112,24 @@ function mount(el, id, host) {
     hand.replaceChildren(...out);
   }); }
   const keep = () => { const n = now(), name = track()?.name || ''; if (C.exec(id + '.keep', { t, from: n.r.from + 1, ...(to ? { to } : {}) }) !== false) tellAll(msg('unruly-kept', { track: name })); else tellAll(C.whyNot(id + '.keep', { t })); };
-  const pickList = (k, list, now, go, o = {}) => h('select', { class: 'pl-pick', 'data-k': k, 'aria-label': o.say, title: o.tip || null, onchange: ev => go(ev.target.value) }, list.map(([v, w]) => h('option', { value: v, selected: String(v) === String(now) }, w)));
+  const pickList = (k, list, now, go, o = {}) => h('select', { class: 'pl-pick', 'data-k': k, 'aria-label': o.say, title: o.tip || null, onchange: ev => go(ev.target.value) }, rowsOf(list, now));
+  /** options, those of a group together under its name: [value, words, group?] */
+  const rowsOf = (/** @type {[string | number, string, string?][]} */ list, /** @type {string | number} */ now) => {
+    /** @type {HTMLElement[]} */ const out = [], by = new Map();
+    for (const [v, w, group] of list) {
+      const one = h('option', { value: v, selected: String(v) === String(now) }, w);
+      if (!group) { out.push(one); continue; }
+      if (!by.has(group)) { by.set(group, h('optgroup', { label: group })); out.push(by.get(group)); }
+      by.get(group).append(one);
+    }
+    return out;
+  };
   // (Play goes round the scene that is open: a song starts every pattern again at each of its sections, and the machine would begin again with it)
   function paintTop() {
-    const tracks = M.song.tracks.map((tr, i) => [i, tr.name]).filter(([i]) => U.track(i) >= 0), dst = U.moves(t);
+    const tracks = M.song.tracks.map((tr, i) => [i, tr.name]).filter(([i]) => U.track(i) >= 0), dst = U.moves(t), groups = new Map(M.DESTS.map(d => [d.id, d.group && root.S88Settings.nice(d.group)]));
     keepFocus(top, () => { top.replaceChildren(btn('play', playing() ? msg('unruly-stop') : msg('unruly-start'), go, { cls: 'un-go', on: playing() }), pickList('use', [...(s.preset ? [] : [['', '\u2026']]), ...lab.presets.map(p => [p.id, root.S88L10n.fromKey(p.say)])], s.preset || '', v => { if (v) { chosen = id === 'proof' ? 0 : null; run('use', { value: v }); } }, { say: msg('unruly-do-use') }), btn('roll', msg('unruly-do-roll'), () => run('roll'), { tip: msg('unruly-do-roll-tip') }), btn('keep', msg('unruly-do-keep'), keep, { tip: msg('unruly-do-keep-tip'), cls: 'un-keep' })); });
     keepFocus(rest_, () => { rest_.replaceChildren(
-      h('label', { class: 'un-pick' }, h('span', null, msg('unruly-track', { track: '' }).trim()), pickList('track', tracks, t, v => { rest(); t = +v; half = 0; drawn = ''; paint(); again(); }, { say: msg('unruly-track-tip') })), h('label', { class: 'un-pick' }, h('span', null, msg('unruly-moves')), pickList('moves', [['', msg('unruly-moves-none')], ...dst.map(d => [d, C.about?.('lane.add', { dst: d })?.label || d])], to, v => { to = v; again(); }, { say: msg('unruly-moves'), tip: msg('unruly-moves-tip') })), btn('goes', msg('unruly-on'), () => { goes = !goes; half = 0; paintTop(); again(); }, { on: goes, tip: msg('unruly-on-tip') }), btn('back', '−' + s.bars, () => run('next', { by: -1 }), { off: s.from - s.bars < 0, tip: msg('unruly-bar', { n: Math.max(1, s.from - s.bars + 1) }) }), h('output', { class: 'un-from' }, msg('unruly-bar', { n: s.from + 1 })), btn('next', '+' + s.bars, () => run('next'), { tip: msg('unruly-do-next-tip') }));
+      h('label', { class: 'un-pick' }, h('span', null, msg('unruly-track', { track: '' }).trim()), pickList('track', tracks, t, v => { rest(); t = +v; half = 0; drawn = ''; paint(); again(); }, { say: msg('unruly-track-tip') })), h('label', { class: 'un-pick' }, h('span', null, msg('unruly-moves')), pickList('moves', [['', msg('unruly-moves-none')], ...dst.map(d => [d, C.about?.('lane.add', { dst: d })?.label || d, groups.get(d)])], to, v => { to = v; again(); }, { say: msg('unruly-moves'), tip: msg('unruly-moves-tip') })), btn('goes', msg('unruly-on'), () => { goes = !goes; half = 0; paintTop(); again(); }, { on: goes, tip: msg('unruly-on-tip') }), btn('back', '−' + s.bars, () => run('next', { by: -1 }), { off: s.from - s.bars < 0, tip: msg('unruly-bar', { n: Math.max(1, s.from - s.bars + 1) }) }), h('output', { class: 'un-from' }, msg('unruly-bar', { n: s.from + 1 })), btn('next', '+' + s.bars, () => run('next'), { tip: msg('unruly-do-next-tip') }));
   }); }
   const order = [...lab.own.map(q => q[0]), 'bars', 'low', 'loud', 'seed'];
   function paintSets() { keepFocus(sets, () => sets.replaceChildren(...order.map(k => { const x = lab.setting(s, k); return P.range({ id: k, label: x.short, tip: x.tip, value: s[k], min: x.lo, max: x.hi, step: 1, def: x.def, format: x.show, set: v => { hold = hold || { id: -1, d: {} }; s[k] = Math.round(v); lp.push(s); drawn = ''; }, done: () => { hold = null; s = lp.now(); paint(); } }); }))); }

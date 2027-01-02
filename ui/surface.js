@@ -491,11 +491,16 @@ function roomBody(box, thing) {
   closeMenu();
   // (a studio has a sound of its own)
   if (!own && id !== 'room' && id !== 'lab:handwriting' && g.playing()) g.play(); // (the Room and Canvas play the song themselves)
-  const el = own
-    ? h('div', { class: 'nroom r-' + own.key, tabindex: -1, 'data-focus': '' })
-    : h('iframe', { title: thing.name, allow: 'autoplay; microphone; midi', src: 'room.html#' + id });
-  if (!own) W.S88Pinch.through(el);
-  mine.box = h('section', { class: 'room', 'aria-label': thing.name }, el);
+  const framed = () => {
+    const q = document.createElement('iframe');
+    q.title = thing.name; q.allow = 'autoplay; microphone; midi'; q.src = 'room.html#' + id;
+    W.S88Pinch.through(q);
+    return q;
+  };
+  const frame = own ? null : framed();
+  let el = frame || h('div', { class: 'nroom r-' + own?.key, tabindex: -1, 'data-focus': '' });
+  const held = mine.box = h('section', { class: 'room', 'aria-label': thing.name }, el);
+  if (frame && id === 'room') roomComes(held, frame, () => { const q = framed(); el.replaceWith(q); el = q; return q; });
   box.append(mine.box);
   document.body.classList.add('roomed');
   document.body.classList.remove('library-over');
@@ -536,6 +541,25 @@ function roomBody(box, thing) {
       requestAnimationFrame(besides);
     },
   };
+}
+/** The 3D Room is a second or more on its way. What is seen until its first picture is drawn, which ui/room.html and ui/room-host.js
+ * say on the frame itself: room-at (what share of its files is here), room-drawn and room-failed
+ * @param {HTMLElement} box @param {HTMLIFrameElement} frame @param {() => HTMLIFrameElement} again a new frame in the place of the last */
+function roomComes(box, frame, again) {
+  const loading = W.S88Loading;
+  if (!loading) return;
+  const place = loading.place({ name: msg('room-loading'), again() { place.el.remove(); roomComes(box, again(), again); } });
+  box.append(place.el);
+  const say = (/** @type {Event} */ e) => 'detail' in e ? e.detail : null;
+  frame.addEventListener('room-at', e => place.at(Number(say(e))));
+  frame.addEventListener('room-drawn', () => place.gone());
+  frame.addEventListener('room-failed', e => (say(e) ? place.fail(String(say(e)), () => location.reload()) : place.fail(msg('room-load-failed'))));
+  // (the page of the room itself did not come: what the browser shows in its place is not ours to look at)
+  frame.addEventListener('load', () => {
+    let here = false;
+    try { here = 'S88RoomParts' in (frame.contentWindow || {}); } catch { /* (another origin's) */ }
+    if (!here) place.fail(msg('room-load-failed'));
+  });
 }
 /** a rack that was only looked at goes from the song again, with its track. Nothing of it rings on */
 function unlook(room) {
@@ -1785,7 +1809,6 @@ if (W.S88Rooms) {
   W.S88Rooms.visit = id => S88Surface.visit(id);
   W.S88App.reference.open = () => W.S88Rooms.enter?.('room:reference');
   W.S88App.openModel = () => W.S88Rooms.enter?.('room:model');
-  W.S88Rooms.scoresMissing = () => !A.scores?.builtIn && !!A.scores?.missing();
   if (W.S88.hosting) W.S88Rooms.addIO();
   W.S88Rooms.roomId = () => S88Surface.room?.id || '';
   if (W.S88Faults) W.S88Faults.roomId = W.S88Rooms.roomId;

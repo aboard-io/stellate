@@ -169,8 +169,8 @@ const desk = async () => {
     await p.keyboard.press('ControlOrMeta+a');
     await chosen(await p.locator('.cell.full').count());
     await k(p, 'c1.2').click({ button: 'right' });
-    await p.locator('.pl-pop h4').waitFor();
-    assert.equal(await p.locator('.pl-pop h4').innerText(), await p.locator('.cell.full').count() + ' clips');
+    await p.locator('.pl-pop').waitFor();
+    assert.equal(await p.locator('.pl-pop').getAttribute('aria-label'), await p.locator('.cell.full').count() + ' clips');
     await p.keyboard.press('Escape');
     const before = Date.now();
     await p.keyboard.press('Delete');
@@ -269,7 +269,7 @@ const desk = async () => {
   await k(p, 'sec0').click();
   for (const ask of [() => k(p, 'sec0.menu').click(), () => p.locator('.parts [data-k=sec1]').click({ button: 'right' }), async () => { for (const key of ['Tab', 'Shift+Tab', 'Enter']) await p.keyboard.press(key); }]) {
     await ask();
-    await p.locator('.pl-pop').getByRole('menuitem', { name: /^Rename/ }).waitFor();
+    await p.locator('.pl-pop').getByRole('menuitem', { name: 'Name', exact: true }).waitFor();
     await p.keyboard.press('Escape');
     assert.equal(await p.locator('.pl-pop').count(), 0);
   }
@@ -470,6 +470,7 @@ const second = async () => {
     assert.ok(dots.length > 5, dots.join());
     await q.keyboard.press('Escape');
     await lane('Chords').locator('b').click({ button: 'right' });
+    await q.locator('.pl-pop > button', { hasText: 'Song rows' }).click();
     assert.ok((await words()).some(l => /^Tempo/.test(l)), (await words()).join());
     await q.keyboard.press('Escape');
     await k(q, 'undo').click();
@@ -693,10 +694,10 @@ const phone = async () => {
   const dots = f.locator('.parts [data-k="sec1.menu"]'), size = await dots.boundingBox();
   assert.ok(size.width >= 44 && size.height >= 44, 'its menu is as large as a finger: ' + JSON.stringify(size));
   await dots.tap();
-  assert.equal(await pop.getByRole('menuitem', { name: /^Rename/ }).count(), 1);
+  assert.equal(await pop.getByRole('menuitem', { name: 'Name', exact: true }).count(), 1);
   await f.keyboard.press('Escape');
   assert.equal(await f.evaluate(() => document.activeElement.dataset.k), 'sec1.menu', 'and the keyboard is back on it');
-  for (const [what, name] of [['.parts [data-k=sec0]', /^Duplicate linked/], ['.head [data-k=tr1]', /^Duplicate/]]) {
+  for (const [what, name] of [['.parts [data-k=sec0]', /^Add$/], ['.head [data-k=tr1]', /^Duplicate/]]) {
     const r = await f.locator(what).boundingBox(), touchPoints = [{ x: r.x + 10, y: r.y + 9 }];
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
     await pop.getByRole('menuitem', { name }).waitFor();

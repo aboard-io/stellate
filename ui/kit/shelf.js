@@ -13,7 +13,7 @@ const GENRE_ICON = { 'House and techno': 'studioPulse', 'Breaks and bass': 'stud
   'Classical and early': 'studyNotes', Screen: 'filmFront' };
 const TREE = [
   { id: 'all', name: 'Everything', icon: 'folder', kids: [] },
-  { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.films', 'Films', 'studioTape'], ['songs.band', 'Bands', 'pBand'], ['songs.beginner', 'Beginner', 'studyNotes'], ['songs.scores', 'Scores', 'studyNotes']] },
+  { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.films', 'Films', 'studioTape'], ['songs.band', 'Bands', 'pBand'], ['songs.scores', 'Scores', 'studyNotes']] },
   { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.video', 'Video', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
     ['studios.tape', 'Tape, grain and echo', 'studioTape'], ['studios.motion', 'Music from motion', 'studioFlask'], ['studios.patterns', 'Generate patterns', 'grid16'], ['studios.control', 'Play and record', 'pPerform']] },
   { id: 'room', name: 'Room', icon: 'cube16', kids: [['room.first', 'Begin here', 'hand'], ['room.bands', 'Bands in a room', 'pBand'], ['room.clockwork', 'Clockwork', 'gear'], ['room.tape', 'Tape loops', 'studioTape'], ['room.film', 'Film and glass', 'filmFront'],
@@ -110,14 +110,8 @@ const SCORES = [['For voices', 'RENAISSANCE SONG|CHOIR|HYMN|SONG|JAPANESE TRADIT
   ['For strings', 'STRING QUARTET|CHAMBER', 'T_PHYS'], ['For lute and guitar', 'LUTE AND GUITAR', 'T_GUITAR'], ['Dances, marches and brass', 'RENAISSANCE DANCE|BAROQUE DANCE|ROMANTIC DANCE|FIDDLE DANCE|MARCH|BRASS', 'T_BRASS']]
   .flatMap(([head, list, icon]) => list.split('|').map(f => ({ f, head, icon })));
 const SCORE = new Map(SCORES.map(x => [x.f, x]));
-// ... and its place: a folder for its composer, by surname, and in that one for each set or kind of piece, in this order. A composer
-// with no set has the pieces themselves. (index.json says which set a score is of, and `no` its place there)
-const SURNAME = { Traditional: 'Traditional', 'Josquin des Prez': 'Josquin des Prez', 'Joseph Bologne, Chevalier de Saint-Georges': 'Saint-Georges, Joseph Bologne' };
-const SETS = ['The Well-Tempered Clavier, Book I', 'The Well-Tempered Clavier, Book II', 'Goldberg Variations', 'Piano sonatas', 'Bagatelles and other piano pieces', 'Nocturnes', 'Preludes', 'Songs Without Words', 'Other works',
-  // (the books of the beginner's folder, the easiest first)
-  'First pieces', 'Czerny: Exercises, Op. 821', 'Notebook for Anna Magdalena Bach', 'Burgmüller: 25 Studies, Op. 100', 'Schumann: Album for the Young', 'Tchaikovsky: Album for the Young', 'Handel: Aylesford pieces', 'Clementi: Lessons, Op. 42', 'Sonatinas', 'Songs of Japan'];
-// ... but one for beginners is in a folder of theirs, by what it is
-const BEGINNER = ['Folk songs', 'Nursery rhymes', 'Christmas carols', 'Easy pieces'];
+// ... and its place is with its composer, by surname. (the room of the scores files them further: ui/os/app/scores.js)
+const SURNAME = { 'Josquin des Prez': 'Josquin des Prez', 'Joseph Bologne, Chevalier de Saint-Georges': 'Saint-Georges, Joseph Bologne' };
 const surname = who => SURNAME[who] || (!who || /^(Anonymous|Traditional|Unknown)/i.test(String(who).trim()) ? 'Traditional' : String(who || '').replace(/^(.+) (\S+)$/, '$2, $1'));
 const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(t => /** @type {[string, string]} */ ([t, name]))));
 
@@ -134,7 +128,7 @@ function place(it) {
   switch (it.kind) {
     case 'song': return at((it.raw && it.raw.kind) === 'band' ? 'songs.band' : 'songs.demo');
     case 'film': return at('songs.films');
-    case 'repertoire': { const s = SCORE.get(String((it.raw && it.raw.family) || '').toUpperCase()); return s ? { ...(it.raw.beginner ? at('songs.beginner', it.raw.beginner) : at('songs.scores', surname(it.raw.composer))), set: it.raw.set || '' } : at('more'); }
+    case 'repertoire': { const s = SCORE.get(String((it.raw && it.raw.family) || '').toUpperCase()); return s ? at('songs.scores', surname(it.raw.composer)) : at('more'); }
     case 'custom_genre': return at('genres.yours');
     case 'genre': { const n = TRADITION.get(String((it.raw && it.raw.tradition) || '').toUpperCase()); return at(n ? 'genres.' + slug(n) : 'more'); }
     case 'room': case 'lab': if (it.folder) return at(NODES.has('room.' + it.folder) ? 'room.' + it.folder : 'more');
@@ -222,7 +216,7 @@ function detail(it) {
 // ================================================================== the list
 /** a room listed under two kinds is shown once: the lessons are in Learn, the rack in Racks */
 const TWIN = new Set(['studio:chords', 'studio:form', 'studio:fux', 'studio:ear']);
-const byComposer = (a, b) => BEGINNER.indexOf(a.at.head) - BEGINNER.indexOf(b.at.head) || (a.at.head === 'Traditional') - (b.at.head === 'Traditional') || a.at.head.localeCompare(b.at.head, 'en') || SETS.indexOf(a.at.set) - SETS.indexOf(b.at.set) || (a.raw.no || 0) - (b.raw.no || 0);
+const byComposer = (a, b) => (a.at.head === 'Traditional') - (b.at.head === 'Traditional') || a.at.head.localeCompare(b.at.head, 'en') || (a.raw.no || 0) - (b.raw.no || 0);
 let shelf = [], from = null; /** @type {Map<string, any>} */ let byUid = new Map();
 function take(catalog) {
   const all = catalog.all; const key = all.length + '|' + (all[0] && all[0].uid) + '|' + all.reduce((n, x) => n + (x.kind === 'custom_genre' ? x.title.length : 0), 0) + '|' + !!(all.find(x => x.kind === 'genre') || { raw: {} }).raw.tradition;
@@ -234,9 +228,9 @@ function take(catalog) {
     byUid.set(it.uid, Object.assign({}, it, { at, top: at.node === 'more' ? 'all' : NODES.get(at.node).top, label: title(it), note: detail(it), n: byUid.size,
       hay: [title(it), it.id, /^wave-cube(?:-|$)/.test(it.id) ? 'wavetable' : '', it.sub, it.about, it.group, (NODES.get(at.node) || MORE).name, it.raw && it.raw.composer, it.raw && it.raw.tradition, it.raw && it.raw.place, it.raw && it.raw.instruments, it.raw && it.raw.tags, it.raw && it.raw.level, it.raw && it.raw.key, it.raw && it.raw.meter].join(' ').toLowerCase() }));
   }
-  shelf = [...byUid.values()].sort((a, b) => order.get(a.at.node) - order.get(b.at.node) || (/^songs\.(scores|beginner)$/.test(a.at.node) ? byComposer(a, b) : 0) || rank(a) - rank(b) || a.n - b.n);
+  shelf = [...byUid.values()].sort((a, b) => order.get(a.at.node) - order.get(b.at.node) || (a.at.node === 'songs.scores' ? byComposer(a, b) : 0) || rank(a) - rank(b) || a.n - b.n);
   return true;
 }
-root.S88Shelf = { TREE, effectLabs, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), SETS, BEGINNER, surname, place, rank, icon, plays, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
+root.S88Shelf = { TREE, effectLabs, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), surname, place, rank, icon, plays, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
 if (typeof module !== 'undefined') module.exports = root.S88Shelf;
 })(typeof window !== 'undefined' ? window : globalThis);

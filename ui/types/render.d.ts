@@ -10,7 +10,7 @@ interface S88Meter {
   need(name: string, weight?: number, bytes?: number): void; at(name: string, bytes: number, size?: number): void; done(name: string): void;
   count(name: string, r: Response): Response; wait<T>(name: string, promise: Promise<T>, weight?: number): Promise<T>;
 }
-interface Window { S88Loading?: { start: S88Meter; after: S88Meter; open(): void; opened: Promise<void>; fail(): boolean; quiet(): Promise<void>; scripts: Promise<void>; scriptsHere(): void }; }
+interface Window { S88Loading?: { start: S88Meter; after: S88Meter; open(): void; opened: Promise<void>; fail(): boolean; quiet(): Promise<void>; scripts: Promise<void>; scriptsHere(): void; place(o: { name: string; again(): void }): { el: HTMLElement; at(share: number): void; gone(): void; fail(text: string, go?: () => void): void } }; }
 /** the scripts that wait until they are used (ui/later.js) */
 interface S88LaterCommands {
   whole<T extends { id: string }>(c: T | null | undefined): T | null | undefined;

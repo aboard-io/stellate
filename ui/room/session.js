@@ -6,8 +6,9 @@
 'use strict';
 const msg = root.S88L10n?.t || (id => id);
 
-/** @param {{ stage: HTMLElement, run: Function, host: any, onFocusSlot?: Function, chosenSlot?: () => number }} opts */
-function make({ stage, run, host, onFocusSlot, chosenSlot }) {
+/** `dock` is the bar of buttons along the bottom of the Room.
+ * @param {{ stage: HTMLElement, dock: HTMLElement, run: Function, host: any, onFocusSlot?: Function, chosenSlot?: () => number }} opts */
+function make({ stage, dock, run, host, onFocusSlot, chosenSlot }) {
   const { S88: M, S88App: A, S88C: C, S88Plain: P } = root;
   const { h } = P;
   let open = false;
@@ -15,7 +16,7 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
 
   const toggleBtn = h('button', {
     type: 'button',
-    class: 'rh-sign rs-toggle',
+    class: 'rh-sign',
     'data-k': 'room.session',
     'aria-expanded': 'false',
     title: msg('session-open-tip'),
@@ -29,7 +30,7 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
   };
   const builderBtn = h('button', {
     type: 'button',
-    class: 'rh-sign rs-builder',
+    class: 'rh-sign',
     'data-k': 'room.builder',
     title: msg('builder-open-room-tip'),
     onclick: openBuilder,
@@ -47,7 +48,8 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
     panel.addEventListener(ev, e => e.stopPropagation(), { passive: ev !== 'pointerdown' });
   }
 
-  stage.append(toggleBtn, builderBtn, panel);
+  dock.append(builderBtn, toggleBtn);
+  stage.append(panel);
 
   function setOpen(v) {
     open = !!v;

@@ -55,7 +55,7 @@ The last pass checks changes in light and saturated red across the picture and h
 
 ## The editor Video
 
-To open the editor **Video**, open the song menu at the left of the bar and choose **Settings > Video**. It has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
+To open the editor **Video**, open the **View** menu in the bar and choose **Video**. It has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
 
 ![The first row of the editor Video, in a wide window: 1 the picture, 2 the chosen scene, 3 how it comes in, 4 what is in it, 5 the chosen thing, 6 all scenes in order](img/video-tab.png)
 
@@ -106,7 +106,7 @@ Table: What each part of a song gets
 
 To add a scene:
 
-1. Open the song menu at the left of the bar and choose **Settings > Video**.
+1. Open the **View** menu in the bar and choose **Video**.
 2. Click the scene in **Order** that the new one comes after.
 3. Click **Add**.
    A scene of four bars appears, and it is the chosen one.

@@ -24,7 +24,7 @@ const shape = (curves, label) => {
 A.feel = { now, on: () => !!feel?.base && feel.made !== feel.was };
 const named = (/** @type {unknown} */ id) => Q.QUALITIES.find(x => x.id === id);
 C.defs('song', [
-  { id: 'song.feel', args: { shape: 'str?', curve: 'str?', points: 'list?' }, label: 'FEEL', icon: 'fx:MOTION', writes: ['tracks', 'scenes', 'swing'], words: ['energy', 'complexity', 'tension', 'groove', 'space', 'warmth', 'build', 'drop'],
+  { id: 'song.feel', args: { shape: 'str?', curve: 'str?', points: 'list?' }, label: 'FEEL', icon: 'laneCurve', writes: ['tracks', 'scenes', 'swing'], words: ['energy', 'complexity', 'tension', 'groove', 'space', 'warmth', 'build', 'drop'],
     tip: 'Shape how the song feels from bar to bar: a whole shape (build, drop, wave, climax, flat), or one curve by its points, each a bar and a value from 0 to 1',
     when: (_c, a) => a.shape != null ? Q.ARC_ORDER.includes(a.shape) : !!named(a.curve) && Array.isArray(a.points) && a.points.length > 0,
     whyNot: (_c, a) => a.shape != null || a.curve == null ? 'The shapes are ' + Q.ARC_ORDER.join(', ') : 'Name a curve, ' + Q.QUALITIES.map(x => x.id).join(', ') + ', and give it points',

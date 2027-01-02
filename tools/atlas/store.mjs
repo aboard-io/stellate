@@ -286,7 +286,7 @@ const MIGRATIONS = [
   // Version 2: room topics, event timestamp index, and FTS5 message search index if available.
   (db) => {
     const cols = db.prepare('PRAGMA table_info(rooms)').all();
-    const hasTopic = cols.some(c => c['name'] === 'topic');
+    const hasTopic = cols.some((/** @type {{ name?: unknown }} */ c) => c['name'] === 'topic');
     if (!hasTopic) {
       db.exec("ALTER TABLE rooms ADD COLUMN topic TEXT NOT NULL DEFAULT ''");
     }

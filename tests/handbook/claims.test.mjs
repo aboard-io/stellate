@@ -8,7 +8,7 @@ const errors = (text, file = 'ui/docs/commands.md') => check(file, text).errors;
 
 test('command paths have to exist in order, including intermediate menus', () => {
   assert.deepEqual(errors('Try `help Track > Sound` or `Song > Tempo`.'), []);
-  assert.deepEqual(errors('Choose **Picture > Film > Remove and close up**.'), []);
+  assert.deepEqual(errors('Choose **Video > Film > Cut > Remove and close up**.'), []);
   assert.match(errors('Try `Track > Tempo > Song`.').join(), /menu Track > Tempo > Song/);
 });
 
@@ -42,12 +42,12 @@ test('shortcut, count, shelf, model and preset mismatches have locations', () =>
 });
 
 test('submenu paths and top-bar view names are enforced', () => {
-  assert.deepEqual(errors('Choose **Export > Save as disk** in the song menu.', 'ui/docs/files.md'), []);
+  assert.deepEqual(errors('Choose **Share > Save as disk** in the song menu.', 'ui/docs/files.md'), []);
   assert.deepEqual(errors('Choose **New > Compose…** in the song menu.', 'ui/docs/genres.md'), []);
-  assert.deepEqual(errors('Choose **Settings > Video** in the song menu.', 'ui/docs/video.md'), []);
-  assert.match(errors('Choose **Save as disk** in the song menu.', 'ui/docs/files.md').join(), /submenu path: use Export > Save as disk/);
+  assert.deepEqual(errors('Choose **Settings > Shortcuts** in the song menu.', 'ui/docs/video.md'), []);
+  assert.match(errors('Choose **Save as disk** in the song menu.', 'ui/docs/files.md').join(), /submenu path: use Share > Save as disk/);
   assert.match(errors('Choose **Compose…**.', 'ui/docs/genres.md').join(), /submenu path: use New > Compose…/);
-  assert.match(errors('Choose **Chords** in the song menu.', 'ui/docs/files.md').join(), /submenu path: use Settings > Chords/);
+  assert.match(errors('Choose **Shortcuts** in the song menu.', 'ui/docs/files.md').join(), /submenu path: use Settings > Shortcuts/);
   assert.match(errors('Click **Song** in the bar.', 'ui/docs/library.md').join(), /retired view or tab name/);
   assert.match(errors('Open the Score room.', 'ui/docs/scores.md').join(), /retired view or tab name/);
   assert.match(errors('Open the tab **Notes**.', 'ui/docs/racks.md').join(), /retired view or tab name/);

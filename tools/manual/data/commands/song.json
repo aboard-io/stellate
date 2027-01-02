@@ -9,6 +9,33 @@
   "documents"
  ],
  "commands": {
+  "scores.list": {
+   "about": "Lists the scores the way the Scores room files them: composers, then kinds of music, then the pieces. Without anything it gives the composers.",
+   "args": {
+    "composer": "Part of a composer's name. It gives the kinds of music by that composer, or the pieces when there are only a few.",
+    "kind": "Part of the name of a kind, such as \"Nocturnes\". It gives the pieces.",
+    "text": "Words to look for in the title, the composer and the instruments.",
+    "from": "Where to start in a long list, counted from 0. It gives 100 pieces at a time."
+   },
+   "notes": "A program that runs the command gets a map: `n`, `folders`, `scores` and `more`. Each piece has the `id` that `scores.open` takes.",
+   "example": "scores.list composer=\"Chopin\" kind=\"Nocturnes\"",
+   "see": [
+    "scores.open",
+    "library.find"
+   ]
+  },
+  "scores.open": {
+   "about": "Opens a score as the song, one track for each part.",
+   "args": {
+    "id": "Its id, as `scores.list` gives it."
+   },
+   "errors": "It says so, and the song stays as it was, when there is no score with that id.",
+   "changes": "the whole song. Undo brings the last one back.",
+   "example": "scores.open id=\"chopin-nocturne-op15-1\"",
+   "see": [
+    "scores.list"
+   ]
+  },
   "song.lineExplain": {
    "about": "Says what each piece of a song in one line does. The song does not change.",
    "args": {
@@ -759,6 +786,24 @@
     "disk.open",
     "song.link"
    ]
+  },
+  "song.keep": {
+   "about": "Saves the song with your songs and says where it went.",
+   "needs": "the page, open",
+   "see": [
+    "song.save",
+    "song.saveAs"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "song.saveAs": {
+   "about": "Asks for a name, saves the song under it, and goes on with that one. The song saved before stays as it was.",
+   "needs": "the page, open",
+   "see": [
+    "song.save",
+    "song.keep"
+   ],
+   "why": "It needs the page, which opens it."
   },
   "song.link": {
    "about": "Returns a web address that holds the whole song. Opening the address opens the song. Recordings on audio tracks stay behind, and a very long song does not fit.",

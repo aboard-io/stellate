@@ -8,6 +8,7 @@
   "kit/typed.js",
   "kit/frames.js",
   "kit/plain.js",
+  "menu-rows.js",
   "surface-kit.js",
   "surface-filter-plot.js",
   "surface-meters.js",

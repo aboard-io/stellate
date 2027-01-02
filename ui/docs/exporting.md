@@ -21,13 +21,13 @@ Table: What leaves, where and as what
 | The pictures with the song | The same, **Video** | A video file |
 | A project for another studio | The same | `.dawproject`, `.als`, or `.abl` |
 | Notation as a picture | [Notation](score.md), **File > Score as SVG** | An `.svg` file |
-| The song, to open again | **Export > Save as disk** in the song menu | A `.png` picture |
+| The song, to open again | **Share > Save as disk** in the song menu | A `.png` picture |
 
 ## Exporting the song as sound
 
 To make a sound file of the song:
 
-1. Open the song menu at the left of the bar and choose **Export > Export…**.
+1. Open the song menu at the left of the bar and choose **Share > Export…**.
    The Export room opens.
 2. Leave **The song** on, and the other three tiles off.
 3. Drag over the parts that you want, or click **The whole song**.

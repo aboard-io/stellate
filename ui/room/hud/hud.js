@@ -3,7 +3,7 @@
 // phone reframing & brass tether), touring flight case + five emerging studio
 // objects, live proof-book WebGL2 thumbnail renderer, procedural material
 // sounds, floor placement shadow, parallax, idle fade, and accessible DOM tree.
-// Defines window.S88RoomHud.
+// Defines window.S88RoomHud. The bar along the bottom is the page's (ui/table/page.js).
 (function (root) {
 'use strict';
 
@@ -1155,7 +1155,7 @@ function make(rawOpts) {
     return b;
   };
   nav.append(zoom('minus',msg('hud-zoom-out'),'M5 12h14',1/1.4), zoom('plus',msg('hud-zoom-in'),'M5 12h14M12 5v14',1.4), pan, fit);
-  topBar.append(bMenu, ...(host?.barred ? [gap, nav, bUndo] : [bPlay, bBar, bUndo, gap, nav, bOut]));
+  topBar.append(bMenu, ...(host?.barred ? [] : [bPlay, bBar]), bUndo, gap, nav, ...(host?.barred ? [] : [bOut]));
   stage.append(topBar);
 
   // ---- Accessible backing tree
@@ -1315,9 +1315,11 @@ function make(rawOpts) {
         onLook?.(data);
       } else if (kind === 'lock') {
         onLock?.(data);
+      } else if (kind === 'throw') {
+        o.onThrow?.();
       } else if (kind === 'transform') {
-        const slotVal = data && typeof data === 'object' && 'slot' in data && typeof data.slot === 'number' ? data.slot : undefined;
-        openTransformSheet(slotVal);
+        if (data.open === false) closeTransformSheet();
+        else openTransformSheet(o.chosen?.());
       }
     };
   }
@@ -2042,7 +2044,7 @@ function make(rawOpts) {
   function runTrayCell(cell) {
     if (cell.kind === 'section') {
       if (cell.ready) {
-        run('room.menu', { open: true, section: cell.id });
+        run(cell.command, cell.id === 'throw' ? { section: 'throw' } : cell.args || {});
       } else {
         run('room.menu', { open: false });
         run(cell.command, cell.args || {});
@@ -3219,6 +3221,7 @@ function make(rawOpts) {
     if (roomUi) {
       roomUi.emit = null;
       roomUi.menu = { open: false, section: '', shelf: '' };
+      roomUi.throwing = false;
       roomUi.plates = [];
     }
     room?.clearFraming?.();
@@ -3243,8 +3246,7 @@ function make(rawOpts) {
     sound,
     announce: focusTree.announce,
     activeBoxes: () => ui.activeBoxes || [],
-    openTransform: openTransformSheet,
-    closeTransform: closeTransformSheet,
+    bar: topBar,
     ringSlot: () => ui.ringSlot,
     placing: () => (ui.placing ? { ...ui.placing, buttons: currentPlaceButtons() } : null),
     openPlates: () => ui.plates.map(p => p.slot),

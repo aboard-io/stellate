@@ -54,7 +54,11 @@ function commonGround(voices,seed){
   const tempi=genres.map(g=>g.bpm).sort((a,b)=>a-b);
   const bpm=Math.min(144,Math.max(80,tempi[Math.floor(tempi.length/2)]||112));
   // Prefer the five-note collection with the most pitches in common.
-  const modes=genres.map(g=>B.MODES[/** @type {BandModeName} */ (g.mode)]||[]);
+  /** @type {Partial<Record<string,number[]>>} */
+  const notesOf=B.MODES;
+  const modes=genres.map(g=>notesOf[g.mode]||[]);
+  /** @type {Partial<Record<string,string>>} */
+  const said=B.SCALE_NAME;
   const candidates=Object.entries(B.MODES).filter(([,notes])=>notes.length===5&&notes[0]===0)
     .map(([name,notes])=>({name,notes,score:modes.reduce((sum,m)=>sum+notes.filter(n=>m.includes(n)).length,0)}));
   const best=candidates.sort((a,b)=>b.score-a.score)[0];
@@ -62,7 +66,7 @@ function commonGround(voices,seed){
   const scale=best.notes;
   /** @param {number} d */
   const pitch=d=>48+12*Math.floor(d/5)+(scale[(d%5+5)%5]||0);
-  return {pitch,bpm,scale:B.SCALE_NAME[/** @type {BandModeName} */ (best.name)]||scale.join(' ')};
+  return {pitch,bpm,scale:said[best.name]||scale.join(' ')};
 }
 /** @param {PlayVoice} v @param {number} seed @param {(degree:number)=>number} pitch */
 function phrase(v,seed,pitch){
@@ -166,7 +170,10 @@ function arrange(base,take){
         else p.notes.push(M.note({s,n:hit.n,v:hit.v,l:1}));
       }
       p.notes.sort((a,b)=>a.s-b.s||a.n-b.n);
-      const level=/** @type {number[]} */ ([]),pan=/** @type {number[]} */ ([]);
+      /** @type {number[]} */
+      const level=[];
+      /** @type {number[]} */
+      const pan=[];
       p.lanes=[{dst:'LEVEL',vals:level},{dst:'PAN',vals:pan}];tr.patterns.push(p);
       return {level,pan};
     });
@@ -327,16 +334,18 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
     }
   }
   let recordedBase=base,recordedVoices=voices.slice();
+  /** @param {{x:number,y:number}|undefined} at @returns {StudioField[]} */
+  const pulled=at=>[
+    {name:'x',label:'x',kind:'number',min:-1,max:1,value:at?.x??0,required:true},
+    {name:'y',label:'y',kind:'number',min:-1,max:1,value:at?.y??0,required:true},
+    {name:'begin',label:'begin',kind:'boolean',value:false},
+  ];
   /** @returns {StudioMapPlacement[]} */
   function project(){
     const buttons=['play','stop','undo','again',writing?'finish':'record','listen','keep'];
     return [
       ...(review?recordedVoices:voices).map((voice,i)=>({key:'tug-'+i,command:'playground.tug',group:'playground',label:voice.name,
-        bind:{i},meta:{...voice},fields:/** @type {StudioField[]} */ ([
-          {name:'x',label:'x',kind:'number',min:-1,max:1,value:points[i]?.x??0,required:true},
-          {name:'y',label:'y',kind:'number',min:-1,max:1,value:points[i]?.y??0,required:true},
-          {name:'begin',label:'begin',kind:'boolean',value:false}
-        ])})),
+        bind:{i},meta:{...voice},fields:pulled(points[i])})),
       ...buttons.map(id=>({key:id,command:'playground.'+id,group:'playground',label:msg('pg-'+id)}))
     ];
   }

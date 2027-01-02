@@ -170,32 +170,6 @@ function songs(groups, index, msg) {
   return out;
 }
 
-// A folder of scores has one for each set of pieces, in the shelf's order, and those are in the order of the set
-function printedIn(base, f, title) {
-  const sets = root.S88Shelf?.SETS || [], id = base + '/' + f.id;
-  const at = (a, b) => (a.no || 0) - (b.no || 0) || byName(a, b);
-  const pieces = f.items.filter(named).sort(at);
-  return folder(id, title(f.name), () => {
-    const parts = Array.from(group(pieces, e => e.set || ''))
-      .sort(([a], [b]) => !a - !b || sets.indexOf(a) - sets.indexOf(b));
-    return parts.flatMap(([set, list]) => set
-      ? [folder(id + '/' + set, title(set), () => list.map(e => item('lib/songs', e)), list.length, 'studyNotes')]
-      : list.map(e => item('lib/songs', e)));
-  }, pieces.length, 'studyNotes');
-}
-/** the composers, by surname; music with no known composer is last */
-function scores(families, title) {
-  const last = f => !f.name || /^(Traditional|Anonymous|Unknown)/i.test(f.name);
-  return families.slice().sort((a, b) => last(a) - last(b) || byName(a, b))
-    .map(f => printedIn('lib/songs/@scores', f, title));
-}
-/** what a beginner can start with, by kind */
-function beginner(families, title) {
-  const kinds = root.S88Shelf?.BEGINNER || [];
-  return families.slice().sort((a, b) => kinds.indexOf(a.name) - kinds.indexOf(b.name))
-    .map(f => printedIn('lib/songs/@beginner', f, title));
-}
-
 function genre(e, msg) {
   const { bpm, year, place } = e.src.raw;
   const date = year < 0 ? msg('unit-year-bc', { year: String(-year) }) : year;
@@ -250,7 +224,6 @@ function shelves(options, msg) {
   const groups = id => (browse.shelves.find(s => s.id === id)?.families || [])
     .filter(f => named(f) && f.items.some(named));
   const sound = groups('sounds'), song = groups('songs');
-  const printed = song.filter(f => f.items[0].src?.kind === 'repertoire');
   const reels = song.filter(f => f.items[0].src?.kind === 'film');
   const list = [];
   // First what is made for the shelf, then its families as the library has them.
@@ -275,18 +248,13 @@ function shelves(options, msg) {
   shelf('effects', groups('effects'));
   shelf('parts', groups('parts'));
   const mine = song.find(f => f.name === 'Yours');
-  if (disks.some(named) || mine || printed.length || reels.length) {
+  if (disks.some(named) || mine || reels.length) {
     const all = shelf('songs', [], () => {
       const out = songs(song, disks, msg);
       for (const f of reels) out.push(family('lib/songs', f.id, folders.title(f.name), f.items.filter(named)));
-      const easy = f => !!f.items[0].src.raw.beginner;
-      for (const [key, name, list] of [
-        ['@beginner', 'folder-beginner', beginner(printed.filter(easy), folders.title)],
-        ['@scores', 'folder-scores', scores(printed.filter(f => !easy(f)), folders.title)]
-      ]) if (list.length) out.push(within('lib/songs/' + key, msg(name), list, 'studyNotes'));
       return out;
     });
-    all.total = [...printed, ...reels].reduce((n, f) => n + f.items.filter(named).length, 0) + disks.filter(named).length + (mine?.items.length || 0);
+    all.total = reels.reduce((n, f) => n + f.items.filter(named).length, 0) + disks.filter(named).length + (mine?.items.length || 0);
   }
   const styles = groups('genres');
   if (styles.length) {
@@ -616,7 +584,15 @@ function create(options) {
     }
     children(top);
     if (shelf && nodes.has('lib/' + shelf)) visit(nodes.get('lib/' + shelf));
-    return byEntry.get(id)?.id;
+    return (byEntry.get(id) || doorOf(id))?.id;
+  }
+
+  // The scores are all behind one door, the room of them (ui/room-scores.js): a piece has no place of its own on the shelf.
+  const DOOR = 'room:scores';
+  function doorOf(id) {
+    if (browse.get(id)?.src?.kind !== 'repertoire') return undefined;
+    children(find('lib/songs'));
+    return byEntry.get(DOOR);
   }
 
   async function search(q, limit = 20) {
@@ -632,7 +608,7 @@ function create(options) {
     for (const n of children(top)) {
       if (words.every(w => n.name.toLowerCase().includes(w))) add(n);
     }
-    for (const e of browse.search(q, '', false)) add(byEntry.get(e.id));
+    for (const e of browse.search(q, '', false)) add(byEntry.get(e.id) || doorOf(e.id));
     if (song) {
       if (options.song().name?.toLowerCase().includes(q.toLowerCase())) add(find('song'));
       for (const h of await song.search(q, limit)) {
@@ -644,7 +620,7 @@ function create(options) {
       if (words.every(w => text.includes(w))) add(n);
     }
     // (what has only some of the words, after all that has every one)
-    for (const e of browse.search(q)) add(byEntry.get(e.id));
+    for (const e of browse.search(q)) add(byEntry.get(e.id) || doorOf(e.id));
     // Chapter.search also searches body text and corrects a one-letter error.
     if (searchDocs && hits.size < limit) {
       for (const h of await searchDocs(q, options.docs)) {

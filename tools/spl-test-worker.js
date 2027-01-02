@@ -41,6 +41,8 @@ const now = () => clock.now();
       from: job.from,
       to: job.to,
       budget: job.budget,
+      every: job.every,
+      turn: job.turn,
     };
     const before = H.errors.length;
     try {

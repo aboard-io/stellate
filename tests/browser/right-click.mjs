@@ -6,7 +6,7 @@ import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const T = 5; // (River's lead)
-const text = { mover: 'LFO 2', line: 'A line drawn over the song' };
+const text = { movers: 'LFOs', mover: 'LFO 2', line: 'A line drawn over the song' };
 for (const phone of [false, true]) {
   const errors = [], p = await browser.newPage(phone
     ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
@@ -52,6 +52,7 @@ for (const phone of [false, true]) {
   await menu.waitFor();
   if (!phone) assert.ok(Math.abs((await menu.boundingBox()).x - at[0]) < 260, 'at the pointer');
   assert.equal((await song()).cut, was.cut, 'asking changes nothing');
+  await menu.getByText(text.movers, { exact: true }).click();
   await menu.getByText(text.mover, { exact: true }).click();
   assert.equal((await song()).routes, was.routes + 1);
   await ask(...await middle(cut));

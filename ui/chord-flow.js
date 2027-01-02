@@ -128,25 +128,11 @@ function typing(el, k) { menu(el, [line(k, () => P.closeMenu?.())], { label: msg
 function actions(el, k, i, open, at) {
   const c = of(k), ch = c.list[i]; if (!ch) return;
   pick(k, i, true);
-  const inv = Why.inversions(c.list, S(), i, c), on = inv.findIndex(v => v.on);
-  const done = f => () => { f(); tell(of(k)); };
-  menu(still(el), [{ head: msg('chords-in', { chord: name(ch), part: g.secName(k) }) },
-    { label: msg('chords-hear'), go: () => hear(of(k), i) },
-    open && { label: msg('chords-edit') + '\u2026', go: open },
-    { label: msg('chords-add-after') + '\u2026', go: () => adding(still(el), k, i) },
-    { label: msg('chords-line') + '\u2026', go: () => typing(still(el), k) },
-    { label: msg('chords-copy'), go: done(() => copy(k, i)) },
-    { label: msg('chords-split'), off: (ch.beats || 4) < 2 * H.LEAST, go: done(() => split(k, i, W.S88C.when('chord.split', { p: c.p, i, at }) ? at : null)) }, '-',
-    { label: msg('chords-earlier'), off: !i, go: done(() => move(k, i, i - 1)) }, { label: msg('chords-later'), off: i === c.list.length - 1, go: done(() => move(k, i, i + 1)) },
-    { label: msg('chords-longer'), off: (c.list[i + 1]?.beats ?? 4) <= H.LEAST, go: done(() => nudge(k, i, 1)) },
-    { label: msg('chords-shorter'), off: (ch.beats || 4) <= H.LEAST, go: done(() => nudge(k, i, -1)) },
-    { label: msg('chords-put-beat'), go: done(() => stretch(k, i, 1)) },
-    { label: msg('chords-take-beat'), off: (ch.beats || 4) < 1 + H.LEAST, go: done(() => stretch(k, i, -1)) }, '-',
-    { label: msg('chords-turn-up'), off: on >= 0 && !inv[on + 1], go: done(() => turn(k, i, 1)) },
-    { label: msg('chords-turn-down'), off: on === 0, go: done(() => turn(k, i, -1)) },
-    c.shares.length > 1 && { label: msg('harmony-different-chords-for'), go: () => own(k) },
-    '-', { label: msg('chords-close-up'), bad: true, off: c.list.length < 2, go: done(() => remove(k, i, true)) },
-    { label: msg('app-delete'), bad: true, off: c.list.length < 2, go: done(() => remove(k, i)) }], { label: name(ch) });
+  const done = (/** @type {(r: S88MenuRow) => unknown} */ f) => (/** @type {S88MenuRow} */ r) => { f(r); tell(of(k)); };
+  W.S88MenuRows.open(still(el), 'chord', { k, i, p: c.p, turns: c.turns, editor: !!open, beat: at }, { label: name(ch), parts: { line: () => () => typing(still(el), k) }, do: {
+    'chord.hear': () => hear(of(k), i), edit: open, 'chord.add': r => add(k, i, r.args?.chord), 'chord.duplicate': done(() => copy(k, i)), 'chord.split': done(r => split(k, i, r.args?.at)), own: () => own(k),
+    earlier: done(() => move(k, i, i - 1)), later: done(() => move(k, i, i + 1)), longer: done(() => nudge(k, i, 1)), shorter: done(() => nudge(k, i, -1)), put: done(() => stretch(k, i, 1)), take: done(() => stretch(k, i, -1)),
+    up: done(() => turn(k, i, 1)), down: done(() => turn(k, i, -1)), close: done(() => remove(k, i, true)), remove: done(() => remove(k, i)) } });
 }
 
 // ======================================================================= the keyboard, on a chord that has it

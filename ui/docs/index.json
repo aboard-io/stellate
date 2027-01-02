@@ -1522,7 +1522,7 @@
  {
   "name": "midi-setup",
   "title": "MIDI setup",
-  "about": "Play the selected instrument from a keyboard, split a performance across tracks or turn a real knob to move a fader. Open MIDI setup from the song menu.",
+  "about": "Play the selected instrument from a keyboard, split a performance across tracks or turn a real knob to move a fader. Open MIDI setup from Settings in the song menu.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.19",
@@ -14974,10 +14974,6 @@
     "text": "score.write"
    },
    {
-    "id": "scores-open",
-    "text": "scores.open"
-   },
-   {
     "id": "seq-add",
     "text": "seq.add"
    },
@@ -16447,7 +16443,7 @@
   "group": "Commands",
   "number": "7.136",
   "path": "ref/cmd-chord",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "chord-add",
@@ -16476,6 +16472,10 @@
    {
     "id": "chord-fifth",
     "text": "chord.fifth"
+   },
+   {
+    "id": "chord-hear",
+    "text": "chord.hear"
    },
    {
     "id": "chord-inv",
@@ -21799,7 +21799,7 @@
   "group": "Commands",
   "number": "7.162",
   "path": "ref/cmd-song",
-  "cells": 52,
+  "cells": 54,
   "heads": [
    {
     "id": "disk-open",
@@ -21886,6 +21886,14 @@
     "text": "limits.set"
    },
    {
+    "id": "scores-list",
+    "text": "scores.list"
+   },
+   {
+    "id": "scores-open",
+    "text": "scores.open"
+   },
+   {
     "id": "song-audition",
     "text": "song.audition"
    },
@@ -21920,6 +21928,10 @@
    {
     "id": "song-init",
     "text": "song.init"
+   },
+   {
+    "id": "song-keep",
+    "text": "song.keep"
    },
    {
     "id": "song-key",
@@ -21980,6 +21992,10 @@
    {
     "id": "song-save",
     "text": "song.save"
+   },
+   {
+    "id": "song-saveas",
+    "text": "song.saveAs"
    },
    {
     "id": "song-scale",
@@ -23567,7 +23583,7 @@
   "group": "Commands",
   "number": "7.173",
   "path": "ref/cmd-view",
-  "cells": 12,
+  "cells": 13,
   "heads": [
    {
     "id": "app-language",
@@ -23702,12 +23718,88 @@
     "text": "machine.led"
    },
    {
+    "id": "page-blank",
+    "text": "page.blank"
+   },
+   {
+    "id": "page-bounce",
+    "text": "page.bounce"
+   },
+   {
+    "id": "page-disk",
+    "text": "page.disk"
+   },
+   {
+    "id": "page-file",
+    "text": "page.file"
+   },
+   {
+    "id": "page-keep",
+    "text": "page.keep"
+   },
+   {
+    "id": "page-keys",
+    "text": "page.keys"
+   },
+   {
+    "id": "page-lanes",
+    "text": "page.lanes"
+   },
+   {
+    "id": "page-learn",
+    "text": "page.learn"
+   },
+   {
+    "id": "page-midi",
+    "text": "page.midi"
+   },
+   {
+    "id": "page-original",
+    "text": "page.original"
+   },
+   {
+    "id": "page-pad",
+    "text": "page.pad"
+   },
+   {
+    "id": "page-piece",
+    "text": "page.piece"
+   },
+   {
+    "id": "page-row",
+    "text": "page.row"
+   },
+   {
+    "id": "page-snap",
+    "text": "page.snap"
+   },
+   {
+    "id": "page-songs",
+    "text": "page.songs"
+   },
+   {
+    "id": "page-sounds",
+    "text": "page.sounds"
+   },
+   {
+    "id": "page-start",
+    "text": "page.start"
+   },
+   {
+    "id": "page-theory",
+    "text": "page.theory"
+   },
+   {
     "id": "patch-set",
     "text": "patch.set"
    },
    {
     "id": "patch-value",
     "text": "patch.value"
+   },
+   {
+    "id": "view-menu",
+    "text": "view.menu"
    },
    {
     "id": "related-topics",

@@ -222,7 +222,7 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 /* Learn and Compose share the same first page on phones and desks. */
 .pl .s88-start {
   position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none;
-  border:none; padding:0; background:#f4f3ed; color:#202120; overflow:auto; overscroll-behavior:contain;
+  border:none; padding:0; background:#f4f3ed; color:#202120; overflow:auto; overscroll-behavior:none;
   font: inherit; touch-action:pan-y;
 }
 .s88-start::backdrop { background:#f4f3ed }
@@ -360,7 +360,7 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 #daw:has(.za-f[data-in=panel]) .za-shade { background: rgb(24 30 34 / .24) }
 #daw [data-in=panel] .mxwrap:not(.small) { justify-content: safe center }
 #daw [data-in=panel] .mxall:not(.lines) { min-width: min(35%, 240px) }
-#daw .map-lanes { display: flex; overflow: auto; padding: 12px; box-sizing: border-box; background: #fff }
+#daw .map-lanes { display: flex; overflow: auto; overscroll-behavior: none; padding: 12px; box-sizing: border-box; background: #fff }
 .map-lanes .map-labels { position: sticky; left: 0; flex: none; width: 132px; background: white; z-index: 1 }
 .map-labels > b { height: 60px; display: flex; align-items: end; padding: 0 6px 12px; box-sizing: border-box }
 .map-lanes .lane { flex: none }

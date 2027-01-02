@@ -478,7 +478,10 @@
     "S88Dve",
     "S88Motion",
     "S88Notation",
-    "S88InstrumentPhotos", "S88InstrumentPoints", "S88Instruments"
+    "S88InstrumentPhotos", "S88InstrumentPoints", "S88Instruments",
+    "S88GenreNetwork",
+    "S88GenreQual",
+    "S88Menus"
    ],
    "uses": [
     "engine",
@@ -522,6 +525,8 @@
     "design.js",
     "files.js",
     "shelves.js",
+    "page.js",
+    "menus.js",
     "feedback.js",
     "help.js",
     "note-files.js",

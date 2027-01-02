@@ -14,7 +14,7 @@ const C = window.S88C, M = window.S88, O = window.S88Ops, Sch = window.S88Schema
 const JOIN = ' > ', last = (/** @type {string} */ p) => p.slice(p.includes(JOIN) ? p.lastIndexOf(JOIN) + JOIN.length : 0), up = (/** @type {string} */ p) => p.includes(JOIN) ? p.slice(0, p.lastIndexOf(JOIN)) : '';
 
 // ======================================================================= the top of it, in order
-const TOP = ['Play', 'Track', 'Mix', 'Song', 'Chords', 'Arrange', 'Loop', 'Loss', 'Tape', 'Keyboards', 'Band', 'Library', 'Picture', 'Design', 'Room', 'Studios', 'Labs', 'Program', 'Page'];
+const TOP = ['Song', 'Arrange', 'Track', 'Mix', 'Room', 'Video', 'Studios', 'Browser', 'Settings'];
 // ======================================================================= where the parts of a song are
 // (# is one of a list. What is not here is inside what holds it, under its own name. A kit's pads are the track's sound: the pad in front)
 /** @type {Record<string, string>} */
@@ -22,14 +22,16 @@ const PLACES = {
   '': 'Song', tracks: 'Track', 'tracks.#.patch': 'Track > Sound', 'tracks.#.patch.ops': 'Track > Sound > Layer', 'tracks.#.patch.ops.#.env': 'Track > Sound > Layer > Envelope',
   'tracks.#.patch.menv': 'Track > Sound > Filter > Envelope', 'tracks.#.patch.lfo': 'Track > Sound > LFO', 'tracks.#.patch.mod': 'Track > Sound > Route', 'tracks.#.patch.drv': 'Track > Sound > Driver',
   'tracks.#.patch.strip': 'Track > Sound > Pad strip', 'tracks.#.patch.strip.inserts': 'Track > Sound > Pad strip > Effect', 'tracks.#.patch.strip.eq': 'Track > Sound > Pad strip > Tone',
-  'tracks.#.inserts': 'Track > Effect', 'tracks.#.eq': 'Track > Tone', 'tracks.#.place': 'Track > Place in the room', 'tracks.#.patterns': 'Track > Pattern', 'tracks.#.comps': 'Track > Clip > Takes', 'tracks.#.mic': 'Track > Mic',
+  'tracks.#.inserts': 'Track > Effect', 'tracks.#.eq': 'Track > Tone', 'tracks.#.place': 'Track > Place in the room', 'tracks.#.patterns': 'Track > Clip', 'tracks.#.comps': 'Track > Audio clip > Takes', 'tracks.#.mic': 'Track > Mic',
   mix: 'Mix', 'mix.inserts': 'Mix > Effect', 'mix.eq': 'Mix > Tone', buses: 'Mix > Bus', 'buses.#.inserts': 'Mix > Bus > Effect', 'buses.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
-  progs: 'Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Song > Ramps and stutter', remix: 'Arrange > Remix', prog: 'Chords > Old chords',
-  loops: 'Loop', loss: 'Loss', 'loss.#.inserts': 'Loss > Effect', tapeTable: 'Room > Tape', zones: 'Keyboards > Zone', tempo: 'Song > Tempo change',
-  tables: 'Library > Wave cubes', cubes: 'Library > Wave cubes', paths: 'Library > Path', micro: 'Library > Microcode', transforms: 'Library > Transforms', videoLab: 'Picture', drawings: 'Picture', labs: 'Labs',
+  progs: 'Arrange > Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Song > Ramps and stutter', remix: 'Arrange > Remix', prog: 'Arrange > Chords > Old chords',
+  loops: 'Arrange > Loops', loss: 'Studios > Loss', 'loss.#.inserts': 'Studios > Loss > Effect', tapeTable: 'Room > Tape', zones: 'Settings > Keyboards > Zone', tempo: 'Song > Tempo change', stage: 'Mix > Stage', theory: 'Studios > Learn > World music', machine: 'Settings > Machine', limits: 'Settings > Limits', io: 'Settings > Inputs and outputs',
+  tables: 'Browser > Wave cubes', cubes: 'Browser > Wave cubes', paths: 'Browser > Path', micro: 'Browser > Microcode', transforms: 'Browser > Transforms', videoLab: 'Video', drawings: 'Video', labs: 'Studios > Labs',
 };
 /** a setting that is at home elsewhere than in what holds it @type {Record<string, string>} */
-const AWAY = { master: 'Mix', lossDry: 'Loss', mixWas: 'Mix', curScene: 'Arrange > Scene', 'tracks.#.cur': 'Track > Pattern', sampleLoops: 'Library', importEra: 'Library', film: 'Picture > Film', band: 'Band' };
+const AWAY = { master: 'Mix', lossDry: 'Studios > Loss', mixWas: 'Mix', curScene: 'Arrange > Scene', 'tracks.#.cur': 'Track > Clip', sampleLoops: 'Browser', importEra: 'Browser', film: 'Video > Film', band: 'Studios > Band' };
+/** groups of a layer's settings that only a voice has: they are under it */
+const VOICED = new Set(['Singers', 'How together', 'Mouth', 'Model', 'Throat', 'Vibrato', 'Phrasing', 'Words', 'Breath'].map(n => 'tracks.#.patch.ops.# ' + n));
 /** parts of a song that are no place of their own, and why @type {Record<string, string>} */
 const LEFT = {
   loops: 'the loops as they stand, written down by the looper: a loop\'s commands set them', v: 'the version of the format', id: 'a name for the machine', s85: 'kept from an old song', fold: 'kept from an old song', 'tracks.#.insert': 'the first of inserts, as it was once', 'tracks.#.sounds': 'the track\'s other sounds, each as its Sound is when chosen', transformLinks: 'live transform links managed by transform.* commands',
@@ -37,53 +39,110 @@ const LEFT = {
 // ======================================================================= where the commands are: a family, or a command by its name
 /** @type {Record<string, string>} */
 const HOMES = {
-  Play: 'transport take', 'Play > Keys': 'keys', 'Play > Jam': 'jam', 'Play > Listen': 'aud follow',
+  Song: 'song edit', 'Song > Transport': 'transport take', 'Song > Transport > Keys': 'keys', 'Song > Transport > Jam': 'jam', 'Song > Transport > Listen': 'aud follow',
+  'Song > File': 'file files disk init', 'Song > Tempo change': 'tempo', 'Song > Tuning': 'tuning', 'Song > Piece': 'score scores',
+  Arrange: 'arrange form', 'Arrange > Scene': 'scene live session', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
+  'Arrange > Chords': 'prog', 'Arrange > Chords > Chord': 'chord chords', 'Arrange > Loops': 'loop',
   Track: 'track', 'Track > Sound': 'sound patch', 'Track > Sound > Presets': 'preset presets pop', 'Track > Sound > From a recording': 'model', 'Track > Sound > Layer': 'op', 'Track > Sound > Layer > Envelope': 'env', 'Track > Sound > Layer > Voice': 'voice', 'Track > Sound > Layer > FM': 'fm',
   'Track > Sound > Layer > Sample': 'sample', 'Track > Sound > Layer > Morph': 'morph',
   'Track > Sound > Filter': 'filter', 'Track > Sound > LFO': 'lfo', 'Track > Sound > Route': 'mod', 'Track > Sound > Driver': 'drv', 'Track > Sound > Chip': 'chip', 'Track > Sound > Path': 'path', 'Track > Sound > Pad strip': 'pad',
-  'Track > Sound > Rack': 'rack instrument', 'Track > Effect': 'insert', 'Track > Effect > Grid': 'grid', 'Track > Weather': 'weather',
-  'Song > Theory': 'theory scale',
-  'Song > Theory > Hearing': 'hear', 'Song > Theory > Pitch': 'tune', 'Song > Theory > Melody': 'line',
-  'Song > Theory > Harmony': 'changes', 'Song > Theory > Voices': 'voices', 'Song > Theory > Sound colour': 'colour',
-  'Song > Theory > Words': 'verse', 'Song > Theory > Writing': 'signs', 'Song > Theory > Chance': 'chance',
-  'Track > Copier': 'copier', 'Track > Shadow': 'notice',
-  'Track > Handwriting': 'hand', 'Track > Handwriting > Sketch': 'chalk', 'Track > Handwriting > Sticky notes': 'sticky',
-  'Track > Tone': 'eq', 'Track > Place in the room': 'place',
-  'Track > Pattern': 'pattern', 'Track > Pattern > Note': 'note', 'Track > Pattern > Step': 'step', 'Track > Pattern > Drums': 'drum rhythm groove dnb', 'Track > Pattern > Chosen notes': 'sel', 'Track > Pattern > Notes': 'notes phrase', 'Song > Piece': 'score scores', 'Track > Pattern > Tools': 'roll',
-  'Track > Pattern > Notation': 'notation', 'Track > Pattern > Transform': 'transform', 'Track > Pattern > Lane': 'lane', 'Track > Pattern > Sub': 'sub', 'Track > Pattern > Mangle': 'mangle', 'Track > Pattern > Words': 'words', 'Track > Clip': 'clip audio sung bounce', 'Track > Free clip': 'free', 'Track > Plug-in': 'plugin', 'Track > Clip > Takes': 'comp',
+  'Track > Sound > Rack': 'rack', 'Track > Sound > Instrument': 'instrument', 'Track > Effect': 'insert', 'Track > Effect > Grid': 'grid', 'Track > Tone': 'eq', 'Track > Place in the room': 'place', 'Track > Plug-in': 'plugin',
+  'Track > Clip': 'pattern', 'Track > Clip > Note': 'note', 'Track > Clip > Step': 'step', 'Track > Clip > Drums': 'drum', 'Track > Clip > Drums > Rhythm': 'rhythm groove', 'Track > Clip > Drums > Breaks': 'dnb', 'Track > Clip > Chosen notes': 'sel', 'Track > Clip > Notes': 'notes phrase', 'Track > Clip > Tools': 'roll',
+  'Track > Clip > Notation': 'notation', 'Track > Clip > Transform': 'transform', 'Track > Clip > Lane': 'lane', 'Track > Clip > Sub': 'sub', 'Track > Clip > Mangle': 'mangle', 'Track > Clip > Words': 'words',
+  'Track > Clip > Handwriting': 'hand', 'Track > Clip > Handwriting > Sketch': 'chalk', 'Track > Clip > Handwriting > Sticky notes': 'sticky',
+  'Track > Audio clip': 'clip', 'Track > Audio clip > Recording': 'audio', 'Track > Audio clip > Sung notes': 'sung', 'Track > Audio clip > Bounce': 'bounce', 'Track > Audio clip > Free clip': 'free', 'Track > Audio clip > Takes': 'comp',
   Mix: 'mix', 'Mix > Stage': 'stage', 'Mix > Whole song': 'reference', 'Mix > Bus': 'bus', 'Mix > Console': 'console',
-  Song: 'song edit', 'Song > File': 'file files disk init', 'Song > Tempo change': 'tempo', 'Song > Limits': 'limits', 'Song > Machine': 'machine memory', 'Song > Tuning': 'tuning',
-  Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene live session', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
-  Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape',
-  'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band intel', 'Library > Wave cubes': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
-  Picture: 'video', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', Design: 'design', 'Design > Playground': 'playground',
-  Room: 'room stand scope optics seq', 'Picture > Video synth': 'videosynth', 'Studios > Studio': 'studio', 'Studios > Lesson': 'lesson', 'Studios > Acoustics': 'acoustics', 'Studios > Production': 'prod', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
-  'Studios > Rhythm lesson': 'beat', Labs: 'lab', 'Labs > The Yard': 'yard', 'Labs > Frogs': 'frogs', 'Labs > Tide': 'tide', 'Labs > Purl': 'purl', 'Labs > Proof': 'proof', 'Labs > Stoats': 'stoats game', 'Labs > Drones': 'drone', 'Labs > Machine Builder': 'builder', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Shapes': 'shapes', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Visual lab': 'visualLab', 'Program > Script': 'spl macro', 'Program > Kit': 'sdk',
-  'Page > Go': 'go', 'Page > Language': 'app', 'Page > Menus': 'menu list dialog', 'Page > View': 'view text icon', 'Page > Help': 'help', 'Page > Feedback': 'feedback faults glitches', 'Page > Controls': 'controls', 'Page > Pointer': 'pointer',
+  Room: 'room', 'Room > Players': 'stand', 'Room > Scope': 'scope', 'Room > Lights': 'optics', 'Room > Sequencer': 'seq', 'Room > Tape': 'room.tape', 'Room > Air': 'room.air',
+  Video: 'video', 'Video > Film': 'film', 'Video > Motion': 'motion', 'Video > Paint': 'paint', 'Video > Synth': 'videosynth', 'Video > Glitch': 'optics.cable optics.power optics.flashes optics.set optics.preset optics.move',
+  'Studios > Genre': 'design.genre', 'Studios > Genre > Band': 'band', 'Studios > Genre > Ideas': 'intel', 'Studios > Playground': 'playground', 'Studios > Design': 'design',
+  'Studios > Loss': 'loss', 'Studios > Tape loop': 'tape', 'Studios > Studio': 'studio', 'Studios > Acoustics': 'acoustics', 'Studios > Production': 'prod', 'Studios > Play': 'play', 'Studios > Decks': 'dj',
+  'Studios > Learn > Lesson': 'lesson', 'Studios > Learn > Course': 'course', 'Studios > Learn > Rhythm': 'beat', 'Studios > Learn > World music': 'theory scale',
+  'Studios > Learn > Hearing': 'hear', 'Studios > Learn > Pitch': 'tune', 'Studios > Learn > Melody': 'line', 'Studios > Learn > Harmony': 'changes', 'Studios > Learn > Voices': 'voices', 'Studios > Learn > Sound color': 'colour',
+  'Studios > Learn > Words': 'verse', 'Studios > Learn > Writing': 'signs', 'Studios > Learn > Chance': 'chance',
+  'Studios > Labs': 'lab', 'Studios > Labs > The Yard': 'yard', 'Studios > Labs > Frogs': 'frogs', 'Studios > Labs > Tide': 'tide', 'Studios > Labs > Purl': 'purl', 'Studios > Labs > Proof': 'proof', 'Studios > Labs > Stoats': 'stoats game', 'Studios > Labs > Drones': 'drone', 'Studios > Labs > Machine Builder': 'builder',
+  'Studios > Labs > West': 'west', 'Studios > Labs > Life': 'life', 'Studios > Labs > Shapes': 'shapes', 'Studios > Labs > Radiophonic': 'radiophonic', 'Studios > Labs > Chord harp': 'chordHarp', 'Studios > Labs > Synth book': 'synthbook', 'Studios > Labs > New school': 'newSchool', 'Studios > Labs > Visual lab': 'visualLab',
+  'Studios > Labs > Weather': 'weather', 'Studios > Labs > Copier': 'copier', 'Studios > Labs > Shadow': 'notice',
+  'Browser > Kept': 'library', 'Browser > Wave cubes': 'cube', 'Browser > Path': 'paths', 'Browser > Scripts': 'spl', 'Browser > Scripts > Recorded': 'macro', 'Browser > Scripts > Kit': 'sdk',
+  'Settings > Keyboards > Zone': 'zone', 'Settings > Keyboards > MIDI': 'midi', 'Settings > Inputs and outputs': 'io', 'Settings > Machine': 'machine memory', 'Settings > Limits': 'limits', 'Settings > Language': 'app',
+  'Settings > Controls': 'controls', 'Settings > Pointer': 'pointer', 'Settings > Page': 'page', 'Settings > Page > Go': 'go', 'Settings > Page > Menus': 'menu list dialog view.menu', 'Settings > Page > View': 'view text icon', 'Settings > Help': 'help', 'Settings > Help > Feedback': 'feedback faults glitches',
 };
 /** a command that is elsewhere than its family @type {Record<string, string>} */
-const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 'scene.newProg': 'Chords', 'scene.prog': 'Chords', 'audio.input': 'Keyboards', 'machine.dac': 'Song > Machine' };
-/** a big family by the start of what its commands are called @type {[RegExp, string][]} */
-const PARTS = [[/^optics\.(cable|power|flashes|set|preset|move)$/, 'Picture > Glitch'], [/^room\.tape\./, 'Room > Tape'], [/^room\.air\./, 'Room > Air'], [/^io\.bus/, 'Song > Inputs and outputs > Bus'], [/^io\.hwInsert/, 'Song > Inputs and outputs > Hardware effect']];
+const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 'scene.newProg': 'Arrange > Chords', 'scene.prog': 'Arrange > Chords', 'audio.input': 'Settings > Keyboards', 'machine.dac': 'Settings > Machine' };
+/** A FAMILY TOO BIG FOR ONE PLACE, by what its commands are for. What is not here stays at the family's own place, and is what is wanted most
+ *  @type {Record<string, Record<string, string>>} */
+const SPLIT = {
+  song: { Keep: 'save saveAs keep versions restore put init edit zoom', 'Bring in': 'load import audition auditionEnd', Share: 'link export exportStop', Key: 'modulate mode ref', Line: 'line lineExplain' },
+  track: { Out: 'out phase sendPre send vca', Words: 'word lang vowel wordsFrom', Plays: 'step playsInto keyedBy capture hand drums para paraTrig lock role mode mic', Freeze: 'freeze unfreeze bounceInPlace', Instrument: 'instrument addPreset knob knobs dac tuning studio', 'Over the song': 'autoMode setTimeBase snap dynamics' },
+  transport: { Loop: 'loop loopBars loopOff loopTurn from', Feel: 'metro quant fill' },
+  section: { Order: 'move split append add copy remove', Own: 'ghost unlink own', Sound: 'pc vowel launch' },
+  cell: { 'The whole part': 'moveAll clearAll pasteAll copyAll', Notes: 'editNotes copyNotes newNotes' },
+  lane: { Shape: 'shape intensity line ramp smooth invert randomize humanize' },
+  sub: { Versions: 'addVar duplicateVar removeVar moveVar', Groups: 'group ungroup dissolve', Kind: 'type life line unline resize mutate' },
+  voice: { Way: 'aim aimPoint pathOn pathLoop pathClear leg' },
+  pattern: { Play: 'launch queue keepBar' },
+  sample: { Cut: 'chopBy chop toKeys toKit', Loop: 'loopFind loopNext regionLoop', Map: 'map region regionFind sfz', Age: 'interp codec era importEra' },
+  chip: { Lanes: 'add remove start bus ratio op voice bar tick point', Place: 'place unplace' },
+  bus: { Level: 'level pan vca mute solo', Out: 'out send sendPre' },
+  sel: { Choose: 'set toggle all none field', Move: 'nudge move copyTo time quantize humanize slide', Length: 'stretch length legato split join', Change: 'flip reverse repeat arp chord strum', Loudness: 'velocity louder shade' },
+  drum: { Fill: 'fill fillIn euclid beat pulse other clear', Accent: 'accent velocity accentStep', Pad: 'pad sound tune length shift' },
+  clip: { Time: 'speed fit straighten detect reverse slice', Marks: 'mark markMove unmark', Level: 'gainEnv normalize crossfade', Range: 'range transfer consolidate' },
+  audio: { Record: 'recIn recOut recCount record recStop', Choose: 'select selectAll selectNone window edit', Shape: 'gain stretchBy trim untrim fx effect', Cut: 'split join angle' },
+  sung: { Edit: 'move set time quantise split join remove' },
+  op: { Partials: 'partial resynth rsPartial', Modular: 'rack rackKnob modular', 'Wave cube': 'table point morphAxis morph' },
+  rack: { Modules: 'module remove apart move read why', Wires: 'wire unwire link stage aux', Look: 'face look case inside open slider', 'As a cube': 'cube flat copy vary', Play: 'keys tune program patch' },
+  instrument: { Keep: 'save saveAs load rename export import' },
+  insert: { Lab: 'lab program prog row path lay wander duration' },
+  mix: { Compare: 'ab abForget flat reset', Smart: 'smart smartUndo listen learn forget', 'Old sound': 'era aging space voiceRoom consoleAmount consoleOff' },
+  room: { Move: 'place turn move carry lift slide shift tie untie string throw roll unroll', 'Set up': 'set preset size adjust transform style lock bring pins pegs pin unpin lay make cloth pour', Play: 'play pluck finger hit gesture pattern learn inTime bars', Hear: 'mic listen level', Wear: 'wear tear mend scars', Print: 'print printAll clip read forget', Light: 'light look' },
+  'room.tape': { Record: 'record dub again erase clear back keep seed', Length: 'lock bars secs more speed later cut hold always grid even section every chord', Tone: 'level hiss feed from send', Machine: 'tilt lean rock rocks dish arm pull flick height light', Things: 'add take move size material drone', Head: 'headState clean' },
+  film: { Scene: 'add duplicate remove move set change reset', Things: 'put thingDuplicate thingRemove thingOrder thingShow thingSet thingSwap layer', Cut: 'trim split place ripple rate source', Look: 'look shape words grade spread fx fxMove' },
+  motion: { Shape: 'track add pick removeShape raise set text', Keys: 'at keyGo key pose keyRemove ease wait path points' },
+  paint: { Brush: 'tool opt mode brush stroke brushFlipX brushFlipY brushTurn brushDouble brushHalve brushColour brushOutline brushHandle brushUndo grab pick gun', Frames: 'exchange onion pickup step beats slot frame addFrame removeFrame', Color: 'fg bg colour spread copyColour swap palette makeSafe', 'Color cycle': 'cycleRange cycleAdd cycleRemove cycleSet cycleFrom', Mask: 'protect invertMask freeMask' },
+  'paint.move': { Turn: 'turnX turnY turnZ', Way: 'ease cyclic trails hold still ramp eye way' },
+  'design.genre': { Start: 'blank search pick fromSong seed fresh reseed', About: 'name tradition origin year place tags practice idiom kin notes map', Players: 'sound tuning member playerStyle perform motion lane', Hear: 'hear hearStop listen mute sweep', Rhythm: 'drum drums hit cell seq length cycle bars density feel', Notes: 'note chords code codeExample rows range lyrics contour lift norep', Rules: 'vary wander take each span must curve tendency pull dial rule flag parameter field num type', Look: 'view zoom colour record' },
+  design: { Blocks: 'add select move removeNode formula param wire unwire matrix side slider link source program', Look: 'look juice case place own rackLook', Controls: 'control knob dial setting ride model whole cube', Text: 'textDraft text textRevert script', Kinds: 'tool prog instrument net dsp module studio studioPiece signal', Hear: 'hear hearOn preview' },
+  playground: { Genres: 'place blend route group pin join mute clone remove tug', Record: 'record finish listen again keep' },
+  band: { 'Genre slider': 'sliderTarget slider sliderCross sliderCompare sliderLayer sliderHold sliderTune sliderPick sliderSeed sliderReset sliderCommit', Write: 'newSong another mixIn undo play' },
+  play: { Solar: 'solarChord solarOrbit solarCommit', Garden: 'gardenTool gardenWeather gardenClear gardenCapture', Story: 'storySelect storyMood storyCaption storyKeep', Pocket: 'pocketMode pocketVoice pocketOct', Subway: 'subwayStop subwayLine subwayClear subwayCommit', Duet: 'duetNote duetStyle duetAnswer duetClear duetKeep' },
+  lesson: { Steps: 'next stay nextLesson prevLesson reset back step backtrack', Help: 'coach hearFix try' },
+  course: { Steps: 'visit next skip back stop', Marks: 'mark check mend restore read card place' },
+  drone: { Wires: 'peg connect disconnect tie untie wire unwire out insert', Recall: 'store go back hold stay', Keep: 'save load forget keep song' },
+  builder: { Parts: 'add place take chain put choose', Play: 'play stop notes step plays', Keep: 'save open use keep print toRoom' },
+  paths: { Places: 'tool place addPlace removePlace point lay', Make: 'record fromMorph derive free' },
+  studio: { Piece: 'another compare apply example genre fresh copy', Play: 'play keys roll pick part' },
+  page: { Songs: 'blank piece start songs file original disk bounce keep', 'On a track': 'sounds lanes row snap', Keys: 'midi keys pad learn' },
+  sound: { Keep: 'name init put add edit remove', GM: 'gm builtGm builtHybrid' },
+  'design.genre.sec': { Plays: 'role player use prog tune beat parts', Size: 'bars reps size fill' },
+  synthbook: { Pages: 'open page turn feed past', Play: 'play stop note key hear hush hold', Keep: 'keep record use sketch' },
+  cube: { Frames: 'frameOp frame addFrame dupFrame delFrame moveFrame drawFrame', Shape: 'shape draw harmonics reshape morphTo put capture', Way: 'playFrom aim aimAt place path', Make: 'make rec wander try' },
+  spl: { Use: 'effect applyEffect applyVoice voice picture text listen tool', Write: 'insert test compare update example', Controls: 'panel field control scope action recall' },
+  prog: { Change: 'transpose semitone fifth relative parallel reverse rotate time smooth path wander', Kept: 'keep library find new duplicate rename remove' },
+  chord: { Notes: 'deg root q kind inv invert bass voicing triad addBass pedal', Time: 'beats line split move', Change: 'semitone fifth walk' },
+  loop: { Shape: 'half double reverse fade level trim length cycle', Controller: 'learn cc monitor bar' },
+  go: { Editors: 'chords arrange table studios mix design files mod sound notes looplab' },
+};
 /** a package's own families: { lab: 'Labs' } @param {Record<string, string>} table */
 const home = table => { for (const f in table) { const v = table[f]; if (v !== undefined) OWN[f] = v; } tree = null; };
 /** @type {Record<string, string>} */ const OWN = {};
 /** @type {Record<string, string>} */
 const FAMILY = Object.fromEntries(Object.entries(HOMES).flatMap(([p, l]) => l.split(' ').map(f => [f, p])));
+/** the place of each command of a family that is split @type {Record<string, string>} */
+const PART = Object.fromEntries(Object.entries(SPLIT).flatMap(([f, parts]) => Object.entries(parts).flatMap(([name, l]) => l.split(' ').map(x => [f + '.' + x, name]))));
 /** @param {string} id */
 const homeOf = id => {
-  const w = id.split('.'), w0 = w[0] || '', p = PARTS.find(x => x[0].test(id));
   if (APART[id]) return APART[id];
-  if (p) return p[1];
-  const at = OWN[w0] || FAMILY[w0];
-  return at && [at, ...w.slice(1, -1).map(T.word)].join(JOIN);
+  // (the longest of its beginnings that has a place: design.genre before design)
+  const w = id.split('.'), n = w.findIndex((_, i) => { const f = w.slice(0, w.length - i).join('.'); return !!(OWN[f] || FAMILY[f]); });
+  if (n < 0) return undefined;
+  const f = w.slice(0, w.length - n).join('.'), part = PART[id];
+  return [OWN[f] || FAMILY[f], ...part ? [part] : w.slice(w.length - n, -1).map(T.word)].join(JOIN);
 };
 // ======================================================================= what comes first
 // (at a place with much under it: the settings that matter most from below it, before its own. Each is still at home where it is)
 /** @type {Record<string, string>} */
 const FIRST = {
-  Play: 'transport.play transport.stop transport.rec transport.metro transport.loop transport.fill',
-  Track: 'tracks.#.level tracks.#.pan tracks.#.patch.cut tracks.#.patch.res tracks.#.sends.0 tracks.#.sends.1 tracks.#.decay tracks.#.patch.drive tracks.#.mute tracks.#.solo',
+  'Song > Transport': 'transport.play transport.stop transport.rec transport.metro transport.loop transport.fill',
+  Track: 'tracks.#.level tracks.#.pan tracks.#.patch.cut tracks.#.patch.res tracks.#.sends.0 tracks.#.sends.1 tracks.#.decay tracks.#.patch.drive tracks.#.mute tracks.#.solo track.addFree track.capture track.freeze track.unfreeze track.bounceInPlace track.hand track.add track.duplicate track.lock',
   'Track > Sound': 'patch.cut patch.res patch.fenv patch.drive patch.ops.#.env.a patch.ops.#.env.d patch.ops.#.env.s patch.ops.#.env.r patch.glide patch.level patch.width patch.age',
   'Track > Sound > Filter': 'patch.cut patch.res patch.fenv patch.filter patch.fshape patch.filter2 patch.cut2 patch.res2 patch.fenv2 patch.fshape2 patch.push patch.menv.a patch.menv.d patch.menv.s patch.menv.r',
   'Track > Sound > Layer': 'patch.ops.#.level patch.ops.#.type patch.ops.#.wave patch.ops.#.ratio patch.ops.#.fine patch.ops.#.pan patch.ops.#.pos patch.ops.#.posY',
@@ -92,12 +151,12 @@ const FIRST = {
   'Track > Sound > Pad strip > Effect': 'tracks.#.patch.strip.inserts.#.type tracks.#.patch.strip.inserts.#.on tracks.#.patch.strip.inserts.#.mix tracks.#.patch.strip.inserts.#.p.0 tracks.#.patch.strip.inserts.#.p.1 tracks.#.patch.strip.inserts.#.p.2 tracks.#.patch.strip.inserts.#.p.3',
   'Mix > Effect': 'mix.inserts.#.type mix.inserts.#.on mix.inserts.#.mix mix.inserts.#.p.0 mix.inserts.#.p.1 mix.inserts.#.p.2 mix.inserts.#.p.3',
   'Mix > Bus > Effect': 'buses.#.inserts.#.type buses.#.inserts.#.on buses.#.inserts.#.mix buses.#.inserts.#.p.0 buses.#.inserts.#.p.1 buses.#.inserts.#.p.2 buses.#.inserts.#.p.3',
-  'Loss > Effect': 'loss.#.inserts.#.type loss.#.inserts.#.on loss.#.inserts.#.mix loss.#.inserts.#.p.0 loss.#.inserts.#.p.1 loss.#.inserts.#.p.2 loss.#.inserts.#.p.3',
-  'Track > Pattern': 'drum.hit tracks.#.patterns.#.len',
+  'Studios > Loss > Effect': 'loss.#.inserts.#.type loss.#.inserts.#.on loss.#.inserts.#.mix loss.#.inserts.#.p.0 loss.#.inserts.#.p.1 loss.#.inserts.#.p.2 loss.#.inserts.#.p.3',
+  'Track > Clip': 'drum.hit tracks.#.patterns.#.len',
   Mix: 'master mix.gain mix.glue mix.width mix.tape mix.ceiling mix.limiter',
   'Mix > Bus': 'buses.#.level buses.#.pan buses.#.out buses.#.mute buses.#.solo',
   Song: 'bpm swing key scale swell edit.undo edit.redo', 'Arrange > Scene': 'scene.launch scenes.#.name', 'Arrange > Section': 'sections.#.bars sections.#.repeat sections.#.scene',
-  Loop: 'loop.rec loop.play loop.stop loop.dub loop.level loop.fade loop.reverse loop.undo', Picture: 'videoLab.tracks.#.opacity videoLab.tracks.#.x videoLab.tracks.#.y videoLab.tracks.#.size videoLab.tracks.#.turn',
+  'Arrange > Loops': 'loop.rec loop.play loop.stop loop.dub loop.level loop.fade loop.reverse loop.undo', Video: 'videoLab.tracks.#.opacity videoLab.tracks.#.x videoLab.tracks.#.y videoLab.tracks.#.size videoLab.tracks.#.turn',
 };
 // ======================================================================= kinds of control
 // turned, chosen, switched, typed, steps, drawn (S88Settings.how), and pressed, played, pad (a place in two directions)
@@ -206,7 +265,7 @@ function make() {
       const lst = f.t === 'arr' ? inner(f.item) : undefined, many = lst && lst.t === 'obj', holds = PLACES[sub] || path + JOIN + T.word(many ? one(k) : k);
       if (f.t === 'obj') { place(holds); walk(f, sub, holds); continue; }
       if (many && lst) { place(holds, { list: sub }); walk(lst, sub + '.#', holds); continue; }
-      const g = AWAY[sub] || (by[k] && by[k] !== last(path) ? path + JOIN + by[k] : path); if (g !== path && !AWAY[sub]) place(g, { group: true, list: undefined });
+      const into = by[k] && path + JOIN + (VOICED.has(key + ' ' + by[k]) ? 'Voice' + JOIN : '') + by[k], g = AWAY[sub] || (into && by[k] !== last(path) ? into : path); if (g !== path && !AWAY[sub]) place(g, { group: true, list: undefined });
       const name = thing === 'op' && T.OPS[k] || T.word(k), few = f.t === 'arr' && lst && (lst.t === 'num' || lst.t === 'int') && (f.min === f.max && f.max <= 4 ? f.max : k === 'p' ? f.max : 0);
       if (few && lst) for (let i = 0; i < few; ++i) songs.set(sub + '.' + i, put(g, { name: T.word(one(k)) + ' ' + (i + 1), song: sub + '.' + i, node: lst, field: k, control: T.how(lst, k).control }));
       else songs.set(sub, put(g, { name, song: sub, node: f, field: k, control: T.how(f, k).control }));
@@ -469,7 +528,7 @@ const untold = (l, at) => {
 /** destructive at one touch, or needs a dialog/screen/arguments a pad cannot supply */
 const RISKY = /(?:^|\.)(?:remove|delete|clear|reset|init|empty|forget|wipe|erase|clean|del|delFrame|cueDel|keyDel|removeAll|clearTrack|clearLane|gardenClear|subwayClear|duetClear|pathClear)$|Remove$|Delete$|Clear$|Reset$/i;
 const NO_PAD = new Set(['track.keyedBy', 
-  'track.select', 'sound.pad', 'sound.audition', 'pattern.queue', 'song.meter', 'song.modulate', 'song.import',
+  'track.select', 'sound.pad', 'sound.audition', 'pattern.queue', 'song.meter', 'song.modulate', 'song.import', 'scores.list',
   'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module',
   'paint.spread', 'paint.swap', 'paint.copyColour',
 ]);
@@ -600,6 +659,8 @@ window.S88Menu = {
   of: id => get().commands.get(id),
   ofSetting: path => { const l = get().songs.get(keyOf(path.join('.'))); return l && l.path; },
   home, brief,
+  /** commands a split family names that are not in the graph */
+  get lost() { return Object.keys(PART).filter(id => !C.get(id)); },
   whole: () => { const t = get(); return { places: [...t.places.values()], left: t.left, reasons: LEFT }; },
 };
 })();

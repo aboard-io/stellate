@@ -6,6 +6,7 @@
 // run() goes a block along on the audio thread, sample by sample, so the block's size is not heard; no allocation there.
 // Pure: tests/s88tapeair.cpp drives it with no engine. Lengths in the settings are centimetres, as on the page.
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -40,7 +41,7 @@ public:
 private:
     static constexpr int bits = 17, size = 1 << bits, mask = size - 1; // 2.7 s at 48 kHz: 900 m
 public:
-    static constexpr size_t room = size_t(size) * airSpeakers;
+    static constexpr std::size_t room = std::size_t(size) * airSpeakers;
 private:
     float* ring = nullptr; // each speaker's last `size` samples
     uint32_t at = 0;

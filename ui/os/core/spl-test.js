@@ -12,6 +12,8 @@
 (function () {
   'use strict';
   const P = window.S88Spl;
+  /** rows a table has before a quick run takes only some of them */
+  const LONG = 60;
   /** how many times a test FOR ANY is tried, and how far a failure is made simpler */
   const TRIES = 100,
     SIMPLER = 400;
@@ -784,9 +786,11 @@
         });
       const from = opts.from || 0,
         to = Math.min(rows.length, opts.to ?? rows.length);
+      // (a quick run takes one row in so many of a long table, another lot each day: tools/spl-test.mjs --some)
+      const { every = 1, turn = 0 } = rows.length > LONG ? opts : {};
       for (let i = from; i < to; ++i) {
         const row = rows[i];
-        if (!row) continue;
+        if (!row || i % every !== turn % every) continue;
         const { lets, inputs } = named(given.targets, row),
           f = await one(lets);
         res.cases++;

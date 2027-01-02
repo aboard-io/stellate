@@ -229,7 +229,7 @@ sample.loopFind
 ```
 
 ```result
-song.sampleLoops: added {"CELLO":[5485,19088]}
+song.sampleLoops: added {"CELLO":[5835,19094]}
 ```
 
 See also: [`sample.loopNext`](cmd-sample.md#sample-loopnext), [`op.value`](cmd-op.md#op-value).
@@ -251,7 +251,7 @@ sample.loopNext
 ```
 
 ```result
-song.sampleLoops.CELLO[1]: was 19088, now 19157
+song.sampleLoops.CELLO[0]: was 5835, now 5506
 ```
 
 See also: [`sample.loopFind`](cmd-sample.md#sample-loopfind).

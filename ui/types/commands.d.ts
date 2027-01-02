@@ -108,6 +108,7 @@ interface CommandHand {
   drag(on: string, from: unknown, to: unknown, keys?: unknown, via?: readonly unknown[]): HandDone; scroll(on: string, by: { x?: number; y?: number }): HandDone; pinch(on: string, by: number, at?: unknown): HandDone;
   reach(on: string, at: unknown, edge?: number): HandDone | null; saw<T>(m: HandMotion & { travel?: number }, f: () => T): T;
   begin(m: HandMotion): { end(more?: Partial<HandMotion> & { travel?: number }): HandDone | null; drop(): void } | null;
+  /** what F asks for is a motion of its own, or none of the hand that is down */ apart<T>(f: () => T): T;
   play(l: readonly HandMotion[]): HandDone[]; friction(l?: readonly HandDone[]): import('../lib/command-graph/index.js').HandFriction;
 }
 /** how a command is run (C.exec) */
@@ -259,7 +260,8 @@ interface S88MenuApi {
   /** a path as the tree writes it, however it was typed */ find(path: string): string | null;
   /** where a command is */ of(id: string): string | undefined;
   /** where a setting is */ ofSetting(path: (string | number)[]): string | undefined;
-  /** a package's own families: { lab: 'Labs' } */ home(table: Record<string, string>): void;
+  /** a package's own families: { lab: 'Studios > Labs' } */ home(table: Record<string, string>): void;
+  /** commands that a split family names and the graph does not have: none, or the list in ui/os/core/menu.js is old */ readonly lost: string[];
   brief(s: string, n?: number): string;
   /** a name of the tree in the language of the page */ say(name: string): string;
   /** the message a name has (ui/locales/en/tree.ftl) */ slug(name: string): string;
@@ -267,6 +269,37 @@ interface S88MenuApi {
   whole(): { places: { path: string; name: string; short: string; kids: string[]; list?: string | undefined; leaves: unknown[] }[]; left: string[]; reasons: Record<string, string> };
 }
 declare var S88Menu: S88MenuApi;
+/** a row of a menu as it is given (ui/os/app/menus.js), or a line, or nothing */
+type S88MenuGiven = S88MenuSpec | '-' | false | null | undefined;
+interface S88MenuSpec {
+  /** the command it does */ run?: string | undefined; args?: CommandArgs | undefined; /** its name: a message, and what goes in it */ label?: string | undefined; words?: { [name: string]: string | number } | undefined; /** or its words */ name?: string | undefined;
+  /** a smaller menu */ rows?: S88MenuGiven[] | (() => S88MenuGiven[] | Promise<S88MenuGiven[]>) | undefined; /** a thing of the page's own */ part?: string | undefined;
+  on?: boolean | undefined; check?: boolean | undefined; off?: boolean | string | undefined; bad?: boolean | undefined; /** a list of values, which may be long */ choice?: boolean | undefined; k?: string | undefined; at?: ExecOpts['at'] | undefined;
+  /** its value is typed, under this message */ ask?: string | undefined; value?: string | undefined; max?: number | undefined; /** side by side with the next: 1, and that one 2 */ pair?: number | undefined;
+}
+/** the same, in words and with what it can do now */
+interface S88MenuRow {
+  k: string; name: string; bad: boolean; choice: boolean; run?: string | undefined; args?: CommandArgs | undefined; part?: string | undefined; rows?: (() => (S88MenuRow | '-')[] | Promise<(S88MenuRow | '-')[]>) | undefined;
+  on?: boolean | undefined; check?: boolean | undefined; off?: boolean | string | undefined; at?: ExecOpts['at'] | undefined; ask?: string | undefined; value?: string | undefined; max?: number | undefined; pair?: number | undefined;
+}
+/** what a menu is for: each takes what its heading in ui/os/app/menus.js names */
+interface S88MenuAt {
+  t?: number | undefined; k?: number | undefined; i?: number | undefined; p?: number; from?: number; to?: number; name?: string; small?: boolean; lent?: { canUndo(): boolean } | null; keymap?: string | undefined; keysChanged?: boolean; view?: string;
+  meter?: boolean; key?: boolean; metro?: boolean; start?: boolean; fresh?: boolean; turns?: boolean; editor?: boolean; beat?: number | undefined; rooms?: { id: string; name: string }[]; cut?: number | null; drawn?: boolean; list?: number[][];
+  shown?: (id: string) => boolean; over?: { id: string; name: string; free: [string, string][] }[]; lanes?: boolean; snaps?: [number | string, string][]; snap?: number | string;
+  place?: string; route?: S88MoverTo | null; typed?: boolean; back?: boolean; lay?: boolean; line?: { on: boolean } | null; cc?: number; more?: S88MenuSpec[];
+}
+interface S88MenuTold { name: string; command?: string; args?: CommandArgs; on?: boolean; off?: string | boolean; rows?: S88MenuTold[] }
+declare var S88Menus: {
+  add(name: string, rows: (at: S88MenuAt) => S88MenuGiven[]): void; of(name: string, at?: S88MenuAt): (S88MenuRow | '-')[]; run(row: S88MenuRow, value?: unknown): unknown;
+  names(): string[]; scales(world: boolean): { name: string; list: { name: string; text: string }[] }[];
+};
+interface S88MenuRowsOptions { label?: string; do?: { [k: string]: ((row: S88MenuRow, value?: unknown) => unknown) | undefined }; keys?: { [k: string]: string }; /** what the page draws of a menu itself: rows, one of them, or what a row does */ parts?: { [part: string]: () => PlainMenuRow[] | PlainMenuItem | Node | (() => unknown) }; closed?: () => void }
+interface S88MenuRowsApi {
+  open(el: HTMLElement, name: string, at: S88MenuAt, o?: S88MenuRowsOptions): unknown; items(name: string, at: S88MenuAt, o?: S88MenuRowsOptions): (PlainMenuItem | '-' | Node)[];
+  ask(el: Element, label: string, value: string, done: (value: string) => void, max?: number): void; under(): HTMLElement; gives(does: NonNullable<S88AppApi['opens']>): void;
+}
+declare var S88MenuRows: S88MenuRowsApi;
 /** what the core asks of the surface that shows it (ui/os/host/host.js) */
 interface S88HostApi {
   pictures(): any;
@@ -325,6 +358,7 @@ interface S88AppApi {
   shelves?: { ready(): Promise<any>; again?(): Promise<void>; get(id: string): any; search(words: string, shelf?: string): any[]; hear(e: any): any; point(e: any): any; auto: boolean; stop(): void; use(e: any, t: number, at?: { pad?: number; clip?: number; add?: boolean }): any; alike?(what: any): Promise<any>; remove(e: any): any; readonly on: string };
   /** (a page's, for shelves.js) what moves the page */
   nav?: any;
+  /** what does each command page.* (ui/os/app/page.js) */ opens?: { [command: string]: (args: CommandArgs) => unknown };
   /** the comments on the page (ui/feedback.js), where there is one */
   feedback?: any;
   /** a deep copy, by JSON */

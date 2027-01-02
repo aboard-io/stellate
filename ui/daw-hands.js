@@ -9,7 +9,7 @@ const { h, menu } = P;
 const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** @typedef {{ t: number, from: number, to: number, name: string, i?: number, k?: number }} Clip in bars from 0; i: a recording, by its place on
  * the track; k: the part that a clip of notes starts in */
-const mac = /Mac|iP/.test(navigator.platform), keyName = text => (mac ? '⌘' : 'Ctrl ') + text;
+const mac = /Mac|iP/.test(navigator.platform), keyName = text => (mac ? '⌘' : 'Ctrl ') + text, KEYS = { cut: keyName('X'), copy: keyName('C'), double: keyName('D'), remove: '⌫' };
 
 /** a place in the song as it is said: bar, beat and sixteenth, and only as much of it as there is */
 const placeText = at => { const n = Math.round(at * 16), l = [Math.floor(n / 16) + 1, Math.floor(n / 4) % 4 + 1, n % 4 + 1]; return l.slice(0, n % 4 ? 3 : n % 16 ? 2 : 1).join('.'); };
@@ -25,7 +25,7 @@ W.S88DawHands = g => {
 /** @type {number | 'auto'} */ let snap = 'auto';
 try { const was = JSON.parse(localStorage.getItem(KEPT) || '"auto"'); if (SNAPS.some(([v]) => v === was)) snap = was; } catch { /* (none kept) */ }
 const snapTo = v => { snap = v; try { localStorage.setItem(KEPT, JSON.stringify(v)); } catch { /* (not kept) */ } paint(); };
-const snaps = () => SNAPS.map(([v, name]) => ({ label: msg(name), on: v === snap, go: () => snapTo(v) }));
+const snaps = el => W.S88MenuRows.open(el, 'snap', { snaps: SNAPS, snap }, { label: msg('notes-snap') });
 const snapName = () => msg(SNAPS.find(([v]) => v === snap)[1]);
 const { U, nice, act, edit, paint } = g, TR = () => g.TR;
 const recorded = t => S().tracks[t].mode === 4 && !S().tracks[t].free;
@@ -191,41 +191,23 @@ function pasteAll(at) {
 }
 function menuOfSeveral(el, list) {
   const from = startOf(list);
-  menu(el, [
-    { head: msg('hands-clips', { count: list.length }) },
-    { label: msg('track-loop-clip'), go: () => C.exec('transport.loopBars', { from: Math.floor(from + 1e-6), to: Math.ceil(from + longOf(list) - 1e-6) }) },
-    '-',
-    { label: msg('hands-cut'), keys: keyName('X'), go: () => { copyAll(list); removeAll(list); } },
-    { label: msg('hands-copy'), keys: keyName('C'), go: () => copyAll(list) },
-    { label: msg('hands-double'), keys: keyName('D'), go: () => moveAll(list, longOf(list), 0, true) },
-    '-', { label: msg('app-delete'), keys: '⌫', bad: true, go: () => removeAll(list) },
-  ], { label: msg('hands-clips', { count: list.length }) });
+  const loop = { to: from + longOf(list) };
+  W.S88MenuRows.open(el, 'clips', { list: list.map(c => [c.t, c.from]), from, ...loop }, { label: msg('hands-clips', { count: list.length }), keys: KEYS, do: {
+    copy: () => copyAll(list), cut: () => { copyAll(list); removeAll(list); }, double: () => moveAll(list, longOf(list), 0, true), remove: () => removeAll(list) } });
 }
 
 // ======================================================================= the menu of one, and its keys
 function clipMenu(el, c, open) {
   if (among(c)) return menuOfSeveral(el, every());
   choose(c);
-  menu(el, [
-    { label: msg('track-open-clip'), go: open },
-    ...c.i == null ? [{ label: msg('tx-title'), go: () => { open(); g.U.tab = 'notes'; const w = g.U.writing || (g.U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false }); w.on = true; w.tab = 'transforms'; w.box = false; paint(); } }] : [],
-    { label: msg('daw-rename'), go: () => rename(el, c) },
-    ...c.i == null ? [{ label: msg('daw-make-this-one-different'), go: () => { if (different(c)) open(); } }] : [],
-    { label: msg('track-loop-clip'), go: () => C.exec('transport.loopBars', { from: Math.floor(c.from + 1e-6), to: Math.ceil(c.to - 1e-6) }) },
-    // (its notes were drawn in the Handwriting room, and the drawing is there still)
-    ...g.enter && W.S88Chalk.inked(S(), c.t, c.from * 16, c.to * 16) ? [{ label: msg('sheet-open-drawing'), go: () => { A.chalk.go = { t: c.t, bar: Math.floor(c.from + 1e-6) }; g.enter('lab:handwriting'); } }] : [],
-    '-',
-    { label: msg('hands-cut'), keys: keyName('X'), go: () => { copy(c); remove(c); } },
-    { label: msg('hands-copy'), keys: keyName('C'), go: () => copy(c) },
-    { label: msg('hands-double'), keys: keyName('D'), go: () => double(c) },
-    { label: msg('hands-split'), keys: W.S88Keymaps.keysOf('clip.split'), off: cutAt(c) == null, go: () => split(c) },
-    '-', { label: msg('app-delete'), keys: '⌫', bad: true, go: () => remove(c) },
-  ], { label: msg('track-clip') });
+  const transforms = () => { open(); g.U.tab = 'notes'; const w = g.U.writing || (g.U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false }); w.on = true; w.tab = 'transforms'; w.box = false; paint(); };
+  // (its notes were drawn in the Handwriting room, and the drawing is there still)
+  const drawn = c.i == null && !!g.enter && W.S88Chalk.inked(S(), c.t, c.from * 16, c.to * 16);
+  W.S88MenuRows.open(el, 'clip', { t: c.t, i: c.i, k: c.k, from: c.from, to: c.to, name: c.name, cut: cutAt(c), drawn }, { label: msg('track-clip'), keys: { ...KEYS, split: W.S88Keymaps.keysOf('clip.split') }, do: {
+    open, transforms, rename: (_, v) => named(c, v), apart: () => { if (different(c)) open(); }, drawing: () => { A.chalk.go = { t: c.t, bar: Math.floor(c.from + 1e-6) }; g.enter('lab:handwriting'); },
+    double: () => double(c), split: () => split(c), copy: () => copy(c), cut: () => { copy(c); remove(c); }, remove: () => remove(c) } });
 }
-function rename(el, c) {
-  if (c.i != null) return g.ask(el, msg('daw-name'), c.name, name => run(c, 'clip.set', { set: { name } }, c.from));
-  g.ask(el, msg('daw-name'), c.name, value => run(c, 'cell.rename', { value }, c.from));
-}
+const named = (c, name) => c.i != null ? run(c, 'clip.set', { set: { name } }, c.from) : run(c, 'cell.rename', { value: name }, c.from);
 /** the notes of a clip are its own from here on, in every part it stands in. (A part has one pattern, so another clip in it goes along) */
 function different(c) {
   const merge = 'apart' + performance.now(), parts = new Set((K.at(S(), c.t, c.from)?.list || []).map(q => q.k));
@@ -417,6 +399,6 @@ const hears = (c, open, on) => ({
   ondblclick: () => open(),
   oncontextmenu: e => { e.preventDefault(); W.S88Hold.cancel(); clipMenu(e.currentTarget, c, open); },
 });
-return { follows, snaps, snapName, get snap() { return snap; }, unit, placeText, clips, chosen, choose, among, withIt, every, all, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, pressPart, wasDragged, get kept() { return !!A.clipKept; } };
+return { follows, snaps, snapTo, SNAPS, snapName, get snap() { return snap; }, unit, placeText, clips, chosen, choose, among, withIt, every, all, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, pressPart, wasDragged, get kept() { return !!A.clipKept; } };
 };
 })();

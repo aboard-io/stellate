@@ -17,7 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui'), OS = path.join(UI, 'os');
 const ENV = new Set([
   'S88Movers', 'S88TableStand', 'S88Blitter', 'S88L10n', 'S88Trouble', 'S88Engine', 'S88Probe', 'S88Takes', 'S88SheetsWork',
-  'S88SynthbookEar', 'S88SoundKinds', 'S88Audition', 'S88Surface', 'S88Faults', 'S88Glitches', 'S88Files', 'S88Later', 'S88Loading', 'S88Encoder', 'S88BenchPanel', 'S88VideoPlay', 'S88RoomFilm', 'S88DawBlank', 'S88ModelPictures']); // (what is said of a fault, and the page's files, in every page and not in node; ui/script.html, the tests; the Synth Book's page and what it listens with; the page's own takes and tests/headless.js's sums, asked for only where they are; the oscilloscope's face and the pictures it draws, only where there is a page)
+  'S88SynthbookEar', 'S88SoundKinds', 'S88Audition', 'S88Surface', 'S88Faults', 'S88Glitches', 'S88Files', 'S88Later', 'S88Loading', 'S88Encoder', 'S88BenchPanel', 'S88VideoPlay', 'S88RoomFilm', 'S88DawBlank', 'S88ModelPictures', 'S88KeptSong', 'S88SongPack', 'S88Rooms', 'S88MusicLabels']); // (what is said of a fault, and the page's files, in every page and not in node; ui/script.html, the tests; the Synth Book's page and what it listens with; the page's own takes and tests/headless.js's sums, asked for only where they are; the oscilloscope's face and the pictures it draws, only where there is a page)
 const pkgs = packages, byName = new Map(pkgs.map(p => [p.name, p]));
 const fileOf = (p, f) => path.join(OS, p.dir, f);
 const rel = f => path.relative(UI, f).split(path.sep).join('/');
@@ -41,7 +41,7 @@ const check = () => {
   for (const p of pkgs) for (const f of p.files) {
     const src = strip(fs.readFileSync(fileOf(p, f), 'utf8'));
     // (X = X || {}: made by the first package that does it, added to by the ones after, which use it)
-    for (const d of src.matchAll(/\b(?:window|root|globalThis|self|g)\.(S88[A-Za-z0-9]*)\s*=(?!=)\s*((?:window|root|globalThis|self|g)\.\1\s*\|\|)?/g)) { const g = d[1]; if (ENV.has(g)) continue;
+    for (const d of src.matchAll(/\b(?:window|root|globalThis|self|g|W)\.(S88[A-Za-z0-9]*)\s*=(?!=)\s*((?:window|root|globalThis|self|g|W)\.\1\s*\|\|)?/g)) { const g = d[1]; if (ENV.has(g)) continue;
       if (d[2]) { if (!definer.has(g)) definer.set(g, p.name); continue; }
       if (definer.has(g) && definer.get(g) !== p.name) errors.push(g + ' is defined by ' + definer.get(g) + ' and ' + p.name + ' (' + rel(fileOf(p, f)) + ')');
       definer.set(g, p.name); }

@@ -1548,8 +1548,8 @@ interface SplJudge { before(R: any, m: any): any; after(R: any, line: number, m:
 interface SplTestFile { src: string; parsed: ReturnType<S88SplApi['parse']>; tests: SplTest[]; error: { line: number, error: string } | null }
 /** where a test runs: a host for its commands, functions of its own, and a fresh start for each case */
 interface SplTestEnv { host: SplHost; natives: Record<string, SplNative>; now(): number; begin(): void; end?(): void; touch?(name: string): void }
-/** from, to: the rows of a table to run; budget: the ms after which the rest are handed back (SplTestResult.next) */
-interface SplTestOptions { file?: string; seed?: number; tries?: number; from?: number; to?: number; budget?: number; sess?: SplSession; onCase?(inputs: Record<string, any>): void }
+/** from, to: the rows of a table to run; budget: the ms after which the rest are handed back (SplTestResult.next); every, turn: of a long table, only the rows whose number leaves turn when divided by every */
+interface SplTestOptions { file?: string; seed?: number; tries?: number; from?: number; to?: number; budget?: number; every?: number; turn?: number; sess?: SplSession; onCase?(inputs: Record<string, any>): void }
 interface SplTestFailure {
   line?: number; error?: string; source?: string; out?: string[]; stack?: string;
   expect?: { want: string, got: string, note?: string };

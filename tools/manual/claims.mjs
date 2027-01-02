@@ -269,7 +269,8 @@ export async function checker() {
       const menuText = line.replace(/\*\*([^*]+ [>→] [^*]+)\*\*/g, '"$1"').replace(/\*\*/g, '').replace(/`help /g, '`');
       for (const [, path] of menuText.matchAll(/(?:^|\b(?:[Cc]hoose|[Oo]pen|[Ss]elect|[Uu]nder|menu|help) |[`“"])([A-Z][\w …&-]*(?: [>→] [\w…&-]+(?: [\w…&-]+)*)+)/g)) {
         if (!path) continue;
-        const name = path.replace(/^(?:Open|Choose|Select|Under) /, '').replace(/→/g, '>').trim();
+        // (Open is a menu of the song too: Open > File…)
+        const whole = path.replace(/→/g, '>').trim(), name = menus.has(whole) ? whole : whole.replace(/^(?:Open|Choose|Select|Under) /, '');
         if (!menus.has(name)) issue('menu ' + name, strict || menus.has(name.split(' > ')[0] || ''));
       }
       for (const [key] of plain.matchAll(/\b(?:(?:Command|Cmd|Control|Ctrl|Alt|Shift)[-+])+(?:[A-Z]\w*|\d)\b|(?<=\b[Pp]ress |\b[Hh]it |^\| )(?:(?:F\d+|[A-Z](?! and )|Space|Enter|Tab|Return|Delete|Escape)\b)/g)) {

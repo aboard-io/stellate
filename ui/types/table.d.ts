@@ -1585,6 +1585,9 @@ interface S88TableTapeApi {
 interface TablePageHost {
   playing?(): boolean;
   recording?(): boolean;
+  /** the page has its own bar over this, with Play, the time and the way out */
+  barred?: boolean;
+  drawn?(ok: boolean): void;
   play?(): void;
   selectedTrack?(): number;
   changed?(t: number): void;
@@ -1955,8 +1958,7 @@ interface RoomHudController {
   openPlate(slot: number): void;
   closePlate?(slot?: number | null): void;
   openPlates(): number[];
-  openTransform?(slotArg?: number): void;
-  closeTransform?(): void;
+  readonly bar: HTMLElement;
   addAt(xy: TableVec2): void;
   announce(text: string): void;
   panning(): boolean;
@@ -2031,7 +2033,6 @@ interface S88RoomPartsApi {
 
 interface S88RoomsApi {
   addIO(): void;
-  scoresMissing?(): boolean;
   visit?(id: string): void;
   known?(id: string): boolean;
   title(words: string): HTMLElement | string;
@@ -2080,13 +2081,24 @@ interface S88UnitsApi {
 
 // ======================================================================= interface merges into existing globals
 interface PlainMenuItem {
-  label?: string;
-  head?: string;
-  on?: boolean;
-  off?: boolean;
+  label?: string | undefined;
+  head?: string | undefined;
+  on?: boolean | undefined;
+  /** it cannot be done now: true, or why */
+  off?: boolean | string | undefined;
   sub?: boolean;
-  go?: () => void;
+  go?: (() => unknown) | undefined;
+  /** the menu it opens */
+  items?: PlainMenuRow[] | (() => PlainMenuRow[] | Promise<PlainMenuRow[]>);
+  check?: boolean | undefined;
+  bad?: boolean | undefined;
+  icon?: string;
+  /** the keys that do the same */
+  keys?: string | undefined;
+  /** its data-k */
+  k?: string;
 }
+type PlainMenuRow = PlainMenuItem | Node | '-' | null | undefined | false;
 
 interface PlainButtonProps {
   type?: 'button' | 'submit';
@@ -2285,7 +2297,7 @@ interface S88PlainApi {
   slider(o: Record<string, unknown>): HTMLElement;
   fader(o: Record<string, unknown>): HTMLElement;
   tools(o: Record<string, unknown>): HTMLElement;
-  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { cls?: string; label?: string; role?: 'dialog'; returnFocus?: () => void; closed?: () => void }): HTMLElement | void;
+  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { cls?: string; label?: string; role?: 'dialog'; find?: boolean; returnFocus?: () => void; closed?: () => void }): HTMLElement | void;
   choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void, signs?: Record<string, string>): HTMLElement;
   closeMenu(): void;
   menuAt?: { x: number; y: number } | null;
@@ -2331,10 +2343,11 @@ interface S88AppApi {
   tabletopTrack(t?: number): number;
   tabletopTape(s: TableState | null): TableTapedMachine | null;
   standBy(slot: number): number[];
-  standOf(t: number): TableThing | null;
+  standOf(t: number): { slot: number; name: string } | null;
   standKinds(): Array<{ value: string; label: string }>;
+  /** the kind that is most like what a track plays */ standLike(t: number): string;
   maxTracks(): number;
-  inserts(tr: Track): Array<Insert | null | undefined>;
+  inserts(tr: Track): Insert[];
   selectTrack(t: number): void;
   playing(): boolean;
   roomUi?: {
@@ -2342,6 +2355,7 @@ interface S88AppApi {
     plates?: number[];
     look?: { at: string; slot: number | null };
     lock?: { on: boolean; slot: number | null; pan?: number };
+    throwing?: boolean;
     emit?: ((kind: string, data: { open?: boolean; section?: string; shelf?: string; folder?: string; plates?: number[]; at?: string; slot?: number | null; on?: boolean; pan?: number }) => void) | null;
   };
   tapeNow(): TapeNowState | null;

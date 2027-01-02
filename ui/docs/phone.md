@@ -14,7 +14,7 @@ For what a browser needs, see [Setting up](setting-up.md). Connect before you in
 
 ![STELLATE on a phone: 1 the menu of the song, 2 plays the song, 3 the position, 4 the song or the map, 5 the tabs, 6 the lanes, 7 the parts of the song, 8 a track](img/phone-window.png)
 
-The bar takes one line and stays at the top. Under it are six tabs. They are **Tracks**, **Clip**, **Sound**, **FX**, **Mix** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
+The bar takes one line and stays at the top. Under it are six tabs. They are **Arrange**, **Clip**, **Sound**, **FX**, **Mix** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
 
 ![The devices of a track on a phone: 1 the tab, 2 the instrument, 3 adds an effect](img/phone-editor.png)
 
@@ -43,7 +43,7 @@ To work on a track:
 
 1. Tap the track name to open **Sound**. Hold the name instead to open the track menu.
 2. Swipe up to see more of the instrument. Tap **FX** for effects.
-3. Tap **Tracks**.
+3. Tap **Arrange**.
    The song is back.
 
 To write notes:
@@ -89,10 +89,10 @@ To add the studio to the home screen:
 
 To bring a song from a computer to a phone:
 
-1. On the computer, choose **Export > Save as disk** in the song menu.
+1. On the computer, choose **Share > Save as disk** in the song menu.
 2. Send the picture to the phone, for example by a cloud folder.
 3. On the phone, tap the song menu button at the left.
-4. Choose **Open file…**.
+4. Choose **Open > File…**.
    The browser asks for a file.
 5. Choose the picture.
    The song opens in place of the one that was open.

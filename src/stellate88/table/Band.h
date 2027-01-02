@@ -92,7 +92,7 @@ public:
             if (s.mute) for (uint32_t& d : p.keys) d = 0;
             on[k] = up[k] = 0;
         }
-        for (auto& p : w.player) { if (!p.on) p = {}; p.was = p.on; }
+        for (auto& p : w.player) { if (!p.on) p = World::Player(); p.was = p.on; }
         for (int k = 0; k < many; ++k) tell(w, stand[k].slot);
         w.turn(w.self);
     }
