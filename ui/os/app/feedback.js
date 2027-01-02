@@ -55,10 +55,7 @@ C.defs('ui', [
   one('glitches.copy', 'COPY AUDIO GLITCHES', 'Copy the audio glitch log as text', async () => {
     const log = window.S88Glitches, n = log.list.length, text = log.text();
     if (!n) Host.say(t('glitch-none'));
-    else {
-      try { await navigator.clipboard.writeText(text); Host.say(t('glitch-copied')); }
-      catch { Host.say(text); }
-    }
+    else Host.say(await Host.copy(text) ? t('glitch-copied') : text);
     return { n, text };
   }, {}, { icon: 'chat', when: () => !!window.S88Glitches, whyNot: 'This needs the page' }),
   fault('faults.copy', 'COPY FAULTS', 'Copy recent faults to the clipboard as text', async () => {
@@ -66,7 +63,7 @@ C.defs('ui', [
     const n = Faults().list.length;
     if (!n) { Host.say(t('fault-none')); return { n, text: '' }; }
     const text = Faults().text();
-    try { await navigator.clipboard.writeText(text); Host.say(t('fault-copied', { count: n })); } catch { Host.say(text); }
+    Host.say(await Host.copy(text) ? t('fault-copied', { count: n }) : text);
     return { n, text };
   }),
 ]);

@@ -767,6 +767,7 @@ const phrase = desk => {
   function add(args) {
     const w = where();
     if (!w) { push('err', 'No active track.'); return; }
+    if (!args[0] || !Number.isFinite(Number(args[0]))) { push('err', 'Say which note, 0 to 127: add 60'); return; }
     const midi = clamp(Number(args[0]), 0, 127);
     const res = applyScopedEdit(w, ctx => {
       const span = Math.max(1, ctx.stepHi - ctx.stepLo);

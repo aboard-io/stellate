@@ -35,6 +35,8 @@ interface S88HostHandlers {
   script(src: string): Promise<boolean>;
   go(page: string): void;
   pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>;
+  copy(text: string): Promise<boolean>;
+  copied(): Promise<string | null>;
   download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
   kept(name: string): string | null;
   keep(name: string, text: string | null): boolean;

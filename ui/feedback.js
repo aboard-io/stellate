@@ -377,7 +377,7 @@ async function visit(n) {
 const asText = () => Keep.notes.filter(n => n.state === 'open' || n.state === 'answered').map(n =>
   [`${n.screen?.name}: ${n.thing.name}`, n.text, ...n.answers.map(a => '> ' + a.text), ...(n.faults ? [n.faults] : []), ...(n.glitches ? [n.glitches] : []), n.page].join('\n')).join('\n\n');
 async function copy() {
-  try { await navigator.clipboard.writeText(asText()); page.say(msg('feedback-copied')); } catch { save(); }
+  if (await window.S88C.exec('text.copy', { text: asText() })) page.say(msg('feedback-copied')); else save();
 }
 async function save() {
   const notes = await Promise.all(Keep.notes.filter(n => n.state !== 'deleted').map(async n => {

@@ -131,7 +131,7 @@ C.defs('zones', [
     examples: [{ say: 'middle C is pressed', args: { status: 144, a: 60, b: 100 } }, { say: 'controller 21 is turned to 80', args: { status: 176, a: 21, b: 80 } }],
     run: (c, a) => { A.teach.taken = takes(a.t ?? c.t, a.status, a.a, a.b); } },
   { id: 'midi.teach', args: { at: 'str?' }, writes: [], label: 'TEACH A KNOB', noIcon: 'a word', words: ['learn', 'assign', 'controller'], tip: 'The next controller that is turned moves this setting from then on. With no setting, nothing waits any more', on: (_c, a) => !!A.teach.at && (a.at == null || A.teach.at === a.at),
-    when: (_c, a) => a.at == null || !!A.knobAt(a.at), whyNot: 'There is no knob there', gen: (_c, r) => ({ at: some(r) }), run: (_c, a) => { const at = a.at ?? null; if (A.teach.at === at) return C.SAME; A.teach.at = at; } },
+    when: (_c, a) => a.at == null || !!A.knobAt(a.at), whyNot: 'There is no knob there', gen: (_c, r) => ({ at: some(r) }), run: (_c, a) => { const at = a.at ?? null; if (A.teach.at === at) return C.SAME; A.teach.at = at; return /** @type {any} */ ({ at }); } },
   { id: 'midi.learn', writes: ['tracks', 'midiKnobs', 'micro', 'tables'], args: { at: 'str', cc: 'int' }, label: 'FOLLOW A CONTROLLER', noIcon: 'a word', tip: 'A knob of a MIDI controller moves this setting', when: (c, a) => !!A.knobAt(a.at) && a.cc < 128, whyNot: 'There is no knob there',
     gen: (c, r) => ({ at: some(r), cc: Math.floor(r() * 120) }), run: (c, a) => learnOps(String(a.at), a.cc) },
   { id: 'midi.move', args: { cc: 'int', v: 'num' }, label: 'A CONTROLLER MOVES', noIcon: 'a knob', tip: 'What a MIDI controller does when it is turned', when: (c, a) => nowAt(a.cc).length > 0, whyNot: 'Nothing follows that controller',

@@ -1464,7 +1464,7 @@ C.defs('studios', [
     run: () => {
       const specText = llmSpec();
       state.lastSpecText = specText;
-      try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) void navigator.clipboard.writeText(specText); } catch (e) { /* headless */ }
+      void Host.copy(specText);
       Host.say('COPIED LIVE LLM SDK SPEC (' + COMPONENTS.length + ' WIDGETS, ' + PARAM_CATALOG.length + ' PARAMS) TO CLIPBOARD');
     } },
   { id: 'sdk.validate', args: {}, label: 'VALIDATE SDK', icon: 'check',
@@ -1490,7 +1490,7 @@ C.defs('studios', [
       const hash = '#studios/code/' + encodeStudioUrl(cur.src);
       const full = (typeof location !== 'undefined' ? location.origin + location.pathname : 'https://stellate.app/') + hash;
       state.lastShareUrl = full;
-      try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) void navigator.clipboard.writeText(full); } catch (e) { /* headless */ }
+      void Host.copy(full);
       Host.say('COPIED SHAREABLE STUDIO LINK (' + cur.title + ')');
       return null;
     } },

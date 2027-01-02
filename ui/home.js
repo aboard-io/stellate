@@ -21,7 +21,7 @@ window.S88SplHome = {
 /** a question over the page, answered with its button, Return or Escape: yes(answer) when it is agreed to */
 function question(q, yes, line) {
   const { h } = window.S88Plain, was = document.activeElement, field = line && h('input', { class: 'pl-in', 'aria-label': q.title || msg('app-name'), value: q.value || '', maxlength: q.max || 64, autofocus: true });
-  const box = h('dialog', { class: 'pl-ask', 'aria-label': q.title || msg('app-a-question') }, h('form', { method: 'dialog', onsubmit: ev => { ev.preventDefault(); const v = line ? field.value.trim() : true; if (line && !v) return; box.close(); yes(line && q.upper ? v.toUpperCase() : v); } },
+  const box = h('dialog', { class: 'pl-ask', 'aria-label': q.title || msg('app-a-question') }, h('form', { method: 'dialog', onsubmit: ev => { ev.preventDefault(); const v = line ? field.value.trim() : true; if (line && !v) return; box.close(); void Promise.resolve(yes(line && q.upper ? v.toUpperCase() : v)).then(() => g().paint()); } },
     h('h2', null, g().nice(q.title || msg('app-are-you-sure'))), q.text && h('p', null, q.text), field, h('div', null, h('button', { type: 'button', class: 'pl-b', onclick: () => box.close() }, msg('app-cancel')), h('button', { class: 'pl-b pl-go', autofocus: !line }, g().nice(q.ok || (line ? msg('app-save') : msg('app-ok')))))));
   box.addEventListener('close', () => { box.remove(); if (was && was.isConnected) was.focus(); }); box.addEventListener('keydown', ev => ev.stopPropagation()); document.querySelector('.pl').append(box); box.showModal(); if (field) field.select();
 }

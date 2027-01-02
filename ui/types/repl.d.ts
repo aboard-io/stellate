@@ -26,7 +26,7 @@ interface ReplEdited { ok: boolean; error?: string; count?: number; forked?: boo
 interface ReplScoped { notes?: Note[]; steps?: number; pat?: Pattern | null; error?: string }
 /** the song as it is being changed by a word, and what the word answers */
 interface ReplDesk {
-  song(): Song; ops: Op[]; write(ops: Op[]): void; answer: WordsAnswer;
+  song(): Song; ops: Op[]; dry: boolean; write(ops: Op[]): void; answer: WordsAnswer;
   push(kind: 'out' | 'err' | string, text: unknown): void; setLinks(list: [string, string][]): void; about(adjust: ReplAbout, prefill?: string | null): void; hear(t: number, notes: Note[]): void;
   entryOf(kind: string): any; hasCtx(kind: string): boolean; atOf(kind: string): number; trackIdx(): number; secIdx(): number;
   restsHere(w: ReplWhere): string; where(): ReplWhere | null; prompt(): string; findTrack(tok: unknown): number;
@@ -59,7 +59,7 @@ interface ReplTurn {
 type ReplRead = (x: { args: string[]; rest: string; line: string; t: number; k: number; tr: Track; find(tok: unknown): number; host: ReplHost }) => ReplTurn;
 
 interface S88AppApi {
-  desk(song: Song): ReplDesk;
+  desk(song: Song, dry?: boolean): ReplDesk;
   replNames: { KEY_NAMES: string[]; SCALE_NAMES: string[]; keyIdx(tok: unknown): number; clamp(v: number, lo: number, hi: number): number; levenshtein(a: unknown, b: unknown): number };
   replWords<T>(on: (desk: ReplDesk) => T, list: ReplWord<T>[]): void;
   replPhrase(desk: ReplDesk): any;

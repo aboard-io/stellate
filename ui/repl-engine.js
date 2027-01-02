@@ -346,7 +346,8 @@ function create(host = {}) {
   /** a word that is a command of its own: its answer is what it left (U.words.answer) @param {string} id @param {string} text @param {Push} push @returns {Promise<ReplAnswer>} */
   async function word(id, text, push) {
     const w = W(); w.answer = null;
-    const r = await C().run(id, C().get(id).args.text && text ? { text } : {}, { typed: true, label: (id.slice(5).toUpperCase() + ' ' + text.slice(0, 24)).trim() }), a = /** @type {WordsAnswer | null} */ (w.answer);
+    const r = await C().run(id, C().get(id).args.text && text ? { text } : {}, { typed: true, label: (id.slice(5).toUpperCase() + ' ' + text.slice(0, 24)).trim() });
+    const a = /** @type {WordsAnswer | null} */ (r.ok ? w.answer : w.answer || C().get(id).would?.(C().ctx(), { text }));
     host.moved?.();
     (a?.lines || []).forEach(([kind, x]) => push(kind, x));
     if (!r.ok && !a?.lines.some(l => l[0] === 'err')) push('err', r.why);

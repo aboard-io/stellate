@@ -1053,7 +1053,7 @@ function buildPrompt() {
 function copyPrompt() {
   const prompt = buildPrompt();
   state.lastPrompt = prompt;
-  try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) void navigator.clipboard.writeText(prompt); } catch (e) { /* headless */ }
+  void Host.copy(prompt);
   Host.say('COPIED LLM PROTOTYPING PROMPT (SPEC + CURRENT SPL' + (state.codeIssues.length || state.codeError ? ' + DIAGNOSTICS' : '') + ')');
   return prompt;
 }
@@ -1062,13 +1062,7 @@ function copyPrompt() {
  * @param {string} [explicitSrc] */
 async function pasteCode(explicitSrc) {
   let txt = explicitSrc != null ? String(explicitSrc) : '';
-  if (!txt) {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText) {
-        txt = await navigator.clipboard.readText();
-      }
-    } catch (e) { /* clipboard blocked */ }
-  }
+  if (!txt) txt = await Host.copied() || '';
   if (!txt || !txt.trim()) {
     Host.say('CLIPBOARD EMPTY — COPY SPL CODE FIRST');
     return false;

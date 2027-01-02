@@ -134,10 +134,9 @@ const keepIt = async (g, as = false, name = '') => {
 };
 /** saved under another name, which is the open song's from then on. What was saved before stays as it was */
 const saveAs = (g, el) => M.refusedSong !== undefined ? original(g) : g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => keepIt(g, true, v === g.nice(M.song.name) ? '' : v), 20);
-const copyText = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
 const share = async g => {
   const url = await window.S88C.exec('song.link');
-  if (url) g.say(await copyText(url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied'));
+  if (url) g.say(await C.exec('text.copy', { text: url }) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied'));
 };
 const link = async (g, hash) => /^#[sp]=/.test(hash || '') && (came(g, await C.run('song.openLink', { url: hash }, { at: { track: g.U.t } }), hash[1] === 's'), true);
 /** an empty song, open at its notes */

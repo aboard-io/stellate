@@ -828,8 +828,8 @@ function bindEvents() {
         if (runtime.host && runtime.host.runSplCode) {
           runtime.host.runSplCode(script);
           setStatus('Sent to the West 200 rack.');
-        } else if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
-          root.navigator.clipboard.writeText(script).catch(() => {});
+        } else if (root.S88C) {
+          root.S88C.exec('text.copy', { text: script });
           setStatus('The script is on the clipboard.');
         } else {
           setStatus('The script is made.');

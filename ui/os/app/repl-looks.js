@@ -226,7 +226,7 @@ const looks = desk => {
 
   function goIn(args) {
     if (!args.length) {
-      push('err', 'Usage: in <track> [s <n>] [m <from-to>]  (e.g. in d s 1 · in b m 1-4 · in b s 4 m 1-4)');
+      push('err', 'Usage: in <track> [s <n>] [m <from-to>]  (such as in d s 1 · in b m 1-4 · in b s 4 m 1-4)');
       return;
     }
     const s = song();
@@ -290,7 +290,7 @@ const looks = desk => {
     }
     W.path = nextPath;
     const trEnt = entryOf('track'), secEnt = entryOf('section');
-    C.front({ ...(trEnt ? { track: trEnt.i } : {}), ...(secEnt ? { section: secEnt.i } : {}) });
+    if (!desk.dry) C.front({ ...(trEnt ? { track: trEnt.i } : {}), ...(secEnt ? { section: secEnt.i } : {}) });
     const desc = W.path.map(e => describeCtxEntry(e)).join(' · ');
     push('out', 'Entered ' + desc + '.');
     about(parsed.measures != null || patIdxVal != null
@@ -311,7 +311,7 @@ const looks = desk => {
     const popped = W.path.pop();
     const remSec = entryOf('section');
     const remTr = entryOf('track');
-    C.front({ ...(remSec ? { section: remSec.i } : {}), ...(remTr ? { track: remTr.i } : {}) });
+    if (!desk.dry) C.front({ ...(remSec ? { section: remSec.i } : {}), ...(remTr ? { track: remTr.i } : {}) });
     push('out', 'Left ' + describeCtxEntry(popped) + '. Now at ' + prompt());
     return about({ kind: 'track', track: trackIdx() });
   }

@@ -133,6 +133,14 @@ window.S88Host.use({
       inp.click();
     } catch (e) { resolve(null); }
   }),
+  copy: async text => {
+    const native = window.S88?.clipboard;
+    if (native) { const ok = await Promise.resolve(native.write(text)).catch(() => false); if (ok !== false) return true; }
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* (an older browser: a field, chosen and copied) */ }
+    const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select();
+    const ok = document.execCommand('copy'); t.remove(); return ok;
+  },
+  copied: async () => { const native = window.S88?.clipboard; try { return String(await (native ? native.read() : navigator.clipboard.readText()) ?? '') || null; } catch (e) { return null; } },
   // a download the page starts: an <a download> on a blob (not a data: address, which some browsers refuse past a size)
   download: (name, bytes, mime) => {
     try {

@@ -301,7 +301,7 @@ interface S88MenuAt {
   t?: number | undefined; k?: number | undefined; i?: number | undefined; p?: number; from?: number; to?: number; name?: string; small?: boolean; lent?: { canUndo(): boolean } | null; keymap?: string | undefined; keysChanged?: boolean; view?: string;
   meter?: boolean; key?: boolean; metro?: boolean; start?: boolean; fresh?: boolean; turns?: boolean; editor?: boolean; beat?: number | undefined; rooms?: { id: string; name: string }[]; cut?: number | null; drawn?: boolean; list?: number[][];
   shown?: (id: string) => boolean; over?: { id: string; name: string; free: [string, string][] }[]; lanes?: boolean; snaps?: [number | string, string][]; snap?: number | string;
-  place?: string; route?: S88MoverTo | null; typed?: boolean; back?: boolean; lay?: boolean; line?: { on: boolean } | null; cc?: number; more?: S88MenuSpec[];
+  place?: string; route?: S88MoverTo | null; typed?: boolean; back?: boolean; lay?: boolean; line?: { on: boolean } | null; loses?: string; would?: (ctx: CommandCtx, args: CommandArgs) => WordsAnswer; cc?: number; more?: S88MenuSpec[];
 }
 interface S88MenuTold { name: string; command?: string; args?: CommandArgs; on?: boolean; off?: string | boolean; rows?: S88MenuTold[] }
 declare var S88Menus: {
@@ -332,7 +332,7 @@ interface S88HostApi {
   script(src: string): Promise<boolean>;
   /** the surface shows a page; headless, the page is kept in shown */
   go(page: string): void; shown?: string;
-  pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>; download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
+  pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>; copy(text: string): Promise<boolean>; copied(): Promise<string | null>; download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
   /** a small text kept here under a name, and keeping one (null throws it away) */
   kept(name: string): string | null; keep(name: string, text: string | null): boolean;
   exportFile?(name: string, base64: string, mime?: string): Promise<string> | string | void;

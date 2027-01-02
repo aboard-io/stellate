@@ -2457,7 +2457,7 @@ function library(ctx, status, refresh=()=>{}) {
       if(!e) return [item];
       return [item,
       { owner:e,action:'rename',label: msg('rename') + ' · ' + e.name, go: () => naming(e) },
-      { owner:e,action:'delete',label: msg('delete') + ' · ' + e.name, go: () => { if (W.confirm(msg('delete-ask'))) run('lab.forget', { type, name: e.name }); } }];
+      { owner:e,action:'delete',label: msg('delete') + ' · ' + e.name, go: () => { run('lab.forget', { type, name: e.name }); } }];
     })];
 }
 

@@ -227,7 +227,7 @@ const ACTS = {
   modules: () => { C.open = C.open === 'write' ? 'modules' : C.open === 'modules' ? '' : 'modules'; P.draw(); }, case: () => toggle('case'), spl: () => toggle('spl'), write: () => { C.open = 'write'; P.draw(); },
   put: async () => { if (C.wrote) { C.open = 'modules'; for (const d of C.wrote) await P.addModule(d); } },
   save: () => { const i = P.state.el.querySelector('[data-rc-name]'), name = i.value.trim().slice(0, 24); if (!name) { i.focus(); return; } C.name = name; const no = H().save(P.song(), P.state.track, name); P.say(no || msg('rack-case-saved',{name}), !!no); P.draw(); },
-  copy: async () => { try { await navigator.clipboard.writeText(P.state.el.querySelector('[data-rc-spl]').value); P.say(msg('rack-case-copied')); } catch (_) { P.say(msg('rack-case-this-browser-does-not-let-a'), true); } },
+  copy: async () => { if (await root.S88C.exec('text.copy', { text: P.state.el.querySelector('[data-rc-spl]').value })) P.say(msg('rack-case-copied')); else P.say(msg('rack-case-this-browser-does-not-let-a'), true); },
   use: async () => { const src = P.state.el.querySelector('[data-rc-spl]').value; use(src); },
 };
 async function use(src) {

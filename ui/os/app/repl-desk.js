@@ -36,7 +36,7 @@ function levenshtein(a, b) {
 }
 
 /** @param {Song} song0 */
-A.desk = song0 => {
+A.desk = (song0, dry) => {
   const { style, unit } = W;
   let draft = song0;
   /** @type {Op[]} */ const ops = [];
@@ -50,7 +50,7 @@ A.desk = song0 => {
   /** @param {{ kind: string, track?: number }} adjust @param {string | null} [prefill] */
   const about = (adjust, prefill = null) => { answer.adjust = adjust; answer.prefill = prefill; };
   /** the notes that were just written, heard once: the first sixteen of them @param {number} t @param {Note[]} ns */
-  const hear = (t, ns) => { if (!window.S88C.engine.trying) A.hearPattern(t, { notes: (ns || []).slice(0, 16), len: 16 }); };
+  const hear = (t, ns) => { if (!dry && !window.S88C.engine.trying) A.hearPattern(t, { notes: (ns || []).slice(0, 16), len: 16 }); };
 
   /** @param {string} kind */
   function entryOf(kind) {
@@ -287,10 +287,12 @@ A.desk = song0 => {
   // a note's length in steps, to a hundredth (one gated short sounds for part of a step)
   const noteLen = l => Math.round((l || 1) * 100) / 100;
   const wholeSteps = ns => ns.map(x => Object.assign({}, x, { l: Math.max(1, Math.round(x.l || 1)) }));
-  function cleanNotes(notes) {
+  /** notes as a pattern of this track holds them: on drums, each on a pad that is there */
+  function cleanNotes(notes, tr) {
+    const drum = tr?.mode === 3;
     return (notes || []).map(n => Object.assign({}, n, {
       s: clamp(Math.round(n.s || 0), 0, 255),
-      n: clamp(Math.round(n.n || 0), 0, 127),
+      n: drum ? M.padOf(tr, n.n || 0) : clamp(Math.round(n.n || 0), 0, 127),
       l: clamp(noteLen(n.l), 0.05, 256),
       v: clamp(Math.round(n.v != null ? n.v : 100), 1, 127),
     })).sort((a, b) => a.s - b.s || a.n - b.n);
@@ -483,7 +485,7 @@ A.desk = song0 => {
               : Object.assign({}, x, { s: ns });
           });
       }
-      const finalNotes = cleanNotes(outside.concat(nextInside));
+      const finalNotes = cleanNotes(outside.concat(nextInside), d.tracks[w.ti]);
       const finalLen = clamp(Math.round(res && res.len != null ? res.len : workLen), 1, 256);
       const noteOp = O.set(['tracks', w.ti, 'patterns', pi, 'notes'], finalNotes);
       d = O.applyAll(d, [noteOp]);
@@ -548,7 +550,7 @@ A.desk = song0 => {
         const shifted = (notes || []).map(x => Object.assign({}, x, { s: Math.round(x.s || 0) + ctx.stepLo }));
         return { notes: shifted, len: ctx.workLen, clipLen: true };
       }
-      const clean = cleanNotes(notes || []);
+      const clean = cleanNotes(notes || [], w.tr);
       const maxEnd = clean.reduce((m, x) => Math.max(m, x.s + x.l), barSteps);
       const len = Math.min(256, Math.max(ctx.pat.len || barSteps, Math.ceil(maxEnd / barSteps) * barSteps));
       return { notes: clean, len };
@@ -754,7 +756,7 @@ A.desk = song0 => {
     return res.ok ? Object.assign(res, { made, total }) : res;
   }
 
-  return { song, ops, write, answer, push, setLinks, about, hear, entryOf, hasCtx, atOf, trackIdx, secIdx, restsHere, where, prompt, findTrack, scaleOf, noteLen, wholeSteps, cleanNotes, isPatternSharedOutsideSection, applyScopedEdit, readScopedNotes, writeNotes, formatScope, describeCtxEntry, parseInArgs, formatPat, editScopedPatterns, reshape };
+  return { song, ops, dry: !!dry, write, answer, push, setLinks, about, hear, entryOf, hasCtx, atOf, trackIdx, secIdx, restsHere, where, prompt, findTrack, scaleOf, noteLen, wholeSteps, cleanNotes, isPatternSharedOutsideSection, applyScopedEdit, readScopedNotes, writeNotes, formatScope, describeCtxEntry, parseInArgs, formatPat, editScopedPatterns, reshape };
 };
 A.replNames = { KEY_NAMES, SCALE_NAMES, keyIdx, clamp, levenshtein };
 
@@ -767,17 +769,32 @@ const told = (d, how) => {
   if (text) { if (how?.typed) C.engine.said(text); else if (wrong || !text.includes('\n') || !A.consoleList?.(text)) Host.say(text); }
   return wrong ? false : d.ops.length ? d.ops : /** @type {any} */ ({ said: text });
 };
+// (help lists every command, and asks each whether it can be done: itself too)
+let trying = false;
 /** words as commands, word.up and its like. on: what does their work at a desk; about: what the console shows beside its answer
  * @template T @param {(desk: ReplDesk) => T} on @param {ReplWord<T>[]} list */
 A.replWords = (on, list) => C.defs('global', list.map(({ word, cat, syntax, example, about, does, ...own }) => {
   const takes = /[<[]/.test(syntax), text = example.slice(word.length).trim();
+  const asks = (/** @type {ReplDesk} */ d, /** @type {CommandArgs} */ a) => {
+    const line = String(a.text ?? '').trim();
+    if (about) d.about(about === 'phrase' || about === 'track' ? { kind: about, track: d.trackIdx() } : { kind: about });
+    return does(on(d), line, line ? line.split(/\s+/) : []);
+  };
+  // what it would answer, with nothing done and nothing kept: so it is offered only when it can be, and says why not
+  const would = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+    const was = { ...W, path: [...W.path], typed: [...W.typed] }, d = A.desk(c.s, true);
+    try { asks(d, a); return d.answer; } finally { Object.assign(W, was); }
+  };
+  const wrong = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+    if (own.outside || trying) return '';
+    trying = true; try { return would(c, a).lines.filter(l => l[0] === 'err').map(l => typeof l[1] === 'string' ? l[1] : l[1].text).join('\n'); } finally { trying = false; }
+  };
   return {
     id: 'word.' + word, line: { word, cat, syntax, example }, label: word.toUpperCase(), noIcon: 'a word typed in the console', tip: msg('repl-cmd-' + word),
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !wrong(c, a), whyNot: wrong, would,
     args: /** @type {Record<string, string>} */ (takes ? { text: 'str?' } : {}), gen: () => takes && text ? { text } : {}, ...(takes && text ? { examples: [{ say: example, args: { text } }] } : {}), ...own,
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a, /** @type {ExecOpts & { typed?: boolean }} */ how) => {
-      const d = A.desk(c.s), line = String(a.text ?? '').trim();
-      if (about) d.about(about === 'phrase' || about === 'track' ? { kind: about, track: d.trackIdx() } : { kind: about });
-      const wait = does(on(d), line, line ? line.split(/\s+/) : []);
+      const d = A.desk(c.s), wait = asks(d, a);
       return wait instanceof Promise ? wait.then(() => told(d, how)) : told(d, how);
     },
   };

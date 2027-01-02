@@ -14,6 +14,8 @@
 //   gesture: -> string|null                    the gesture going on (a drag), so its many edits undo as one
 //   go: page                                   the surface shows a page (MODULATE opens MOD); headless, it is kept (shown)
 //   pickFile: exts -> Promise<{name, bytes}|null>   a file the person picks (a browser's file picker, a phone's)
+//   copy: text -> Promise<bool>                 words put on the clipboard
+//   copied: -> Promise<text | null>               the words that are on it
 //   download: name, bytes, mime -> bool        a file handed to the person (a browser's download, a share sheet)
 //   kept: name -> text|null                   a small text kept here under a name, as keep left it (the browser's own store)
 //   keep: name, text|null -> bool              one kept, or (null) thrown away; false when there is no room
@@ -54,6 +56,8 @@ const headless = {
   gesture: () => null,
   go: page => { Host.shown = page; },
   pickFile: () => Promise.resolve(null),
+  copy: () => Promise.resolve(true),
+  copied: () => Promise.resolve(null),
   download: () => false,
   kept: name => kept.get(name) ?? null,
   keep: (name, text) => { if (text == null) kept.delete(name); else kept.set(name, String(text)); return true; },
@@ -73,7 +77,7 @@ const headless = {
 /** @type {readonly (keyof S88HostHandlers)[]} */
 const KEYS = [
   'say', 'now', 'confirm', 'prompt', 'frame', 'hidden', 'gesture', 'go',
-  'pickFile', 'download', 'kept', 'keep', 'script', 'mic', 'micRead', 'click', 'soundDevices', 'soundOutput', 'soundBuffer', 'midiInputs', 'midiHear', 'pictures', 'picturePanel', 'encoder',
+  'pickFile', 'copy', 'copied', 'download', 'kept', 'keep', 'script', 'mic', 'micRead', 'click', 'soundDevices', 'soundOutput', 'soundBuffer', 'midiInputs', 'midiHear', 'pictures', 'picturePanel', 'encoder',
 ];
 /** @type {S88HostHandlers} */
 let impl = { ...headless };
@@ -97,6 +101,8 @@ const Host = {
   gesture: () => impl.gesture(),
   go: page => impl.go(page),
   pickFile: exts => impl.pickFile(exts),
+  copy: text => impl.copy(text),
+  copied: () => impl.copied(),
   download: (name, bytes, mime) => impl.download(name, bytes, mime),
   kept: name => impl.kept(name),
   keep: (name, text) => impl.keep(name, text),

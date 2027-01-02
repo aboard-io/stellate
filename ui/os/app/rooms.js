@@ -1356,7 +1356,7 @@ C.defs('studios', [
     whyNot: () => !U.room.id ? 'No lesson open' : U.room.busy ? 'Wait for the lesson to finish loading' : 'This is the first lesson of its part',
     gen: () => ({}),
     run: async () => { await toLesson(lessonNeighbor(-1)); return null; } },
-  { id: 'lesson.reset', args: {}, label: 'RESTART LESSON', icon: 'undo',
+  { id: 'lesson.reset', loses: 'nothing of yours: a lesson has a song of its own', args: {}, label: 'RESTART LESSON', icon: 'undo',
     tip: 'The whole lesson again from its first step, with everything as it began',
     when: () => !!U.room.id && !!spec && !U.room.busy,
     whyNot: () => !U.room.id ? 'No lesson open' : 'Wait for the lesson to finish',

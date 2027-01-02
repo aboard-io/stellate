@@ -280,8 +280,7 @@ async function createOffer() {
   J.lastInvite = code;
   J.status = 'INVITE READY (SHARE CODE)';
   pushLog('Created P2P invite code (' + code.length + ' chars)');
-  if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(code).catch(() => {});
+  if (await Host.copy(code)) {
     Host.say('P2P invite copied to clipboard! Send to your friend.');
   } else {
     Host.say('P2P invite ready — share it with your friend');
@@ -318,10 +317,7 @@ async function acceptCode(code) {
     J.lastInvite = ansCode;
     J.status = 'ANSWER READY (SEND BACK)';
     pushLog('Created P2P answer code — send back to host');
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(ansCode).catch(() => {});
-      Host.say('P2P answer copied! Send back to the host to connect.');
-    }
+    if (await Host.copy(ansCode)) Host.say('P2P answer copied! Send back to the host to connect.');
     return ansCode;
   }
   return '';

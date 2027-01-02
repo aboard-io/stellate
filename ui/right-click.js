@@ -36,7 +36,7 @@ function field(el) {
 }
 const link = a => [
   { label: msg('right-open'), go: () => W.open(a.href, '_blank', 'noopener') },
-  { label: msg('right-link'), go: () => navigator.clipboard.writeText(a.href) },
+  { label: msg('right-link'), go: () => C.exec('text.copy', { text: a.href }) },
 ];
 /** the button that opens the menu of the thing EL is in: the nearest thing that has just one, and is not most of the page */
 function more(el) {

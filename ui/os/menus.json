@@ -173,6 +173,8 @@
 "mix.pdc": "Mix > Delay compensation",
 "mix.ab": "Mix > Compare > Ab",
 "mix.abForget": "Mix > Compare > Compare from here",
+"text.copy": "Settings > Page > View > Copy the words",
+"text.save": "Settings > Page > View > Save the words",
 "grid.save": "Track > Effect > Grid > Save the grid",
 "grid.forget": "Track > Effect > Grid > Delete a saved grid",
 "grid.export": "Track > Effect > Grid > Grid as a file",
