@@ -3,6 +3,7 @@
 'use strict';
 const words = window.S88L10n.t;
 const Host = window.S88Host;
+const msg = window.S88L10n.t;
 const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, U = window.S88State.U;
 const clamp = Host.clamp;
 /** @type {Record<string, string>} */
@@ -21,6 +22,21 @@ const trackOnly = (/** @type {InsWhere} */ a) => a.g == null && a.pad == null &&
 const tg = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => rnd(r, c.s.tracks.length);
 // every insert that has a KEY (a VOCODER), as {t, slot}
 const withSlot = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = tg(c, r), n = A.inserts(c.s.tracks[t]).length; return n ? { t, slot: rnd(r, n) } : null; };
+/** the edits that make the insert at a place (or, whole, the instrument of a track) this version of itself: its settings, its amount, its key
+ * @param {Song} s @param {any} a where: { t, slot }, { g, slot }, { t, pad, slot }, and whole @param {any} version @returns {Op[]} */
+A.versionOps = (s, a, version) => {
+  const { t, slot = 0 } = a;
+  if (!a.whole) return A.insOps(s, a, list => { list[slot] = { ...list[slot], ...version, p: version.p.slice() }; return list; });
+  const H = window.S88Hosts, x = /** @type {any} */ (H.nativeFace(s, t));
+  return H.setMany(s, t, Object.fromEntries(version.p.flatMap((/** @type {number} */ v, /** @type {number} */ k) => v === x.p[k] ? [] : [[x.knobs[k].key, H.fromNorm(x.knobs[k], v / 100)]])));
+};
+/** two versions of an effect that are heard in turn. says: how it goes, for whoever watches @type {{ at: { bar: number, secs: number } | null, says: string, watch: (f: (says: string) => void) => () => void }} */
+const compared = A.compared = { at: null, says: '', watch: f => { watchers.add(f); return () => { watchers.delete(f); }; } };
+const watchers = /** @type {Set<(says: string) => void>} */ (new Set());
+const tell = (/** @type {string} */ text) => { compared.says = text; for (const f of watchers) f(text); };
+const compareNo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.on != null && !['a', 'b', 'none'].includes(a.on) ? 'on is a, b or none'
+  : a.on === 'none' ? '' : !a.a && !a.b ? compared.at ? '' : 'Give it two versions first, a and b' : !Array.isArray(a.a?.p) || !Array.isArray(a.b?.p) ? 'Each version has its settings (p)'
+    : (a.whole ? c.s.tracks[a.t ?? c.t] : ins(c, a)) ? '' : 'There is no such effect';
 const editSlot = (/** @type {CommandArgs} */ a, /** @type {(x: Insert) => Insert} */ fn) => A.insOps(M.song, a, list => { list[a.slot] = fn(Object.assign({}, list[a.slot])); return list; });
 const INS_SET = ['p', 'mix', 'on', 'key', 'keyPad', 'keyHp', 'rows', 'labClock', 'send', 'threshold', 'hears', 'pattern', 'length', 'sendSteps', 'ir'];
 /** why an insert cannot be set so @param {CommandCtx} c @param {CommandArgs} a */
@@ -732,6 +748,20 @@ C.defs('mix', [
   { id: 'insert.settings', args: { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?', set: 'obj' }, label: 'SETTINGS OF THE INSERT', noIcon: 'a script', writes: ['tracks', 'buses', 'mix', 'loss'], tip: 'Several things of an insert in one step: ' + INS_SET.join(', '),
     examples: [{ say: 'The first insert of track 2 half wet, its first setting low', args: { t: 1, slot: 0, set: { p: [10], mix: 50 } } }], when: (c, a) => !insSetNo(c, a), whyNot: insSetNo, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { set: { mix: rnd(r, 101) } }) : null; },
     run: (c, a) => editSlot(a, x => ({ ...x, ...O.clone(a.set), ...(a.set.p && { p: /** @type {number[]} */ (x.p).map((v, k) => a.set.p[k] ?? v).concat(a.set.p.slice(x.p.length)) }) })) },
+  { id: 'insert.compare', args: { a: 'obj?', b: 'obj?', on: 'str?', slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?', whole: 'bool?' }, writes: [], goes: true, label: () => msg('fxface-compare'), noIcon: 'two buttons, A and B',
+    tip: 'Hear two versions of an effect in turn while the song plays, as loud as each other: a and b are its settings (p, mix, on), on is which one is heard. Only on: the other one. on none: no more. The song is not changed. whole: the settings are the instrument\u2019s',
+    examples: [{ say: 'compare this delay with half of it', args: { t: 0, slot: 0, a: { p: [50, 50, 50, 50], mix: 100 }, b: { p: [50, 50, 50, 50], mix: 50 }, on: 'a' } }, { say: 'now the other one', args: { on: 'b' } }],
+    when: (c, a) => !compareNo(c, a), whyNot: compareNo, gen: () => ({ on: 'none' }),
+    run: (c, a) => {
+      if (a.on === 'none') { compared.at = null; tell(''); Host.compare(null); return true; }
+      const on = a.on === 'b' ? 1 : 0;
+      if (!a.a) return Host.compare({ on });
+      try {
+        const songs = [a.a, a.b].map(v => M.songForEngine(O.applyAll(c.s, A.versionOps(c.s, a, v))));
+        if (!compared.at) { const bar = Math.max(0, Math.floor((M.heardSteps?.() || 0) / 16)), map = M.tempoMap?.(c.s); compared.at = { bar, secs: map ? map.at(16 * (bar + 2)) - map.at(16 * bar) : 480 / c.s.bpm }; }
+        return Host.compare({ songs, ...compared.at, on }, (id, args) => { if (compared.at) tell(msg(id, args)); });
+      } catch (e) { Host.say(String(e instanceof Error && e.message || e)); return false; }
+    } },
   { id: 'insert.param',
     whyNot: (c, a) => M.LABS[ins(c, a)?.type || ''] ? labWhy() : /** @type {any} */ (window).S88L10n.t(ins(c, a) ? 'macro-setting' : 'macro-insert'),
     place: ['tracks.$t.inserts.$slot.p.$k', 'buses.$g.inserts.$slot.p.$k', 'tracks.$t.kit.$pad.strip.inserts.$slot.p.$k', 'loss.$loss.inserts.$slot.p.$k'], args: { k: 'int', slot: 'int?', t: 'int?', value: 'num', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT SETTING', noIcon: 'a slider', when: (c, a) => {

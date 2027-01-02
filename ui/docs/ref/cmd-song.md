@@ -17,6 +17,7 @@ Table: Commands on this page
 | --- | --- |
 | [`disk.open`](#disk-open) | Opens a song from the disk box in place of the one that is open. |
 | [`disk.remove`](#disk-remove) | Deletes a saved song from the disk box. |
+| [`edit.keep`](#edit-keep) | It stays in the song when this is closed made in it. |
 | [`edit.redo`](#edit-redo) | Makes the last change again after `edit.undo` took it back. |
 | [`edit.undo`](#edit-undo) | Takes back the last change to the song. |
 | [`file.rename`](#file-rename) | Changes the name of the song. |
@@ -24,7 +25,7 @@ Table: Commands on this page
 | [`io.bus.add`](#io-bus-add) | Names a mono or stereo input or output of the sound card. |
 | [`io.bus.remove`](#io-bus-remove) | Takes an input or output off the list. |
 | [`io.bus.rename`](#io-bus-rename) | Gives an input or output another name. |
-| [`io.device`](#io-device) | Chooses where the sound goes out, and how it is made ready. |
+| [`io.device`](#io-device) | Where the sound goes out, how many samples a second, and how large its buffer is. It is this machine's, whatever song is open. |
 | [`io.hwInsert.ping`](#io-hwinsert-ping) | Sends a click through outside gear and measures how late it comes back. |
 | [`io.hwInsert.set`](#io-hwinsert-set) | Keeps the output, the input and the delay of an effect outside the computer. |
 | [`io.lowLatency`](#io-lowlatency) | Leaves out the effects that make an armed track late, while you play. |
@@ -46,6 +47,7 @@ Table: Commands on this page
 | [`song.export`](#song-export) | Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file. |
 | [`song.exportStop`](#song-exportstop) | Gives up the export that is under way. |
 | [`song.feel`](#song-feel) | Shapes how the song feels from bar to bar, by changing its notes, swing and sounds. |
+| [`song.hear`](#song-hear) | Plays a song that you give it, and leaves the open one as it is. |
 | [`song.import`](#song-import) | Opens a MIDI or MusicXML file as a new song, or adds its parts to the song that is open. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
 | [`song.keep`](#song-keep) | Saves the song with your songs and says where it went. |
@@ -59,6 +61,8 @@ Table: Commands on this page
 | [`song.mode`](#song-mode) | Moves the song into another scale on the same key, with its chords and its notes. |
 | [`song.modulate`](#song-modulate) | Moves the song to another key or scale, with its chords and its notes. |
 | [`song.name`](#song-name) | Sets the name of the song. |
+| [`song.openLink`](#song-openlink) | Open the address of a song, as song.link makes it, or of a sound, which goes on the track in front. Undo brings back what was there. |
+| [`song.original`](#song-original) | A song that could not be read, as a file, just as it came: the one that is open, or one of those that were kept aside (index, from 0). |
 | [`song.player`](#song-player) | Sets how much the players shape a song that came from a score. |
 | [`song.put`](#song-put) | Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. |
 | [`song.ref`](#song-ref) | Sets the pitch that the song is tuned from. |
@@ -138,6 +142,17 @@ disk.remove name="SKETCH"
 The song does not change.
 
 See also: [`disk.open`](cmd-song.md#disk-open).
+
+## edit.keep
+
+```text
+edit.keep
+```
+
+It stays in the song when this is closed
+made in it.
+
+See also: [`edit.redo`](cmd-song.md#edit-redo), [`edit.undo`](cmd-song.md#edit-undo).
 
 ## edit.redo
 
@@ -320,21 +335,17 @@ See also: [`io.bus.add`](cmd-song.md#io-bus-add).
 io.device [output=TEXT] [rate=NUMBER] [buffer=WHOLE|TEXT]
 ```
 
-Chooses where the sound goes out, and how it is made ready. This belongs to the computer, and the song does not keep it.
+Where the sound goes out, how many samples a second, and how large its buffer is. It is this machine's, whatever song is open.
 
 Table: Arguments of io.device
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `output` | string | No |  |  | The output, by its name or its id. Use an empty text for the one the system uses. |
-| `rate` | number | No |  |  | How many samples a second, such as 48000. Only the app can change it: a browser chooses its own. |
-| `buffer` | whole number or string | No |  |  | In the app, a number of samples, such as 256. In a browser, `"AUTO"`, `"LIVE"` for a small buffer that answers a hand at once, or `"SONGS"` for a large one. |
+| `output` | string | No |  |  | The output, by its name or its id. Nothing: the one of the system. |
+| `rate` | number | No |  |  | Samples a second. |
+| `buffer` | whole number or string | No |  |  | In the app, a number of samples. In a browser, AUTO, LIVE or SONGS. |
 
-Errors: An output that is not there is refused, with the names of those that are.
-
-This command has no example here. It changes the sound of a computer, and the machine that makes this page has no output.
-
-See also: [`io.lowLatency`](cmd-song.md#io-lowlatency), [`audio.input`](cmd-audio.md#audio-input).
+See also: [`io.bus.remove`](cmd-song.md#io-bus-remove), [`io.bus.rename`](cmd-song.md#io-bus-rename), [`io.hwInsert.ping`](cmd-song.md#io-hwinsert-ping), [`io.hwInsert.set`](cmd-song.md#io-hwinsert-set).
 
 ## io.hwInsert.ping
 
@@ -838,7 +849,7 @@ See also: [`song.put`](cmd-song.md#song-put), [`song.bpm`](cmd-song.md#song-bpm)
 ## song.export
 
 ```text
-song.export [mix=TRUE] [stems=TRUE] [stemsThroughMaster=TRUE] [broadcast=TRUE] [als=TRUE] [abl=TRUE] [dawproject=TRUE] [devices=TEXT] [pluginFormat=TEXT] [midi=TEXT] [musicxml=TEXT] [mxl=TRUE] [split=TRUE] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
+song.export [mix=TRUE] [stems=TRUE] [stemsThroughMaster=TRUE] [broadcast=TRUE] [als=TRUE] [abl=TRUE] [dawproject=TRUE] [devices=TEXT] [pluginFormat=TEXT] [midi=TEXT] [musicxml=TEXT] [mxl=TRUE] [split=TRUE] [disk=TRUE] [project=TRUE] [score=TRUE] [tracks=LIST] [chords=TRUE] [fingers=TRUE] [font=TEXT] [video=TRUE] [videoFormat=TEXT] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
 ```
 
 Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file.
@@ -863,6 +874,12 @@ Table: Arguments of song.export
 | `disk` | true or false | No |  |  | Make a floppy: a picture in PNG format with the song inside it. |
 | `project` | true or false | No |  |  | Make a file of the song and its sounds. |
 | `score` | true or false | No |  |  | Make the open score, a drawing of the song. |
+| `tracks` | list | No |  |  |  |
+| `chords` | true or false | No |  |  |  |
+| `fingers` | true or false | No |  |  |  |
+| `font` | string | No |  |  |  |
+| `video` | true or false | No |  |  |  |
+| `videoFormat` | string | No |  |  |  |
 | `format` | string | No | 16, 24, 32f |  | The bits in a sample: `"16"`, `"24"` or `"32f"` for 32-bit floating point. The default is 24. |
 | `rate` | whole number | No | 44100, 48000, 96000 |  | The sample rate in Hz: 44100, 48000 or 96000. The default is 48000. |
 | `range` | string | No | song, loop, bars |  | How much of the song: `"song"`, the bars of the loop (`"loop"`) or the bars from `from` to `to` (`"bars"`). |
@@ -930,6 +947,34 @@ and 21 more changes
 ```
 
 See also: [`song.swing`](cmd-song.md#song-swing).
+
+## song.hear
+
+```text
+song.hear song=MAP [id=TEXT] [at=NUMBER] [section=WHOLE] [still=TRUE] [length=NUMBER] [gain=NUMBER] [media=LIST] [over=TRUE]
+```
+
+Plays a song that you give it, and leaves the open one as it is. The open song stops. It goes on until `library.hush`, or for the time you give.
+
+Table: Arguments of song.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `song` | map | Yes |  |  | The song, as a map. |
+| `id` | string | No |  |  | The name of what is heard. With the same name again, the sound goes on and only what is new in it changes. |
+| `at` | number | No |  |  | The bar to start from, counted from 0. |
+| `section` | whole number | No |  |  | The section to play, counted from 0. It can change while the song goes on. |
+| `still` | true or false | No |  |  | The song is there and does not play, so that `keys.hear` can play on its tracks. |
+| `length` | number | No |  |  | How long it sounds, in milliseconds. Without it, until it is stopped. |
+| `gain` | number | No |  |  | How loud, where 1 is as it is. |
+| `media` | list | No |  |  | The recordings that go with the song. |
+| `over` | true or false | No |  |  | The open song plays on under it. |
+
+Needs: the page, open.
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`library.hush`](cmd-view.md#library-hush), [`library.hear`](cmd-view.md#library-hear), [`keys.hear`](cmd-transport.md#keys-hear).
 
 ## song.import
 
@@ -1106,7 +1151,7 @@ See also: [`song.save`](cmd-song.md#song-save), [`song.export`](cmd-song.md#song
 ## song.load
 
 ```text
-song.load song=MAP [name=TEXT] [entry=TEXT] [fresh=TRUE]
+song.load song=MAP [name=TEXT] [entry=TEXT] [fresh=TRUE] [giveUp=TRUE] [back=TRUE]
 ```
 
 Puts a whole song in the place of this one. `edit.undo` brings the old one back.
@@ -1119,6 +1164,8 @@ Table: Arguments of song.load
 | `name` | string | No |  |  | What the song is called from now on. Without it, its own name. |
 | `entry` | string | No |  |  | The one of your saved songs that it is, so that `song.save` writes there. Without it, the next save makes a new one. |
 | `fresh` | true or false | No |  |  | `true` starts the undo history again, with nothing to go back to. |
+| `giveUp` | true or false | No |  |  |  |
+| `back` | true or false | No |  |  |  |
 
 Changes: the whole song, as one step of undo; with `fresh`, with no step. The music stops, unless `fresh`.
 
@@ -1283,6 +1330,38 @@ song.name: was "UNTITLED", now "NIGHT TRAIN"
 ```
 
 See also: [`file.rename`](cmd-song.md#file-rename).
+
+## song.openLink
+
+```text
+song.openLink url=TEXT
+```
+
+Open the address of a song, as song.link makes it, or of a sound, which goes on the track in front. Undo brings back what was there.
+
+Table: Arguments of song.openLink
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `url` | string | Yes |  |  |  |
+
+See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.name`](cmd-song.md#song-name), [`song.original`](cmd-song.md#song-original), [`song.player`](cmd-song.md#song-player).
+
+## song.original
+
+```text
+song.original [index=WHOLE]
+```
+
+A song that could not be read, as a file, just as it came: the one that is open, or one of those that were kept aside (index, from 0).
+
+Table: Arguments of song.original
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `index` | whole number | No |  |  |  |
+
+See also: [`song.name`](cmd-song.md#song-name), [`song.openLink`](cmd-song.md#song-openlink), [`song.player`](cmd-song.md#song-player), [`song.put`](cmd-song.md#song-put).
 
 ## song.player
 
@@ -1596,7 +1675,7 @@ See also: [`tempo.points`](cmd-song.md#tempo-points), [`song.swell`](cmd-song.md
 ## tempo.here
 
 ```text
-tempo.here value=NUMBER [bar=NUMBER]
+tempo.here value=NUMBER [bar=NUMBER] [from=MAP]
 ```
 
 The tempo at a bar, or where the song is. A tempo line keeps its shape: all of it is faster or slower by as much.
@@ -1607,6 +1686,7 @@ Table: Arguments of tempo.here
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | The value to set. |
 | `bar` | number | No |  |  | The bar, from 0. |
+| `from` | map | No |  |  |  |
 
 ```spl alone
 tempo.here value=96

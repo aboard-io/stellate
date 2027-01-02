@@ -91,16 +91,10 @@ builders.radiophonic=(el,host)=>{
     // (a file is a take of its own: any deck can have it)
     const file=h('input',{type:'file',accept:'audio/*','aria-label':msg('sound-workshops-load-deck',{index:k+1}),onchange:async e=>{
       const f=e.target.files[0]; if(!f)return;
-      try {
-        const buf=await B.player.context().decodeAudioData(await f.arrayBuffer());
-        if(closed)return;
-        const n=Math.min(rate*30,Math.round(buf.duration*rate));
-        const offline=new OfflineAudioContext(1,n,rate), src=offline.createBufferSource();
-        src.buffer=buf;src.connect(offline.destination);src.start();
-        const take=Takes.keep(f.name+(buf.duration>30?' · first 30 s':''),(await offline.startRendering()).getChannelData(0).slice(),false);
-        if(closed)return;
-        lab.put(s=>{s.decks[k].source=take.name;});build();
-      }catch{info.textContent=msg('sound-workshops-could-not-decode-this-recording');}
+      const H=root.S88Host, key=H.keep(f);
+      // (what could not be read is said there)
+      try{await root.S88C.exec('radiophonic.load',{deck:k+1,file:key});}finally{H.letGo(key);}
+      if(!closed)build();
     }});
     const names=Store.get('radiophonic').setting(lab.st,(k+1)+'.source').names, source=pick('Deck '+(k+1)+' source',names.map(n=>[n,title(n)]),d.source,set('source',true));
     const rev=button(msg('sound-workshops-reverse'),()=>{const on=lab.st.decks[k].reverse?0:1;set('reverse')(on);rev.setAttribute('aria-pressed',String(!!on));});

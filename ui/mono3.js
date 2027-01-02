@@ -7,7 +7,7 @@
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 /**
- * @typedef {{createState:(id:string)=>SynthState,createRuntime:()=>PerformanceState,createWebAudioEngine:()=>Audio,
+ * @typedef {{createState:(id:string)=>SynthState,createRuntime:()=>PerformanceState,
  *   PRESETS:Record<string,{id:string,label:string,about:string}>,COLORS:Record<'osc1'|'osc2'|'osc3'|'ext'|'noise'|'filter'|'env'|'mod'|'out',string> & Record<string,string>,WAVES:string[],RANGES:string[],
  *   applyPreset:(s:SynthState,id:string)=>boolean,stepTick:(s:SynthState,rt:PerformanceState,dt:number)=>void,
  *   readings:(s:SynthState,rt:PerformanceState,on:boolean,level:number,wave:Float32Array|null)=>void}} Synth
@@ -37,11 +37,10 @@ const SK = () => {
  *   volume:number,a440:boolean,preset:string,octave:number,riff:boolean,hold:boolean,power:boolean}} SynthState
  * @typedef {{manualKeys:number[],pendingNoteOn:number|null,pendingNoteOff:number|null,riffIdx:number,riffTimer:number,activeMidi:number,gate:boolean,
  *   scope:Float32Array,on:boolean,vu:number,noiseLevel:number,modLevel:number,extLevel:number,oscLevels:[number,number,number]}} PerformanceState
- * @typedef {{ensure:()=>void,sync:(s:SynthState)=>void,noteOn:(m:number,s:SynthState)=>void,noteOff:(m:number,s:SynthState)=>void,stop:()=>void,readScope:()=>Float32Array|null}} Audio
  * @typedef {{available:()=>boolean,info:()=>{track:number},load:()=>Promise<{ok:boolean,error?:string}>,noteOn:(m:number,v:number)=>void,noteOff:(m:number)=>void,
  *   allOff:()=>void,openSource:()=>void,dispose:()=>void,setParamsBatch:(params:(string|number)[][])=>void,setParam:(k:string,field:string,v:number)=>void}} Rack
  * @typedef {{state:SynthState|null,rt:PerformanceState|null,box:HTMLElement|null,host:object|null,dom:{svg:SVGSVGElement,draw?:()=>void}|null,
- *   spl:Rack|null,splReady:boolean,audio:Audio|null,raf:number,lastTs:number,statusMsg:string,activePointerKey:number|null,
+ *   spl:Rack|null,splReady:boolean,mounting:Promise<boolean>|null,missed:number|null,raf:number,lastTs:number,statusMsg:string,activePointerKey:number|null,
  *   keyHandler:((e:KeyboardEvent)=>void)|null,keyUpHandler:((e:KeyboardEvent)=>void)|null,pointerUpHandler?:null|(()=>void),
  *   follow?:(why:string,ops?:{path?:(string|number)[]}[])=>void,
  *   pace:ReturnType<S88TrueApi['pace']>|null,needle:{at:(level:number)=>number,to:(level:number,seconds:number)=>number}|null,
@@ -51,7 +50,8 @@ const SK = () => {
 const runtime = {
   state: null,
   rt: null,
-  audio: null,
+  mounting: null,
+  missed: null,
   spl: null,
   splReady: false,
   box: null,
@@ -158,21 +158,28 @@ function syncSingleWalnutParam(/** @type {string} */ id, /** @type {SynthState} 
   if (pair) runtime.spl.setParam(pair[0], 'v', pair[1]);
 }
 
-async function ensureSplMounted() {
+/** the rack that is its sound, on a track of the song: put there once */
+function ensureSplMounted() {
+  return runtime.mounting ||= mountSpl().finally(() => { runtime.mounting = null; });
+}
+async function mountSpl() {
   if (!runtime.spl || !runtime.spl.available()) return false;
   if (runtime.splReady) return true;
   runtime.statusMsg = 'Building the sound…';
   updateSplBadge();
-  const res = await runtime.spl.load();
+  const spl = runtime.spl, res = await spl.load();
+  if (runtime.spl !== spl) return false;
   if (res.ok && runtime.state) {
     runtime.splReady = true;
     runtime.spl.setParamsBatch(walnutParamEntries(runtime.state));
     runtime.statusMsg = 'Play the keys, or A to K.';
     updateSplBadge();
+    const first = runtime.missed; runtime.missed = null;
+    if (first != null) { spl.noteOn(first, 108); if (!runtime.rt?.manualKeys.includes(first)) root.setTimeout(() => spl.noteOff(first), 300); }
     return true;
   }
   runtime.splReady = false;
-  runtime.statusMsg = `${res.error}. A simpler sound plays instead.`;
+  runtime.statusMsg = `${res.error}.`;
   updateSplBadge();
   return false;
 }
@@ -565,7 +572,6 @@ function updateDomFromState() {
   const st = runtime.box && runtime.box.querySelector('[data-md-status]');
   if (st) st.textContent = runtime.statusMsg;
   runtime.dom.draw?.();
-  if (runtime.audio) runtime.audio.sync(s);
 }
 
 function renderLiveFrame() {
@@ -655,7 +661,7 @@ function notePress(/** @type {number} */ midi) {
   rt.activeMidi = midi;
   rt.gate = true;
   if (runtime.splReady && runtime.spl) runtime.spl.noteOn(midi, 108);
-  else if (runtime.audio) runtime.audio.noteOn(midi, s);
+  else { runtime.missed = midi; void ensureSplMounted(); } // (it is played when the rack is there)
 }
 
 function noteRelease(/** @type {number} */ midi) {
@@ -666,11 +672,9 @@ function noteRelease(/** @type {number} */ midi) {
     const top = Number(rt.manualKeys[rt.manualKeys.length - 1]);
     rt.activeMidi = top;
     if (runtime.splReady && runtime.spl) runtime.spl.noteOn(top, 108);
-    else if (runtime.audio) runtime.audio.noteOn(top, s);
   } else if (!s.hold) {
     rt.gate = false;
     if (runtime.splReady && runtime.spl) runtime.spl.noteOff(midi);
-    else if (runtime.audio) runtime.audio.noteOff(midi, s);
   }
 }
 
@@ -847,13 +851,10 @@ function bindControlEvents(/** @type {HTMLElement} */ box) {
       if (id === 'power') {
         runtime.state.power = !runtime.state.power;
         if (runtime.state.power) {
-          ensureSplMounted().then((ok) => {
-            if (!ok && runtime.audio && runtime.state) { runtime.audio.ensure(); runtime.audio.sync(runtime.state); }
-          });
+          void ensureSplMounted();
         } else {
           runtime.statusMsg = 'Off.';
           if (runtime.spl) runtime.spl.allOff();
-          if (runtime.audio) runtime.audio.stop();
         }
       } else if (id === 'edit-spl') {
         if (runtime.spl) runtime.spl.openSource();
@@ -865,9 +866,6 @@ function bindControlEvents(/** @type {HTMLElement} */ box) {
       } else if (id === 'hold') {
         runtime.state.hold = !runtime.state.hold;
         runtime.statusMsg = runtime.state.hold ? 'The note is held.' : 'The note is let go.';
-        if (!runtime.state.hold && !runtime.rt.manualKeys.length && runtime.audio) {
-          runtime.audio.noteOff(runtime.rt.activeMidi, runtime.state);
-        }
       } else if (id === 'oct-down') {
         runtime.state.octave = Math.max(-1, runtime.state.octave - 1);
         runtime.statusMsg = `Octave ${runtime.state.octave >= 0 ? '+' : ''}${runtime.state.octave}`;
@@ -907,12 +905,12 @@ function bindControlEvents(/** @type {HTMLElement} */ box) {
 }
 
 const onTrack = () => { const at = runtime.splReady && runtime.spl && runtime.spl.info(); return at ? at.track : -1; };
-/** what is heard of it, for its lights: its track's level, voices and wave from the engine, or its own small sound where there is none */
+/** what is heard of it, for its lights: its track's level, voices and wave from the engine */
 function listen(/** @type {number} */ secs) {
   if (!runtime.state || !runtime.rt || !runtime.level || !runtime.wave || !runtime.needle) return;
   const T = root.S88True, t = onTrack(); let on, wave = null, level;
   if (t >= 0) { on = !!T.sounds(t); level = T.loud(runtime.level.rms()); wave = on ? runtime.wave.samples() : null; }
-  else { wave = runtime.audio ? runtime.audio.readScope() : null; const loud = T.rms(wave); on = loud > 0.0005; level = T.loud(loud); }
+  else { on = false; level = T.loud(0); }
   DSP().readings(runtime.state, runtime.rt, on, T.still() ? runtime.needle.at(level) : runtime.needle.to(level, secs), wave);
 }
 
@@ -926,9 +924,6 @@ function tick(/** @type {number} */ ts) {
     if (runtime.splReady && runtime.spl) {
       if (runtime.rt.pendingNoteOn != null) runtime.spl.noteOn(runtime.rt.pendingNoteOn, 108);
       if (runtime.rt.pendingNoteOff != null) runtime.spl.noteOff(runtime.rt.pendingNoteOff);
-    } else if (runtime.audio) {
-      if (runtime.rt.pendingNoteOn != null) runtime.audio.noteOn(runtime.rt.pendingNoteOn, runtime.state);
-      if (runtime.rt.pendingNoteOff != null) runtime.audio.noteOff(runtime.rt.pendingNoteOff, runtime.state);
     }
   }
   const secs = runtime.pace.due(ts);
@@ -960,7 +955,6 @@ function mount(/** @type {HTMLElement} */ container, /** @type {object|null} */ 
   };
   root.S88Doc?.listeners.push(runtime.follow);
   runtime.rt = DSP().createRuntime();
-  runtime.audio = DSP().createWebAudioEngine();
   runtime.splReady = false;
   runtime.spl = SK() && SK().createSplHost
     ? SK().createSplHost({ rackPath: 'spl/racks/mono3.spl', track: 1, title: '3 OSCILLATOR MONO', host: runtime.host })
@@ -1012,7 +1006,6 @@ function stop() {
   if (runtime.keyHandler) { root.removeEventListener('keydown', runtime.keyHandler); runtime.keyHandler = null; }
   if (runtime.keyUpHandler) { root.removeEventListener('keyup', runtime.keyUpHandler); runtime.keyUpHandler = null; }
   if (runtime.pointerUpHandler) { root.removeEventListener('pointerup', runtime.pointerUpHandler); runtime.pointerUpHandler = null; }
-  if (runtime.audio) { runtime.audio.stop(); runtime.audio = null; }
   if (runtime.level) { runtime.level.stop(); runtime.wave?.stop(); runtime.level = runtime.wave = null; }
   if (runtime.spl) { runtime.spl.dispose(); runtime.spl = null; runtime.splReady = false; }
   runtime.box = null;

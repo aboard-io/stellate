@@ -32,6 +32,11 @@ test('a command acts on the stores, and says what came of it', () => {
   assert.match(e.run('doc:add', { text: 'b', n: 1 }).why ?? '', /There is no "n"/);
   assert.equal(e.times.get('doc:add'), 2);
 });
+test('of a row of commands that only go about, the log keeps the last', () => {
+  const { e } = app({ moves: { 'go:to': ['go:to'] } });
+  e.run('go:to', { n: 1 }); e.run('go:to', { n: 2 }); e.run('doc:add', { text: 'b' }); e.run('go:to', { n: 3 });
+  assert.deepEqual(e.log.map(l => [l.command, l.args]), [['go:to', { n: 2 }], ['doc:add', { text: 'b' }], ['go:to', { n: 3 }]]);
+});
 test('what asks first is done when it is answered, and not before', () => {
   /** @type {(() => unknown) | null} */ let yes = null;
   const { e, doc } = app({ ask: (q, go) => { assert.equal(q, 'Sure?'); yes = () => go(undefined, { confirmed: true }); } });

@@ -25,6 +25,7 @@ Table: Commands on this page
 | [`band.newSong`](#band-newsong) | Makes a new song in a genre, with the seed, players and length that are set, and plays it. |
 | [`band.pick`](#band-pick) | Picks the genre that the other `band` commands use. |
 | [`band.play`](#band-play) | Makes a new song in a genre, with the seed that `band.seed` set. |
+| [`band.rewrite`](#band-rewrite) | Write one part of the song (k), or one sound in all of it (t), again in the manner of a genre. It takes the key, the scale and the chords of this song. |
 | [`band.seed`](#band-seed) | Sets the number that chooses the song. |
 | [`band.slider`](#band-slider) | Moves the open song toward the target genre by crossing each musical layer in turn. |
 | [`band.sliderCommit`](#band-slidercommit) | Keeps the current slid song as the new starting song at 0 and releases all held layers. |
@@ -310,6 +311,26 @@ say song.bpm
 ```
 
 See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.pick`](cmd-band.md#band-pick).
+
+## band.rewrite
+
+```text
+band.rewrite [genre=TEXT] [seed=WHOLE] [song=MAP] [k=WHOLE] [track=WHOLE]
+```
+
+Write one part of the song (k), or one sound in all of it (t), again in the manner of a genre. It takes the key, the scale and the chords of this song.
+
+Table: Arguments of band.rewrite
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `genre` | string | No |  |  | The name of the genre, as [the Library](../library.md) has it, such as `"HOUSE"`. |
+| `seed` | whole number | No |  |  | Decides the outcome: the same number gives the same result. |
+| `song` | map | No |  |  |  |
+| `k` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, from 0. |
+
+See also: [`band.pick`](cmd-band.md#band-pick), [`band.play`](cmd-band.md#band-play), [`band.seed`](cmd-band.md#band-seed), [`band.slider`](cmd-band.md#band-slider).
 
 ## band.seed
 

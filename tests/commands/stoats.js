@@ -106,6 +106,16 @@ module.exports = (H, assert) => {
       const kick = hear({ rounds: 2, only: 'maud', slow: true }); assert(kick.tracks[t].patterns[p].notes.every(q => q.n === 0) && kick.tracks[t].patterns[p].notes.length > 0); assert.equal(kick.bpm, Math.round(l.set.tempo * 0.6));
       St.listen(true, false); assert.equal(M.previewPattern(M.song).tracks[t].patterns[p].notes.length, 0); St.listen(false); assert.equal(JSON.stringify(M.song), was);
     },
+    'stoats: the level is played alone, as it should be or as it is, and stopped'() {
+      learn(); act('stoats.level', { id: 'own' }); assert.equal(C.exec('stoats.hear', {}), false); act('stoats.level', { id: 'odd-seven', again: true });
+      const l = St.level(), { t, p } = St.place(), was = JSON.stringify(M.song), now = () => M.previewPattern(M.song).tracks[t].patterns[p].notes.length, calls = f => { H.calls.length = 0; f(); return H.calls.map(x => x[0]); };
+      assert(calls(() => act('stoats.hear', { goal: true })).includes('play')); assert.equal(now(), St.beat(M.song.tracks[t], l.goal).notes.length * 2);
+      H.statusPatch = { transport: { playing: true, posSteps: 0, bpm: 120, mode: 'SONG' } }; H.frames();
+      assert(calls(() => act('stoats.hear', { slow: true })).includes('play')); assert.equal(now(), 0); assert.equal(M.previewPattern(M.song).bpm, Math.round(l.set.tempo * 0.6));
+      H.frames(); assert(!calls(() => act('stoats.hear', { slow: false })).some(x => x === 'play' || x === 'stop'), 'it goes on'); assert.equal(M.previewPattern(M.song).bpm, l.set.tempo);
+      assert(calls(() => act('stoats.hear', { on: false })).includes('stop')); assert.equal(C.exec('stoats.hear', { goal: true, only: 'nobody' }), false);
+      H.statusPatch = null; H.frames(); St.listen(false); assert.equal(JSON.stringify(M.song), was);
+    },
     'stoats: a pattern put in the song keeps its steps, its swing and its kit'() {
       learn(); act('stoats.level', { id: 'shuffle-boogie', again: true }); const { t, p } = St.place(), l = St.level();
       for (const [who, row] of Object.entries(l.goal)) act('stoats.row', { t, p, pad: St.padOf(M.song.tracks[t], who), row });

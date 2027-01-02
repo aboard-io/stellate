@@ -317,7 +317,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
   function press(n,velocity,ms){
     const key=keys.get(n);
     key?.classList.add('down');
-    if(monitor.checked)voice.playNote(voice.melodicTrack(),n,12000,velocity);
+    if(monitor.checked)voice.press(n,velocity);
     if(run==='waiting'){
       const first=task.targets[0];
       if(!task.targets.some(t=>t.s===first.s&&t.n===n)){
@@ -336,7 +336,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
   }
   function release(n){
     keys.get(n)?.classList.remove('down');
-    voice.releaseNote?.(voice.melodicTrack(),n);
+    voice.release(n);
   }
   function keyboard(){
     keys.clear();piano.replaceChildren();

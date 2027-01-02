@@ -482,6 +482,49 @@
     "video.clip",
     "video.paint"
    ]
+  },
+  "film.sound": {
+   "about": "Puts the sound of a clip in the song, as a recording on a track of its own. It starts where the clip starts, and plays at its own speed, once.",
+   "args": {
+    "i": "The scene, from 0.",
+    "id": "The clip: its id, or its place from the back, from 0."
+   },
+   "needs": "a clip of a film in the scene, and room for a track",
+   "changes": "the tracks, as one step of undo",
+   "errors": "A film with no sound that can be read changes nothing.",
+   "why": "It needs a clip of a film, and the browser to read its sound.",
+   "see": [
+    "film.put",
+    "film.bring",
+    "audio.import"
+   ]
+  },
+  "film.bring": {
+   "about": "Keeps a film of your own in this browser, so that you can put it in the song. It gives back `films`, and each has a `ref`, which is the `clip` of a thing for `film.put`.",
+   "args": {
+    "file": "The key that the page holds the file by, in place of `data`.",
+    "data": "The bytes of the file in base 64. Without it, the computer's file window opens.",
+    "name": "The name of the film.",
+    "files": "Several files: a list of maps, each with `data` and `name`, or with `file`."
+   },
+   "changes": "the films kept in this browser, and not the song",
+   "why": "It needs a film, and there is none here.",
+   "see": [
+    "film.put",
+    "film.forget"
+   ]
+  },
+  "film.forget": {
+   "about": "Takes one of your own films out of this browser for good. It asks first.",
+   "args": {
+    "ref": "The film, as `film.bring` gave it: `\"own:\"` and its number."
+   },
+   "changes": "the films kept in this browser. Undo does not bring it back",
+   "errors": "`film.forget REFUSED` while the song shows the film.",
+   "why": "It cannot be undone, and there is no film of yours here.",
+   "see": [
+    "film.bring"
+   ]
   }
  },
  "about": "Picture tracks play timed clips through VideoLab. The film commands edit a sequence of scenes that a clip can show.",

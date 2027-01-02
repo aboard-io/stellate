@@ -201,6 +201,10 @@ function listen(on = false, goal = false, { rounds = 0, only = '', slow = false 
   } });
 }
 
+// what is heard of the level now: the pattern as it should be (one actor's drum of it), or what is in the song, and whether slowly
+const how = { goal: false, only: '', slow: false };
+const actorNo = (/** @type {any} */ a) => a.only && !level()?.goal[a.only] ? msg('stoats-hear-who', { actors: Object.keys(level()?.goal || {}).join(', ') }) : '';
+
 // ---------------------------------------------------------------- the commands
 const target = (/** @type {any} */ c, /** @type {any} */ a) => { const t = a.t ?? c.t, tr = c.s.tracks[t], p = a.p ?? tr?.cur ?? 0; return { t, p, tr, pat: tr?.mode === 3 ? tr.patterns[p] : null }; };
 const cellsOk = (/** @type {any} */ c, /** @type {any} */ a) => {
@@ -288,6 +292,17 @@ C.defs('stoats', [
       if (!ops.length && was.level === a.id && was.shuffles?.[a.id] === shuffle) return []; // (open already)
       ops.push(labs(s, { ...was, level: a.id, shuffles: { ...kept, [a.id]: shuffle } }));
       return ops;
+    } },
+  { id: 'stoats.hear', args: { goal: 'bool?', only: 'str?', slow: 'bool?', on: 'bool?' }, writes: [], icon: 'stoat', label: () => msg('stoats-listen'), tip: () => msg('stoats-hear-tip'),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => !!place(c.s) && !actorNo(a), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => place(c.s) ? actorNo(a) : msg('stoats-keep-no'),
+    examples: [{ say: 'hear how the level should sound', args: { goal: true } }, { say: 'play my beat slowly', args: { slow: true } }], gen: () => ({ goal: true }),
+    run(/** @type {any} */ c, /** @type {any} */ a) {
+      const goal = a.on !== false && !!a.goal, go = a.on !== false && (goal || how.goal || !A.playing());
+      if (A.playing() && (go || a.on === false)) A.transport('STOP');
+      Object.assign(how, { goal, only: goal ? a.only || '' : '', slow: a.slow ?? how.slow });
+      listen(true, goal, { rounds: goal ? 2 : 0, only: how.only, slow: how.slow });
+      if (go) C.exec('transport.play', {});
+      return null;
     } },
   { id: 'stoats.keep', args: { scene: 'int?' }, writes: ['tracks', 'scenes'], icon: 'stoat', label: () => msg('stoats-keep'), tip: () => msg('stoats-keep-tip'),
     when: (/** @type {any} */ c) => !keepNo(c), whyNot: (/** @type {any} */ c) => keepNo(c), gen: (/** @type {any} */ c) => keepNo(c) ? null : {},

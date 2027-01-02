@@ -350,91 +350,12 @@
       paint();
     };
     /** Copy the first pass into the song at its original speed. */
-    let readingSound = false;
-    /** What went wrong, in words for the person. Any other error is put into a sentence. */
-    class Told extends Error {}
     const itsSound = async () => {
-      if (readingSound) return;
-      if (!C.when('track.add', { mode: 4 }))
-        return g.say(msg('video-room-no-track-free'));
-      const n = now(),
-        o = n.o,
-        w = span(o, n.i),
-        film = window.S88Footage.film(o.clip),
-        song = S().id,
-        name = film.card?.name || msg('video-room-film');
-      try {
-        readingSound = true;
-        g.say(msg('video-room-reading-sound'));
-        const blob = await window.S88Footage.blobOf(o.clip),
-          T = window.S88Takes,
-          bpm = S().bpm || 120;
-        if (!blob) throw new Told(msg('video-room-film-not-here'));
-        const id = await T.fromFile(
-          new File([blob], name + '.mp4', { type: blob.type || 'video/mp4' })
-        );
-        if (gone || S().id !== song) return;
-        const current = project().scenes[n.i]?.objects.find(x => x.id === o.id);
-        if (JSON.stringify(current) !== JSON.stringify(o)) {
-          g.say(msg('video-room-clip-changed'));
-          return;
-        }
-        const rate = (T.info(id) || {}).rate || 48000,
-          clock = M.tempoMap(S()),
-          secsAt = step => (clock ? clock.at(step) : step * 15 / bpm),
-          stepAt = secs => (clock ? clock.step(secs) : secs * bpm / 15),
-          start = (starts()[n.i] * 4 + w.at) * 4,
-          // Pulled out past its film's beginning, a clip that does not go round shows the first picture until it starts.
-          turns = o.loop === 'LOOP' || o.loop === 'PING',
-          early = turns ? 0 : Math.max(0, -((o.fit > 0 ? o.skipB : o.skip) || 0)),
-          at = !early ? start
-            : o.fit > 0 ? start + early * 4
-              : stepAt(secsAt(start) + early / (o.rate || 1)),
-          duration = secsAt(start + w.len * 4) - secsAt(at),
-          first = VE.clipTime(o, film.secs, 0, 0);
-        if (!first) throw new Told(msg('video-room-no-such-part'));
-        const rev = first.dir < 0;
-        // A part saved for a longer film ends where this one does.
-        const last = Math.min(o.to || film.secs, film.secs);
-        const left = rev ? first.at - (o.from || 0) : last - first.at;
-        const secs = Math.min(duration, left);
-        const from = rev ? first.at - secs : first.at;
-        if (!(secs > 0.05)) throw new Told(msg('video-room-part-too-short'));
-        const Doc = window.S88Doc,
-          t = S().tracks.length;
-        // Keep the whole edit together even when the undo list is full.
-        Doc.begin();
-        const was = Doc.history.length, redo = Doc.future.slice();
-        let done = false;
-        try {
-          if (!act('track.add', { mode: 4 }) || S().tracks.length === t)
-            throw new Told(msg('video-room-remove-a-track'));
-          C.exec('track.rename', { t, value: name.slice(0, 24) });
-          const clip = {
-            media: id,
-            at,
-            rev: rev ? 1 : 0,
-            lock: 0,
-            bpm,
-            name,
-            from: Math.round(from * rate),
-            len: Math.round(secs * rate),
-          };
-          if (C.exec('clip.add', { clip }, { at: { track: t } }) === false)
-            throw new Told(msg('video-room-sound-not-added'));
-          done = true;
-        } finally {
-          // Half of it is taken back, and what could be redone before still can.
-          if (!done) Doc.cancelRun(was, redo);
-          Doc.end();
-        }
-        Doc.collapse(was, 'THE FILM\u2019S SOUND');
-        g.say(msg('video-room-sound-added'));
-      } catch (e) {
-        if (!gone) g.say(e instanceof Told ? e.message : msg('video-room-sound-failed', { error: e.message }));
-      } finally {
-        readingSound = false;
-      }
+      const n = now(), args = { i: n.i, id: DV.ref(n.i, n.o.id) };
+      const got = await C.exec('film.sound', args);
+      if (gone) return;
+      // It could be done, and the song did not take it
+      if (got === false && C.when('film.sound', args)) g.say(msg('video-room-sound-not-added'));
       paint();
     };
     /** films handed over: kept in this browser, and the first put in at the line */
@@ -444,18 +365,15 @@
       );
       if (!films.length) return g.say(msg('video-room-choose-a-video-file'));
       const bar = st.bar, song = S().id;
-      let first = null;
-      const failed = [], unkept = [];
-      for (const f of films) {
-        try {
-          g.say(msg('video-room-reading', { name: f.name }));
-          const card = await window.S88Footage.add(f, f.name);
-          if (!first) first = card;
-          if (card.session) unkept.push(card.name);
-        } catch {
-          failed.push(f.name);
-        }
+      // (what could not be read, or will not be kept, is said there)
+      const Host = window.S88Host, held = films.map(f => Host.hold(f));
+      let got;
+      try {
+        got = await C.exec('film.bring', { files: held.map(file => ({ file })) });
+      } finally {
+        held.forEach(k => Host.letGo(k));
       }
+      const first = got?.films?.[0];
       await mine();
       if (gone || S().id !== song) return;
       if (first) {
@@ -464,12 +382,8 @@
         if (document.activeElement !== find) st.find = '';
         paintBin();
         put(footage(first), bar);
-        if (films.length - failed.length > 1) g.say(msg('video-room-others-in-yours'));
+        if (got.films.length > 1 && got.films.length === films.length && !got.films.some(x => x.session)) g.say(msg('video-room-others-in-yours'));
       }
-      if (unkept.length)
-        g.say(msg('video-room-not-kept', { count: unkept.length, name: unkept[0] }));
-      if (failed.length)
-        g.say(msg('video-room-not-opened', { name: failed[0], more: failed.length - 1 }));
     };
     const chooser = h('input', {
       type: 'file',
@@ -543,15 +457,15 @@
         'aria-label': msg('video-room-remove-film', { name: t.label }),
         title: msg('video-room-remove-from-browser'),
         onclick: async () => {
-          if (JSON.stringify([S().film, S().scenes, S().sections]).includes('"' + t.card.ref + '"'))
-            return g.say(msg('video-room-film-in-use', { name: t.label }));
+          const no = C.whyNot('film.forget', { ref: t.card.ref });
+          if (no) return g.say(no);
           if (!sure) {
             sure = true;
             b.textContent = msg('video-room-remove-sure');
             setTimeout(() => { sure = false; b.textContent = label; }, 4000);
             return;
           }
-          await window.S88Footage.remove(t.card.ref);
+          await C.exec('film.forget', { ref: t.card.ref }, { confirmed: true });
           await mine();
           fill();
         },

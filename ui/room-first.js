@@ -58,12 +58,18 @@ function songFor(g, style, draft, order, mute) {
   return s;
 }
 root.S88First = function (el,g,reading) {
-  const {h} = root.S88Plain, storage = 's88.first.v1', player = root.S88Audition.player();
+  const {h} = root.S88Plain, storage = 's88.first.v1', C = root.S88C, beside = root.S88App.beside;
   let store = {}, pulse, turn = 0, playing = '', closed = false, error = '', history = [], house = null;
   let lent = null, since = 0, hearIt = () => {}, takeBack = () => {};   // (the bar over everything, while a style is written)
   try { store = JSON.parse(localStorage.getItem(storage)) || {}; } catch {}
   const save = () => { try { localStorage.setItem(storage, JSON.stringify(store)); } catch { error = msg('first-the-draft-is-not-kept'); } };
-  const stop = () => { ++turn; clearInterval(pulse); playing = ''; since = 0; player.stop(); };
+  const stop = () => {
+    const mine = beside.on === 'first:' + turn;
+    ++turn; clearInterval(pulse); playing = ''; since = 0;
+    if (mine) C.exec('library.hush', {});
+  };
+  // (something else is heard in its place, or it has been stopped)
+  const unwatch = beside.watch(id => { if (playing && id !== 'first:' + turn) { stop(); draw(); } });
   const stage = h('div',{class:'first-stage'}); el.append(stage);
   function choose(id) {
     stop(); history = []; store.id = id;
@@ -110,7 +116,7 @@ root.S88First = function (el,g,reading) {
     const order = i < 7 || !d.b ? [0] : d.returnA ? [0,1,0] : [0,1];
     // (what plays goes on round and round while it is changed, and into the next step)
     const change = f => { lent?.wrote(); history.push(structuredClone(d)); f(); error = ''; save(); draw(); follow(); };
-    const follow = () => { if (playing) player.change(current(playing === 'all' ? '' : playing)); };
+    const follow = () => { if (playing) C.exec('song.hear', { song: current(playing === 'all' ? '' : playing), id: 'first:' + turn }); };
     const move = delta => { stop(); d.at += delta; history = []; save(); draw(); stage.scrollTop = 0; };
     hearIt = () => hear(playing === 'all' ? '' : playing);
     takeBack = () => { stop(); store[id] = history.pop(); save(); draw(); };
@@ -127,9 +133,9 @@ root.S88First = function (el,g,reading) {
       if (g.playing()) g.play();
       playing = name; error = ''; draw();
       try {
-        const ok = await player.play(token,song);
+        const ok = await C.exec('song.hear',{song,id:'first:'+token});
         if (turn !== token) return;
-        if (!ok) throw Error();
+        if (!ok && beside.on !== 'first:' + token) throw Error();
         const start = since = performance.now();
         pulse = setInterval(()=>{
           const tick = Math.floor((performance.now()-start)*song.bpm/30000);
@@ -251,6 +257,6 @@ root.S88First = function (el,g,reading) {
       if (k >= 0 && k < d.at) { d.at = k; save(); draw(); }
     },
   });
-  return {paint() {},close(){closed=true;stop();lent?.end();player.end();house?.close();}};
+  return {paint() {},close(){closed=true;stop();lent?.end();unwatch();house?.close();}};
 };
 })(window);

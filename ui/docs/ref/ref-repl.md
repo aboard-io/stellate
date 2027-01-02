@@ -15,34 +15,22 @@ Table: Compose commands
 
 | Command | Write | What it does | Example |
 | --- | --- | --- | --- |
-| `=` | `= <notes / [chord] / ~ / />` | Writes the phrase into the current place and replaces what is there. The notes share the bar evenly unless a unit is set. | `= c4 e g c5 / b4 g f d` |
-| `lines` | `lines [name]` | Lists one-line songs. Give a name to try one. | `lines acid` |
 | `write` | `write <phrase>` | Does the same as `=`, for those who prefer a word. | `write c4 e g b` |
 | `append` | `append <phrase>` | Adds the phrase at the start of the next bar and keeps what is there. | `append a4 g4 e4 c4` |
-| `show` | `show` | Prints the notes of the current place as a phrase and puts them in the input line, ready to change. | `show` |
-| `rows` | `rows` | Prints the notes as a grid, one row for each pitch and one column for each step. | `rows` |
-| `style` | `style <notes/intervals/tracker>` | Chooses how phrases are read and printed: note names, steps from the key or tracker columns. | `style intervals` |
-| `hear` | `hear` | Plays the notes of the current place once, without the rest of the song. | `hear` |
-| `abc` | `abc [ABC notes]` | Prints the notes in ABC notation. With notes after it, it writes them into the current place. | `abc CDEF / G2E2` |
 | `up` | `up <semitones>` | Moves the notes up by this many semitones, or by 1 without a number. | `up 2` |
 | `down` | `down <semitones>` | Moves the notes down by this many semitones, or by 1 without a number. | `down 2` |
 | `oct` | `oct <octaves>` | Moves the notes by octaves. A number below 0 moves them down. | `oct 1` |
-| `unit` | `unit [1/1/1/2/1/4/1/8/1/16/off]` | Gives every note you type this length, over as many bars as they need. `unit off` lets the notes of a bar share it again. | `unit 1/8` |
-| `gate` | `gate [5..100]` | Sets how much of its length each note you type from now on sounds, in percent. Notes that are there already stay. | `gate 50` |
 | `step` | `step <degrees>` | Moves the notes by steps of the scale, so they stay in the key. | `step 2` |
 | `inv` | `inv` | Turns the melody upside down around its first note. | `inv` |
 | `rev` | `rev` | Plays the notes from last to first. | `rev` |
 | `harm` | `harm [degrees]` | Adds a second voice this many steps of the scale above each note. Without a number it is a third. | `harm 2` |
+| `add` | `add <midi 0..127>` | Adds one note by its MIDI number, where 60 is middle C, and plays it. | `add 60` |
+| `del` | `del` | Removes every note of the current place. | `del` |
 | `copy` | `copy` | Copies the notes of the current place to the clipboard of the console. | `copy` |
 | `paste` | `paste` | Writes the copied notes into the current place. | `paste` |
-| `del` | `del` | Removes every note of the current place. | `del` |
-| `add` | `add <midi 0..127>` | Adds one note by its MIDI number, where 60 is middle C, and plays it. | `add 60` |
-| `chord` | `chord <C Am / F G@3 / vi / %>` | Sets the chords of the current section, one bar of four beats each. | `chord C Am F G` |
+| `abc` | `abc [ABC notes]` | Prints the notes in ABC notation. With notes after it, it writes them into the current place. | `abc CDEF / G2E2` |
 | `len` | `len [1..256]` | Sets the length of the pattern in steps. A length that differs from the bar makes the pattern move against it. | `len 19` |
 | `euclid` | `euclid <hits> [steps=16] [pitch]` | Writes hits spread evenly over the steps. Without a pitch it plays the key note, or the kick on a drum track. | `euclid 5 16` |
-| `genre` | `genre <name> / list [q] / intel / <field> [value] / hear / edit / differs / new <name> / back` | Chooses a genre, changes one field of its script, or plays a song in it. `genre minuet` chooses, `genre dials.trills 60` changes, and `genre hear` plays. | `genre list jazz` |
-| `genres` | `genres [query]` | Finds genres by a word of their name, and lists each with its tempo, its scale and its room. | `genres maqam` |
-| `explain` | `explain <line-or-id>` | Says what each piece of a one-line song does. Give it a line of your own, or the name of one from `lines`. | `explain acid` |
 | `cloud` | `cloud [low-high ...] [hits n ...] [vel n ...] [hold n ...] [low/mid/high/even] [bars n] [seed n] [chromatic] / cloud again` | Writes random notes in the key inside the bounds you give. Two values for a setting go from the first to the last, and `again` draws new notes. | `cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low` |
 | `vel` | `vel [1..127 ...] [slow/fast]` | Sets how hard the notes are played, on a slope from the first value to the last. | `vel 40 110` |
 | `pitch` | `pitch [note ...] [slow/fast] [chromatic]` | Gives the notes new pitches in the key, from the first to the last you name, and keeps the rhythm. | `pitch c3 c5` |
@@ -53,6 +41,18 @@ Table: Compose commands
 | `sub` | `sub <from-to> [low-high] = <phrase> / <phrase> / sub <from-to> [low-high] life <rule> <shape> / sub <n> <a..p/add/dup/rep/del/keep/type/life>` | Makes some steps play something else as the pattern repeats. What is there is the first version, and each phrase adds another. | `sub 12-15 = c5 g4 / ~` |
 | `drums` | `drums [kick x... snare ....x... hat x.x.]` | Writes rows of drum hits by the names of the pads: "x" is a hit, "X" a hard one and "." a rest. Pads you do not name stay as they are. | `drums kick x... snare ....x... hat x.x.` |
 | `mangle` | `mangle [name] [setting value ...] / mangle <n> <setting value .../on/off/del>` | Adds a mangle to the pattern, or changes the settings of one that is there by its number. | `mangle acid seed 7 density 80` |
+| `show` | `show` | Prints the notes of the current place as a phrase and puts them in the input line, ready to change. | `show` |
+| `rows` | `rows` | Prints the notes as a grid, one row for each pitch and one column for each step. | `rows` |
+| `hear` | `hear` | Plays the notes of the current place once, without the rest of the song. | `hear` |
+| `style` | `style <notes/intervals/tracker>` | Chooses how phrases are read and printed: note names, steps from the key or tracker columns. | `style intervals` |
+| `unit` | `unit [1/1/1/2/1/4/1/8/1/16/off]` | Gives every note you type this length, over as many bars as they need. `unit off` lets the notes of a bar share it again. | `unit 1/8` |
+| `gate` | `gate [5..100]` | Sets how much of its length each note you type from now on sounds, in percent. Notes that are there already stay. | `gate 50` |
+| `lines` | `lines [name]` | Lists one-line songs. Give a name to try one. | `lines acid` |
+| `genre` | `genre <name> / list [q] / intel / <field> [value] / hear / edit / differs / new <name> / back` | Chooses a genre, changes one field of its script, or plays a song in it. `genre minuet` chooses, `genre dials.trills 60` changes, and `genre hear` plays. | `genre list jazz` |
+| `=` | `= <notes / [chord] / ~ / />` | Writes the phrase into the current place and replaces what is there. The notes share the bar evenly unless a unit is set. | `= c4 e g c5 / b4 g f d` |
+| `explain` | `explain <line-or-id>` | Says what each piece of a one-line song does. Give it a line of your own, or the name of one from `lines`. | `explain acid` |
+| `chord` | `chord <C Am / F G@3 / vi / %>` | Sets the chords of the current section, one bar of four beats each. | `chord C Am F G` |
+| `genres` | `genres [query]` | Finds genres by a word of their name, and lists each with its tempo, its scale and its room. | `genres maqam` |
 
 ## Sound
 
@@ -60,9 +60,9 @@ Table: Sound commands
 
 | Command | Write | What it does | Example |
 | --- | --- | --- | --- |
+| `cutoff` | `cutoff [0..127 ...] / cutoff off` | Writes a lane that holds the filter cutoff at a value, or sweeps it through several. | `cutoff 20 110` |
 | `kind` | `kind [model/cube/sample/audio/studio/voice]` | Shows the kind of sound of the current track, or changes it. The track gets the last sound it had of that kind, and its notes stay. | `kind cube` |
 | `preset` | `preset <name>` | Loads the first sound whose name is or contains the text, on the current track. | `preset SPEECH NARRATOR` |
-| `cutoff` | `cutoff [0..127 ...] / cutoff off` | Writes a lane that holds the filter cutoff at a value, or sweeps it through several. | `cutoff 20 110` |
 | `mono` | `mono` | Makes the current track play one note at a time, so slides can glide. | `mono` |
 | `poly` | `poly` | Lets the current track play chords. | `poly` |
 
@@ -72,6 +72,17 @@ Table: Session commands
 
 | Command | Write | What it does | Example |
 | --- | --- | --- | --- |
+| `key` | `key <C..B> [scale]` | Sets the key of the song, and the scale if you name one. The notes that are there do not move. | `key A MINOR` |
+| `scale` | `scale <SCALE>` | Sets the scale of the song, which the commands that work in the key follow. | `scale DORIAN` |
+| `in` | `in <track> [s <n>] [m <from-to>] / in /` | Goes to a track, a section, some bars or all three. The commands after it work there. | `in b s 4 m 1-4` |
+| `out` | `out [all]` | Goes back one level, from bars to the track and so on. `out all` goes back to the whole song. | `out` |
+| `where` | `where` | Prints the current place, the tempo, the key and the number of notes. | `where` |
+| `ls` | `ls [tracks/sections/scenes/presets/chords/tempo/meter/tuning/tunings]` | Prints the tracks with their levels. `ls scenes` and `ls presets` print those instead. | `ls tracks` |
+| `help` | `help [compose/mix/spl/menu]` | Prints a summary of the commands, or more about one subject. | `help compose` |
+| `history` | `history` | Prints the last 15 lines you typed, with their numbers. `!` and a number runs one again. | `history` |
+| `alias` | `alias [name=cmd]` | Prints your short names for commands, or makes a new one. The console keeps them between visits. | `alias g=view score` |
+| `stats` | `stats` | Prints how many scripts have run and how many libraries are loaded. | `stats` |
+| `clear` | `clear` | Empties the console window. The song does not change. | `clear` |
 | `bpm` | `bpm <1..1000>` | Sets the tempo in beats per minute. | `bpm 122` |
 | `tempo` | `tempo <bar> <bpm> [line/hold/late/early] / tempo swell <-50..50> / tempo off` | Sets the tempo at a bar and how it moves on to the next point. `swell` bends the tempo inside every bar, and `off` removes all changes. | `tempo 5 90` |
 | `swing` | `swing <50..75>` | Delays every other step. 50 is straight and 75 is the most. | `swing 58` |
@@ -79,8 +90,6 @@ Table: Session commands
 | `meter` | `meter [num/den]` | Sets the time signature, or prints it when you type the word alone. | `meter 7/8` |
 | `docs` | `docs [topic]` | Prints the chapters of the manual about a subject, as links. | `docs labs` |
 | `section` | `section [add [bars]/copy/repeat/remove/move <n>]` | Lists the sections of the song, or adds, copies, repeats, moves or removes one. | `section copy` |
-| `key` | `key <C..B> [scale]` | Sets the key of the song, and the scale if you name one. The notes that are there do not move. | `key A MINOR` |
-| `scale` | `scale <SCALE>` | Sets the scale of the song, which the commands that work in the key follow. | `scale DORIAN` |
 | `tuning` | `tuning <19 equal / 9/8 5/4 3/2 / fifths 696.6 x12 / a name / A=415 / list>` | Sets the tuning of the song by name. The word alone prints the names. | `tuning 19 equal` |
 | `play` | `play` | Starts the song. | `play` |
 | `stop` | `stop` | Stops the song. | `stop` |
@@ -89,15 +98,6 @@ Table: Session commands
 | `export` | `export [mix] [stems] [midi / midi written] [all] [16/24/32f] [44.1/48/96] [section <n> / loop / bars <a>-<b>] [tail <seconds>] / export stop` | Saves the song, or some of its bars, as a sound file, stems or a MIDI file. | `export stems midi 24 48` |
 | `undo` | `undo` | Takes back the last change to the song. | `undo` |
 | `redo` | `redo` | Makes the change that `undo` took back again. | `redo` |
-| `in` | `in <track> [s <n>] [m <from-to>] / in /` | Goes to a track, a section, some bars or all three. The commands after it work there. | `in b s 4 m 1-4` |
-| `out` | `out [all]` | Goes back one level, from bars to the track and so on. `out all` goes back to the whole song. | `out` |
-| `where` | `where` | Prints the current place, the tempo, the key and the number of notes. | `where` |
-| `ls` | `ls [tracks/scenes/presets]` | Prints the tracks with their levels. `ls scenes` and `ls presets` print those instead. | `ls tracks` |
-| `help` | `help [compose/mix/spl/menu]` | Prints a summary of the commands, or more about one subject. | `help compose` |
-| `alias` | `alias [name=cmd]` | Prints your short names for commands, or makes a new one. The console keeps them between visits. | `alias g=view score` |
-| `history` | `history` | Prints the last 15 lines you typed, with their numbers. `!` and a number runs one again. | `history` |
-| `stats` | `stats` | Prints how many scripts have run and how many libraries are loaded. | `stats` |
-| `clear` | `clear` | Empties the console window. The song does not change. | `clear` |
 
 ## Mix
 
@@ -105,9 +105,9 @@ Table: Mix commands
 
 | Command | Write | What it does | Example |
 | --- | --- | --- | --- |
+| `labs` | `labs [ir / <LAB>]` | Lists the effects, the voice and Canvas. `labs ir` lists the 25 recorded rooms of VERBLAB. | `labs ir` |
 | `master` | `master <0..100>` | Sets the level of the whole mix. | `master 85` |
 | `intel` | `intel` | Prints what the open song is made of: its console, its microphones, its room, its tuning and its Labs, and what its genre keeps with it. | `intel` |
-| `labs` | `labs [ir / <LAB>]` | Lists the effects, the voice and Canvas. `labs ir` lists the 25 recorded rooms of VERBLAB. | `labs ir` |
 | `lab` | `lab <LAB/voice/canvas> [ir=<slug>] [mix=<0..100>] [main]` | Puts one of the ten Labs on the current track, or on the main mix with `main`. `lab voice` opens the sound of the track that sings, and `lab canvas` opens Canvas. | `lab verblab ir=jazz-club mix=35` |
 | `track` | `track <n/name> / track add <poly/mono/drums> [name] / track rename <name> / track remove` | Selects a track by its number or its name, and also adds, renames or removes one. Tracks are counted from 1. | `track bass` |
 | `mute` | `mute [track]` | Silences a track, or lets it sound again if it is silent. | `mute 1` |

@@ -38,6 +38,30 @@ const local = {
   ramp: () => null, stutter: () => null, bake: () => null,
 };
 L.local = local;
+/** the file that a command is given: held by the host (file: its key), or its bytes in base 64 (data) and its name. Neither: the person picks one. null: none was
+ * @param {{ file?: string, data?: string, name?: string }} a @param {string[]} exts @returns {Promise<File | null>} */
+L.handed = async (a, exts) => {
+  if (a.file) return Host.file(a.file);
+  const f = a.data ? { name: a.name, base64: a.data } : await L.api('importFile', exts);
+  return f && f.base64 ? new File([/** @type {BlobPart} */ (P.fromB64(f.base64))], String(f.name || a.name || '')) : null;
+};
+/** the same for a command that takes several: files is a list of { file } or { data, name }, and a key may hold a list of them (a folder) @param {CommandArgs} a @param {string[]} exts @returns {Promise<File[]>} */
+L.allHanded = async (a, exts) => {
+  const out = [];
+  for (const x of a.files || [a]) { const f = await L.handed(x, exts); if (f) out.push(...[f].flat()); }
+  return out;
+};
+/** why the files a command is given can't be had, '' when they can @param {CommandArgs} a */
+L.notHanded = a => a.files && !(a.files.length && a.files.every((/** @type {CommandArgs} */ x) => x && (x.file || x.data))) ? 'Each file is the key it is held by (file), or its bytes in base 64 (data) and its name'
+  : (a.files || [a]).some((/** @type {CommandArgs} */ x) => x.file && !Host.file(x.file)) ? 'That file is not held any more' : '';
+/** a sound in one channel, at RATE, and no longer than SECS @param {{ left: Float32Array, right: Float32Array, rate: number }} x @param {number} rate @param {number} secs */
+L.oneChannel = (x, rate, secs) => {
+  const by = x.rate / rate, last = x.left.length - 1, out = new Float32Array(Math.min(Math.round(secs * rate), Math.round(x.left.length / by))), at = (/** @type {number} */ k) => ((x.left[Math.min(last, k)] ?? 0) + (x.right[Math.min(last, k)] ?? 0)) / 2;
+  for (let i = 0; i < out.length; ++i) { const k = Math.floor(i * by), on = i * by - k; out[i] = on ? at(k) * (1 - on) + at(k + 1) * on : at(k); }
+  return out;
+};
+/** what the audio commands read */
+L.SOUNDS = ['wav', 'aif', 'aiff', 'flac', 'mp3', 'ogg', 'm4a'];
 L.api = async (cmd, ...args) => {
   L.logCall([cmd, ...args]);
   if (M.call) {

@@ -63,6 +63,8 @@ Table: Commands on this page
 | [`page.theory`](#page-theory) | Opens the shelf of scales, rhythms and tunings from around the world. |
 | [`patch.set`](#patch-set) | Sets several places of the sound of the track in one step. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
+| [`text.copy`](#text-copy) | Put a text on the clipboard: a script, a link, a list. |
+| [`text.save`](#text-save) | Hand over a text as a file: a script, or what the script builder made. |
 | [`view.menu`](#view-menu) | Tells what is in one of the page’s menus: each row’s name, the command it runs, and the rows of the menus inside it. |
 
 ## app.language
@@ -140,7 +142,7 @@ See also: [`faults.copy`](cmd-view.md#faults-copy).
 ## feedback.add
 
 ```text
-feedback.add text=TEXT [on=TEXT]
+feedback.add text=TEXT [about=TEXT]
 ```
 
 Keeps a comment about the screen in front, or about one thing on it. It gives the id of the comment.
@@ -150,7 +152,7 @@ Table: Arguments of feedback.add
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `text` | string | Yes |  |  | What you want to say. |
-| `on` | string | No |  |  | The name of the thing, as a screen reader says it. Without it, the comment is about the whole screen. |
+| `about` | string | No |  |  | The name of the thing, as a screen reader says it. Without it, the comment is about the whole screen. |
 
 Needs: the page, open.
 
@@ -511,7 +513,7 @@ See also: [`sound.keep`](cmd-sound.md#sound-keep).
 ## library.hear
 
 ```text
-library.hear id=TEXT [point=TRUE]
+library.hear id=TEXT [point=TRUE] [track=WHOLE] [k=WHOLE] [pad=WHOLE] [g=WHOLE] [bus=TRUE] [part=WHOLE] [sound=WHOLE] [phrase=TEXT] [notes=LIST] [bpm=NUMBER] [settings=LIST] [gain=NUMBER]
 ```
 
 Plays something from the library and leaves the song as it is. The same one again stops it.
@@ -522,6 +524,18 @@ Table: Arguments of library.hear
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | Its id or its name. |
 | `point` | true or false | No |  |  | Preview while pointing at an item. |
+| `track` | whole number | No |  |  | The track that an instrument or an effect is heard on. Without it, the selected track. |
+| `k` | whole number | No |  |  | The place of the effect on its track, counted from 0. |
+| `pad` | whole number | No |  |  | The drum that an effect is heard on. |
+| `g` | whole number | No |  |  | The bus that an effect is heard on. -1 is the whole song. |
+| `bus` | true or false | No |  |  | An effect is heard on a new bus. |
+| `part` | whole number | No |  |  | Which part of an item to hear, counted from 0. |
+| `sound` | whole number | No |  |  | Which sound of an item to hear, counted from 0. |
+| `phrase` | string | No |  |  | The name of the notes that it plays. |
+| `notes` | list | No |  |  | The notes that it plays, in place of its own. |
+| `bpm` | number | No |  |  | The tempo it is heard at. |
+| `settings` | list | No |  |  | Changes to the sound before it is heard, as edits of its one track. |
+| `gain` | number | No |  |  | How loud, where 1 is as it is. |
 
 Needs: the page, open.
 
@@ -590,7 +604,7 @@ See also: [`library.hush`](cmd-view.md#library-hush), [`library.keep`](cmd-view.
 ## library.use
 
 ```text
-library.use id=TEXT [track=WHOLE] [pad=WHOLE] [clip=WHOLE] [add=TRUE]
+library.use id=TEXT [track=WHOLE] [pad=WHOLE] [clip=WHOLE] [add=TRUE] [as=MAP]
 ```
 
 Puts a sound, a kit or an effect from the library on a track. A song becomes the song, and a genre writes a new one.
@@ -604,6 +618,7 @@ Table: Arguments of library.use
 | `pad` | whole number | No |  |  | Put the sound on this pad of a drum track, counted from 0. |
 | `clip` | whole number | No |  |  | Put a recording in the place of this clip of an audio track, counted from 0. |
 | `add` | true or false | No |  |  | Add a new track for the sound. |
+| `as` | map | No |  |  |  |
 
 > **Note:** Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, effects for buses, mangles and grooves. The rest are made by the page.
 
@@ -1052,6 +1067,40 @@ song.tracks[1].patch.res: was 10, now 45
 ```
 
 See also: [`op.kind`](cmd-op.md#op-kind), [`sound`](lib-matrix.md#sound).
+
+## text.copy
+
+```text
+text.copy text=TEXT
+```
+
+Put a text on the clipboard: a script, a link, a list.
+
+Table: Arguments of text.copy
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | Yes |  |  |  |
+
+See also: [`text.save`](cmd-view.md#text-save).
+
+## text.save
+
+```text
+text.save name=TEXT text=TEXT [mime=TEXT]
+```
+
+Hand over a text as a file: a script, or what the script builder made.
+
+Table: Arguments of text.save
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | Its name. |
+| `text` | string | Yes |  |  |  |
+| `mime` | string | No |  |  |  |
+
+See also: [`text.copy`](cmd-view.md#text-copy).
 
 ## view.menu
 

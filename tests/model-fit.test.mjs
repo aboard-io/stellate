@@ -378,9 +378,9 @@ for (const [name, key, values] of [['Nylon guitar', 55, got.best.values], ['Oboe
 }
 ok('the preset is an ordinary one: the shipped engine plays what the fitter played');
 
-// 5. audio layer: sample-rate resampling, long-file cap, and mic teardown on close during addModule
+// 5. audio layer (a file is read by model.choose: tests/commands/model.js): mic teardown on close during addModule
 {
-  let resampled = 0, stoppedTracks = 0, released = 0, resumeCalls = 0, resolveMod;
+  let stoppedTracks = 0, released = 0, resumeCalls = 0, resolveMod;
   const saved = { OAC: globalThis.OfflineAudioContext, AC: globalThis.AudioContext, nav: globalThis.navigator, S88Rooms: globalThis.S88Rooms, S88App: globalThis.S88App, S88Web: globalThis.S88Web };
   try {
     globalThis.S88FitJob = J;
@@ -392,7 +392,7 @@ ok('the preset is an ordinary one: the shipped engine plays what the fitter play
       async decodeAudioData() { return { sampleRate: 44100, length: 44100 * 200, numberOfChannels: 1, getChannelData: () => new Float32Array(44100 * 200) }; }
       createBuffer(/** @type {number} */ _ch, /** @type {number} */ len, /** @type {number} */ sr) { return { len, sr, copyToChannel() {} }; }
       createBufferSource() { return { connect() {}, start() {} }; }
-      async startRendering() { ++resampled; return { getChannelData: () => new Float32Array(this.len) }; }
+      async startRendering() { return { getChannelData: () => new Float32Array(this.len) }; }
     };
     globalThis.AudioContext = class {
       constructor() { this.sampleRate = 44100; this.audioWorklet = { addModule: () => new Promise(ok => { resolveMod = ok; }) }; }
@@ -402,9 +402,6 @@ ok('the preset is an ordinary one: the shipped engine plays what the fitter play
     Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop: () => ++stoppedTracks }] }) } } });
     require('../ui/room-model-audio.js');
     const audio = globalThis.S88Rooms.modelAudio(() => {});
-    const x = await audio.read({ arrayBuffer: async () => new ArrayBuffer(8) });
-    assert.equal(resampled, 1, 'non-48kHz decoded audio is resampled to 48kHz');
-    assert.ok(x.length <= 180 * R + 2, 'long decoded file is capped near 3 minutes before resampling');
     const rec = audio.record(() => {});
     await Promise.resolve();
     await Promise.resolve();
@@ -421,6 +418,6 @@ ok('the preset is an ordinary one: the shipped engine plays what the fitter play
     globalThis.S88App = saved.S88App;
     globalThis.S88Web = saved.S88Web;
   }
-  ok('audio read resamples and caps long files; mic stops cleanly on teardown');
+  ok('the mic stops cleanly on teardown');
 }
 s1.close();

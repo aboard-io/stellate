@@ -41,6 +41,7 @@ Table: Commands on this page
 | [`sdk.builder.template`](#sdk-builder-template) | Replaces the studio in the builder with a starting layout. |
 | [`sdk.builder.undo`](#sdk-builder-undo) | Takes back the last change to the layout of the studio. |
 | [`sdk.copySpec`](#sdk-copyspec) | Copies the rules for writing a studio to the clipboard, with every widget and setting, to give to a language model. |
+| [`sdk.exportApp`](#sdk-exportapp) | Save an app of the App Builder as a file: its script (spl), its description (json), or every file of it (bundle). |
 | [`sdk.exportFloppy`](#sdk-exportfloppy) | Saves the open studio as a picture of a floppy disk, a PNG file that holds its script. |
 | [`sdk.list`](#sdk-list) | Shows a message with the names of the widgets that a studio can have. |
 | [`sdk.shareUrl`](#sdk-shareurl) | Copies a link to the clipboard that opens the studio. |
@@ -660,6 +661,24 @@ sdk.copySpec
 The song does not change.
 
 See also: [`sdk.builder.prompt`](cmd-mangle.md#sdk-builder-prompt), [`sdk.list`](cmd-mangle.md#sdk-list).
+
+## sdk.exportApp
+
+```text
+sdk.exportApp [text=TEXT] [blueprint=MAP] [format=TEXT]
+```
+
+Save an app of the App Builder as a file: its script (spl), its description (json), or every file of it (bundle).
+
+Table: Arguments of sdk.exportApp
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | No |  |  |  |
+| `blueprint` | map | No |  |  |  |
+| `format` | string | No |  |  |  |
+
+See also: [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo), [`sdk.copySpec`](cmd-mangle.md#sdk-copyspec), [`sdk.exportFloppy`](cmd-mangle.md#sdk-exportfloppy), [`sdk.list`](cmd-mangle.md#sdk-list).
 
 ## sdk.exportFloppy
 

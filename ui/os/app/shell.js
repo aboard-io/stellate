@@ -150,6 +150,8 @@ const hear = (t, notes, a) => {
   const all = () => { timers.forEach(clearTimeout); [...down].forEach(off); if (letGo === all) letGo = null; };
   if (notes.length > 1) letGo = all;
 };
+/** some notes at once, for a moment @param {number} t @param {number[]} notes @param {number} ms @param {number} vel */
+A.hearOn = (t, notes, ms, vel) => hear(t, notes.map(n => ({ n, v: vel, at: 0, ms })), {});
 /** the track of a hand, or of the one that is not in front; -1: there are not two @param {CommandCtx} c @param {string} [hand] */
 const handAt = (c, hand) => { const h = window.S88Piece.hands(c.s, U.track); return h.left < 0 || h.right < 0 || hand && !/^(left|right)$/.test(hand) ? -1 : hand ? /** @type {any} */ (h)[hand] : h.left === U.track ? h.right : h.left; };
 /** @param {CommandCtx} c @param {CommandArgs} a */
@@ -202,6 +204,8 @@ const hearNo = (c, a) => {
   const t = a.t ?? c.t, tr = c.s.tracks[t];
   if (!Array.isArray(a.notes) || !a.notes.length || !a.notes.every((/** @type {any} */ x) => Number.isFinite(x?.n ?? x))) return 'Give it notes: their MIDI numbers, or each {n, v, at, ms}';
   if (a.how != null && !KEY_HOW.includes(a.how)) return 'A key is played as one of these: ' + KEY_HOW.join(', ');
+  if (a.beside) return !A.beside.song ? 'No song is heard beside this one. Have one heard first' : A.beside.song.tracks[t] ? '' : 'There is no such track';
+  if (a.sound != null) return A.audition.hasSound(a.sound) ? '' : 'There is no sound called ' + a.sound;
   if (a.on === false) return ''; // (what is down can always be let go)
   if (!tr) return 'There is no such track';
   if (a.how && tr.mode === 4) return 'A track of recordings has no keys. Choose a track with a sound';
@@ -341,13 +345,20 @@ C.defs('global', [
   // key pressed while a zone LEARNs sets its end. own: the track's own key (NOTES' keys, to hear a row), no zones
   { id: 'keys.note', args: { key: 'str?', n: 'int', on: 'bool?', tap: 'bool?' }, label: 'PLAY A NOTE', icon: 'piano', keys: QW.split(''), keyArgs: (c, key) => ({ n: 60 + U.oct * 12 + QW.indexOf(key), on: true, key }), tip: 'Play notes on the selected track', gen: (c, r) => ({ n: 48 + Math.floor(r() * 24), tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (U.zones.learn) A.zoneLearn(a.n); keyDown(c.t, a.n, 100); U.sample.last = a.n; } if (a.tap || a.on === false) keyUp(c.t, a.n); if (a.key && a.on) U.keys.typed[a.key] = a.n; } },
-  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?', on: 'bool?', how: 'str?', unit: 'str?', region: 'int?' }, label: 'HEAR NOTES', icon: 'speaker', words: ['audition', 'preview', 'play a key', 'strike', 'press'],
-    tip: 'Play some notes on a track for a moment: a chord to try, a note just drawn, a phrase. With on they are held, and with on off they are let go. A key played by hand can go into the recording',
+  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?', on: 'bool?', how: 'str?', unit: 'str?', region: 'int?', sound: 'str?', beside: 'bool?' }, label: 'HEAR NOTES', icon: 'speaker', words: ['audition', 'preview', 'play a key', 'strike', 'press'],
+    tip: 'Play some notes on a track for a moment: a chord to try, a note just drawn, a phrase. With on they are held, and with on off they are let go. sound: on a sound of the library. beside: on the song that song.hear was given',
     when: (c, a) => !hearNo(c, a), whyNot: hearNo,
     gen: () => ({ notes: [60, 64, 67], ms: 200 }),
     examples: [{ say: 'a chord', args: { notes: [60, 64, 67], ms: 400 } }, { say: 'a key held down by hand, recorded while the song records', args: { notes: [60], on: true, how: 'hand' } }, { say: 'and let go', args: { notes: [60], on: false } },
       { say: 'two notes, one after the other', args: { notes: [{ n: 60, ms: 200 }, { n: 67, at: 250, ms: 200 }] } }],
     run: (c, a) => {
+      if (a.beside) {
+        const t = a.t ?? c.t, ns = a.notes.map((/** @type {any} */ x) => keyOf(x, a).n);
+        for (const n of ns) Host.press(t, n, a.on === false ? 0 : a.vel || 100, true);
+        if (a.on == null) setTimeout(() => { for (const n of ns) Host.press(t, n, 0, true); }, a.ms || 260);
+        return;
+      }
+      if (a.sound != null) { const ns = a.notes.map((/** @type {any} */ x) => keyOf(x, a).n), t = a.t ?? c.t; return a.on === false ? A.audition.letUp(a.sound, ns) : A.audition.strike(a.sound, ns, { vel: a.vel || 100, ms: a.on ? 0 : a.ms || 260, instead: () => hear(t, a.notes.map((/** @type {any} */ x) => keyOf(x, a)), a) }); }
       if (M.onlyTried?.('noteOn')) return;
       const t = a.t ?? c.t, notes = /** @type {any[]} */ (a.notes).map(x => keyOf(x, a));
       if (a.on !== false) M.start?.();

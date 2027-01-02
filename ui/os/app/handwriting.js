@@ -391,12 +391,27 @@ function curve(b, what, steps) {
   return vals;
 }
 
+// ---------------------------------------------------------------- a board that is not in the song
+/** SONG with a board put up as hand.use would, and its knobs set (valueOf's numbers). The song itself is not touched */
+function tried(song, { knobs = {}, ...a } = {}) {
+  let w = O.applyAll(song, /** @type {any} */ (C.get('hand.use')).run({ ...C.ctx(), s: song }, a) || []);
+  const b = board(w, boards(w).at(-1) ?? -1);
+  if (b.slot >= 0 && Object.keys(knobs).length) {
+    const p = b.x.p.slice();
+    for (const [key, value] of Object.entries(knobs)) p[KEYS.indexOf(key)] = Math.round(knobOf(key, value) * 1000) / 1000;
+    w = O.apply(w, O.set(['tracks', b.t, 'inserts', b.slot, 'p'], p));
+  }
+  return w;
+}
+const knobsNo = a => { const k = Object.keys(a.knobs || {}).find(x => !KEYS.includes(x)); return k ? msg('hand-bad-knob', { name: k, list: KEYS.join(', ') }) : ''; };
+
 // ---------------------------------------------------------------- the commands
 const boardWrites = ['tracks', 'tracks.*.inserts', 'tracks.*.insert', 'micro', 'scenes.*.pats'];
 const scrawl = r => {
   const x = Math.floor(100 + 600 * r()), y = Math.floor(200 + 400 * r());
   return [line([x, y], [x + 200, y + 60], 0, 300, 60)];
 };
+const useOf = (/** @type {any} */ { on: _on, knobs: _knobs, ...a }) => a;
 C.defs('hand', [
   { id: 'hand.use', args: { preset: 'str?', t: 'int?', fresh: 'bool?', name: 'str?' }, writes: boardWrites, icon,
     label: () => msg('hand-use'), tip: () => msg('hand-use-tip'),
@@ -412,6 +427,17 @@ C.defs('hand', [
       const start = Object.fromEntries(SETTINGS.map(k => [k, valueOf(k, PROGRAM.defaults[at(k)])]));
       const beats = was.strokes.length ? was.set.beats : preset.set.beats ?? beatsFor(strokes, c.s.bpm);
       return put(c.s, was, { strokes, set: { ...start, ...preset.set, beats }, name: a.name });
+    } },
+  { id: 'hand.hear', args: { on: 'bool?', preset: 'str?', t: 'int?', fresh: 'bool?', name: 'str?', knobs: 'obj?' }, writes: [], icon, goes: true,
+    label: () => msg('hand-hear'), tip: () => msg('hand-hear-tip'),
+    examples: [{ say: 'let me hear a board before it is in the song', args: { fresh: true, preset: 'writing' } }],
+    when: (c, a) => a.on === false || !knobsNo(a) && C.when('hand.use', useOf(a)), whyNot: (c, a) => knobsNo(a) || C.whyNot('hand.use', useOf(a)),
+    gen: () => ({ on: false }),
+    run(c, a) {
+      if (a.on === false) { A.audition.hold('hand'); return null; }
+      const tr = c.s.tracks[0], p = tr.cur ?? 0, how = { ...useOf(a), knobs: a.knobs };
+      A.audition.hold('hand', { t: 0, p, pat: tr.patterns[p], stays: true, play: song => tried(song, how) });
+      return null;
     } },
   { id: 'hand.write', args: { strokes: 'list', beats: 'int?', fresh: 'bool?', t: 'int?', name: 'str?' }, writes: boardWrites, icon,
     label: () => msg('hand-write'), tip: () => msg('hand-write-tip'),
@@ -514,5 +540,5 @@ C.defs('hand', [
 ]);
 
 Object.assign(A, { hand: { WIDE, HIGH, CM, PAUSE, KEYS, LIVE, SETTINGS, PRESETS: Object.keys(PRESETS), controls, table, timeline,
-  marks, handAt, sample, speed, beatsFor, board, boards, find, settings, knobOf, valueOf, at, notes, target, padOf, curve, rubBoard } });
+  marks, handAt, sample, speed, beatsFor, board, boards, find, settings, knobOf, valueOf, at, notes, target, padOf, curve, rubBoard, tried } });
 })();

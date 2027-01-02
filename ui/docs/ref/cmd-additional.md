@@ -85,6 +85,14 @@ frogs.clear
 
 Take Frogs out of the song. It starts afresh next time.
 
+## frogs.hear
+
+```text
+frogs.hear [track=WHOLE] [to=TEXT] [goes=TRUE] [on=TRUE]
+```
+
+Hear it on track t, in place of what the track has, while the scene goes round. to: something of the track that follows it too. goes off: the same bars again, and not the next ones. on false stops the song.
+
 ## frogs.heron
 
 ```text
@@ -156,6 +164,22 @@ frogs.use [value=TEXT]
 ```
 
 Another one to start from. Its bars, height and loudness stay.
+
+## genre.back
+
+```text
+genre.back name=TEXT
+```
+
+Forget what you wrote in a genre: one of ours is as it came, one of yours is gone.
+
+## genre.keep
+
+```text
+genre.keep text=TEXT [was=TEXT]
+```
+
+Keep a genre written as a script: a new one, or a changed one in place of was. The band plays it from then on.
 
 ## glitches.copy
 
@@ -244,6 +268,14 @@ instrument.rename name=TEXT to=TEXT
 ```
 
 Give a preset of yours another name.
+
+## instrument.reset
+
+```text
+instrument.reset [track=WHOLE]
+```
+
+Every knob of a modelled instrument back where it came.
 
 ## instrument.save
 
@@ -349,6 +381,22 @@ intel.vocal [style=TEXT] [breath=NUMBER] [vibrato=NUMBER] [register=TEXT]
 
 Keep a way of singing with the song. Nothing uses it yet.
 
+## lab.export
+
+```text
+lab.export [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE] [text=TEXT]
+```
+
+The sound of a lab effect as an .spl file, which lab.load reads.
+
+## lab.forget
+
+```text
+lab.forget type=TEXT name=TEXT
+```
+
+Throw away a lab sound that you kept. Songs that use it stay as they are.
+
 ## lab.list
 
 ```text
@@ -357,6 +405,14 @@ lab.list
 
 List all 10 Effect Labs, Voice Lab, and Handwriting Canvas with controls and help links.
 
+## lab.load
+
+```text
+lab.load [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE] [name=TEXT] [text=TEXT]
+```
+
+Put a sound you kept, or one from a file (text), on the lab effect in this place.
+
 ## lab.put
 
 ```text
@@ -364,6 +420,22 @@ lab.put type=TEXT [track=WHOLE] [ir=TEXT] [mix=NUMBER] [main=TRUE]
 ```
 
 Put an Effect Lab on the track in front, on track t, or on the main mix (main=true). An IR goes in the VERBLAB that is there, or in a new one.
+
+## lab.rename
+
+```text
+lab.rename type=TEXT name=TEXT to=TEXT
+```
+
+Give a lab sound that you kept another name.
+
+## lab.save
+
+```text
+lab.save [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE] name=TEXT [text=TEXT]
+```
+
+Keep the sound of a lab effect by name, for any song.
 
 ## live.clip
 
@@ -380,6 +452,14 @@ live.end
 ```
 
 Everything stops at the next bar, and the echoes ring out. Again: it goes on. A clip pressed before the bar stays, and the rest goes.
+
+## live.record
+
+```text
+live.record [on=TRUE]
+```
+
+Keep what is played from here on, bar by bar. Again: it stops, and what was played is the arrangement.
 
 ## live.scene
 
@@ -405,6 +485,14 @@ macro.edit name=TEXT text=TEXT
 
 Keep this text under the given name.
 
+## macro.export
+
+```text
+macro.export name=TEXT [text=TEXT]
+```
+
+A script as an .spl file: the text given, or one you kept, by its name.
+
 ## macro.key
 
 ```text
@@ -412,6 +500,14 @@ macro.key name=TEXT key=TEXT
 ```
 
 Press Control and Shift with this letter or digit to run the script.
+
+## macro.open
+
+```text
+macro.open [name=TEXT] [text=TEXT]
+```
+
+Read a script from a file you pick, or from its text: its name and its text are given back, and nothing runs.
 
 ## macro.remove
 
@@ -456,10 +552,10 @@ Choose the modeled instrument that is nearest to yours.
 ## model.choose
 
 ```text
-model.choose
+model.choose [file=TEXT] [data=TEXT] [name=TEXT]
 ```
 
-Open a sound file of single notes.
+Open a sound file of single notes: the key it is held by (file), or its bytes in base 64 (data) and its name. Neither: it asks for one.
 
 ## model.clear
 
@@ -563,7 +659,7 @@ A camera on the Table looks at a thing and keeps it in its picture, or looks int
 optics.cable [slot=WHOLE] [port=TEXT] from=TEXT
 ```
 
-Connect picture.
+Choose what picture goes into an input of the picture rack.
 
 ## optics.film
 
@@ -579,7 +675,7 @@ What this camera films is a clip in a scene of the song’s film. Where another 
 optics.flashes on=TRUE
 ```
 
-Allow rapid flashes.
+Let the picture flash fast. It can harm people who have photosensitive epilepsy.
 
 ## optics.move
 
@@ -587,7 +683,7 @@ Allow rapid flashes.
 optics.move key=TEXT [by=TEXT] [track=WHOLE] [deep=NUMBER] [lfo=WHOLE]
 ```
 
-Move glitch control.
+Have a track or an LFO turn a knob of the glitch.
 
 ## optics.power
 
@@ -595,7 +691,7 @@ Move glitch control.
 optics.power on=TRUE
 ```
 
-Glitch on.
+Turn the glitch over the picture on or off.
 
 ## optics.preset
 
@@ -603,7 +699,7 @@ Glitch on.
 optics.preset name=TEXT
 ```
 
-Glitch preset.
+Set every knob of the glitch at once.
 
 ## optics.set
 
@@ -611,7 +707,7 @@ Glitch preset.
 optics.set key=TEXT value=NUMBER
 ```
 
-Turn glitch control.
+Turn one knob of the glitch, 0 to 100.
 
 ## optics.sway
 
@@ -624,7 +720,7 @@ An LFO of the Table’s track moves a dial of a thing on the Table, so far each 
 ## pointer.drag
 
 ```text
-pointer.drag on=TEXT at=MAP to=MAP [via=LIST] [keys=TEXT]
+pointer.drag control=TEXT at=MAP to=MAP [via=LIST] [keys=TEXT]
 ```
 
 Drag from the starting position to the finishing position.
@@ -640,7 +736,7 @@ List recent pointer actions, their results and a summary of the activity.
 ## pointer.over
 
 ```text
-pointer.over on=TEXT [at=MAP] [keys=TEXT]
+pointer.over control=TEXT [at=MAP] [keys=TEXT]
 ```
 
 Move the pointer to the chosen position.
@@ -648,7 +744,7 @@ Move the pointer to the chosen position.
 ## pointer.pinch
 
 ```text
-pointer.pinch on=TEXT by=NUMBER [at=MAP]
+pointer.pinch control=TEXT by=NUMBER [at=MAP]
 ```
 
 Zoom in or out. Use 2 to double the size.
@@ -664,7 +760,7 @@ Repeat the recorded actions in order. Stop if an action fails.
 ## pointer.press
 
 ```text
-pointer.press on=TEXT [at=MAP] [keys=TEXT]
+pointer.press control=TEXT [at=MAP] [keys=TEXT]
 ```
 
 Press at the chosen position.
@@ -672,7 +768,7 @@ Press at the chosen position.
 ## pointer.rest
 
 ```text
-pointer.rest on=TEXT [at=MAP] [keys=TEXT]
+pointer.rest control=TEXT [at=MAP] [keys=TEXT]
 ```
 
 Press and hold or right-click to open the menu.
@@ -680,7 +776,7 @@ Press and hold or right-click to open the menu.
 ## pointer.scroll
 
 ```text
-pointer.scroll on=TEXT [x=NUMBER] [y=NUMBER]
+pointer.scroll control=TEXT [x=NUMBER] [y=NUMBER]
 ```
 
 Scroll horizontally or vertically by the given number of pixels.
@@ -696,7 +792,7 @@ Show a shortcut for a recent edit.
 ## pointer.twice
 
 ```text
-pointer.twice on=TEXT [at=MAP] [keys=TEXT]
+pointer.twice control=TEXT [at=MAP] [keys=TEXT]
 ```
 
 Press twice at the chosen position.
@@ -781,6 +877,14 @@ proof.clear
 
 Take Proof out of the song. It starts afresh next time.
 
+## proof.hear
+
+```text
+proof.hear [track=WHOLE] [to=TEXT] [goes=TRUE] [on=TRUE]
+```
+
+Hear it on track t, in place of what the track has, while the scene goes round. to: something of the track that follows it too. goes off: the same bars again, and not the next ones. on false stops the song.
+
 ## proof.keep
 
 ```text
@@ -816,7 +920,7 @@ Everything Proof is set to, at once.
 ## proof.rest
 
 ```text
-proof.rest line=WHOLE on=WHOLE [and=WHOLE]
+proof.rest line=WHOLE reason=WHOLE [and=WHOLE]
 ```
 
 Say which line it follows from.
@@ -884,6 +988,14 @@ purl.drop stitch=WHOLE row=WHOLE
 ```
 
 It runs down as a ladder until you pick it up.
+
+## purl.hear
+
+```text
+purl.hear [track=WHOLE] [to=TEXT] [goes=TRUE] [on=TRUE]
+```
+
+Hear it on track t, in place of what the track has, while the scene goes round. to: something of the track that follows it too. goes off: the same bars again, and not the next ones. on false stops the song.
 
 ## purl.keep
 
@@ -1044,6 +1156,22 @@ rack.keys [name=TEXT]
 ```
 
 What the keys and the piano roll of the track play: a drum machine in its rack, or, with no name, the other modules.
+
+## rack.knobs
+
+```text
+rack.knobs knobs=LIST [quick=TRUE] [corner=WHOLE]
+```
+
+Turn several knobs of the rack in one step. Each is { node, name, value }: the node is its id or the end of it, and the value what the patch keeps.
+
+## rack.lab
+
+```text
+rack.lab name=TEXT [progression=LIST] [k=WHOLE] [value=NUMBER] [mix=NUMBER] [rows=LIST] [labClock=LIST] [quick=TRUE] [corner=WHOLE]
+```
+
+Set an effect of the labs that is a module of the rack: all its settings (p), or setting k, its mix, its rows of steps or its clocks.
 
 ## rack.link
 
@@ -1245,6 +1373,14 @@ reference.target [purpose=TEXT] [value=NUMBER]
 
 Choose streaming, club, speech, album or a custom value in LUFS.
 
+## s85.put
+
+```text
+s85.put [piece=MAP] [tracks=TRUE] [pattern=WHOLE]
+```
+
+The whole piece of the STELLATE 85: its name, tempo, sounds, patterns and their order. With tracks, its four parts go into the song as ordinary tracks instead, which play one pattern of it (from 0).
+
 ## scale.write
 
 ```text
@@ -1352,7 +1488,7 @@ Copy one or both hands to another bar. Set step to move each successive copy up 
 ## score.hear
 
 ```text
-score.hear [bars=TEXT] [over=TRUE]
+score.hear [bars=TEXT|WHOLE] [over=TRUE]
 ```
 
 Play the chosen bars once, or over and over. Leave the bars blank for the two you last worked on. (⌥SPACE).
@@ -1392,7 +1528,7 @@ Write the left-hand accompaniment. Enter chords, or leave them blank to have the
 ## score.write
 
 ```text
-score.write [heardAt=NUMBER] [bar=WHOLE] [right=TEXT] [left=TEXT] [notes=TEXT] [track=WHOLE]
+score.write [heardAt=NUMBER] [bar=WHOLE] [right=TEXT] [left=TEXT] [text=TEXT] [track=WHOLE]
 ```
 
 Write notes for one or both hands from the chosen bar. This replaces those bars and adds more if needed.
@@ -1556,6 +1692,22 @@ shapes.vertex shape=WHOLE index=WHOLE [on=TRUE]
 ```
 
 Turn one note into a rest, or bring it back. Triangle is shape 0 and square is 1. Corners count from 0.
+
+## sheets.close
+
+```text
+sheets.close desk=TEXT
+```
+
+What plays here stops. After half a minute the sheets are put aside, and the room they took is free.
+
+## sheets.open
+
+```text
+sheets.open desk=TEXT
+```
+
+The sheets of this desk are brought back from where they were put aside.
 
 ## stage.aspect
 
@@ -1829,6 +1981,14 @@ tide.clear
 
 Take Tide out of the song. It starts afresh next time.
 
+## tide.hear
+
+```text
+tide.hear [track=WHOLE] [to=TEXT] [goes=TRUE] [on=TRUE]
+```
+
+Hear it on track t, in place of what the track has, while the scene goes round. to: something of the track that follows it too. goes off: the same bars again, and not the next ones. on false stops the song.
+
 ## tide.keep
 
 ```text
@@ -1907,7 +2067,7 @@ Another one to start from. Its bars, height and loudness stay.
 videosynth.keep slot=WHOLE name=TEXT
 ```
 
-Keep picture.
+Keep how it is set now, to call back later.
 
 ## videosynth.move
 
@@ -1915,7 +2075,7 @@ Keep picture.
 videosynth.move slot=WHOLE key=TEXT [by=TEXT] [deep=NUMBER] [track=WHOLE] [lfo=WHOLE] [lane=TEXT|WHOLE]
 ```
 
-Move picture control.
+Have a track, a lane or a slow wave turn a knob of it.
 
 ## videosynth.patch
 
@@ -1923,7 +2083,7 @@ Move picture control.
 videosynth.patch slot=WHOLE socket=TEXT from=TEXT
 ```
 
-Connect pictures.
+Run a cable from one socket of the video synth to another.
 
 ## videosynth.preset
 
@@ -1931,7 +2091,15 @@ Connect pictures.
 videosynth.preset slot=WHOLE name=TEXT [item=MAP]
 ```
 
-Recall picture.
+Set every knob and cable of it at once.
+
+## videosynth.save
+
+```text
+videosynth.save slot=WHOLE name=TEXT
+```
+
+Keep the picture as it is now on this computer, by name.
 
 ## videosynth.set
 
@@ -1939,7 +2107,7 @@ Recall picture.
 videosynth.set slot=WHOLE key=TEXT value=NUMBER
 ```
 
-Set picture control.
+Turn one knob of the video synth or the monitor.
 
 ## videosynth.source
 
@@ -1947,7 +2115,383 @@ Set picture control.
 videosynth.source slot=WHOLE key=TEXT value=TEXT
 ```
 
-Choose picture.
+Choose which picture goes in: a photo, the film of the song, the sound, the notes.
+
+## word.abc
+
+```text
+word.abc [text=TEXT]
+```
+
+Export active pattern to ABC or import ABC notes.
+
+## word.accent
+
+```text
+word.accent [text=TEXT]
+```
+
+Accent the notes on these steps (numbered from 0, as rows shows them).
+
+## word.add
+
+```text
+word.add [text=TEXT]
+```
+
+Append a single MIDI note to active pattern.
+
+## word.alias
+
+```text
+word.alias [text=TEXT]
+```
+
+List or define custom command shortcuts.
+
+## word.append
+
+```text
+word.append [text=TEXT]
+```
+
+Append a phrase on the next bar boundary.
+
+## word.cascade
+
+```text
+word.cascade [text=TEXT]
+```
+
+Each note sets off later ones, each from the one before: scale steps, semitones, steps later, softer.
+
+## word.clear
+
+```text
+word.clear
+```
+
+Clear the REPL output log.
+
+## word.cloud
+
+```text
+word.cloud [text=TEXT]
+```
+
+Notes at random in the key, inside bounds that move: two values go from the first to the last. again: another draw.
+
+## word.copy
+
+```text
+word.copy
+```
+
+Copy active pattern notes to REPL clipboard.
+
+## word.cutoff
+
+```text
+word.cutoff [text=TEXT]
+```
+
+Hold the filter cutoff, or sweep it through several values, over the pattern or measures.
+
+## word.del
+
+```text
+word.del
+```
+
+Clear all notes from active pattern.
+
+## word.down
+
+```text
+word.down [text=TEXT]
+```
+
+Transpose active pattern down by semitones.
+
+## word.drums
+
+```text
+word.drums [text=TEXT]
+```
+
+Write drum rows by name (x a hit, X a hard one, . a rest); the pads not named stay. Alone: show the rows.
+
+## word.euclid
+
+```text
+word.euclid [text=TEXT]
+```
+
+Generate an evenly-spaced Euclidean rhythm or motif.
+
+## word.gate
+
+```text
+word.gate [text=TEXT]
+```
+
+How much of its length each note you write sounds, in percent.
+
+## word.genre
+
+```text
+word.genre [text=TEXT]
+```
+
+Pick a genre, change a field of its script, hear a song of it.
+
+## word.harm
+
+```text
+word.harm [text=TEXT]
+```
+
+Add a diatonic harmony voice (default 2 = third).
+
+## word.hear
+
+```text
+word.hear
+```
+
+Audition the active pattern immediately.
+
+## word.help
+
+```text
+word.help [text=TEXT]
+```
+
+Show console help or a focused topic.
+
+## word.history
+
+```text
+word.history
+```
+
+Show recent commands (rerun with !N).
+
+## word.hold
+
+```text
+word.hold [text=TEXT]
+```
+
+How long the notes sound, in steps or as 1/8, filled in from the first to the last.
+
+## word.in
+
+```text
+word.in [text=TEXT]
+```
+
+Enter a track, section, measure range, or compound scope.
+
+## word.inv
+
+```text
+word.inv
+```
+
+Invert melody intervals around first note.
+
+## word.key
+
+```text
+word.key [text=TEXT]
+```
+
+Set song root key and optional scale.
+
+## word.labs
+
+```text
+word.labs [text=TEXT]
+```
+
+The effects, the voice and Canvas. labs ir lists the 25 rooms of VERBLAB.
+
+## word.len
+
+```text
+word.len [text=TEXT]
+```
+
+Show or set active pattern length in steps (1..256).
+
+## word.lines
+
+```text
+word.lines [text=TEXT]
+```
+
+Songs in one line, to hear and change.
+
+## word.ls
+
+```text
+word.ls [text=TEXT]
+```
+
+List tracks, scenes, or available presets.
+
+## word.mangle
+
+```text
+word.mangle [text=TEXT]
+```
+
+Add or change what plays on top of the pattern: ACID, ARP, ROLL, ECHO, HUMANIZE ...
+
+## word.oct
+
+```text
+word.oct [text=TEXT]
+```
+
+Shift active pattern by octaves (e.g. 1 or -1).
+
+## word.out
+
+```text
+word.out [text=TEXT]
+```
+
+Pop back up one context level (or all to song root).
+
+## word.paste
+
+```text
+word.paste
+```
+
+Paste REPL clipboard into active pattern.
+
+## word.pitch
+
+```text
+word.pitch [text=TEXT]
+```
+
+The pitch of the notes, filled in from the first to the last in the key; their rhythm stays.
+
+## word.rev
+
+```text
+word.rev
+```
+
+Reverse pattern note order (retrograde).
+
+## word.rows
+
+```text
+word.rows
+```
+
+Display active pattern as step-grid rows.
+
+## word.scale
+
+```text
+word.scale [text=TEXT]
+```
+
+Set song scale for composition & transforms.
+
+## word.show
+
+```text
+word.show
+```
+
+Print active pattern as phrase text & prefill editor.
+
+## word.slide
+
+```text
+word.slide [text=TEXT]
+```
+
+Glide into the notes on these steps (numbered from 0, as rows shows them).
+
+## word.stats
+
+```text
+word.stats
+```
+
+Show SPL runtime stats and loaded libraries.
+
+## word.step
+
+```text
+word.step [text=TEXT]
+```
+
+Move notes diatonically within song scale.
+
+## word.style
+
+```text
+word.style [text=TEXT]
+```
+
+Switch phrase display/input notation mode.
+
+## word.sub
+
+```text
+word.sub [text=TEXT]
+```
+
+Make some steps change as the pattern loops: what is there now is A, each phrase a variant after it.
+
+## word.unit
+
+```text
+word.unit [text=TEXT]
+```
+
+Give every note you write one length, over as many bars as it takes. off: a bar is shared by what is in it.
+
+## word.up
+
+```text
+word.up [text=TEXT]
+```
+
+Transpose active pattern up by semitones.
+
+## word.vel
+
+```text
+word.vel [text=TEXT]
+```
+
+How loud the notes are, filled in from the first to the last. slow: most of the change comes late; fast: early.
+
+## word.where
+
+```text
+word.where
+```
+
+Show active song, track, pattern, BPM & key.
+
+## word.write
+
+```text
+word.write [text=TEXT]
+```
+
+Replace active pattern notes with a phrase.
 
 ## yard.add
 

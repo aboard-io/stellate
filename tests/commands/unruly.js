@@ -48,6 +48,16 @@ module.exports = (H, assert) => {
         assert.match(C.whyNot(id + '.keep', { t, to: 'NOTHING' }), /NOTHING/);
       }
     },
+    'unruly: heard while the scene goes round, it goes on to its next bars, and is gone when the song stops'() {
+      fresh(); const t = melodic(), was = JSON.stringify([M.song.tracks[t].patterns, M.song.labs]), at = (playing, step) => { const now = Array(M.song.tracks.length).fill(-1); now[t] = step; H.statusPatch = { transport: { playing, posSteps: step, bpm: 120, mode: 'PATTERN' }, playStep: now }; H.frames(); };
+      for (const id of U.IDS) {
+        H.calls.length = 0; C.exec(id + '.hear', { t }); assert(H.calls.some(x => x[0] === 'play'), JSON.stringify(H.calls)); assert(U.holds(id)); at(true, 0); assert.equal(U.now.half, 0);
+        at(true, U.halfOf(id, U.env(t)) * U.env(t).span); assert.equal(U.now.half, 1, id); C.exec(id + '.hear', { goes: false }); assert.deepEqual([U.now.t, U.now.half, U.now.goes], [t, 0, false]); C.exec(id + '.hear', { to: 'CUTOFF' }); assert.equal(M.previewPattern(M.song).tracks[t].patterns[0].lanes.at(-1).dst, 'CUTOFF');
+        assert.equal(C.exec(id + '.hear', { to: 'NOTHING' }), false); C.exec(id + '.hear', { on: false }); assert(!U.holds(id)); at(false, 0);
+        C.exec(id + '.hear', { t }); at(true, 0); at(false, 0); assert(!U.holds(id), 'the song was stopped'); assert.equal(M.previewPattern(M.song), M.song);
+      }
+      H.statusPatch = undefined; H.frames(); assert.equal(JSON.stringify([M.song.tracks[t].patterns, M.song.labs]), was);
+    },
     'unruly: going on, the ring has the bars that come next, half by half'() {
       fresh(); const t = melodic(), e = U.env(t); for (const id of U.IDS) for (const bars of [2, 4, 16]) {
         C.exec(id + '.set', { control: 'bars', value: bars }); const h = U.halfOf(id, e), of = (r, a, n) => r.notes.filter(q => q.s >= a && q.s < a + n).map(q => [q.s - a, q.n, q.v]), H = h * e.span; for (let half = 0; half < 5; ++half) { const r = U.ring(id, e, half), next = U.ring(id, e, half + 1); assert.equal(r.len, 2 * H); assert.equal(r.lane.length, r.len); const other = (half + 1) % 2; assert.deepEqual(of(next, other * H, H), of(r, other * H, H), id + ': what was to come has come'); for (let b = 0; b < h; ++b) { const w = U.barAt(id, e, half * h + b); assert.deepEqual(of(r, ((half % 2) * h + b) * e.span, e.span), of(w.r, w.at * e.span, e.span)); } }

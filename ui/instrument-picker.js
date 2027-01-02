@@ -190,18 +190,7 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
     playing = g.playing();
     hold(hit);
     const phrase = familyArt[families.findIndex(f => f.id === hit.entry.family)]?.[1] || 'line';
-    void B.audition({ id, name: hit.entry.name, track: t, phrase,
-      async instrumentOps(s) {
-        // Ask for the same ops as a choice, with the audition's one track as context.
-        // Only choose() dispatches to the document.
-        const tr = s.tracks[0], pat = tr?.patterns[0];
-        if (!tr || !pat) throw Error(msg('instruments-load'));
-        const ctx = { ...C.ctx(), s, t: 0, tr, p: 0, pat, drum: tr.mode === 3, mono: tr.mode === 1 || tr.mode === 2 };
-        const ops = await C.get(command)?.run?.(ctx, { ...a, t: 0 });
-        if (!Array.isArray(ops)) throw Error(C.whyNot(command, a) || msg('instruments-load'));
-        return ops;
-      }
-    });
+    void C.exec('library.hear', { ...a, id: 'instrument:' + hit.entry.id, k: g.U.k, phrase });
   }
   /** @param {InstrumentHit} hit @param {boolean} [restore] */
   async function choose(hit, restore = false) {

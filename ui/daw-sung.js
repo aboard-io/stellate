@@ -2,7 +2,7 @@
 // the keys, the grid, the zoom, the fingers and the tools; what is here is what differs: a note is as thick as it is loud, with
 // its pitch drawn through it, and its settings are at the top. Every change ends in a sung.* command (ui/os/app/sung.js).
 //   S88DawSung(g).part(body, t)   what the editor shows for a track of recordings, or null when it is something to read instead
-/* global window, performance, matchMedia, AudioContext, setTimeout, clearTimeout */
+/* global window, performance, matchMedia, setTimeout, clearTimeout */
 (function () {
 'use strict';
 const msg = window.S88L10n.t, labels = window.S88MusicLabels;
@@ -10,76 +10,6 @@ const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, N
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), S = () => M.song, INK = '#1c1e21';
 const BAR = 16, SLOW = 0.12; // (a slow drift is what is left of the pitch over this many seconds either side)
 Object.assign(P.ICONS, { wave: 'M3 12h2l2-6 3 14 3-18 3 14 2-4h3' });
-
-// ---- a plain tone, to hear a pitch on: the exact one, between the keys or not
-let ac = null, ring = null, lastTone = 0;
-const hush = () => {
-  if (!ring) return;
-  const { o, v } = ring;
-  ring = null;
-  v.gain.cancelScheduledValues(ac.currentTime);
-  v.gain.setTargetAtTime(0, ac.currentTime, 0.02);
-  o.stop(ac.currentTime + 0.15);
-};
-const tone = p => {
-  if (!window.AudioContext) return;
-  if (!ac) ac = new AudioContext();
-  ac.resume(); hush(); lastTone = p;
-  const o = ac.createOscillator(), v = ac.createGain(), now = ac.currentTime;
-  o.setPeriodicWave(ac.createPeriodicWave(new Float32Array(7), new Float32Array([0, 1, 0.5, 0.33, 0.2, 0.12, 0.08])));
-  o.frequency.value = 440 * 2 ** ((p - 69) / 12);
-  v.gain.setValueAtTime(0, now); v.gain.linearRampToValueAtTime(0.16, now + 0.012); v.gain.setTargetAtTime(0, now + 0.25, 0.12);
-  o.connect(v).connect(ac.destination); o.start(); o.stop(now + 1); ring = { o, v };
-};
-
-// The web worker returns the tuned take in parts. Keep at most the first
-// 600 ms of the dragged note, even when it straddles two parts.
-let preview = null;
-if (window.S88Web) window.S88Web.onSungPart = (job, from, data) => {
-  const p = preview;
-  if (!p || p.media !== job.media) return;
-  const clip = p.current();
-  if (!clip || !window.S88Ops.equal(clip.sung, job.sung)) return;
-  const n = N.notes(clip)[p.i];
-  const a = Math.max(p.geo.from, N.start(n));
-  const b = Math.min(p.geo.from + p.geo.len, N.end(n));
-  const length = Math.min(b - a, Math.round(p.geo.rate * 0.6));
-  const start = clip.rev ? b - length : a;
-  const lo = Math.max(start, from), hi = Math.min(start + length, from + data.length / 2);
-  if (hi <= lo) return;
-  if (p.job !== job) {
-    p.job = job;
-    p.buffer = ac.createBuffer(2, length, p.geo.rate);
-    p.filled = 0;
-  }
-  for (let ch = 0; ch < 2; ++ch) {
-    const out = p.buffer.getChannelData(ch);
-    for (let f = lo; f < hi; ++f) {
-      out[clip.rev ? b - f - 1 : f - start] = data[(f - from) * 2 + ch];
-    }
-  }
-  p.filled += hi - lo;
-  if (p.released) playPreview(p);
-};
-function playPreview(p) {
-  if (!p.buffer || p.filled !== p.buffer.length) return;
-  // An intermediate pitch can finish before the finger comes up.
-  if (!window.S88Ops.equal(p.job.sung, p.released.sung)) return;
-  preview = null;
-  if (p.current() !== p.released) return;
-  if (ac.state !== 'running' || performance.now() > p.until) return;
-  hush();
-  const o = ac.createBufferSource(), v = ac.createGain(), now = ac.currentTime;
-  o.buffer = p.buffer;
-  const fade = Math.min(0.01, o.buffer.duration / 3);
-  v.gain.setValueAtTime(0, now);
-  v.gain.linearRampToValueAtTime(0.65, now + fade);
-  v.gain.setValueAtTime(0.65, now + o.buffer.duration - fade);
-  v.gain.linearRampToValueAtTime(0, now + o.buffer.duration);
-  o.connect(v).connect(ac.destination);
-  o.start(); ring = { o, v };
-  o.onended = () => { if (ring?.o === o) ring = null; };
-}
 
 window.S88DawSung = g => {
 const { U, nice, color, say, paint, playing } = g;
@@ -138,7 +68,6 @@ const part = (body, t) => {
   const s0 = Math.floor(x0.at / BAR) * BAR, grid = Math.max(BAR, Math.ceil((g0.end - 1e-6) / BAR) * BAR - s0), keys = keysOf(t), col = color(t);
   A.sung.curve(x0).then(fresh => { if (fresh) paint(); });
   const curve = () => A.sung.of(x0.media).curve, sel = () => A.sung.chosen(ctx(), at), pick = idxs => {
-    preview = null;
     const result = run('sung.select', { notes: idxs });
     sync();
     return result;
@@ -221,10 +150,10 @@ const part = (body, t) => {
     return X < left + inside ? -1 : X > right - inside ? 1 : 0;
   };
   const speak = i => { const n = list()[i], K = window.S88Keymaps; if (n && K) K.announce(about(t, n)); };
-  const sound = p => { if (!playing() && Math.abs(p - (ring ? lastTone : -1)) > 0.01) tone(p); };
+  /** its pitch on a plain tone, and from here on its tuned voice is listened for */
+  const sound = i => { if (!playing()) C.exec('sung.hear', { ...at, note: i }); };
   /** a press on a note, or beside one. d: the editor's drag, box and where */
   const down = (v, ev, w, i, id, d) => {
-    preview = null;
     const z = d.tool();
     if (z === 4) { const kill = e => { const j = hit(v, d.where(e)); if (j >= 0) run('sung.remove', { notes: [j] }, id); }; kill(ev); return d.drag(ev, kill); }
     if (z === 5) { if (i >= 0) { run('sung.split', { notes: [i], at: s0 + w.s }); paint(); } return; }
@@ -236,40 +165,24 @@ const part = (body, t) => {
     const idx = sel(), was = list().slice(), n0 = was[i], p0 = N.pitch(n0);
     const q0 = spans()[i][0], end = z === 7 ? 0 : endAt(v, i, w.X);
     let way = end ? 'time' : '', moved = false;
-    sound(p0);
-    const current = () => {
-      if (playing() || U.t !== t || !front?.body.isConnected || front.t !== t || front.k !== k) return null;
-      const x = S().tracks[t]?.clips?.[k];
-      return x?.media === x0.media && sel().includes(i) ? x : null;
-    };
-    if (ac && window.S88Web && !playing()) preview = { current, i, geo: g0, media: x0.media };
+    sound(i);
     d.drag(ev, e => {
       const q = d.where(e), dx = q.X - w.X, dy = q.Y - w.Y;
       if (!moved && Math.hypot(dx, dy) < (end ? 3 : 5)) return;
       moved = true;
       if (z === 7) return void run('sung.set', { notes: idx, gain: clamp(Math.round(((n0.gain || 0) - dy / 4) * 2) / 2, -60, 24) }, id);
       way = way || (Math.abs(dx) > Math.abs(dy) ? 'time' : 'pitch');
-      if (way === 'pitch') { const by = Math.abs(dy) < v.RH * 0.35 ? 0 : pitchAt(v, yOf(v, p0) + dy) - p0; run('sung.move', { notes: idx, by, was, ...(by && !e.altKey ? { snap: 'key' } : {}) }, id); return sound(N.pitch(list()[i])); }
+      if (way === 'pitch') { const by = Math.abs(dy) < v.RH * 0.35 ? 0 : pitchAt(v, yOf(v, p0) + dy) - p0; run('sung.move', { notes: idx, by, was, ...(by && !e.altKey ? { snap: 'key' } : {}) }, id); return sound(i); }
       const c = e.altKey ? 0 : d.snap(), from = s0 + (end > 0 ? q0[1] : q0[0]), to = from + dx / v.sw(), there = Math.abs(dx) < 3 ? from : c ? Math.round(to / c) * c : to;
       run('sung.time', end ? { notes: [i], [end < 0 ? 'start' : 'end']: there, was } : { notes: idx, by: there - from, was }, id);
     }, e => {
       if (!moved && idx.length > 1 && e.type === 'pointerup') pick([i]);
       speak(i);
-      const p = preview;
-      if (!p || p.current !== current) return;
-      const x = current();
-      if (e.type !== 'pointerup' || !x || window.S88Ops.equal(n0, N.notes(x)[i])) {
-        preview = null;
-        return;
-      }
-      p.released = x;
-      p.until = performance.now() + 600;
-      setTimeout(() => { if (preview === p) preview = null; }, 600);
-      M.flush?.();
-      playPreview(p);
+      const now = S().tracks[t]?.clips?.[k];
+      if (e.type === 'pointerup' && !playing() && sel().includes(i) && now?.media === x0.media && !window.S88Ops.equal(n0, N.notes(now)[i])) C.exec('sung.hear', { ...at, note: i, voice: true });
     });
   };
-  const nearest = i => { run('sung.snap', { notes: sel().includes(i) ? sel() : [i] }); sound(N.pitch(list()[i])); speak(i); };
+  const nearest = i => { run('sung.snap', { notes: sel().includes(i) ? sel() : [i] }); sound(i); speak(i); };
   const move = (v, w, el) => { const i = hit(v, w); el.style.cursor = i < 0 ? '' : endAt(v, i, w.X) ? 'ew-resize' : 'grab'; if (i === hover) return false; hover = i; return true; };
   const leave = () => { const was = hover; hover = -1; return was >= 0; };
 
@@ -447,7 +360,7 @@ const part = (body, t) => {
     if (y - v.RH * 1.5 < e.scrollTop || y + v.RH > e.scrollTop + room) e.scrollTop = y - room / 2;
     if (X0 < e.scrollLeft || X1 > e.scrollLeft + w) e.scrollLeft = X0 - w / 4;
   };
-  making(); return { k, t, s0, making, reveal, grid, pat, sel, pick, draw, hit, down, move, leave, nearest, rightClick, knobs, buttons, hear: n => { const p = keys[n]; if (p != null) tone(p); }, lent: d => { d0 = d; }, rowH: (room, rows) => { const on = list().filter((n, i) => places[i]?.length).map(n => rows.indexOf(nearKey(n.was))).filter(r => r >= 0); return Math.round(clamp(room / (Math.max(...on, 0) - Math.min(...on, rows.length) + 6), touch ? 30 : 18, 36)); }, // (tall enough to see a few cents, when what was sung fits: by where it was sung, so that moving a note changes no size)
+  making(); return { k, t, s0, making, reveal, grid, pat, sel, pick, draw, hit, down, move, leave, nearest, rightClick, knobs, buttons, hear: n => { if (keys[n] != null) C.exec('sung.hear', { ...at, key: n }); }, lent: d => { d0 = d; }, rowH: (room, rows) => { const on = list().filter((n, i) => places[i]?.length).map(n => rows.indexOf(nearKey(n.was))).filter(r => r >= 0); return Math.round(clamp(room / (Math.max(...on, 0) - Math.min(...on, rows.length) + 6), touch ? 30 : 18, 36)); }, // (tall enough to see a few cents, when what was sung fits: by where it was sung, so that moving a note changes no size)
     key: ['s', t, k, x0.media].join('.'), name: nameClip(t, x0),
     at: () => { const s = M.heardSteps ? M.heardSteps() : 0; return s >= s0 && s < s0 + grid ? s - s0 : null; }, clips: (tr.clips || []).length };
 };

@@ -41,9 +41,31 @@ interface S88HostHandlers {
   kept(name: string): string | null;
   keep(name: string, text: string | null): boolean;
   encoder(o: S88FilmEncoderOptions): Promise<S88FilmEncoder | { why: string }>;
+  hear(o: S88HeardSong | null): Promise<boolean>;
+  sound(o: S88Sound | null, over?: () => void): Promise<boolean>;
+  decode(bytes: ArrayBuffer, rate?: number): Promise<{ left: Float32Array, right: Float32Array, rate: number } | null>;
+  sungParts(f: S88SungPart | null): void;
+  compare(o: S88Compare | null, tell?: (id: string, args?: Record<string, string>) => void): boolean;
+  band(song: any): Promise<boolean>; press(t: number, n: number, vel: number, heard?: boolean): void;
 }
+/** a song heard beside the open one: its id (the same one goes on, changed), the recordings that came with it, its bar and its gain */
+interface S88HeardSong { id: string; song: any; media?: TakeFile[]; at?: number; section?: number; still?: boolean; gain?: number }
+/** a sound by itself: tones, each at its moment for so long (seconds), or samples */
+interface S88Sound { tones?: S88Tone[]; left?: Float32Array; right?: Float32Array; rate?: number; gain?: number; fade?: number; secs?: number }
+/** two versions of the song, as the engine is given them, from a bar for so many seconds, and which is heard */
+interface S88Compare { songs?: string[]; bar?: number; secs?: number; on: number }
+type S88SungPart = (job: { media: number, sung: any }, from: number, data: Float32Array) => void;
+interface S88Tone { hz: number; at?: number; len?: number; level?: number }
 
 interface S88HostApi {
+  hear(o: S88HeardSong | null): Promise<boolean>;
+  sound(o: S88Sound | null, over?: () => void): Promise<boolean>;
+  decode(bytes: ArrayBuffer, rate?: number): Promise<{ left: Float32Array, right: Float32Array, rate: number } | null>;
+  sungParts(f: S88SungPart | null): void;
+  compare(o: S88Compare | null, tell?: (id: string, args?: Record<string, string>) => void): boolean;
+  band(song: any): Promise<boolean>; press(t: number, n: number, vel: number, heard?: boolean): void;
+  ear: { song: S88HeardSong | null; sound: S88Sound | null; band: any; keys: { t: number, n: number, vel: number }[]; parts: S88SungPart | null; compare: S88Compare | null };
+  hold(f: File | object[]): string; file(key: string): File | null; letGo(key: string): void;
   textMask?(pt:PaintApi,name:string,size:number,s:string):ReturnType<PaintApi['typeset']>;
   fontReady?(font:string): boolean;
   _trimMp4?(file: Uint8Array, lead: number, ms: number, moovFilePos?: number): Uint8Array;

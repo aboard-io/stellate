@@ -225,6 +225,47 @@
     "render": "Set this to 1 to record new samples of the whole sound."
    },
    "example": "sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}\nsample.sfz track=1"
+  },
+  "sample.import": {
+   "about": "Reads a sound file as a sample, and puts it on a sound, on one of its layers, or on a pad. On a kit, several files go on the pads one after another.",
+   "args": {
+    "file": "The key that the page holds the file by, in place of `data`.",
+    "data": "The bytes of the file in base 64. Without it, the computer's file window opens.",
+    "name": "The name of the file, which names the sample.",
+    "files": "Several files: a list of maps, each with `data` and `name`, or with `file`.",
+    "t": "The track, from 0. Without it, the selected one.",
+    "pad": "The first pad of a drum track, from 0. Without it, the selected one.",
+    "op": "The operator, from 0.",
+    "alone": "Turns the other layers of the sound off."
+   },
+   "changes": "the sound or the pads, as one step of undo",
+   "errors": "`sample.import REFUSED` on an AUDIO track, and for a pad or a layer that is not there. A file that cannot be read is named, and the others go in.",
+   "why": "It needs a file, and there is none here.",
+   "see": [
+    "sample.use",
+    "audio.import",
+    "sample.load"
+   ]
+  },
+  "sample.load": {
+   "about": "Loads an SFZ or SF2 instrument with its recordings, and puts it on a track. When there is something to choose first, the song stays as it is and the command gives what there is: the instruments of the folder, or the layers of one that is too large.",
+   "args": {
+    "t": "The track, from 0. Without it, the selected one.",
+    "file": "The key that the page holds the file or the folder by, in place of `data`.",
+    "data": "The bytes of the file in base 64. Without it, the computer's file window opens.",
+    "name": "The name of the file, with its folder, such as `\"Piano/soft.sfz\"`.",
+    "files": "Several files: a list of maps, each with `data` and `name`, or with `file`.",
+    "entry": "Which instrument of the folder, by its path.",
+    "layer": "One layer of an instrument that is too large, by its name."
+   },
+   "needs": "a track that plays notes",
+   "changes": "the sound of the track, as one step of undo",
+   "why": "It needs the files of an instrument, and there are none here.",
+   "see": [
+    "sample.map",
+    "sample.sfz",
+    "sample.import"
+   ]
   }
  }
 }

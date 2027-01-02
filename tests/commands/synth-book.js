@@ -106,6 +106,14 @@ module.exports = (H, assert) => {
       for (let i = 0; i < 50 && (waits.length || i < 3); ++i) { (waits.shift() || (() => {}))(); await tick(); }
       await third; await fourth;
       assert(Desk.on && !Desk.say && running, 'and playing again');
+      // one note of an operator that the record speaks of, by the same player, for a moment
+      const one = C.exec('synthbook.hear', { id: 'op:SAW' });
+      for (let i = 0; i < 50 && !waits.length; ++i) await tick();
+      for (let i = 0; i < 50 && waits.length; ++i) { waits.shift()(); await tick(); }
+      await one;
+      assert.strictEqual(asked.at(-1), 'book:op:SAW'); assert(!Desk.on && running);
+      H.wait(3600); assert.strictEqual(running, null, 'it ends by itself');
+      assert.strictEqual(C.exec('synthbook.hear', { id: 'patches:poly-synth' }), false); assert(/library\.hear/.test(W.S88Host.said.at(-1)));
     } finally {
       Desk.end();
       Desk.close();

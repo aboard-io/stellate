@@ -425,7 +425,7 @@ See also: [`mix.consoleAmount`](cmd-mix.md#mix-consoleamount), [`mix.consoleOff`
 ## mix.consoleAmount
 
 ```text
-mix.consoleAmount value=NUMBER
+mix.consoleAmount value=NUMBER [drag=WHOLE]
 ```
 
 Sets how far the song goes to its console: 0 as it was, 100 all the way.
@@ -435,6 +435,7 @@ Table: Arguments of mix.consoleAmount
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes | 1 to 100 |  | How far, in percent. A value under 1 is 1. |
+| `drag` | whole number | No |  |  |  |
 
 Needs: a console that is chosen. Changes: the song, as the console mixes it, and the field `console` of the song.
 
@@ -605,6 +606,8 @@ mix.forget
 Forgets everything learnt from your mixes.
 
 Needs: something learnt by `mix.learn`. Changes: what the machine keeps of your mixes, not the song.
+
+> **Note:** On the screen this command asks before it acts. In a script it acts at once.
 
 Errors: `mix.forget REFUSED` when nothing has been learnt.
 

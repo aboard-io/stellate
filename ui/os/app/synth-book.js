@@ -70,9 +70,11 @@ C.defs('synthbook', [
       if (!a.stay && W.S88App.onPage) await C.exec('go.to', { address: '#lab:synthbook/in' });
       return null;
     } },
-  { id: 'synthbook.hear', args: {}, label: 'HEAR IT', icon: 'play', writes: [], on: () => Desk.on, when: () => !!(Desk.record || Desk.page), whyNot: NONE,
-    tip: 'Play the open page or record, round and round, beside the song', gen: () => ({}),
-    run: async () => { if (!await Desk.play() && Desk.say) Host.say(Desk.say); return null; } },
+  { id: 'synthbook.hear', args: { id: 'str?' }, label: 'HEAR IT', icon: 'play', writes: [], on: () => Desk.on,
+    when: (/** @type {any} */ _c, /** @type {any} */ a) => (a.id == null ? !!(Desk.record || Desk.page) : /^op:./.test(a.id)),
+    whyNot: (/** @type {any} */ _c, /** @type {any} */ a) => (a.id == null ? NONE : 'Give it an operator, as op:SAW. library.hear has the sounds of the library'),
+    tip: 'Play the open page or record, round and round, beside the song. id: one note of an operator that the book speaks of, as op:SAW', gen: () => ({}),
+    run: async (/** @type {any} */ _c, /** @type {any} */ a) => { if (!await (a.id == null ? Desk.play() : Desk.preview(a.id)) && Desk.say) Host.say(Desk.say); return null; } },
   { id: 'synthbook.hush', args: {}, label: 'STOP HEARING IT', icon: 'stop', writes: [], when: () => Desk.on, whyNot: 'It is not playing',
     tip: 'Stop the riff of the open record', gen: () => ({}), run: () => { Desk.stop(); return null; } },
   { id: 'synthbook.hold', args: { value: 'int' }, label: 'HOLD A PIN', noIcon: 'a pin', writes: [],

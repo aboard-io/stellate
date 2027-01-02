@@ -189,6 +189,7 @@ function editor(e, phrase, box, g, pictures, edit) {
   const panels = h('div', { class: 'map-settings' });
   const art = h('div', { class: 'map-instrument' });
   let sample = O.clone(phrase), timer, curve, changed = false;
+  /** what has been changed in it, in order: library.hear makes the same of the library's own */ const settings = [];
   const S = () => sample, get = path => O.get(sample, path);
   const key = path => 'preview.' + path.join('.');
   const set = (path, value) => edit([O.set(path, value)]);
@@ -305,7 +306,7 @@ function editor(e, phrase, box, g, pictures, edit) {
   box.append(panels);
   function hear() {
     clearTimeout(timer);
-    if (box.isConnected) g.browse.audition(e, sample);
+    if (box.isConnected) root.S88C.exec('library.hear', { id: e.id, settings });
   }
   return {
     hear, stop() { clearTimeout(timer); },
@@ -313,6 +314,12 @@ function editor(e, phrase, box, g, pictures, edit) {
     change(ops) {
       if (!ops.length || ops.some(op => root.S88Schema.checkOp(sample, op).length)) return;
       sample = O.applyAll(sample, ops);
+      for (const op of ops) {
+        const last = settings.at(-1);
+        // (a knob on its way says only where it is now)
+        if (last?.op === 'set' && op.op === 'set' && String(last.path) === String(op.path)) settings.pop();
+        settings.push(op);
+      }
       changed = true;
       draw();
       clearTimeout(timer);

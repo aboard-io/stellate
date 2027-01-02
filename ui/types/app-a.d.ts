@@ -400,6 +400,9 @@ interface S88AppApi {
   measureMix?(source: Song, signal: AbortSignal, progress?: (fraction: number) => void): Promise<any>;
   plainBus(name: string, g: number): boolean;
   insOps(s: Song, a: InsWhere, fn: (list: Insert[]) => Insert[]): Op[];
+  versionOps(s: Song, a: InsWhere & { whole?: unknown }, version: any): Op[];
+  compared: { at: { bar: number; secs: number } | null; says: string; watch(f: (says: string) => void): () => void };
+  referenceMath?: any;
   effectIcon(program?: MicroProg | null): string;
   userInsert(song: Song, prog: number, defaults?: number[]): Insert;
   insModes(type: string | undefined): { label: string; group?: string; tip?: string }[];
@@ -436,7 +439,7 @@ interface S88AppApi {
   copyProg(s: Song, p: number): Prog;
   playingChord(p: number): number;
   /** notes heard for a moment on the chosen (or first) track that sounds: a chord edited, a note on VOICES pressed */
-  hearNotes(notes: number[], s: Song): void;
+  hearNotes(notes: number[], s: Song): void; hearOn(t: number, notes: number[], ms: number, vel: number): void;
   /** LOOP: sequence p round and round on a keys sound of its own (the song, transport and undo untouched) */
   chordLoop: { start(p: number): boolean; stop(): boolean; on(): boolean; p(): number; at(): number };
   /** the scenes (names) that play sequence p */
@@ -501,6 +504,10 @@ interface S88AppApi {
   partNotes(s: Song, k: number, parts: any[], t: number, chords?: any[]): Op[];
   /** what a thing of the library does to the song (os/app/library-use.js) */
   libraryUse: { turn(): () => boolean; cancel(): void; can(e: any): boolean; put(e: any, t: number, k: number, current: () => boolean): Promise<{ ops: Op[]; said: string; hear?: number } | null>; made(e: any, as: any, t: number, add?: boolean): Op[] | boolean; part(t: number, i: any, p: number, whole?: ((item: any) => Promise<(s: any) => Op[]>) | null): Promise<(s: any) => Op[]>; whole: Record<string, (i: any) => any>; insert(i: any): Promise<any>; fx(i: any): Promise<any>; adds(s: any, t: number, list: any[]): Op[]; circuit(m: any, t: number, p?: any[]): (s: any) => Op[]; chainOf(i: any): Promise<any>; mine(id: string): boolean; forget(id: string): Promise<boolean> };
+  /** the instrument last loaded from files, or what there is to choose from: its lines, the paths of the instruments in the folder, the one it was, and the layers it can be loaded in */
+  instrument?: { lines: string[]; instruments: string[]; entry: string; layers: { label: string; summary: string; ok: boolean }[] };
+  /** a sound file kept as a recording of the song: its number. It throws what is wrong with the file, in words */
+  keepSound(f: File): Promise<number>;
   /** THE LIBRARY: the factory's drum patterns and its genres' themes, the themes in the song's key and scale */
   patternLibrary(): PickRec[];
   /** a pattern played once on a track's sound at the song's tempo (preset.hear), the one before stopped */

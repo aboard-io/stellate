@@ -7,7 +7,8 @@
 // (what a page was showing). What draws it, and makes scenes and things to add, is ui/video-engine.js, which is not in the core.
 (function () {
 'use strict';
-const Host = window.S88Host, C = window.S88C, O = window.S88Ops, E = window.S88Edits, A = window.S88App, clamp = Host.clamp, copy = O.clone;
+const Host = window.S88Host, C = window.S88C, O = window.S88Ops, E = window.S88Edits, A = window.S88App, M = window.S88, clamp = Host.clamp, copy = O.clone;
+const msg = window.S88L10n.t;
 const SHAPES = ['WIDE', 'TALL', 'SQUARE'], MOST = 512, THINGS = 256, BARS = 32, LAYERS = 4;
 /** @typedef {any} Film a film: {master, scenes: [{id, name, bars, bg, trans, layers, objects}]} */
 const linked = (/** @type {Song} */ s) => !(s.film && !s.film.linked && s.film.scenes) && s.sections.length > 0;
@@ -102,7 +103,67 @@ const beatsOf = (s, a) => {
 };
 A.film = { SHAPES, linked, order, shotAt: (s, i) => (typeof i === 'number' ? shotAt(s, {}, i) : shotAt(s, i)), placeOf, put: (/** @type {Song} */ s, /** @type {number} */ i, /** @type {any} */ n) => put(/** @type {any} */ ({ s }), { i }, n), putAll: (/** @type {any} */ c, /** @type {any} */ a, /** @type {any} */ n) => put(c, a, n, { all: true }), inScene, hasThing, beatsOf, fresh, shots, thing };
 
+// ======================================================================= the films themselves, and their sound
+const MOVIES = ['mp4', 'm4v', 'mov', 'webm'];
+const clipOf = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => { const shot = shotAt(s, a); return things(shot)[placeOf(shot, a.id)]; };
+let reading = false;
+/** the sound of a clip, as it starts and for as long as it is seen, on a track of its own @param {CommandCtx} c @param {CommandArgs} a @returns {Promise<Op[]>} */
+async function soundOf(c, a) {
+  const F = window.S88Footage, song = c.s.id, was = JSON.stringify(clipOf(c.s, a)), o = JSON.parse(was), film = F.film(o.clip), name = film.card?.name || msg('video-room-film');
+  /** @type {(why: string) => Op[]} */
+  const no = why => { Host.say(why); return []; };
+  reading = true;
+  try {
+    Host.say(msg('video-room-reading-sound'));
+    const blob = await F.blobOf(o.clip); if (!blob) return no(msg('video-room-film-not-here'));
+    const media = await A.keepSound(new File([blob], name + '.mp4', { type: blob.type || 'video/mp4' })), s = M.song;
+    if (s.id !== song) return [];
+    if (JSON.stringify(clipOf(s, a)) !== was) return no(msg('video-room-clip-changed'));
+    if (s.tracks.length >= A.maxTracks()) return no(msg('video-room-remove-a-track'));
+    const bpm = s.bpm || 120, clock = M.tempoMap ? M.tempoMap(s) : null, secsAt = (/** @type {number} */ step) => (clock ? clock.at(step) : step * 15 / bpm), stepAt = (/** @type {number} */ secs) => (clock ? clock.step(secs) : secs * bpm / 15);
+    let beats = 0; for (let i = 0; i < a.i; ++i) beats += beatsOf(s, { i });
+    const w = A.film.span(o, beatsOf(s, a)), start = (beats + w.at) * 4, turns = o.loop === 'LOOP' || o.loop === 'PING';
+    // Pulled out past its film's beginning, a clip that does not go round shows the first picture until it starts.
+    const early = turns ? 0 : Math.max(0, -((o.fit > 0 ? o.skipB : o.skip) || 0)), at = !early ? start : o.fit > 0 ? start + early * 4 : stepAt(secsAt(start) + early / (o.rate || 1));
+    const first = F.clipTime(o, film.secs, 0, 0); if (!first) return no(msg('video-room-no-such-part'));
+    // A part saved for a longer film ends where this one does. What goes round is heard once, at its own speed
+    const rev = first.dir < 0, left = rev ? first.at - (o.from || 0) : Math.min(o.to || film.secs, film.secs) - first.at, secs = Math.min(secsAt(start + w.len * 4) - secsAt(at), left);
+    if (!(secs > 0.05)) return no(msg('video-room-part-too-short'));
+    const rate = (M.takes || []).find((/** @type {{ id: number }} */ t) => t.id === media)?.rate || 48000;
+    const clip = window.S88Clips.tidy({ media, at, rev: rev ? 1 : 0, lock: 0, bpm, name, from: Math.round((rev ? first.at - secs : first.at) * rate), len: Math.round(secs * rate) });
+    return A.sayOnEdit(window.S88Cells.fitted(s, E.addTrack(s, { name: name.slice(0, 24), mode: 4, clips: [clip] }), Host.say), msg('video-room-sound-added'));
+  } catch (e) { return no(msg('video-room-sound-failed', { error: e instanceof Error ? e.message : String(e) })); } finally { reading = false; }
+}
+/** films kept in this browser, the person's own @param {CommandCtx} _c @param {CommandArgs} a */
+async function bring(_c, a) {
+  /** @type {any[]} */
+  const films = [];
+  /** @type {string[]} */
+  const unkept = [], failed = [];
+  const given = await window.S88L.allHanded(a, MOVIES); if (!given.length) return null;
+  for (const f of given) try {
+    Host.say(msg('video-room-reading', { name: f.name })); const card = await window.S88Footage.add(f, f.name); films.push(copy(card)); if (card.session) unkept.push(card.name);
+  } catch { failed.push(f.name); }
+  if (unkept.length) Host.say(msg('video-room-not-kept', { count: unkept.length, name: unkept[0] }));
+  if (failed.length) Host.say(msg('video-room-not-opened', { name: failed[0], more: failed.length - 1 }));
+  return films.length ? { films } : false;
+}
+const filmName = (/** @type {CommandArgs} */ a) => window.S88Footage.card(a.ref)?.name || a.ref, inUse = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => window.S88Footage.idsOf(s).includes(a.ref.slice(4)), NO_FILM = 'There is no such film of yours here';
+/** @param {CommandCtx} _c @param {CommandArgs} a */
+async function forget(_c, a) {
+  const F = window.S88Footage; if (!(await F.mine()).some((/** @type {{ id: string }} */ x) => 'own:' + x.id === a.ref)) { Host.say(NO_FILM); return false; }
+  await F.remove(a.ref); return true;
+}
+
 C.defs('vid', [
+  { id: 'film.sound', outside: 'it reads the film', args: { i: 'int', id: 'any' }, writes: ['tracks', 'scenes', 'sections'], label: 'THE FILM\u2019S SOUND', short: 'SOUND', icon: 'speaker', tip: 'The sound of a clip, as a recording on a track of its own, where the clip is. It is heard at its own speed, once',
+    examples: [{ say: 'put the sound of the first clip in the song', args: { i: 0, id: 0 } }], when: (c, a) => hasThing(c, a) && !reading && !!clipOf(c.s, a).clip && !/^(scope|synth):/.test(clipOf(c.s, a).clip) && c.s.tracks.length < A.maxTracks(),
+    whyNot: (c, a) => !hasThing(c, a) ? thing.whyNot(c, a) : reading ? msg('video-room-reading-sound') : c.s.tracks.length >= A.maxTracks() ? msg('video-room-no-track-free') : 'Only a clip of a film has a sound', noGen: 'it needs a clip of a film', run: soundOf },
+  { id: 'film.bring', outside: 'it is kept in this browser, and it may ask for a file', args: { file: 'str?', data: 'str?', name: 'str?', files: 'list?' }, writes: [], label: 'ADD A FILM OF YOURS', short: 'ADD FILM', icon: 'import', tip: 'Keep a film of yours in this browser, to be put in the song: an MP4, MOV or WebM. Its bytes in base 64 (data) and its name, or the key it is held by (file); several are a list of those (files). None: it asks for one. It gives each by its ref, which film.put takes',
+    examples: [{ say: 'add this film of mine', args: { file: 'holiday' } }], when: (_c, a) => !window.S88L.notHanded(a), whyNot: (_c, a) => window.S88L.notHanded(a), noGen: 'it needs a film', run: bring },
+  { id: 'film.forget', outside: 'the film goes from this browser for good', args: { ref: 'str' }, writes: [], label: 'REMOVE A FILM OF YOURS', short: 'REMOVE', icon: 'trash', tip: 'Take one of your own films out of this browser. It cannot be undone',
+    confirm: { title: 'REMOVE A FILM', text: (_c, a) => msg('video-room-remove-film', { name: filmName(a) }) + '?', ok: 'REMOVE' }, examples: [{ say: 'throw that film of mine away', args: { ref: 'own:0123456789abcdef' } }],
+    when: (c, a) => /^own:/.test(a.ref) && !inUse(c.s, a), whyNot: (c, a) => /^own:/.test(a.ref) && inUse(c.s, a) ? msg('video-room-film-in-use', { name: filmName(a) }) : NO_FILM, noGen: 'it cannot be undone', run: forget },
   // the film whole
   { id: 'film.load', args: { film: 'obj' }, writes: ['film'], label: 'PUT A FILM IN', short: 'FILM', icon: 'pVid', when: (c, a) => !!a.film && Array.isArray(a.film.scenes) && a.film.scenes.length > 0, whyNot: 'A film has a scene at least', tip: 'Put a whole film in the place of this one, with its own strip of scenes', gen: () => ({ film: { scenes: [plain(0), plain(1)] } }),
     run: (c, a) => [O.set(['film'], { ...copy(a.film), linked: false, scenes: named(a.film.scenes) })] },

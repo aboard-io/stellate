@@ -34,7 +34,7 @@ function leaf(part, a, b, at, out) {
 
 /** @param {Options} o */
 function createLive(o) {
-  const join = o.join ?? ':', holds = Object.entries(o.holds), passing = holds.filter(([, h]) => h.passing).map(([n]) => n), first = holds.length, most = o.log ?? 400;
+  const join = o.join ?? ':', holds = Object.entries(o.holds), passing = holds.filter(([, h]) => h.passing).map(([n]) => n), first = holds.length, most = o.log ?? 400, moves = o.moves || {};
   /** @type {Map<string, Entry>} */ const commands = new Map();
   /** @type {Set<(q: Asked, more: object) => void>} */ const ears = new Set();
   /** what is said while a command runs, for each that has not ended @type {Set<string[]>} */ const hearing = new Set();
@@ -146,6 +146,7 @@ function createLive(o) {
     const begun = () => {
       if (trying || how.quiet) return;
       times.set(e.id, (times.get(e.id) ?? 0) + 1);
+      for (let q = log.at(-1); q && moves[e.id]?.includes(q.command); q = log.at(-1)) log.pop();
       log.push({ at: now(), command: e.id, args, how }); if (log.length > most) log.shift();
       o.began?.(e, args, how);
     };

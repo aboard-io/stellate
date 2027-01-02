@@ -158,26 +158,24 @@ ok('no partial Live, no simulated Live, clipping reported and no leaked subscrip
   const env = { document: {}, performance: { now: () => 0 },
     setTimeout(fn, ms) { scheduled.set(ms, fn); return ms; }, clearTimeout(ms) { scheduled.delete(ms); },
     setInterval(fn) { poll = fn; }, clearInterval() { poll = null; },
-    S88: { songForEngine: JSON.stringify }, S88L10n: { t: id => id }, S88Web: web,
-    S88Ops: { applyAll: (s, inserts) => ({ ...s, inserts }) },
-    S88App: { playing: () => playing, referenceMath: math, insOps: (s, at, fn) => fn(s.inserts.slice()) },
+    S88L10n: { t: id => id }, S88Web: web, S88: {},
+    S88App: { playing: () => playing },
     S88L: { songWithMedia: async json => ({ song: JSON.parse(json), media: [] }), mediaOf: () => [] }
   };
-  for(const file of ['kit/fx-face.js','kit/fx-compare.js']) vm.runInNewContext(readFileSync(at(file), 'utf8'), env);
-  const host = { song: () => ({ inserts: [source], bpm: 240 }), at: { t: 0, slot: 0 } };
-  const drafts = { a: F.snapshot(source), b: { ...F.snapshot(source), mix: 40 }, on: 'a' };
-  const preview = env.S88FxFace.monitor(host, drafts, s => labels.push(s));
+  vm.runInNewContext(readFileSync(at('kit/fx-compare.js'), 'utf8'), env);
+  const songs = [source, { ...source, ...F.snapshot(source), mix: 40 }].map(x => JSON.stringify({ inserts: [x], bpm: 240 }));
+  const preview = env.S88FxCompare.monitor({ songs, bar: 0, secs: 2, on: 0 }, s => labels.push(s), math);
   await scheduled.get(220)();
   assert.equal(labels.at(-1), 'fxface-matched');
   assert.deepEqual(starts, [5.005, 5.005]); assert.equal(bus.mine.gain.value, 0);
   assert.ok(Math.abs(gains[0].value - .5) < .001); assert.equal(gains[1].value, 0);
-  drafts.on = 'b'; preview.flip();
+  preview.flip(1);
   assert.equal(gains[0].value, 0); assert.equal(gains[1].value, 1);
   assert.equal(gains[0].end, gains[1].end); assert.ok(gains[0].end > audio.currentTime);
   assert.equal(starts.length, 2);
   playing = false; poll(); assert.equal(bus.mine.gain.value, 1); assert.equal(stops.length, 2);
   scheduled.get(40)(); assert.equal(released, 1);
-  preview.changed(); preview.close();
+  preview.changed(songs, 1); preview.close();
   assert.equal(poll, null); assert.ok(!scheduled.has(220)); assert.deepEqual(source, before);
   ok('A and B start on one clock, crossfade without restarting, and release on stop or close');
 }

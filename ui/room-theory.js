@@ -35,7 +35,9 @@ window.S88Rooms.made.theory = async (el, g) => {
   let progress = {};
   try { progress = JSON.parse(localStorage.getItem('s88.rooms') || '{}') || {}; } catch (e) { /* private */ }
   const finished = id => !!progress[id.replace(/^studio:/, '')]?.finished;
-  const hush = () => { ++note; busy = ''; cancelAnimationFrame(raf); if (!pl.on || pl.on.startsWith('theory:')) pl.stop(); hearing = null; pics.forEach(p => p.tick(-1)); };
+  const hush = () => { ++note; busy = ''; cancelAnimationFrame(raf); hearing = null; if (A.beside.on.startsWith('theory:')) window.S88C.exec('library.hush', {}); pics.forEach(p => p.tick(-1)); };
+  // (something else is heard in its place, or it has been stopped)
+  const unwatch = A.beside.watch(id => { if (hearing && busy !== hearing && id !== 'theory:' + hearing) { hush(); g.paint(); } });
   /** the playhead: where the other engine is, in the rhythm's own steps */
   const run = () => {
     raf = requestAnimationFrame(run);
@@ -52,8 +54,10 @@ window.S88Rooms.made.theory = async (el, g) => {
     try {
       const song = await A.worldSong(get(x.id));
       if (hearing !== x.id) return;
-      await pl.play('theory:' + x.id, song);
-      run();
+      const ok = await window.S88C.exec('song.hear', { song, id: 'theory:' + x.id });
+      if (hearing !== x.id) return;
+      if (ok) run();
+      else hearing = null;
     } catch (e) { hearing = null; g.say(String(e.message || e)); }
     busy = '';
     g.paint();
@@ -68,7 +72,7 @@ window.S88Rooms.made.theory = async (el, g) => {
     p.notes = [{ ...p.notes[0], s: 0, n, l: 6, v: 100 }];
     p.len = 256;
     song.sections.forEach(q => { q.bars = 16; });
-    await pl.play('theory:note:' + mine, song);
+    await window.S88C.exec('song.hear', { song, id: 'theory:note:' + mine });
   };
   const pick = (kind, id) => {
     hush();
@@ -231,6 +235,6 @@ window.S88Rooms.made.theory = async (el, g) => {
       paint();
     },
   });
-  paint(); return { paint, close: () => { hush(); pl.end(); } };
+  paint(); return { paint, close: () => { unwatch(); hush(); } };
 };
 })();

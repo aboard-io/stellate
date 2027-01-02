@@ -818,6 +818,7 @@ interface S88AppApi {
 }
 
 interface Window {
+  /** the lessons (ui/learn-engine.js) and their courses (ui/kit/course.js) */ S88Learn?: any; S88Course?: any;
   /** the library's families by name, in the person's language (ui/library-families.js) */
   S88LibraryFamilies: {
     title(name: string): string;

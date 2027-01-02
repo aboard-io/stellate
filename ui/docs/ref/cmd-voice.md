@@ -28,6 +28,7 @@ Table: Commands on this page
 | [`voice.fry`](#voice-fry) | Adds the slow creak that a voice has on its lowest notes. |
 | [`voice.glottis`](#voice-glottis) | Chooses what sounds in the throat before the mouth shapes it. |
 | [`voice.growl`](#voice-growl) | Adds a rough growl an octave below the note. |
+| [`voice.hear`](#voice-hear) | Plays the singer of a track alone: two bars of what it sings in a section, or a short example where nothing is written yet. |
 | [`voice.inhale`](#voice-inhale) | Makes the singers breathe in together before each phrase. |
 | [`voice.just`](#voice-just) | Tunes the singers of a chord pure against its root, so that the chord does not beat. |
 | [`voice.keep`](#voice-keep) | Saves the values of the voice in the library as a voice preset of your own. |
@@ -473,6 +474,25 @@ song.tracks[6].patch.ops[0].growl: was 0, now 40
 ```
 
 See also: [`voice.fry`](cmd-voice.md#voice-fry), [`voice.own.growl`](cmd-voice.md#voice-own-growl).
+
+## voice.hear
+
+```text
+voice.hear [track=WHOLE] [operator=WHOLE]
+```
+
+Plays the singer of a track alone: two bars of what it sings in a section, or a short example where nothing is written yet.
+
+Table: Arguments of voice.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track. Without it, the selected one. |
+| `operator` | whole number | No |  |  | The section, counted from 0. |
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`voice.say`](cmd-voice.md#voice-say), [`library.hush`](cmd-view.md#library-hush).
 
 ## voice.inhale
 

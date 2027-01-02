@@ -22,12 +22,16 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`grid.export`](#grid-export) | The effects of a strip and how they are joined as an .spl file, which grid.load reads. |
+| [`grid.forget`](#grid-forget) | Throw away a grid that you saved. Songs that use it stay as they are. |
 | [`grid.join`](#grid-join) | Routes sound between two cells that touch. |
 | [`grid.load`](#grid-load) | Replaces the grid on one strip. |
 | [`grid.move`](#grid-move) | Moves an effect to an empty cell. |
 | [`grid.put`](#grid-put) | Places an effect in an empty cell. |
+| [`grid.save`](#grid-save) | Keep the effects of a strip and how they are joined, by name, for any song. One of that name is replaced. |
 | [`insert.add`](#insert-add) | Adds an insert after the ones that are already there. |
 | [`insert.bypass`](#insert-bypass) | Turns an insert off, or on again. |
+| [`insert.compare`](#insert-compare) | Plays two versions of an effect in turn while the song plays, each as loud as the other. |
 | [`insert.copy`](#insert-copy) | Copies an insert to another place or another track. |
 | [`insert.duration`](#insert-duration) | Sets the length of the loop in a TAPE LOOP insert to a note length. |
 | [`insert.key`](#insert-key) | Chooses the sound that controls an insert, such as the kick drum that makes a compressor turn the bass down. |
@@ -46,6 +50,7 @@ Table: Commands on this page
 | [`insert.reset`](#insert-reset) | Puts this effect back to its starting settings, keeping its place and routing. |
 | [`insert.row`](#insert-row) | Writes one lane of Beatlab. |
 | [`insert.send`](#insert-send) | Chooses what enters Delaylab or Verblab. |
+| [`insert.settings`](#insert-settings) | Several things of an insert in one step: p, mix, on, key, keyPad, keyHp, rows, labClock, send, threshold, hears, pattern, length, sendSteps, ir. |
 | [`insert.type`](#insert-type) | Changes an insert to another kind in the same place. |
 | [`insert.wander`](#insert-wander) | Moves the first three settings of an insert along a random path, once in each pass of the pattern. |
 | [`notice.hear`](#notice-hear) | Plays what was listened to round and round, apart from the song. |
@@ -58,6 +63,42 @@ Table: Commands on this page
 | [`weather.set`](#weather-set) | Sets one control of the weather on a track. |
 | [`weather.umbrella`](#weather-umbrella) | Holds the umbrella over one boot, so that new rain sounds on the other side. |
 | [`weather.use`](#weather-use) | Puts the weather on a track: an insert called WEATHER. |
+
+## grid.export
+
+```text
+grid.export [track=WHOLE] [bus=WHOLE] [pad=WHOLE]
+```
+
+The effects of a strip and how they are joined as an .spl file, which grid.load reads.
+
+Table: Arguments of grid.export
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
+
+See also: [`grid.forget`](cmd-insert.md#grid-forget), [`grid.join`](cmd-insert.md#grid-join).
+
+## grid.forget
+
+```text
+grid.forget name=TEXT
+```
+
+Throw away a grid that you saved. Songs that use it stay as they are.
+
+Table: Arguments of grid.forget
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | Its name. |
+
+> **Note:** On the screen this command asks before it acts. In a script it acts at once.
+
+See also: [`grid.export`](cmd-insert.md#grid-export), [`grid.join`](cmd-insert.md#grid-join), [`grid.load`](cmd-insert.md#grid-load).
 
 ## grid.join
 
@@ -101,12 +142,12 @@ song.tracks[2].joins[0].levels: added [80,40]
 and 1 more changes
 ```
 
-See also: [`grid.load`](cmd-insert.md#grid-load), [`grid.move`](cmd-insert.md#grid-move).
+See also: [`grid.export`](cmd-insert.md#grid-export), [`grid.forget`](cmd-insert.md#grid-forget), [`grid.load`](cmd-insert.md#grid-load), [`grid.move`](cmd-insert.md#grid-move).
 
 ## grid.load
 
 ```text
-grid.load [track=WHOLE] [bus=WHOLE] [pad=WHOLE] data=TEXT|MAP
+grid.load [track=WHOLE] [bus=WHOLE] [pad=WHOLE] [data=TEXT|MAP] [name=TEXT] [text=TEXT]
 ```
 
 Replaces the grid on one strip. A saved grid contains this command.
@@ -118,7 +159,9 @@ Table: Arguments of grid.load
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
-| `data` | string or map | Yes |  |  | An object or JSON string with the inserts and joins of one grid. |
+| `data` | string or map | No |  |  | An object or JSON string with the inserts and joins of one grid. |
+| `name` | string | No |  |  | Its name. |
+| `text` | string | No |  |  |  |
 
 ```spl alone
 grid.load track=2 data="{\"inserts\":[],\"joins\":[]}"
@@ -128,7 +171,7 @@ grid.load track=2 data="{\"inserts\":[],\"joins\":[]}"
 song.tracks[2].joins: added []
 ```
 
-See also: [`grid.join`](cmd-insert.md#grid-join), [`grid.move`](cmd-insert.md#grid-move), [`grid.put`](cmd-insert.md#grid-put).
+See also: [`grid.forget`](cmd-insert.md#grid-forget), [`grid.join`](cmd-insert.md#grid-join), [`grid.move`](cmd-insert.md#grid-move), [`grid.put`](cmd-insert.md#grid-put).
 
 ## grid.move
 
@@ -159,7 +202,7 @@ song.tracks[2].inserts[1].cell: was 1, now 5
 song.tracks[2].joins[0].to: was 1, now 5
 ```
 
-See also: [`grid.join`](cmd-insert.md#grid-join), [`grid.load`](cmd-insert.md#grid-load), [`grid.put`](cmd-insert.md#grid-put).
+See also: [`grid.join`](cmd-insert.md#grid-join), [`grid.load`](cmd-insert.md#grid-load), [`grid.put`](cmd-insert.md#grid-put), [`grid.save`](cmd-insert.md#grid-save).
 
 ## grid.put
 
@@ -189,7 +232,26 @@ song.tracks[2].inserts length: was 0, now 1
 song.tracks[2].joins: added []
 ```
 
-See also: [`grid.load`](cmd-insert.md#grid-load), [`grid.move`](cmd-insert.md#grid-move).
+See also: [`grid.load`](cmd-insert.md#grid-load), [`grid.move`](cmd-insert.md#grid-move), [`grid.save`](cmd-insert.md#grid-save).
+
+## grid.save
+
+```text
+grid.save [track=WHOLE] [bus=WHOLE] [pad=WHOLE] name=TEXT
+```
+
+Keep the effects of a strip and how they are joined, by name, for any song. One of that name is replaced.
+
+Table: Arguments of grid.save
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
+| `name` | string | Yes |  |  | Its name. |
+
+See also: [`grid.move`](cmd-insert.md#grid-move), [`grid.put`](cmd-insert.md#grid-put).
 
 ## insert.add
 
@@ -251,6 +313,32 @@ song.tracks[2].inserts[0].on: was 1, now 0
 ```
 
 See also: [`insert.mix`](cmd-insert.md#insert-mix), [`insert.remove`](cmd-insert.md#insert-remove).
+
+## insert.compare
+
+```text
+insert.compare [a=MAP] [b=MAP] [on=TEXT] [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE] [whole=TRUE]
+```
+
+Plays two versions of an effect in turn while the song plays, each as loud as the other. The song does not change.
+
+Table: Arguments of insert.compare
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `a` | map | No |  |  | The settings of the first version: a map with `p`, `mix` and `on`. |
+| `b` | map | No |  |  | The settings of the second version. |
+| `on` | string | No | a, b, none |  | Which one is heard, `"a"` or `"b"`. `"none"` ends it. Without `a` and `b`, it turns the two that are there over. |
+| `slot` | whole number | No |  |  | The place of the effect, from 0. |
+| `track` | whole number | No |  |  | The track. Without it, the selected one. |
+| `pad` | whole number | No |  |  | The drum that the effect is on. |
+| `bus` | whole number | No |  |  | The bus that the effect is on. |
+| `loss` | whole number | No |  |  | The place of the effect among those of the whole song. |
+| `whole` | true or false | No |  |  | The settings are those of the instrument, and not of an effect. |
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`insert.add`](cmd-insert.md#insert-add).
 
 ## insert.copy
 
@@ -385,7 +473,7 @@ See also: [`insert.key`](cmd-insert.md#insert-key).
 ## insert.lab
 
 ```text
-insert.lab [track=WHOLE] slot=WHOLE [pad=WHOLE] [bus=WHOLE] [loss=WHOLE] type=TEXT progression=LIST [mix=NUMBER] [on=WHOLE] [labClock=LIST] [rows=LIST] [ir=TEXT] [recall=WHOLE]
+insert.lab [track=WHOLE] slot=WHOLE [pad=WHOLE] [bus=WHOLE] [loss=WHOLE] type=TEXT progression=LIST [mix=NUMBER] [on=TRUE] [labClock=LIST] [rows=LIST] [ir=TEXT] [recall=WHOLE]
 ```
 
 Recall the settings and movement of a lab together.
@@ -402,7 +490,7 @@ Table: Arguments of insert.lab
 | `type` | string | Yes |  |  | The kind of insert. |
 | `progression` | list | Yes |  |  | The complete list of settings from a saved lab, each from 0 to 100. |
 | `mix` | number | No |  |  | How much of the treated sound to hear, from 0 to 100. |
-| `on` | whole number | No |  |  | On or off. |
+| `on` | true or false | No |  |  | On or off. |
 | `labClock` | list | No |  |  | The four clock settings from the saved lab. |
 | `rows` | list | No |  |  | Up to seven Beatlab lanes followed by the order of the slices. |
 | `ir` | string | No |  |  | The name of the response for Verblab. |
@@ -834,7 +922,28 @@ song.tracks[2].inserts[0].length: added 8
 song.tracks[2].inserts[0].pattern: added 17
 ```
 
-See also: [`insert.reset`](cmd-insert.md#insert-reset), [`insert.row`](cmd-insert.md#insert-row), [`insert.type`](cmd-insert.md#insert-type), [`insert.wander`](cmd-insert.md#insert-wander).
+See also: [`insert.reset`](cmd-insert.md#insert-reset), [`insert.row`](cmd-insert.md#insert-row), [`insert.settings`](cmd-insert.md#insert-settings), [`insert.type`](cmd-insert.md#insert-type).
+
+## insert.settings
+
+```text
+insert.settings [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE] set=MAP
+```
+
+Several things of an insert in one step: p, mix, on, key, keyPad, keyHp, rows, labClock, send, threshold, hears, pattern, length, sendSteps, ir.
+
+Table: Arguments of insert.settings
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
+| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
+| `set` | map | Yes |  |  |  |
+
+See also: [`insert.row`](cmd-insert.md#insert-row), [`insert.send`](cmd-insert.md#insert-send), [`insert.type`](cmd-insert.md#insert-type), [`insert.wander`](cmd-insert.md#insert-wander).
 
 ## insert.type
 

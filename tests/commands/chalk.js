@@ -517,5 +517,14 @@ module.exports = (H, assert) => {
       doc.undo();
       assert.equal(text(), beforeAll, 'clear all is one undo');
     },
+    'chalk: what is drawn is heard in place of the pattern, with a chalk or a board that the song has not got'() {
+      const was = text(), n = M.song.tracks.length, heard = () => M.previewPattern(M.song);
+      assert.notEqual(C.exec('chalk.hear', {}), false); assert(A.audition.holds('chalk')); assert.equal(heard().tracks.length, n);
+      assert.notEqual(C.exec('chalk.hear', { kind: 'melody' }), false); assert.equal(heard().tracks.length, n + 1); assert(heard().tracks[n].chalk);
+      assert.equal(heard(), heard(), 'made once for a song');
+      assert.notEqual(C.exec('chalk.hear', { paper: { fresh: true, preset: 'chalk' } }), false); assert.equal(A.hand.boards(heard()).length, A.hand.boards(M.song).length + 1);
+      assert.equal(C.exec('chalk.hear', { kind: 'nothing' }), false); assert.equal(C.exec('chalk.hear', { paper: { preset: 'nothing' } }), false);
+      C.exec('chalk.hear', { on: false }); assert(!A.audition.holds('chalk')); assert.equal(heard(), M.song); assert.equal(text(), was);
+    },
   };
 };

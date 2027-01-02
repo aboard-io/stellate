@@ -1157,6 +1157,18 @@
    "args": {
     "value": "Voice index from 0 to 5."
    }
+  },
+  "voice.hear": {
+   "about": "Plays the singer of a track alone: two bars of what it sings in a section, or a short example where nothing is written yet.",
+   "args": {
+    "t": "The track. Without it, the selected one.",
+    "k": "The section, counted from 0."
+   },
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "voice.say",
+    "library.hush"
+   ]
   }
  }
 }

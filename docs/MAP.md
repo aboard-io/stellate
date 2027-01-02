@@ -164,28 +164,28 @@ These play a song that the page made, in a second engine (`S88Audition`), and le
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Compose: hear a song, a part, a sound or an idea | [`room-compose.js:209`](../ui/room-compose.js#L209) | todo | `song.hear`: a given song, beside this one (decision 4) |
-| First song: hear the draft | [`room-first.js:130`](../ui/room-first.js#L130) | todo | the same |
-| House tune: hear it, or a bar of it | [`room-house.js:141`](../ui/room-house.js#L141) | todo | the same |
-| Theory: hear an example | [`room-theory.js:55`](../ui/room-theory.js#L55) | todo | the same |
-| Theory: one note of a scale | [`room-theory.js:71`](../ui/room-theory.js#L71) | todo | the same |
-| Script: Listen | [`room-script.js:428`](../ui/room-script.js#L428) | todo | goes round `spl.listen` |
-| An example in the manual | [`doc-cells-plane.js:49`](../ui/doc-cells-plane.js#L49) | todo | needs one: hear a given song |
-| An effect, before it is added | [`daw-effects.js:102`](../ui/daw-effects.js#L102) | todo | `library.hear`, widened with the track it is for |
-| An instrument in the picker | [`instrument-picker.js:193`](../ui/instrument-picker.js#L193) | todo | `library.hear`, widened with a track and a phrase |
-| A library sound with changed settings | [`library-preview.js:332`](../ui/library-preview.js#L332) | todo | `library.hear`, widened with the settings |
-| Sounds like this: a row, by the list's own phrase | [`alike-page.js:254`](../ui/alike-page.js#L254) | todo | `library.hear`, widened with a phrase |
-| Singer: hear the phrase | [`daw-singer.js:234`](../ui/daw-singer.js#L234) | todo | needs one: hear a given song |
-| A related operator in the Synth Book | [`synthbook/page.js:337`](../ui/synthbook/page.js#L337) | todo | goes round `synthbook.hear`, widened |
-| Lessons: an example, or your own answer | [`room-learn.js:240`](../ui/room-learn.js#L240) | todo | needs one: in the `lesson` family |
-| Lessons: a note, a drum or a chord | [`room-learn.js:131`](../ui/room-learn.js#L131) | todo | `keys.hear`, in the lesson's own engine |
-| Notation lesson: a written note | [`room-notation.js:102`](../ui/room-notation.js#L102) | todo | the same |
-| Sight-reading: a key | [`room-sight.js:320`](../ui/room-sight.js#L320) | todo | the same |
-| Stellate 85 alone: play, stop, go to a place | [`stellate-85.js:101`](../ui/stellate-85.js#L101) | todo | `song.hear` is near, but this page has an engine of its own |
-| Stoats: the goal, mine, slowly | [`stoats.js:152`](../ui/stoats.js#L152) | todo | needs one: in the `stoats` family |
-| The unruly labs, in place of a track | [`unruly.js:32`](../ui/unruly.js#L32) | todo | needs one: in each lab's family |
-| Handwriting: a board that is not in the song | [`handwriting.js:73`](../ui/handwriting.js#L73) | todo | needs one: in the `hand` family |
-| Chalk: what is drawn, in place of the pattern | [`handwriting-sheet.js:76`](../ui/handwriting-sheet.js#L76) | todo | needs one: in the `chalk` family. An export has it too |
+| Compose: hear a song, a part, a sound or an idea | [`room-compose.js:209`](../ui/room-compose.js#L209) | map | `song.hear` |
+| First song: hear the draft | [`room-first.js:130`](../ui/room-first.js#L130) | map | `song.hear` |
+| House tune: hear it, or a bar of it | [`room-house.js:141`](../ui/room-house.js#L141) | map | `song.hear` |
+| Theory: hear an example | [`room-theory.js:55`](../ui/room-theory.js#L55) | map | `song.hear` |
+| Theory: one note of a scale | [`room-theory.js:71`](../ui/room-theory.js#L71) | map | `song.hear` |
+| Script: Listen | [`room-script.js:428`](../ui/room-script.js#L428) | map | `song.hear`, with the script's own recordings |
+| An example in the manual | [`doc-cells-plane.js:49`](../ui/doc-cells-plane.js#L49) | map | `song.hear` |
+| An effect, before it is added | [`daw-effects.js:102`](../ui/daw-effects.js#L102) | map | `library.hear`, of `effect:NAME`, on a track, a drum, a bus or a new bus |
+| An instrument in the picker | [`instrument-picker.js:193`](../ui/instrument-picker.js#L193) | map | `library.hear`, of `instrument:ID`, with a track and a phrase |
+| A library sound with changed settings | [`library-preview.js:332`](../ui/library-preview.js#L332) | map | `library.hear`, with the settings as edits |
+| Sounds like this: a row, by the list's own phrase | [`alike-page.js:254`](../ui/alike-page.js#L254) | map | `library.hear`, with notes, a tempo and a gain. The sound it began with: `song.hear` |
+| Singer: hear the phrase | [`daw-singer.js:234`](../ui/daw-singer.js#L234) | map | `voice.hear` |
+| A related operator in the Synth Book | [`synthbook/page.js:337`](../ui/synthbook/page.js#L337) | map | `synthbook.hear`, with the operator |
+| Lessons: an example, or your own answer | [`room-learn.js:240`](../ui/room-learn.js#L240) | map | `lesson.hear` |
+| Lessons: a note, a drum or a chord | [`room-learn.js:131`](../ui/room-learn.js#L131) | map | `keys.hear`, with the sound it is on, in an engine beside the song |
+| Notation lesson: a written note | [`room-notation.js:102`](../ui/room-notation.js#L102) | map | `keys.hear`, with the sound |
+| Sight-reading: a key | [`room-sight.js:320`](../ui/room-sight.js#L320) | map | `keys.hear`, with the sound, and on |
+| Stellate 85 alone: play, stop, go to a place | [`stellate-85.js:101`](../ui/stellate-85.js#L101) | map | `song.hear`, still while only its keys are played, and `keys.hear` |
+| Stoats: the goal, mine, slowly | [`stoats.js:152`](../ui/stoats.js#L152) | map | `stoats.hear` |
+| The unruly labs, in place of a track | [`unruly.js:32`](../ui/unruly.js#L32) | map | `frogs.hear`, `tide.hear`, `purl.hear`, `proof.hear` |
+| Handwriting: a board that is not in the song | [`handwriting.js:73`](../ui/handwriting.js#L73) | map | `hand.hear` |
+| Chalk: what is drawn, in place of the pattern | [`handwriting-sheet.js:76`](../ui/handwriting-sheet.js#L76) | map | `chalk.hear` |
 
 ## 6. Sounds that the page makes by itself
 
@@ -194,13 +194,13 @@ Web Audio in the page. The song's engine does not know of them, so a script cann
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
 | The count before recording notes | [`daw-playing.js:129`](../ui/daw-playing.js#L129) | map | `transport.rec` (`count`) |
-| Tuning: a step, or the scale | [`room-tuning.js:47`](../ui/room-tuning.js#L47) | todo | `tuning.*` has nothing to hear with |
-| Sung notes: a tone while one is moved | [`daw-sung.js:24`](../ui/daw-sung.js#L24) | todo | needs one: in the `sung` family |
-| Sung notes: the tuned voice, when it is let go | [`daw-sung.js:72`](../ui/daw-sung.js#L72) | todo | the same |
-| Clip editor: a slice or what is chosen | [`daw-clips.js:141`](../ui/daw-clips.js#L141) | todo | `comp.audition` and `sample.audition` are near |
-| Sounds like this: a dropped recording | [`alike-page.js:99`](../ui/alike-page.js#L99) | todo | needs one: in the `library` family |
-| Effect: versions A and B, while the song plays | [`kit/fx-compare.js:116`](../ui/kit/fx-compare.js#L116) | todo | needs one: in the `insert` family |
-| 3 Oscillator Mono with no rack | [`mono3.js:682`](../ui/mono3.js#L682) | todo | needs one: it goes away if the rack is always there |
+| Tuning: a step, or the scale | [`room-tuning.js:47`](../ui/room-tuning.js#L47) | map | `tuning.hear` |
+| Sung notes: a tone while one is moved | [`daw-sung.js:24`](../ui/daw-sung.js#L24) | map | `sung.hear` |
+| Sung notes: the tuned voice, when it is let go | [`daw-sung.js:72`](../ui/daw-sung.js#L72) | map | `sung.hear` with `voice` |
+| Clip editor: a slice or what is chosen | [`daw-clips.js:141`](../ui/daw-clips.js#L141) | map | `audio.hear` |
+| Sounds like this: a dropped recording | [`alike-page.js:99`](../ui/alike-page.js#L99) | map | `audio.hear`, with its `file` |
+| Effect: versions A and B, while the song plays | [`kit/fx-compare.js:116`](../ui/kit/fx-compare.js#L116) | map | `insert.compare` |
+| 3 Oscillator Mono with no rack | [`mono3.js:682`](../ui/mono3.js#L682) | map | `keys.hear`, on its rack, which is always there |
 
 ## 7. Recording, the microphone and MIDI
 
@@ -223,15 +223,15 @@ The command after it is right. What has none is the first half: the sound that i
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Sound files dropped on a row | [`daw-files.js:137`](../ui/daw-files.js#L137) | todo | goes round `audio.import`, which asks for a file. It should also take one |
-| Sound files dropped on a pad or a sound | [`daw-files.js:138`](../ui/daw-files.js#L138) | todo | needs one: a sample from bytes |
-| Sound files dropped in the recording room | [`room-recording.js:50`](../ui/room-recording.js#L50) | todo | goes round `audio.import`, the same |
-| The sound of a film, as a clip | [`room-video.js:373`](../ui/room-video.js#L373) | todo | goes round `audio.import`, the same |
-| An SFZ or SF2 instrument's recordings | [`room-sampler.js:221`](../ui/room-sampler.js#L221) | todo | `sample.map` sets the regions, and not the recordings |
-| A recording into a tape deck | [`sound-workshops.js:110`](../ui/sound-workshops.js#L110) | todo | needs one: in the `radiophonic` family |
-| A recording dropped on the model room | [`room-model.js:127`](../ui/room-model.js#L127) | todo | goes round `model.choose`, which asks for a file |
-| A film of your own is added | [`room-video.js:452`](../ui/room-video.js#L452) | todo | needs one: in the `film` family |
-| A film of your own is thrown away for good | [`room-video.js:554`](../ui/room-video.js#L554) | todo | the same. No undo |
+| Sound files dropped on a row | [`daw-files.js:129`](../ui/daw-files.js#L129) | map | `audio.import`, with its `files` |
+| Sound files dropped on a pad or a sound | [`daw-files.js:129`](../ui/daw-files.js#L129) | map | `sample.import` |
+| Sound files dropped in the recording room | [`room-recording.js:51`](../ui/room-recording.js#L51) | map | `audio.import`, with its `files` |
+| The sound of a film, as a clip | [`room-video.js:355`](../ui/room-video.js#L355) | map | `film.sound` |
+| An SFZ or SF2 instrument's recordings | [`room-sampler.js:203`](../ui/room-sampler.js#L203) | map | `sample.load` |
+| A recording into a tape deck | [`sound-workshops.js:106`](../ui/sound-workshops.js#L106) | map | `radiophonic.load` |
+| A recording dropped on the model room | [`room-model.js:118`](../ui/room-model.js#L118) | map | `model.choose`, with its `file` |
+| A film of your own is added | [`room-video.js:369`](../ui/room-video.js#L369) | map | `film.bring` |
+| A film of your own is thrown away for good | [`room-video.js:465`](../ui/room-video.js#L465) | map | `film.forget`, which asks first. No undo |
 
 ## 9. Things that are kept
 

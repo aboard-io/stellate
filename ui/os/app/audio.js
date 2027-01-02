@@ -11,6 +11,7 @@ const O = window.S88Ops;
 const E = window.S88Edits;
 const clamp = Host.clamp;
 const A = window.S88App;
+const msg = window.S88L10n.t;
  // (no tab: SAMPLE's, SOUND's and ARRANGE's way in)
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 // the editor's tools, in the engine's names (Audio.h AUDIO_EDIT_NAMES); sel: needs a selection
@@ -168,16 +169,82 @@ async function edit(c, op, opts) {
   Host.say(op + (s ? ' ' + fmtSecs(to - from, rateOf(cl)) : '') + ': a new take. UNDO brings the old one back');
   return fitted(c, ops);
 }
-/** @param {CommandCtx} c @returns {Promise<Op[]>} */
-async function importTake(c) {
-  const f = await L.api('importFile', ['wav', 'aif', 'aiff', 'flac', 'mp3', 'ogg', 'm4a']);
-  if (!f || !f.base64) return [];
-  const name = String(f.name || 'TAKE').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 40);
-  const id = await M.audioImport(f.base64, name);
-  if (!(id > 0)) { Host.say("Couldn't read " + (f.name || 'that file') + ', or there is no room for it'); return []; }
-  await M.refreshTakes();
-  return place(C.ctx(), id);
+/** a sound file's name on a clip, and on a row */
+const plain = (/** @type {{ name: string }} */ f) => f.name.replace(/\.[^.]*$/, '').slice(0, 40) || msg('clips-recording');
+/** a sound file kept as a recording of the song: its number. It throws what is wrong with the file, in words @param {File} f @returns {Promise<number>} */
+A.keepSound = async f => {
+  const library = window.S88Takes, id = library ? await library.fromFile(f) : await M.audioImport(window.S88PNG.toB64(new Uint8Array(await f.arrayBuffer())), plain(f));
+  if (!(id > 0)) throw new Error("Couldn't read " + (f.name || 'that file') + ', or there is no room for it');
+  if (!library) await M.refreshTakes();
+  return id;
+};
+const importNo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+  const tr = c.s.tracks[a.t ?? c.t];
+  return a.add ? c.s.tracks.length >= A.maxTracks() ? msg('files-the-song-has-all-the-rows') : L.notHanded(a) : !tr ? 'There is no such track' : tr.mode !== 4 ? 'Make this an AUDIO track first' : (tr.clips || []).length >= 256 ? 'A track holds 256 clips' : L.notHanded(a);
+};
+/** sound files, each a take, and a clip of each on a track, one after another @param {CommandCtx} c @param {CommandArgs} a @returns {Promise<Op[]>} */
+async function importTakes(c, a) {
+  const song = c.s.id, t = a.t ?? c.t, grid = a.grid ?? 16, files = await L.allHanded(a, L.SOUNDS), list = (/** @type {string[]} */ x) => window.S88L10n.list?.(x) ?? x.join(', '), K = window.S88Clips;
+  /** @type {string[]} */
+  const bad = [];
+  /** @type {{ media: number, name: string }[]} */
+  const got = [];
+  if (files.length) Host.say(msg('files-reading', { name: list(files.map(f => f.name)) }));
+  for (const f of files) try { got.push({ media: await A.keepSound(f), name: plain(f) }); } catch { bad.push(f.name); }
+  const no = bad.length ? msg('files-cannot-read', { files: list(bad) }) : '', s = M.song;
+  if (!got[0]) { if (no) Host.say(no); return []; }
+  const why = s.id !== song ? 'The song is another one now' : importNo({ ...c, s }, { t, add: a.add });
+  if (why) { Host.say(why); return []; }
+  const row = a.add ? s.tracks.length : t, had = a.add ? [] : s.tracks[t]?.clips || [], clock = K.clock(s, M.tempoMap ? M.tempoMap(s) : null), T = { rate: (/** @type {number} */ id) => rateOf({ media: id }), len: (/** @type {number} */ id) => takeFrames({ media: id }) };
+  let at = a.at ?? had.reduce((/** @type {number} */ e, /** @type {any} */ x) => Math.max(e, Math.ceil(K.geo(x, T, clock).end / grid - 1e-6) * grid), 0);
+  const first = at, clips = got.slice(0, 256 - had.length).map(x => {
+    const clip = K.tidy({ media: x.media, at, name: x.name, lock: a.free ? 0 : 1, bpm: (!a.free && takeOf(x.media)?.bpm) || s.bpm || 120 });
+    at = Math.ceil(K.geo(clip, T, clock).end / grid - 1e-6) * grid; return clip;
+  });
+  // (as many of them as the song has room for)
+  for (let n = clips.length; n > 0; --n) {
+    const on = clips.slice(0, n), all = had.concat(on).sort((/** @type {any} */ x, /** @type {any} */ y) => x.at - y.at), names = on.map((/** @type {any} */ x) => x.name);
+    const ops = window.S88Cells.fitted(s, a.add ? window.S88Edits.addTrack(s, { name: names[0].slice(0, 24), mode: 4, clips: all }) : [O.set(['tracks', t, 'clips'], all)], n === 1 ? Host.say : undefined);
+    const said = msg('files-dropped-in-row', { files: list(names), count: n, bar: Math.floor(first / 16) + 1 });
+    if (ops.length) return A.sayOnEdit(ops, () => {
+      if (a.add) A.selectTrack(row);
+      if (A.U.track === row) { st().clip = all.indexOf(on.at(-1)); st().sel = null; }
+      Host.say(no ? msg('app-two-sentences', { first: said, second: no }) : said);
+    });
+  }
+  return [];
 }
+// ---- a part of a recording, or of a file, by itself
+const PART = 65536, HEARD = 30; // (frames the engine hands over at a time; seconds heard at most)
+/** the frames of a take from one to another, left and right, backwards when it is played so @param {number} id @param {number} from @param {number} len @param {boolean} [rev] */
+const framesOf = async (id, from, len, rev) => {
+  const left = new Float32Array(len), right = new Float32Array(len), library = window.S88Takes;
+  for (let i = 0; i < len;) {
+    const k = Math.floor((from + i) / PART), off = (from + i) % PART;
+    const x = library?.part ? await library.part(id, k) : new Float32Array(window.S88PNG.fromB64(await M.call('audioPcm', id, k * PART, Math.min(takeOf(id)?.frames || 0, (k + 1) * PART))).buffer);
+    const n = Math.min(len - i, (x?.length || 0) / 2 - off); if (!x || !(n > 0)) return null;
+    for (let j = 0; j < n; ++j) { const to = rev ? len - 1 - i - j : i + j; left[to] = x[2 * (off + j)] ?? 0; right[to] = x[2 * (off + j) + 1] ?? 0; }
+    i += n;
+  }
+  return { left, right, rate: rateOf({ media: id }) };
+};
+/** what a file came to, as long as it is held @type {WeakMap<File, { left: Float32Array, right: Float32Array, rate: number }>} */
+const decoded = new WeakMap();
+const soundIn = async (/** @type {File} */ f) => { const had = decoded.get(f) || await Host.decode(await f.arrayBuffer()); if (had) decoded.set(f, had); return had; };
+/** @param {CommandArgs} a @returns {Promise<S88Sound | null>} */
+const soundOf = async a => {
+  const how = { gain: a.gain ?? 1, secs: a.secs ?? HEARD };
+  if (a.media != null) {
+    const all = takeFrames(/** @type {{ media: number }} */ (/** @type {unknown} */ (a))), from = clamp(Math.round(a.from || 0), 0, all);
+    const got = await framesOf(a.media, from, Math.round(Math.min(a.len || all - from, all - from, HEARD * rateOf(/** @type {any} */ (a)))), !!a.rev);
+    if (!got) Host.say(msg('clip-editor-missing'));
+    return got && { ...got, ...how };
+  }
+  const f = await L.handed(a, L.SOUNDS), got = f && await soundIn(f);
+  if (f && !got) Host.say(msg('files-cannot-read', { files: f.name }));
+  return got && { ...got, ...how };
+};
+const hearNo = (/** @type {CommandArgs} */ a) => a.media != null ? !takeOf(a.media) ? 'There is no such take' : (a.from || 0) >= takeFrames(a) || a.len != null && a.len < 1 ? 'There is nothing there in the recording' : '' : L.notHanded(a);
 const hasTake = (/** @type {CommandCtx} */ c) => !!(clipOf(c) && takeOf(clipOf(c).media));
 /** @type {Record<string, AudioClipField>} */
 const CLIPF = { at: ['AT', 0, 1 << 20, 0, 4, 'Where the clip starts, by the beat'], loops: ['LOOPS', 1, 64, 1, 1, 'How many times the clip plays, end to end'],
@@ -207,7 +274,14 @@ function turning(r) {
   M.statusTo.add(look);
 }
 C.defs('audio', [
-  { id: 'audio.import', outside: 'it reads a file', screen: 'It asks for a file', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: {}, label: 'IMPORT AUDIO', short: 'IMPORT', icon: 'import', requires: ['audio.track'], whyNot: 'Make this an AUDIO track first', tip: 'Import a WAV, AIFF or FLAC as a take, a clip on the next bar', gen: () => ({}), run: c => importTake(c) },
+  { id: 'audio.import', outside: 'it reads a file', screen: 'It asks for a file', writes: ['tracks', 'scenes', 'sections'], needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { file: 'str?', data: 'str?', name: 'str?', files: 'list?', t: 'int?', add: 'bool?', at: 'num?', grid: 'int?', free: 'bool?' }, label: (c, a) => a.free ? 'ADD AUDIO' : 'IMPORT AUDIO', short: 'IMPORT', icon: 'import',
+    tip: 'Import a WAV, AIFF or FLAC as a take, a clip on the next bar. Its bytes in base 64 (data) and its name, or the key it is held by (file); several are a list of those (files), each on the next bar after the last, or the next GRID sixteenths. None: it asks for one. On this track, on track t, or on a new one (add), from AT, in sixteenths. Free: at its own speed, whatever the tempo',
+    examples: [{ say: 'put these recordings on a row of their own, from bar 5', args: { files: [{ file: 'verse' }, { file: 'chorus' }], add: true, at: 64, free: true } }],
+    when: (c, a) => !importNo(c, a) && (a.grid == null || a.grid > 0), whyNot: (c, a) => importNo(c, a) || 'The grid is a number of sixteenths, 16 a bar', gen: () => ({}), run: importTakes },
+  { id: 'audio.hear', outside: 'it is heard, and may ask for a file', screen: 'It asks for a file', args: { media: 'int?', from: 'num?', len: 'num?', rev: 'bool?', file: 'str?', data: 'str?', name: 'str?', gain: 'num?', secs: 'num?' }, writes: [], goes: true,
+    label: 'HEAR A RECORDING', short: 'HEAR', icon: 'speaker', tip: 'Hear a recording of the song by itself, or a part of it: from and len in its own frames, rev backwards. Or a sound file: its bytes in base 64 (data), or the key it is held by (file). Neither: it asks for one. At most 30 seconds',
+    examples: [{ say: 'let me hear the first second of that take', args: { media: 1, from: 0, len: 48000 } }],
+    when: (c, a) => !hearNo(a), whyNot: (c, a) => hearNo(a), gen: (c, r) => { const ts = (M.takes || []).filter(t => t.kind === 'AUDIO'); return ts.length ? { media: ts[rnd(r, ts.length)].id, from: 0, len: 2048 } : null; }, run: (c, a) => A.beside.sound('audio', soundOf(a)) },
   { id: 'audio.place', whyNot: (c, a) => !isAudio(c) ? 'Choose an AUDIO track' : takeOf(a.id) ? (clips(c).length < 256 ? 'This take is not audio' : 'A track holds 256 clips') : 'There is no such take', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: audNeeds, args: { id: 'int', at: 'num?' }, label: 'PUT THE TAKE ON THE TRACK', icon: 'plus', when: (c, a) => { const t = takeOf(a.id); return isAudio(c) && !!t && t.kind === 'AUDIO' && clips(c).length < 256; },
     tip: (c, a) => { const t = takeOf(a.id); return t ? 'Put ' + t.name + ' (' + fmtSecs(t.frames, t.rate) + ') on the track, after its last clip' : 'Put a take of the pool on the track, after its last clip'; },
     gen: (c, r) => { const ts = (M.takes || []).filter(t => t.kind === 'AUDIO'); return ts.length ? { id: ts[rnd(r, ts.length)].id } : null; }, run: (c, a) => place(c, a.id, a.at) },

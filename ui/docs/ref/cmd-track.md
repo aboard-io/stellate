@@ -36,27 +36,29 @@ Table: Commands on this page
 | [`midi.byChannel`](#midi-bychannel) | MIDI keys play the chosen track |
 | [`midi.clock`](#midi-clock) | Turns the MIDI clock on a port on or off. |
 | [`midi.clockIn`](#midi-clockin) | Chooses the MIDI input that the clock comes from, when the tempo follows MIDI. |
+| [`midi.in`](#midi-in) | What a keyboard or a controller has sent: three numbers, as MIDI writes them. A key plays and is remembered, and a controller moves the setting that follows it, or is taught to the one that waits. |
 | [`midi.learn`](#midi-learn) | Makes a knob or a fader of the song follow a knob on a MIDI controller. |
 | [`midi.move`](#midi-move) | Does what turning a MIDI controller does. |
 | [`midi.mpe`](#midi-mpe) | Sets the zones for an MPE keyboard, where each finger bends, presses and slides its own note. |
 | [`midi.mpeBend`](#midi-mpebend) | Sets how far a finger on an MPE keyboard bends its note at most. |
 | [`midi.offset`](#midi-offset) | Sends everything on a MIDI port later or earlier, to make up for equipment that is slow or fast to answer. |
 | [`midi.port`](#midi-port) | Chooses the MIDI output of the computer that a port sends to. |
-| [`midi.practise`](#midi-practise) | Gives a MIDI keyboard to the page that practises, such as sight-reading, so that its keys do not play the song. |
+| [`midi.practise`](#midi-practise) | A MIDI keyboard plays the page that practises, and not the song. Without a name, the first that looks like a piano. |
 | [`midi.source`](#midi-source) | Chooses which tempo leads: the song's own, or one from outside. |
-| [`midi.tapPad`](#midi-tappad) | Makes the next pad you strike the one that taps the tempo. |
+| [`midi.tapPad`](#midi-tappad) | The next pad that is struck taps the tempo from then on. |
+| [`midi.teach`](#midi-teach) | The next controller that is turned moves this setting from then on. With no setting, nothing waits any more. |
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
 | [`plugin.bypass`](#plugin-bypass) | Turns a plug-in off, or on again. |
-| [`plugin.freeze`](#plugin-freeze) | Makes a recording of what a plug-in plays, so that the song sounds the same where the plug-in is not installed. |
+| [`plugin.freeze`](#plugin-freeze) | Marks a plug-in to play from a frozen recording. |
 | [`plugin.load`](#plugin-load) | Places a hosted effect in the grid. |
 | [`plugin.macro`](#plugin-macro) | Sets one of the eight macro knobs of a plug-in. |
 | [`plugin.macroMap`](#plugin-macromap) | Binds one of the eight macro knobs to a stable hosted plug-in parameter id. |
 | [`plugin.param`](#plugin-param) | Sets a hosted plug-in parameter by its stable parameter id, from 0 to 1. |
-| [`plugin.reload`](#plugin-reload) | Restarts a crashed plug-in and restores its saved state. |
+| [`plugin.reload`](#plugin-reload) | Restarts a crashed plug-in worker process and restores its saved state. |
 | [`plugin.remove`](#plugin-remove) | Takes a plug-in off a track. |
 | [`plugin.scan`](#plugin-scan) | Scans for VST3, AU, and CLAP plug-ins out of process and refreshes the plug-in list. |
 | [`plugin.state`](#plugin-state) | Notes how a plug-in is, such as live, missing or crashed. |
-| [`plugin.trust`](#plugin-trust) | Lets in the saved settings of plug-ins that came with a song from somebody else, or leaves them out. |
+| [`plugin.trust`](#plugin-trust) | Let in the settings of plug-ins that came with a song of somebody else. They are kept out until then. |
 | [`plugin.window`](#plugin-window) | Opens, focuses, or closes the floating native editor window of a hosted plug-in. |
 | [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
 | [`track.addFree`](#track-addfree) | Adds a free track. |
@@ -67,6 +69,7 @@ Table: Commands on this page
 | [`track.capture`](#track-capture) | On an audio track, print a new track from the given bar. |
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
+| [`track.decay`](#track-decay) | How long the sounds of the track ring: 50 as they are made, less for shorter, more for longer. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
 | [`track.drums`](#track-drums) | Shows or hides a row for each drum of a kit, under its track and in the mixer. |
 | [`track.duplicate`](#track-duplicate) | Copies the selected track, or track `t`, with its sound, patterns and mixer settings. |
@@ -122,6 +125,7 @@ Table: Commands on this page
 | [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
 | [`tuning.carry`](#tuning-carry) | Moves notes written on twelve keys to the keys of the tuning that sound nearest, so the tune stays the same. |
 | [`tuning.export`](#tuning-export) | Saves the tuning as a Scala file, which other synthesizers read. |
+| [`tuning.hear`](#tuning-hear) | Plays the steps of the tuning on a plain tone, one after another. |
 | [`tuning.import`](#tuning-import) | Opens a window to choose a Scala file, and uses it as a tuning. |
 | [`tuning.kbm`](#tuning-kbm) | Saves which note each key plays, and the pitch it is tuned from, as a Scala keyboard map. |
 | [`tuning.set`](#tuning-set) | Sets a tuning from a list of cents, for the song or for the selected track. |
@@ -668,6 +672,25 @@ This command has no example here. It needs a browser with MIDI turned on. In the
 
 See also: [`midi.source`](cmd-track.md#midi-source), [`midi.web`](cmd-track.md#midi-web).
 
+## midi.in
+
+```text
+midi.in status=WHOLE a=WHOLE b=WHOLE [track=WHOLE]
+```
+
+What a keyboard or a controller has sent: three numbers, as MIDI writes them. A key plays and is remembered, and a controller moves the setting that follows it, or is taught to the one that waits.
+
+Table: Arguments of midi.in
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `status` | whole number | Yes |  |  | What kind of message, and its channel: 144 to 159 a key down, 128 to 143 a key up, 176 to 191 a controller. |
+| `a` | whole number | Yes |  |  | The key, or the controller. |
+| `b` | whole number | Yes |  |  | How hard, or how far. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+
+See also: [`midi.clock`](cmd-track.md#midi-clock), [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.learn`](cmd-track.md#midi-learn), [`midi.move`](cmd-track.md#midi-move).
+
 ## midi.learn
 
 ```text
@@ -830,20 +853,16 @@ See also: [`track.midiPort`](cmd-track.md#track-midiport), [`midi.web`](cmd-trac
 midi.practise [on=TRUE] [input=TEXT]
 ```
 
-Gives a MIDI keyboard to the page that practises, such as sight-reading, so that its keys do not play the song.
+A MIDI keyboard plays the page that practises, and not the song. Without a name, the first that looks like a piano.
 
 Table: Arguments of midi.practise
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `on` | true or false | No |  |  | `false` gives the keyboard back to the song. |
-| `input` | string | No |  |  | The keyboard, by its name or its id. Without it, the first that looks like a piano. |
+| `on` | true or false | No |  |  | false: back to the song. |
+| `input` | string | No |  |  | The keyboard, by its name or its id. |
 
-Errors: `THE HOST SENDS THE MIDI` in the plugin. Without a keyboard, the command says so and gives `false`.
-
-This command has no example here. It needs a browser that has MIDI, and a person to give permission.
-
-See also: [`midi.web`](cmd-track.md#midi-web), [`midi.tapPad`](cmd-track.md#midi-tappad).
+See also: [`midi.offset`](cmd-track.md#midi-offset), [`midi.port`](cmd-track.md#midi-port), [`midi.source`](cmd-track.md#midi-source), [`midi.tapPad`](cmd-track.md#midi-tappad).
 
 ## midi.source
 
@@ -875,17 +894,31 @@ See also: [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.clock`](cmd-track.
 midi.tapPad [on=TRUE]
 ```
 
-Makes the next pad you strike the one that taps the tempo. Run it again to clear that.
+The next pad that is struck taps the tempo from then on.
 
 Table: Arguments of midi.tapPad
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `on` | true or false | No |  |  | `true` waits for a pad, and `false` forgets the one it had. Without it, the command does whichever was not done last. |
+| `on` | true or false | No |  |  | Whether a pad taps the tempo. Without it, the other of what is. |
 
-This command has no example here. It needs a MIDI keyboard, and a person to strike the pad.
+See also: [`midi.practise`](cmd-track.md#midi-practise), [`midi.source`](cmd-track.md#midi-source), [`midi.teach`](cmd-track.md#midi-teach), [`midi.web`](cmd-track.md#midi-web).
 
-See also: [`midi.web`](cmd-track.md#midi-web), [`midi.learn`](cmd-track.md#midi-learn), [`tempo.here`](cmd-song.md#tempo-here).
+## midi.teach
+
+```text
+midi.teach [at=TEXT]
+```
+
+The next controller that is turned moves this setting from then on. With no setting, nothing waits any more.
+
+Table: Arguments of midi.teach
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `at` | string | No |  |  | Where the setting is in the song: tracks.2.patch.cut, or tracks.2.host:level for a knob of its instrument. |
+
+See also: [`midi.source`](cmd-track.md#midi-source), [`midi.tapPad`](cmd-track.md#midi-tappad), [`midi.web`](cmd-track.md#midi-web).
 
 ## midi.web
 
@@ -938,7 +971,7 @@ See also: [`plugin.remove`](cmd-track.md#plugin-remove).
 plugin.freeze track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE] frozen=TRUE|WHOLE [frozenMediaId=WHOLE] [frozenHash=TEXT]
 ```
 
-Makes a recording of what a plug-in plays, so that the song sounds the same where the plug-in is not installed. The app makes the recording. If you change the notes or the settings later, the recording is out of date.
+Marks a plug-in to play from a frozen recording. Use Freeze on the hosted plug-in card to make the recording.
 
 Table: Arguments of plugin.freeze
 
@@ -947,25 +980,22 @@ Table: Arguments of plugin.freeze
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
 | `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
-| `frozen` | true or false or whole number | Yes |  |  | `true` makes the recording and plays it. `false` goes back to the plug-in, or stops a recording that is being made. |
-| `frozenMediaId` | whole number | No |  |  | A recording that you have already, by its number. Then nothing is recorded. |
+| `frozen` | true or false or whole number | Yes |  |  | `true` for the recording, `false` for the plug-in. |
+| `frozenMediaId` | whole number | No |  |  | The recording, by its number. |
 | `frozenHash` | string | No |  |  | Hash of the inputs used for the frozen take. |
 
 Needs: a plug-in, from `plugin.load`.
 
-Errors: Outside the app, `plugin.freeze` is refused when the plug-in has no recording yet.
-
 ```spl alone
 plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.freeze track=1 slot=0 frozen=true frozenMediaId=5
+plugin.freeze track=1 slot=0 frozen=true
 ```
 
 ```result
 song.tracks[1].inserts[0].ext.uid: changed
-song.tracks[1].inserts[0].ext.frozenMediaId: changed
 song.tracks[1].inserts[0].ext.preferFreeze: changed
 song.tracks[1].inserts[0].ext.state: changed
-and 1 more changes
+song.tracks[1].inserts[0].ext.frozenHash: changed
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
@@ -1102,7 +1132,7 @@ See also: [`plugin.macro`](cmd-track.md#plugin-macro), [`plugin.macroMap`](cmd-t
 plugin.reload track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE]
 ```
 
-Restarts a crashed plug-in and restores its saved state. The plug-in is then marked live, or still crashed.
+Restarts a crashed plug-in worker process and restores its saved state.
 
 Table: Arguments of plugin.reload
 
@@ -1112,7 +1142,14 @@ Table: Arguments of plugin.reload
 | `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
 | `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 
-This command has no example here. It needs the app, where plug-ins run.
+```spl alone
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.reload track=1 slot=0
+```
+
+```result
+song.tracks[1].inserts[0].ext.uid: changed
+```
 
 See also: [`plugin.state`](cmd-track.md#plugin-state), [`plugin.window`](cmd-track.md#plugin-window).
 
@@ -1207,20 +1244,16 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 plugin.trust allow=TRUE [refs=LIST]
 ```
 
-Lets in the saved settings of plug-ins that came with a song from somebody else, or leaves them out. Until you choose, the plug-ins are silent or play their recordings.
+Let in the settings of plug-ins that came with a song of somebody else. They are kept out until then.
 
 Table: Arguments of plugin.trust
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `allow` | true or false | Yes |  |  | `true` loads the settings, and `false` leaves them out. |
-| `refs` | list | No |  |  | Which settings, by their `stateRef`. Without it, all that wait. |
+| `allow` | true or false | Yes |  |  | Whether the settings are let in. |
+| `refs` | list | No |  |  | Which settings, by their stateRef. Without it, all that wait. |
 
-Errors: `plugin.trust` is refused when no settings wait.
-
-This command has no example here. It needs a song from somebody else, with plug-ins in it.
-
-See also: [`plugin.load`](cmd-track.md#plugin-load), [`plugin.state`](cmd-track.md#plugin-state).
+See also: [`plugin.scan`](cmd-track.md#plugin-scan), [`plugin.state`](cmd-track.md#plugin-state), [`plugin.window`](cmd-track.md#plugin-window).
 
 ## plugin.window
 
@@ -1239,7 +1272,14 @@ Table: Arguments of plugin.window
 | `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 | `open` | true or false or whole number | No |  |  | True to open or focus the window, or false to close it. |
 
-This command has no example here. It needs the app, where plug-ins run.
+```spl alone
+plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.window track=1 slot=0 open=true
+```
+
+```result
+song.tracks[1].inserts[0].ext.uid: changed
+```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load), [`plugin.reload`](cmd-track.md#plugin-reload).
 
@@ -1483,6 +1523,22 @@ song.tracks[0].dac: added "8-BIT"
 ```
 
 See also: [`insert.add`](cmd-insert.md#insert-add), [Aging and loss](../aging.md).
+
+## track.decay
+
+```text
+track.decay value=NUMBER
+```
+
+How long the sounds of the track ring: 50 as they are made, less for shorter, more for longer.
+
+Table: Arguments of track.decay
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 50 |  |
+
+See also: [`track.clock`](cmd-track.md#track-clock), [`track.dac`](cmd-track.md#track-dac), [`track.div`](cmd-track.md#track-div), [`track.drums`](cmd-track.md#track-drums).
 
 ## track.div
 
@@ -2916,6 +2972,28 @@ Table: Arguments of tuning.export
 This command has no example here. The file is handed to the browser to save, and a script has no page to save it.
 
 See also: [`tuning.set`](cmd-track.md#tuning-set), [`tuning.import`](cmd-track.md#tuning-import).
+
+## tuning.hear
+
+```text
+tuning.hear [step=WHOLE] [over=WHOLE] [where=TEXT]
+```
+
+Plays the steps of the tuning on a plain tone, one after another.
+
+Table: Arguments of tuning.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | No |  |  | One step alone, counted from 0. |
+| `over` | whole number | No |  |  | The step to hear first. Then the two sound together, and beat when they are not in tune. |
+| `where` | string | No | song, track |  | `"track"` for the tuning of the selected sound. Without it, the tuning of the song. |
+
+Errors: `tuning.hear REFUSED` for a step that the tuning does not have.
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`tuning.set`](cmd-track.md#tuning-set), [`library.hush`](cmd-view.md#library-hush).
 
 ## tuning.import
 

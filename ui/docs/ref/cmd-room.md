@@ -1756,7 +1756,7 @@ See also: [`room.tie`](cmd-room.md#room-tie), [`room.mic`](cmd-room.md#room-mic)
 ## room.use
 
 ```text
-room.use [track=WHOLE] [preset=TEXT] [notes=TRUE]
+room.use [track=WHOLE] [preset=TEXT] [withNotes=TRUE]
 ```
 
 Places the Room on a track and adds a starting set of objects. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.
@@ -1767,7 +1767,7 @@ Table: Arguments of room.use
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `preset` | string | No |  |  | What it starts from, such as `first`, a fan with the track's sound led through it, or `air`, where the fan is heard across the room. |
-| `notes` | true or false | No |  |  | `true` for a table that is played by the track's notes and not sent its sound. |
+| `withNotes` | true or false | No |  |  | `true` for a table that is played by the track's notes and not sent its sound. |
 
 Needs: a track. Changes: the track's instrument.
 

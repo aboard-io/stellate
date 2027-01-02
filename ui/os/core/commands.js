@@ -234,6 +234,8 @@ C.SAME = /** @type {Op[]} */ (/** @type {unknown} */ (Object.freeze([])));
 const same = (/** @type {any} */ r) => { if (r !== C.SAME) return r; engine.said('It is so already'); return null; };
 const engine = C.engine = G.createLive({
   join: '.', undo: 'edit.undo',
+  // (a song that is heard is large, and the last of a row of them says enough)
+  moves: { 'song.hear': ['song.hear'] },
   holds: {
     song: { get: () => M.song, put: (/** @type {Song} */ s) => { Doc.stand(s); } },
     ui: { get: () => State.plain(), put: (/** @type {UiState} */ u) => { State.put(u); }, mark: () => U, passing: true },
@@ -295,7 +297,7 @@ C.hints = (family, f) => { hints.set(family, f); };
 const say = Host.say;
 Host.say = text => { engine.said(String(text)); if (!engine.trying) say(text); };
 /** the host's calls that only tell something, and those that give a promise. Each of the others does something in the world */
-const TELLS = ['said', 'say', 'now', 'frame', 'hidden', 'gesture', 'micRead', 'kept', 'pictures', 'use', 'headless', 'nextFrame', 'clamp'], LATER = ['pickFile', 'copy', 'copied', 'script', 'mic', 'encoder', 'soundDevices', 'soundOutput', 'midiInputs'];
+const TELLS = ['said', 'ear', 'hold', 'file', 'letGo', 'say', 'now', 'frame', 'hidden', 'gesture', 'micRead', 'kept', 'pictures', 'use', 'headless', 'nextFrame', 'clamp'], LATER = ['pickFile', 'copy', 'copied', 'script', 'mic', 'hear', 'sound', 'decode', 'band', 'encoder', 'soundDevices', 'soundOutput', 'midiInputs'];
 for (const k of Object.keys(Host)) if (!TELLS.includes(k)) { const door = /** @type {(...a: unknown[]) => unknown} */ (Reflect.get(Host, k)); Reflect.set(Host, k, (/** @type {unknown[]} */ ...a) => !engine.reaches(k) ? door(...a) : LATER.includes(k) ? Promise.resolve(null) : false); }
 M.onlyTried = what => engine.reaches(what);
 /** give it a command, its file's own in place of the words that stood for it @param {CommandSpec} c @param {boolean} [again] */
@@ -535,6 +537,8 @@ const wrote = (c, args, ops, o, ctx, late) => {
   if (!engine.trying) refusal = ok ? null : { id, args, song: M.song, why };
   // (a script or a hand that asked is told so. A person sees that nothing moved)
   if (ok && M.song === song) engine.said('It is so already');
+  // (who asked for what comes late has gone on, and the last thing said was that it is being read. A rule of the song says its own no)
+  if (why && late && window.S88L10n) Host.say(window.S88L10n.t('daw-that-can-t-be-done-here'));
   return ok ? '' : why || false;
 };
 C.whyNot = (id, args) => { const c = spec(id); if (!c) return ''; if (C.when(id, args)) return refusal && refusal.id === id && refusal.song === M.song && O.equal(refusal.args, O.ours(args || {})) ? refusal.why : ''; if (!c.whyNot) return ''; try { return call(c.whyNot, C.ctx(), args, '') || ''; } catch (e) { return ''; } };

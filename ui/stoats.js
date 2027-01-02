@@ -149,12 +149,12 @@ function mount(el, host) {
   const start = () => { began = performance.now(); C.exec('transport.play', {}); };
   /** the pattern as it goes, twice round, and then silence. one: a single drum of it, by its actor */
   function hearGoal(one) {
-    const l = level(); if (!l) return; halt(); peek = null; hears = 'goal'; only = one; St.listen(true, true, { rounds: 2, only, slow }); start(); buttons(); refresh();
+    const l = level(); if (!l) return; peek = null; hears = 'goal'; only = one; began = performance.now(); C.exec('stoats.hear', { goal: true, ...(only ? { only } : {}), slow }); buttons(); refresh();
     tell(one ? msg('stoats-listening-one', { drum: small(DRUM[one]) }) : l.book ? msg('stoats-listening') + (help.hints || judgement()?.found ? '' : ' ' + info(l).listen) : msg('stoats-listening'), [], one || '');
   }
-  function hearMine() { if (level()) { halt(); hears = 'mine'; St.listen(true, false, { slow }); } start(); buttons(); }
-  function hush(quiet) { const was = hears; if (A.playing() && (level() || !quiet)) halt(); hears = ''; only = ''; if (level()) St.listen(true, false, { slow }); buttons(); if (was === 'goal' && !quiet) { refresh(); advise(); } }
-  function slowly(on) { slow = on; if (hears === 'goal') hearGoal(only); else if (level()) St.listen(true, false, { slow }); buttons(); }
+  function hearMine() { if (level()) { hears = 'mine'; began = performance.now(); C.exec('stoats.hear', { slow }); } else start(); buttons(); }
+  function hush(quiet) { const was = hears; hears = ''; only = ''; if (level()) { if (was || A.playing()) C.exec('stoats.hear', { on: false, slow }); } else if (A.playing() && !quiet) halt(); buttons(); if (was === 'goal' && !quiet) { refresh(); advise(); } }
+  function slowly(on) { slow = on; if (hears === 'goal') hearGoal(only); else if (level()) C.exec('stoats.hear', { on: A.playing(), slow }); buttons(); }
   function buttons() {
     const l = level(); for (const k of ['listen', 'alone', 'slow', 'hint', 'show']) does[k].hidden = !l; dos.classList.toggle('own', !l); does.slow.setAttribute('aria-pressed', String(slow));
     const g = hears === 'goal', m = playing(); face(does.listen, g ? 'hush' : 'listen', msg(g ? 'stoats-hush' : 'stoats-listen'), msg(g ? 'stoats-hush-tip' : 'stoats-listen-tip')); face(does.mine, m ? 'hush' : 'mine', msg(m ? 'stoats-hush' : 'stoats-mine'), msg(m ? 'stoats-hush-tip' : 'stoats-mine-tip'));

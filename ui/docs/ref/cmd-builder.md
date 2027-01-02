@@ -37,7 +37,7 @@ Table: Commands on this page
 ## builder.add
 
 ```text
-builder.add kind=TEXT [teeth=WHOLE] [what=TEXT] [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [far=NUMBER] [mesh=TRUE] [track=WHOLE]
+builder.add kind=TEXT [teeth=WHOLE] [what=TEXT] [by=WHOLE] [at=NUMBER] [onto=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [far=NUMBER] [mesh=TRUE] [track=WHOLE]
 ```
 
 Drag a part to a wheel’s edge to mesh the teeth or to its center to share the shaft. Drop it in a clear space to leave it disconnected.
@@ -51,7 +51,7 @@ Table: Arguments of builder.add
 | `what` | string | No |  |  | Sound to strike. |
 | `by` | whole number | No |  |  | Driving wheel. |
 | `at` | number | No |  |  | Angle of attachment. |
-| `on` | whole number | No |  |  | Shaft to share. |
+| `onto` | whole number | No |  |  | Shaft to share. |
 | `x` | number | No |  |  | Horizontal position. |
 | `y` | number | No |  |  | Vertical position. |
 | `to` | number | No |  |  | Target wheel. |
@@ -275,7 +275,7 @@ See also: [`builder.keep`](cmd-builder.md#builder-keep), [`builder.notes`](cmd-b
 ## builder.place
 
 ```text
-builder.place part=WHOLE [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [far=NUMBER] [mesh=TRUE] [track=WHOLE]
+builder.place part=WHOLE [by=WHOLE] [at=NUMBER] [onto=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [far=NUMBER] [mesh=TRUE] [track=WHOLE]
 ```
 
 Drag the blue cap to move a part. The parts it drove stay where they are.
@@ -287,7 +287,7 @@ Table: Arguments of builder.place
 | `part` | whole number | Yes |  |  | Part ID. |
 | `by` | whole number | No |  |  | Driving wheel. |
 | `at` | number | No |  |  | Angle of attachment. |
-| `on` | whole number | No |  |  | Shaft to share. |
+| `onto` | whole number | No |  |  | Shaft to share. |
 | `x` | number | No |  |  | Horizontal position. |
 | `y` | number | No |  |  | Vertical position. |
 | `to` | number | No |  |  | Target wheel. |

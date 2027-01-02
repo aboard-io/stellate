@@ -68,7 +68,7 @@ See also: [`fm.exportBank`](cmd-op.md#fm-exportbank), [`fm.slotStore`](cmd-op.md
 ## fm.export
 
 ```text
-fm.export operator=WHOLE
+fm.export [operator=WHOLE] [name=TEXT]
 ```
 
 Saves an FM voice as a `.syx` file, which the hardware synths of its kind can read.
@@ -77,7 +77,8 @@ Table: Arguments of fm.export
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `operator` | whole number | No |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `name` | string | No |  |  | Its name. |
 
 Needs: an FM6 or FM4 operator.
 
@@ -589,7 +590,7 @@ See also: [`op.rackKnob`](cmd-op.md#op-rackknob), [`op.live`](cmd-op.md#op-live)
 ## op.morph
 
 ```text
-op.morph operator=WHOLE
+op.morph operator=WHOLE [envelope=TRUE]
 ```
 
 Turns the AUTOMORPH of a TABLE operator on or off. On, each note follows the path that the `morph` commands made.
@@ -599,6 +600,7 @@ Table: Arguments of op.morph
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `envelope` | true or false | No |  |  |  |
 
 Needs: a TABLE operator.
 

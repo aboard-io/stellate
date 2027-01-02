@@ -37,15 +37,70 @@ const valid=r=>{
 /** @param {CommandCtx} c @param {CommandArgs} a */
 const melodic=(c,a)=>{ const tr = track(c,a); return tr !== undefined && tr.mode<3; };
 const gen=()=>({i:0});
+const msg=/** @type {typeof window.S88L10n.t} */ ((id,args)=>window.S88L10n.t(id,args));
+/** the ops that put a map of regions on a track @param {CommandCtx} c @param {CommandArgs} a @param {SamplerMap} regions @param {string} [name] @returns {Op[]} */
+const mapped=(c,a,regions,name)=>[O.replaceSound(base(c,a),M.patch({name:name||'Sampler',filter:0,slop:0,sampler:regions,
+  ops:[{type:'SAMPLE',sample:regions.regions[0]?.sample}]})),O.set(['tracks',a.t??c.t,'mode'],0),
+  ...(track(c,a)?.host ? [O.set(['tracks',a.t??c.t,'host'],null)] : [])];
+/** a folder that is asked of again is not read again @type {WeakMap<object, Promise<SfzFile[]>>} */
+const opened=new WeakMap();
+/** An SFZ or SF2 instrument: its recordings in the sampler, and the map of them on a track. What it came to, or what is to be
+ * chosen first, is in window.S88App.instrument: { lines, instruments, entry, layers }. That is given too, when nothing was loaded
+ * @param {CommandCtx} c @param {CommandArgs} a */
+async function load(c,a) {
+  const F=window.S88SFZ, t=a.t??c.t, song=c.s.id, tr=c.s.tracks[t];
+  const told=/** @type {S88AppApi['instrument']} */ ({lines:[],instruments:[],entry:'',layers:[]});
+  window.S88App.instrument=told;
+  /** @param {string} why */
+  const no=why=>{ told.lines.unshift(why); Host.say(why); return {...told}; };
+  /** @type {SfzLayerOption[]} */
+  const options=[];
+  F.collecting(true);
+  try {
+    const given=await window.S88L.allHanded(a,['sfz','sf2','zip']), first=given[0];
+    if (!first) return null;
+    const files=await (opened.get(first) || F.files(given,true));
+    if (a.file || a.files) opened.set(first,Promise.resolve(files));
+    const maps=files.filter(f=>/\.(sfz|sf2)$/i.test(f.name)).sort((x,y)=>x.path.split('/').length-y.path.split('/').length);
+    told.instruments=maps.map(f=>f.path);
+    const entry=a.entry ? maps.find(f=>f.path===a.entry) : maps.length<2 ? maps[0] : undefined;
+    if (!entry) return no(!maps.length ? msg('sampler-include-sfz') : msg('sampler-choose-instrument'));
+    told.entry=entry.path;
+    /** @type {InstPlan | null} */
+    let plan=null;
+    /** @type {unknown} */
+    let trouble=null;
+    // (too large for the memory, it can still be read one layer at a time: options says which there are)
+    try { plan=await F.prepare(files,entry,null,options); } catch (e) { trouble=e; }
+    const layer=a.layer ? options.find(o=>o.label===a.layer) : undefined;
+    if (a.layer) {
+      if (!layer) throw trouble || Error('This instrument has no layer '+a.layer);
+      plan=await F.prepare(files,entry,layer.keep);
+    } else if (trouble) throw trouble;
+    if (!plan?.parts.length) { told.lines=[...plan?.warnings||[]]; return no(msg('sampler-no-playable-regions',{name:entry.name})); }
+    const p=await window.S88Inst.load(plan,true);
+    if (M.song.id!==song || M.song.tracks[t]!==tr) return no(msg('sampler-track-changed',{name:entry.name}));
+    const why=C.whyNot('sample.map',{t,map:p.sampler,name:p.name});
+    if (why || p.first<0) return no(msg('sampler-load-failed',{name:entry.name,why:why||msg('sampler-no-playable-recordings')}));
+    const keep=layer?.keep, said=[msg('sampler-loaded',{got:p.got,of:p.of}),keep?.label,p.of>p.got?msg('sampler-omitted',{count:p.of-p.got}):''].filter(Boolean).join(' \u00b7 ')+(keep?.warning?' '+keep.warning:'');
+    told.lines=[said,...p.warnings];
+    return window.S88App.sayOnEdit(mapped(C.ctx(),{t},p.sampler,p.name),said);
+  } catch (e) {
+    told.layers=options.map(({label,summary,ok})=>({label,summary,ok}));
+    return no(e instanceof Error ? e.message : String(e));
+  } finally { F.collecting(false); }
+}
 C.defs('sample',[
   {id:'sample.map',label:'USE REGIONS',icon:'piano',args:{t:'int?',map:'obj',name:'str?'},
     tip:'Play the map on this track',when:(c,a)=>melodic(c,a) && Array.isArray(a.map?.regions) &&
       a.map.regions.length>0 && a.map.regions.length<=window.S88SFZ.maxRegions && a.map.regions.every(valid),
     whyNot:()=> 'Choose a pitched track and a map with valid regions',
     gen:()=>({map:{regions:[{sample:0}]}}),
-    run:(c,a)=>[O.replaceSound(base(c,a),M.patch({name:a.name||'Sampler',filter:0,slop:0,sampler:a.map,
-      ops:[{type:'SAMPLE',sample:a.map.regions[0].sample}]})),O.set(['tracks',a.t??c.t,'mode'],0),
-      ...(track(c,a)?.host ? [O.set(['tracks',a.t??c.t,'host'],null)] : [])]},
+    run:(c,a)=>mapped(c,a,a.map,a.name)},
+  {id:'sample.load',outside:'it may ask for a file',label:'LOAD AN INSTRUMENT',icon:'piano',writes:['tracks.*.patch','tracks.*.mode','tracks.*.host'],args:{t:'int?',file:'str?',data:'str?',name:'str?',files:'list?',entry:'str?',layer:'str?'},
+    tip:'An SFZ or SF2 instrument on this track, or on track t, with its recordings. Its files: bytes in base 64 (data) and the path of each in its folder (name), or the key that the folder is held by (file); a zip of it is one file. None: it asks for one. Of several instruments, entry is the path of one. Too large, it takes one layer of it. It gives what there is to choose from',
+    examples:[{say:'load the soft layer of this piano',args:{file:'piano',entry:'Piano/piano.sfz',layer:'soft'}}],
+    when:(c,a)=>melodic(c,a) && !window.S88L.notHanded(a),whyNot:(c,a)=>!melodic(c,a) ? msg('sampler-choose-pitched-track') : window.S88L.notHanded(a),noGen:'it needs the files of an instrument',run:load},
   {id:'sample.region',label:'EDIT REGION',noIcon:'drag',args:{t:'int?',i:'int',values:'obj'},
     tip:'Set the keys, velocities or sound of one region',gen:()=>({i:0,values:{lovel:1}}),
     when:(c,a)=>selected(c,a) && !!a.values && valid({...row(c,a),...a.values}),

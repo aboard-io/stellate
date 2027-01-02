@@ -27,6 +27,19 @@ module.exports = (H, assert) => {
       doc.undo(); assert(!('sung' in clip())); doc.redo(); assert.equal(notes().length, 4);
       assert.equal(await A.sung.curve(clip()), false, 'its curve is known');
     }),
+    'sung: a pitch is heard, and a note as it was tuned, once the engine has made it': ready(async () => {
+      const { ear } = window.S88Host, hz = p => 440 * 2 ** ((p - 69) / 12), before = JSON.stringify(M.song);
+      await C.exec('sung.hear', { t, note: 1 }); assert(Math.abs(ear.sound.tones[0].hz - hz(62.3)) < .01); assert.equal(JSON.stringify(M.song), before);
+      await C.exec('sung.hear', { t, key: 69 }); assert(Math.abs(ear.sound.tones[0].hz - hz(69)) < .01);
+      assert.equal(C.exec('sung.hear', { t, note: 99 }), false); assert.equal(C.exec('sung.hear', { t }), false);
+      // the part comes before it is asked for, or after
+      const data = new Float32Array(65536 * 2).fill(.25), part = () => { ear.parts({ media: MEDIA, sung: JSON.parse(JSON.stringify(clip().sung)) }, 0, data); };
+      await C.exec('sung.hear', { t, note: 0 }); run('sung.move', { notes: [0], by: 1 }); part(); assert(ear.sound.tones, 'not before it is let go');
+      assert.equal(await C.exec('sung.hear', { t, note: 0, voice: true }), true); assert(ear.sound.left.length > 0 && ear.sound.left.every(v => v === .25)); assert.equal(ear.sound.gain, .65);
+      run('sung.move', { notes: [0], by: 1 }); const asked = C.exec('sung.hear', { t, note: 0, voice: true }); ear.sound = null;
+      ear.parts({ media: MEDIA, sung: { notes: [] } }, 0, data); assert.equal(ear.sound, null, 'what it was before is not heard'); part(); assert.equal(await asked, true); assert(ear.sound.left);
+      const never = C.exec('sung.hear', { t, note: 0, voice: true }); H.wait(700); assert.equal(await never, false); C.exec('library.hush');
+    }),
     'sung: an engine that cannot listen says so and nothing changes': async () => {
       for (const reply of [() => true, () => null, () => { throw new Error('no'); }]) { const r = rig(reply); try { const n0 = steps(); await assert.rejects(async () => run('sung.find')); assert.equal(steps(), n0); assert(A.sung.of(MEDIA).why); } finally { r.off(); } }
       const call = M.call; M.call = () => true; assert.equal(await A.sung.able(), false); M.call = call;

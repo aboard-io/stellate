@@ -57,7 +57,86 @@ const script = (/** @type {string} */ src) => new Promise(resolve => {
     document.head.appendChild(s);
   } catch (e) { resolve(false); }
 });
+// a sound by itself, one at a time: tones with a few partials, so that two beat when they are not in tune, or samples
+/** @type {AudioContext | null} */
+let ears = null;
+/** @type {{ out: GainNode, nodes: AudioScheduledSourceNode[] } | null} */
+let sounding = null;
+const soundOff = () => {
+  const was = sounding; sounding = null;
+  if (!was || !ears) return;
+  was.out.gain.cancelScheduledValues(ears.currentTime);
+  was.out.gain.setTargetAtTime(0, ears.currentTime, 0.02);
+  for (const n of was.nodes) try { n.stop(ears.currentTime + 0.15); } catch { /* it had ended */ }
+};
+const PARTIALS = new Float32Array([0, 1, 0.5, 0.33, 0.2, 0.12, 0.08]);
+/** @param {AudioContext} ac @param {GainNode} out @param {S88Tone} tone */
+const toneOn = (ac, out, { hz, at = 0, len = 0.5, level = 0.16 }) => {
+  const o = ac.createOscillator(), v = ac.createGain(), from = ac.currentTime + at;
+  o.setPeriodicWave(ac.createPeriodicWave(new Float32Array(PARTIALS.length), PARTIALS));
+  o.frequency.value = hz;
+  v.gain.setValueAtTime(0, from); v.gain.linearRampToValueAtTime(level, from + 0.012); v.gain.setTargetAtTime(0, from + len * 0.5, len * 0.22);
+  o.connect(v).connect(out); o.start(from); o.stop(from + len * 1.8);
+  return o;
+};
+/** @param {AudioContext} ac @param {GainNode} out @param {S88Sound} sound */
+const samplesOn = (ac, out, { left, right = left, rate = 48000, gain = 1, fade = 0, secs }) => {
+  if (!left || !right) return [];
+  const b = ac.createBuffer(2, left.length, rate), n = ac.createBufferSource(), v = ac.createGain(), now = ac.currentTime;
+  b.copyToChannel(/** @type {Float32Array<ArrayBuffer>} */ (left), 0); b.copyToChannel(/** @type {Float32Array<ArrayBuffer>} */ (right), 1);
+  n.buffer = b;
+  const long = Math.min(b.duration, secs ?? b.duration), edge = Math.min(fade, long / 3);
+  v.gain.setValueAtTime(edge ? 0 : gain, now);
+  if (edge) { v.gain.linearRampToValueAtTime(gain, now + edge); v.gain.setValueAtTime(gain, now + long - edge); v.gain.linearRampToValueAtTime(0, now + long); }
+  n.connect(v).connect(out); n.start(now, 0, long);
+  return [n];
+};
+/** @type {{ changed(songs: string[], on: number): void, flip(on: number): void, close(): void } | null} */
+let comparing = null;
 window.S88Host.use({
+  // the library's own way of hearing a song beside this one (ui/audition.js)
+  hear: o => {
+    const Au = Reflect.get(window, 'S88Audition');
+    if (!Au) return Promise.resolve(false);
+    if (o?.still) return Au.page.still(o.id, o.song, o.media || [], o.gain ?? 1);
+    if (o) return Au.page.play(o.id, o.song, o.media || [], o.section != null ? { section: o.section } : o.at || 0, o.gain ?? 1);
+    return Promise.resolve(Au.page.stop()).then(() => false);
+  },
+  decode: async (bytes, rate = 48000) => {
+    const b = await new OfflineAudioContext(2, 1, rate).decodeAudioData(bytes).catch(() => null);
+    return b && { left: b.getChannelData(0), right: b.getChannelData(Math.min(1, b.numberOfChannels - 1)), rate: b.sampleRate };
+  },
+  sungParts: f => { const web = Reflect.get(window, 'S88Web'); if (web) web.onSungPart = f || undefined; },
+  compare: (o, tell = () => {}) => {
+    if (!o) { comparing?.close(); comparing = null; return false; }
+    if (!o.songs) { comparing?.flip(o.on); return !!comparing; }
+    if (comparing) comparing.changed(o.songs, o.on);
+    else comparing = Reflect.get(window, 'S88FxCompare').monitor(o, tell, window.S88App.referenceMath);
+    return true;
+  },
+  band: song => { const Au = Reflect.get(window, 'S88Audition'); return Au ? Au.band(song) : Promise.resolve(false); },
+  press: (t, n, vel, heard) => { Reflect.get(window, 'S88Audition')?.press(t, n, vel, heard); },
+  sound: async (o, over) => {
+    soundOff();
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!o || !Ctor) return false;
+    const ac = ears ||= new Ctor(), out = ac.createGain();
+    /** @type {NonNullable<typeof sounding>} */
+    const mine = sounding = { out, nodes: [] };
+    // (a browser may never answer, before the first press on its page)
+    await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 1000))]);
+    if (sounding !== mine) return false;
+    if (ac.state !== 'running') { sounding = null; return false; }
+    out.connect(ac.destination);
+    mine.nodes = o.tones ? o.tones.map(x => toneOn(ac, out, x)) : samplesOn(ac, out, o);
+    let left = mine.nodes.length;
+    for (const n of mine.nodes) n.onended = () => {
+      if (--left) return;
+      out.disconnect();
+      if (sounding === mine) { sounding = null; over?.(); }
+    };
+    return left > 0;
+  },
   /** films, by the browser's own codecs (os/host/encoder.js) */
   encoder: o => window.S88Encoder ? window.S88Encoder.open(o) : Promise.resolve({ why: 'No film encoder on this machine' }),
   hidden: () => !!document.hidden,

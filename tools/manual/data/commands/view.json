@@ -127,7 +127,19 @@
    "about": "Plays something from the library and leaves the song as it is. The same one again stops it.",
    "args": {
     "id": "Its id or its name.",
-    "point": "Preview while pointing at an item."
+    "point": "Preview while pointing at an item.",
+    "t": "The track that an instrument or an effect is heard on. Without it, the selected track.",
+    "k": "The place of the effect on its track, counted from 0.",
+    "pad": "The drum that an effect is heard on.",
+    "g": "The bus that an effect is heard on. -1 is the whole song.",
+    "bus": "An effect is heard on a new bus.",
+    "part": "Which part of an item to hear, counted from 0.",
+    "sound": "Which sound of an item to hear, counted from 0.",
+    "phrase": "The name of the notes that it plays.",
+    "notes": "The notes that it plays, in place of its own.",
+    "bpm": "The tempo it is heard at.",
+    "settings": "Changes to the sound before it is heard, as edits of its one track.",
+    "gain": "How loud, where 1 is as it is."
    },
    "needs": "the page, open",
    "see": [

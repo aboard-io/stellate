@@ -115,8 +115,8 @@ const no = () => null, L10n = require('../ui/lib/l10n/index.js');
 let answer = no;
 Object.assign(globalThis, {
   S88L10n: L10n, S88Plain: { h, slider: no, menu: (/** @type {Node} */ _at, /** @type {object[]} */ items) => { menu = items.filter(i => i && typeof i === 'object'); }, choice: no }, S88C: { exec: no, front: () => ({}) }, S88Doc: { history: [], errors: [] },
-  S88App: { U: { arrange: {} }, macroQuestions: () => [], scriptPanel: no }, S88: { song: { tracks: [{ name: 'Bass' }], sections: [{}] } },
-  S88Rooms: { made: {}, need: async () => {}, pairs: no }, S88Audition: { player: () => ({ end: no, stop: no }) }, S88SplBridge: { ensureReady: async () => {} },
+  S88App: { U: { arrange: {} }, beside: { on: '', watch: () => no }, macroQuestions: () => [], scriptPanel: no }, S88: { song: { tracks: [{ name: 'Bass' }], sections: [{}] } },
+  S88Rooms: { made: {}, need: async () => {}, pairs: no }, S88SplBridge: { ensureReady: async () => {} },
   S88Spl: { parse: () => ({ uses: [] }) }, S88Songs: { release: no },
   S88SplBuilder: { mount(/** @type {Node} */ _el, /** @type {typeof builder} */ o) { builder = o; return { getSpl: () => built, setSpl: (/** @type {string} */ s) => { built = s; return true; }, stop: no, dispose: no }; } },
   S88Repl: { create: () => ({ suggest: () => ({ items: [], help: '' }), histUp: () => '', histDown: () => '', run: async (/** @type {string} */ line, /** @type {(kind: string, text: string) => void} */ push) => answer(line, push) }) },

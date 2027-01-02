@@ -22,6 +22,7 @@ Table: Commands on this page
 | [`transform.tile.move`](#transform-tile-move) | Move a tile. |
 | [`transform.tile.remove`](#transform-tile-remove) | Remove a tile from the grid. |
 | [`transform.tile.set`](#transform-tile-set) | Change a tile or its connections. |
+| [`transform.try`](#transform-try) | Hear and see a transformation in the song without keeping it. off: take it away again. Apply keeps it. |
 | [`transform.writeOut`](#transform-writeout) | Make the transformed result ordinary editable notes in one undo step. |
 
 ## transform.apply
@@ -416,6 +417,34 @@ song.transforms[0].cells[0].params: added {"mode":"chromatic"}
 
 See also: [`transform.tile.move`](cmd-transform.md#transform-tile-move), [`transform.tile.remove`](cmd-transform.md#transform-tile-remove).
 
+## transform.try
+
+```text
+transform.try [id=TEXT] [preset=TEXT] [program=MAP] [spl=TEXT] [track=WHOLE] [pattern=WHOLE] [fromBar=WHOLE] [toBar=WHOLE] [notes=LIST] [live=TRUE] [separateVoices=TRUE] [seed=WHOLE] [off=TRUE]
+```
+
+Hear and see a transformation in the song without keeping it. off: take it away again. Apply keeps it.
+
+Table: Arguments of transform.try
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | No |  |  | The saved program ID. |
+| `preset` | string | No |  |  | The built-in program ID. |
+| `program` | map | No |  |  | The grid to run. |
+| `spl` | string | No |  |  | The text of a grid in SPL. |
+| `track` | whole number | No |  |  | The track number, counting from 0. |
+| `pattern` | whole number | No |  |  | The pattern number, counting from 0. |
+| `fromBar` | whole number | No |  |  | The first bar, counting from 0. |
+| `toBar` | whole number | No |  |  | The last bar to include, counting from 0. |
+| `notes` | list | No |  |  | The positions of the selected notes, counting from 0. |
+| `live` | true or false | No |  |  | Apply always keeps the original. Use transform.writeOut to keep only the result. |
+| `separateVoices` | true or false | No |  |  | Put each voice on its own track. |
+| `seed` | whole number | No |  |  | The number that sets the sequence of random choices. |
+| `off` | true or false | No |  |  |  |
+
+See also: [`transform.tile.remove`](cmd-transform.md#transform-tile-remove), [`transform.tile.set`](cmd-transform.md#transform-tile-set), [`transform.writeOut`](cmd-transform.md#transform-writeout).
+
 ## transform.writeOut
 
 ```text
@@ -443,7 +472,7 @@ transform.writeOut
 song.transformLinks length: was 1, now 0
 ```
 
-See also: [`transform.tile.remove`](cmd-transform.md#transform-tile-remove), [`transform.tile.set`](cmd-transform.md#transform-tile-set).
+See also: [`transform.tile.set`](cmd-transform.md#transform-tile-set), [`transform.try`](cmd-transform.md#transform-try).
 
 ## Related topics
 

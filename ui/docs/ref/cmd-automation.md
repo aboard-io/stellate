@@ -167,7 +167,7 @@ See also: [`auto.toggle`](cmd-automation.md#auto-toggle), [`auto.clear`](cmd-aut
 ## auto.point
 
 ```text
-auto.point id=TEXT bar=NUMBER value=NUMBER [curve=TEXT] [index=WHOLE]
+auto.point [id=TEXT] [target=MAP] [bar=NUMBER] value=NUMBER [curve=TEXT] [index=WHOLE]
 ```
 
 Adds a point to a song lane, or moves one.
@@ -176,8 +176,9 @@ Table: Arguments of auto.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | The song lane, such as `"a1"`. |
-| `bar` | number | Yes |  |  | The place of the point, in bars from the start of the song. It can have a fraction, so 2.5 is half way through the third bar. |
+| `id` | string | No |  |  | The song lane, such as `"a1"`. |
+| `target` | map | No |  |  |  |
+| `bar` | number | No |  |  | The place of the point, in bars from the start of the song. It can have a fraction, so 2.5 is half way through the third bar. |
 | `value` | number | Yes |  |  | The value, from 0 to 1. |
 | `curve` | string | No |  |  | The shape of the line to the next point: `"linear"`, `"exp"`, `"log"`, `"smooth"` or `"step"`. |
 | `index` | whole number | No |  |  | The point to move, counted from 0. Without it, the command adds a point. |
@@ -286,7 +287,7 @@ See also: [`auto.point`](cmd-automation.md#auto-point), [`auto.clear`](cmd-autom
 ## auto.rec
 
 ```text
-auto.rec [on=WHOLE]
+auto.rec [on=TRUE]
 ```
 
 Turns the recording of movements on or off. While it is on and the song plays, moving a control writes points in its song lane.
@@ -295,7 +296,7 @@ Table: Arguments of auto.rec
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `on` | whole number | No |  |  | The value 1 is on and 0 is off. Without it, the command changes from one to the other. |
+| `on` | true or false | No |  |  | The value 1 is on and 0 is off. Without it, the command changes from one to the other. |
 
 Changes: the recorder, not the song.
 

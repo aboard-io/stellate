@@ -7,6 +7,7 @@ const D = window.S88D;
 const L = window.S88L;
 const P = window.S88PNG;
 const U = window.S88State.U;
+const msg = /** @type {typeof window.S88L10n.t} */ ((id, args) => window.S88L10n.t(id, args));
 const C = window.S88C;
 const O = window.S88Ops;
 const clamp = Host.clamp;
@@ -125,6 +126,36 @@ function use(g, a = {}) {
   if (!drum && tr.host) ops.push(O.set(['tracks', t, 'host'], null));
   return A.sayOnEdit(ops, g.group + ' is on ' + placeName(a));
 }
+const importNo = (/** @type {CommandArgs} */ a) => {
+  const { tr, drum, pad } = place(a), pt = tr && !drum ? tr.patch : null;
+  return !tr ? 'There is no such track' : tr.mode === 4 ? 'An AUDIO track plays takes, not samples' : drum && !tr.kit?.[pad] ? 'There is no such pad' : a.op != null && !drum && (!pt?.ops?.[a.op] || pt.sampler) ? 'There is no such layer' : L.notHanded(a);
+};
+/** sound files made samples of the song: the first plays where it is put, and on a kit the next ones play the pads after it @param {CommandCtx} c @param {CommandArgs} a @returns {Promise<Op[]>} */
+async function importSamples(c, a) {
+  const song = c.s.id, at = place(a), files = await L.allHanded(a, L.SOUNDS), list = (/** @type {string[]} */ x) => window.S88L10n.list?.(x) ?? x.join(', '), plain = (/** @type {File} */ f) => f.name.replace(/\.[^.]*$/, '').slice(0, 40) || msg('clips-recording');
+  /** @type {string[]} */
+  const bad = [];
+  /** @type {{ file: File, group: string }[]} */
+  const got = [];
+  if (files.length) Host.say(msg('files-reading', { name: list(files.map(f => f.name)) }));
+  for (const file of at.drum ? files : files.slice(0, 1)) {
+    const i = await M.importSample(await file.arrayBuffer(), plain(file).slice(0, 24)).catch(() => -1), s = M.samples[i];
+    if (s) got.push({ file, group: s.name }); else bad.push(file.name);
+  }
+  const no = bad.length ? msg('files-cannot-read', { files: list(bad) }) : '';
+  if (!got.length) { if (no) Host.say(no); return []; }
+  const why = M.song.id !== song ? 'The song is another one now' : importNo({ ...a, file: undefined, files: undefined });
+  if (why) { Host.say(why); return []; }
+  /** @type {Op[]} */
+  const ops = [];
+  const on = got.filter((x, i) => {
+    if (at.drum && !at.tr?.kit?.[at.pad + i]) return false;
+    const put = use(groupNamed(x.group), { ...a, t: at.t, pad: at.pad + i }); if (put) ops.push(...put); return !!put;
+  });
+  const names = list(on.map(x => plain(x.file))), name = place({ t: at.t }).tr?.name || '';
+  const said = at.drum ? msg('files-dropped-on-pads', { files: names, count: on.length, pads: list(on.map((_x, i) => msg('daw-pad-number', { index: at.pad + i + 1 }))) }) : msg('files-dropped-on-sound', { files: names, name });
+  return A.sayOnEdit(ops, no ? msg('app-two-sentences', { first: said, second: no }) : said);
+}
 const pickGroup = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = listNow(); return l.length ? { group: l[rnd(r, l.length)].group } : null; };
 // CHOP (section 31): the zone the waveform shows is the one chopped; by its transients, by the song's grid (a slice every
 // so many sixteenths at the tempo) or into equal parts. Its slices go TO KEYS (the operator plays the slice under each key,
@@ -148,6 +179,10 @@ C.defs('sample', [
   { id: 'sample.audition', whyNot: (_c, a) => 'No sample called ' + a.group, args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : 'Hear a sample before you take it'; },
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
   { id: 'sample.use', whyNot: (_c, a) => !groupNamed(a.group || U.sample.sel) ? (a.group ? 'No sample called ' + a.group : 'Choose a sample first') : place(a).tr ? 'An AUDIO track plays takes, not samples' : 'There is no such track', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?', alone: 'bool?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a) + (a.alone ? ', with no other layer' : ''), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
+  { id: 'sample.import', outside: 'it may ask for a file', args: { file: 'str?', data: 'str?', name: 'str?', files: 'list?', t: 'int?', pad: 'int?', op: 'int?', alone: 'bool?' }, label: 'IMPORT A SAMPLE', short: 'IMPORT', icon: 'import',
+    tip: 'A sound file as a sample that the sound plays, or the pad, or its layer OP. Its bytes in base 64 (data) and its name, or the key it is held by (file). On a kit several (files, a list of those) go on the pads from PAD on. None: it asks for one. Alone: no other layer sounds',
+    examples: [{ say: 'put this recording on the third pad', args: { file: 'snare', pad: 2, alone: true } }], writes: ['tracks.*.patch', 'tracks.*.kit', 'tracks.*.host'],
+    when: (_c, a) => !importNo(a), whyNot: (_c, a) => importNo(a), noGen: 'it needs a sound file', run: importSamples },
   { id: 'sample.play', whyNot: 'Choose a sample first', args: {}, label: 'PLAY ON THE TRACK', short: 'PLAY', icon: 'play', when: () => !!groupNamed(U.sample.sel), tip: () => 'Put it on ' + target() + ' and play it', gen: () => ({}),
     run: c => { const g = /** @type {SampleGroup} */ (groupNamed(U.sample.sel)), s = M.samples[g.best] || {}, n = A.drum() ? 36 + U.pad : (s.root || 60); const ops = use(g); if (!ops) return false; setTimeout(() => { M.liveNoteOn(c.t, n, 110); setTimeout(() => M.liveNoteOff(c.t, n), 600); }, 0); return ops; } },
   { id: 'sample.chopBy', args: { value: 'int' }, label: 'CHOP BY', noIcon: 'a choice', tip: (c, a) => (CHOP_BY[a.value != null ? a.value : U.sample.chopBy | 0] || CHOP_BY[0]).tip, get: () => clamp(U.sample.chopBy | 0, 0, CHOP_BY.length - 1),

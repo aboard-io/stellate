@@ -181,6 +181,35 @@ const match = (c, a) => {
   return keep(c, a, out);
 };
 
+// ======================================================================= heard by itself: a pitch, and a note as it was tuned
+/** the note whose tuned voice is listened for: the engine makes it in parts, and the first 600 ms of it are kept as they come
+ * @type {{ t: number, k: number, i: number, media: number, sung?: any, left?: Float32Array, right?: Float32Array, rate: number, got: number, until: number, over?: (ok: boolean) => void } | null} */
+let waits = null;
+let rung = -1; // (the pitch of the tone that was asked for last)
+const clipNow = (/** @type {NonNullable<typeof waits>} */ w) => { const x = clipsOf(M.song.tracks[w.t])[w.k]; return x && x.media === w.media && N.notes(x)[w.i] ? x : null; };
+/** @param {{ media: number, sung: any }} job @param {number} from @param {Float32Array} data left and right in turn */
+const madePart = (job, from, data) => {
+  const w = waits, x = w && w.media === job.media && clipNow(w); if (!w || !x || !O.equal(x.sung, job.sung)) return;
+  const g = K.geo(x, T, clock(M.song)), n = N.notes(x)[w.i], a = Math.max(g.from, N.start(n)), b = Math.min(g.from + g.len, N.end(n));
+  const len = Math.min(b - a, Math.round(g.rate * 0.6)), start = x.rev ? b - len : a, lo = Math.max(start, from), hi = Math.min(start + len, from + data.length / 2); if (hi <= lo) return;
+  if (!w.left || !w.right || !O.equal(w.sung, job.sung)) { w.sung = job.sung; w.left = new Float32Array(len); w.right = new Float32Array(len); w.rate = g.rate; w.got = 0; }
+  for (let f = lo; f < hi; ++f) { const to = x.rev ? b - f - 1 : f - start; w.left[to] = data[(f - from) * 2] ?? 0; w.right[to] = data[(f - from) * 2 + 1] ?? 0; }
+  w.got += hi - lo; voiceReady();
+};
+/** it is heard once it is all there, if it is still what the clip says */
+const voiceReady = () => {
+  const w = waits, x = w && clipNow(w); if (!w?.over || !w.left || w.got < w.left.length || !x || !O.equal(x.sung, w.sung)) return;
+  waits = null; if (A.playing() || Host.now() > w.until) return w.over(false);
+  void A.beside.sound('sung', { left: w.left, right: w.right, rate: w.rate, gain: 0.65, fade: 0.01 }).then(w.over);
+};
+const listenFor = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+  waits?.over?.(false); Host.sungParts(madePart);
+  const w = /** @type {NonNullable<typeof waits>} */ ({ t: tOf(c, a), k: kOf(c, a), i: a.note, media: clipOf(c, a).media, rate: 48000, got: 0, until: 0 });
+  return waits = w;
+};
+const hearNo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.key != null ? trackOf(c, a) && pitchOf(c.s, trackOf(c, a), a.key) != null ? '' : 'This key plays nothing here'
+  : a.note == null ? a.pitch >= 0 && a.pitch <= 127 ? '' : 'Say a note of the recording, a key or a pitch' : !some(c, a) ? WHY(c, a) : N.notes(clipOf(c, a))[a.note] ? '' : 'There is no such note';
+
 // ======================================================================= the commands
 const one = { t: 'int?', k: 'int?' }, many = { ...one, notes: 'list|str?' }, was = { was: 'list?' };
 const WALK = 'a recording with its notes found (sung.find)', base = { writes: ['tracks.*.clips'], whyNot: WHY, walk: WALK, gen: () => null };
@@ -193,6 +222,25 @@ A.sung.frameAt = frameAt;
 C.defs('audio', [
   { ...base, id: 'sung.find', args: one, label: 'FIND THE NOTES', icon: 'ear', walk: 'an engine that listens', when: here, tip: 'Listen to a recording and find the notes sung or played in it, one at a time. The recording is not changed', run: find },
   { ...base, id: 'sung.stop', writes: [], args: one, label: 'STOP LISTENING', icon: 'stop', when: (c, a) => here(c, a) && !!of(clipOf(c, a).media).busy, whyNot: 'Nothing is being listened to', tip: 'Stop finding the notes of a recording. What it has already is kept', run: (c, a) => { A.sung.stop(clipOf(c, a).media); } },
+  { id: 'sung.hear', outside: 'it is heard', writes: [], goes: true, args: { ...one, note: 'int?', key: 'int?', pitch: 'num?', voice: 'bool?' }, label: 'HEAR A PITCH', icon: 'speaker', walk: WALK,
+    tip: 'Hear the pitch of a note found in a recording on a plain tone, or of a key, or any pitch (60 is middle C). voice: the start of the note as it was tuned, if the engine has made it within 600 ms',
+    examples: [{ say: 'let me hear the first note', args: { note: 0 } }, { say: 'what does middle C sound like here', args: { key: 60 } }],
+    when: (c, a) => !hearNo(c, a), whyNot: hearNo, gen: () => ({ pitch: 60 }),
+    run: async (c, a) => {
+      if (a.voice && a.note != null) {
+        if (A.playing()) return false;
+        const at = { t: tOf(c, a), k: kOf(c, a), i: a.note, media: clipOf(c, a).media }, w = waits && !waits.over && O.equal(at, { t: waits.t, k: waits.k, i: waits.i, media: waits.media }) ? waits : listenFor(c, a);
+        w.until = Host.now() + 600; M.flush?.();
+        return new Promise((/** @type {(ok: boolean) => void} */ done) => {
+          w.over = done; setTimeout(() => { if (waits === w) { waits = null; done(false); } }, 600);
+          voiceReady();
+        });
+      }
+      const p = a.key != null ? pitchOf(c.s, trackOf(c, a), a.key) : a.note != null ? N.pitch(N.notes(clipOf(c, a))[a.note]) : a.pitch;
+      if (a.note != null) { const w = waits; if (!w || w.over || w.i !== a.note || w.t !== tOf(c, a) || w.k !== kOf(c, a)) listenFor(c, a); if (A.beside.on === 'sung' && Math.abs(p - rung) <= 0.01) return true; }
+      rung = p;
+      return A.beside.sound('sung', { tones: [{ hz: 440 * 2 ** ((p - 69) / 12) }] });
+    } },
   { ...base, id: 'sung.select', writes: [], args: many, label: 'CHOOSE NOTES', icon: 'noteSelect', when: some, tip: 'Choose notes found in a recording: their numbers, or all. With an empty list, none', run: (c, a) => choose(c, a, idxOf(c, a)) },
   { ...base, id: 'sung.snap', args: { ...many, to: 'str?', key: 'int?', scale: 'str?', amount: 'num?', drift: 'num?', ...was }, label: 'TUNE', icon: 'noteQuantise', when: (c, a) => some(c, a) && (a.to == null || TO.includes(a.to)) && (a.scale == null || isScale(a.scale)),
     whyNot: (c, a) => some(c, a) ? 'It goes to the key, a scale, or the nearest semitone' : WHY(c, a), tip: 'Bring notes to the nearest right pitch, by so much of the way: 0 is as sung, 100 is exact',

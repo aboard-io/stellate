@@ -76,6 +76,7 @@ Table: Commands on this page
 | [`design.genre.range`](#design-genre-range) | Sets the slowest or the fastest tempo at which the band plays the genre. |
 | [`design.genre.record`](#design-genre-record) | Makes a set list of the genres nearest to a list of places, in the same order. |
 | [`design.genre.redo`](#design-genre-redo) | Makes again the change that `design.genre.undo` took back. |
+| [`design.genre.refresh`](#design-genre-refresh) | Read the genres of your own again, as they are kept now: another page can have changed them. |
 | [`design.genre.remove`](#design-genre-remove) | Deletes a saved genre from this computer. |
 | [`design.genre.reseed`](#design-genre-reseed) | Moves on to the next seed and plays the song it gives. |
 | [`design.genre.rows`](#design-genre-rows) | Moves the grid of the open theme to show higher or lower degrees. |
@@ -404,7 +405,7 @@ See also: [`design.genre.code`](cmd-design-genre.md#design-genre-code).
 ## design.genre.colour
 
 ```text
-design.genre.colour member=WHOLE insert=TEXT amount=WHOLE mix=WHOLE chorus=WHOLE delay=WHOLE reverb=WHOLE lfo=TEXT depth=WHOLE sync=TEXT pan=WHOLE
+design.genre.colour member=WHOLE [insert=TEXT] [amount=WHOLE] [mix=WHOLE] [chorus=WHOLE] [delay=WHOLE] [reverb=WHOLE] [lfo=TEXT] [depth=WHOLE] [sync=TEXT] [pan=WHOLE]
 ```
 
 Sets the effects of a player, its slow movement and its place from left to right. All of them are set together.
@@ -414,16 +415,16 @@ Table: Arguments of design.genre.colour
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
-| `insert` | string | Yes |  |  | "OFF", "SOFT", "HARD", "FUZZ", "CRUSH", "CHOR", "PHASR" or "FLANG". |
-| `amount` | whole number | Yes | 0 to 100 |  | The strength of that effect. |
-| `mix` | whole number | Yes | 0 to 100 |  | How much of that effect is heard. |
-| `chorus` | whole number | Yes | 0 to 127 |  | How much is sent to the chorus. |
-| `delay` | whole number | Yes | 0 to 127 |  | How much is sent to the delay. |
-| `reverb` | whole number | Yes | 0 to 127 |  | How much is sent to the reverb. |
-| `lfo` | string | Yes |  |  | The movement: "NONE", "TREM" of the level, "WOB" of the filter or "VIB" of the pitch. |
-| `depth` | whole number | Yes | 0 to 100 |  | How strong the movement is. |
-| `sync` | string | Yes |  |  | The speed of the movement: "FREE", "8", "4", "2" or "1" for a note length, "2BAR" or "4BAR". |
-| `pan` | whole number | Yes | -64 to 64 |  | The place, from -64 at the left to 64 at the right. |
+| `insert` | string | No |  |  | "OFF", "SOFT", "HARD", "FUZZ", "CRUSH", "CHOR", "PHASR" or "FLANG". |
+| `amount` | whole number | No | 0 to 100 |  | The strength of that effect. |
+| `mix` | whole number | No | 0 to 100 |  | How much of that effect is heard. |
+| `chorus` | whole number | No | 0 to 127 |  | How much is sent to the chorus. |
+| `delay` | whole number | No | 0 to 127 |  | How much is sent to the delay. |
+| `reverb` | whole number | No | 0 to 127 |  | How much is sent to the reverb. |
+| `lfo` | string | No |  |  | The movement: "NONE", "TREM" of the level, "WOB" of the filter or "VIB" of the pitch. |
+| `depth` | whole number | No | 0 to 100 |  | How strong the movement is. |
+| `sync` | string | No |  |  | The speed of the movement: "FREE", "8", "4", "2" or "1" for a note length, "2BAR" or "4BAR". |
+| `pan` | whole number | No | -64 to 64 |  | The place, from -64 at the left to 64 at the right. |
 
 ```spl alone
 design.genre.blank
@@ -625,7 +626,7 @@ See also: [`design.genre.vary`](cmd-design-genre.md#design-genre-vary), [`design
 ## design.genre.feel
 
 ```text
-design.genre.feel swing=WHOLE on=WHOLE
+design.genre.feel swing=WHOLE grid=WHOLE
 ```
 
 Sets the swing that the whole band plays.
@@ -635,7 +636,7 @@ Table: Arguments of design.genre.feel
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `swing` | whole number | Yes |  |  | The swing in percent. 50 is even, and 66 is close to a triplet. |
-| `on` | whole number | Yes |  |  | The notes that swing: 8 for eighth notes, or 16 for sixteenth notes. |
+| `grid` | whole number | Yes |  |  | The notes that swing: 8 for eighth notes, or 16 for sixteenth notes. |
 
 ```spl alone
 design.genre.blank
@@ -1747,6 +1748,16 @@ design.genre.redo
 The song does not change.
 
 See also: [`design.genre.undo`](cmd-design-genre.md#design-genre-undo), [`edit.redo`](cmd-song.md#edit-redo).
+
+## design.genre.refresh
+
+```text
+design.genre.refresh
+```
+
+Read the genres of your own again, as they are kept now: another page can have changed them.
+
+See also: [`design.genre.record`](cmd-design-genre.md#design-genre-record), [`design.genre.redo`](cmd-design-genre.md#design-genre-redo), [`design.genre.remove`](cmd-design-genre.md#design-genre-remove), [`design.genre.reseed`](cmd-design-genre.md#design-genre-reseed).
 
 ## design.genre.remove
 

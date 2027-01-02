@@ -1101,6 +1101,8 @@ export interface LiveOptions {
   now?(): number;
   /** How many of the last commands are kept. Defaults to 400. */
   log?: number;
+  /** Going about: a command says all that the ones named after it said, so only the last of a row of them stays in the log. */
+  moves?: Record<string, readonly string[]>;
 }
 export interface Live extends HelpSource {
   readonly registry: { readonly commands: ReadonlyMap<string, LiveEntry> };

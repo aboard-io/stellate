@@ -512,12 +512,12 @@ function drum(id) {
   const p = /^pad:/.test(id) && Lib.pad(id, L.loadPresets('kits') || []);
   return p ? { id, shelf: 'sounds', family: 'Drum kits', name: p.name, says: p.kit, about: '', icon: 'synth:DRUM', hit: p.patch, hear: true, use: true, open: false } : null;
 }
-const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), again, get: id => byId.get(id) || drum(id), search, hear, point: e => H().point(e), stop, use, heard, get on() { return on(); },
+const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), again, get: id => byId.get(id) || drum(id), search, hear, sample: heardAs, point: e => H().point(e), stop, use, heard, get on() { return on(); },
   get auto() { return auto.on; }, set auto(v) { auto.on = v; g.heardNow(); } }; A.shelves = all;
 const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip, add } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, ...(add ? {} : { t }), ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}), ...(add ? { add } : {}) }, { at: { section: g.U.k } }) : use(e, t, { pad, clip, add })), remove: e => C.exec('library.forget', { id: e.id }, { confirmed: true }) };
 return {
   ready: all.ready, get shelves() { return shelves; }, get: all.get, search, found, /** of a group, at first */ few: 6, ...byName,
-  sample: heardAs, audition: hear, watchHearing, stop, end: () => made?.end(), cancelUse, plug, fits, again, get on() { return on(); },
+  sample: heardAs, watchHearing, /** (by name, as the rest) */ stop: () => { if (on()) C.exec('library.hush', {}); }, end: () => made?.end(), cancelUse, plug, fits, again, get on() { return on(); },
   /** the pointer is on it, or has gone; or it is on its way there */
   point: e => { if (on() !== e.id) listed(e) ? C.exec('library.hear', { id: e.id, point: true }) : H().point(e); }, leave() { if (made?.pointing) C.exec('library.hush', {}); }, come: e => H().come(e), get auto() { return auto.on; },
   family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null

@@ -84,25 +84,16 @@ function open(el, o) {
   const recent = lately().map(n => all.find(x => (x.id || x.name) === n)).filter(Boolean);
 
   // ---- hearing one: what is heard is a song of its own
-  let turn = 0, on = '', quiet = 0;
-  const lit = () => { for (const r of list.querySelectorAll('.fxm-r')) r.classList.toggle('playing', !!on && r.dataset.fx === on); };
-  const hush = () => { clearTimeout(quiet); ++turn; if (!on) return; on = ''; lit(); W.S88Audition.page.stop(); };
-  async function hear(x) {
+  const { S88C: C } = W, { beside } = W.S88App, NAME = 'effect:';
+  const lit = () => { for (const r of list.querySelectorAll('.fxm-r')) r.classList.toggle('playing', !!r.dataset.fx && beside.on === NAME + r.dataset.fx); };
+  const unwatch = beside.watch(() => lit());
+  const hush = () => { if (beside.on.startsWith(NAME)) C.exec('library.hush', {}); };
+  const hear = x => {
     if (!x?.name || !o.heard) return;
-    if (on === x.name) return hush();
-    const mine = ++turn;
-    clearTimeout(quiet);
-    B?.stop();
-    if (g.playing()) g.play(); // (two songs at once are neither of them heard)
-    on = x.name;
-    lit();
-    try {
-      const { song, bar } = await o.heard(x.name, choice(x.name,x.kind));
-      if (mine !== turn) return;
-      if (!await W.S88Audition.page.play('effect:' + x.name + '#' + mine, song, [], bar) && mine === turn) throw new Error(msg('browse-will-not-play', { name: x.text }));
-      if (mine === turn) quiet = setTimeout(hush, 8000);
-    } catch (e) { if (mine === turn) { hush(); g.say(String(e?.message || e)); } }
-  }
+    if (beside.on === NAME + x.name) return hush();
+    const c = choice(x.name, x.kind);
+    C.exec('library.hear', { id: NAME + x.name, ...o.heard, ...(c?.part >= 0 ? { part: c.part } : {}) });
+  };
 
   // ---- the page of it
   const field = h('input', { class: 'pl-in', type: 'search', spellcheck: 'false', autocomplete: 'off', 'aria-label': msg('effects-search'), placeholder: msg('effects-search'), oninput: () => draw() });
@@ -219,59 +210,9 @@ function open(el, o) {
     box.style.setProperty('--seen', view.height + 'px');
   };
   if (small && view) view.addEventListener('resize', stand);
-  const gone = new MutationObserver(() => { if (box.isConnected) return; gone.disconnect(); view?.removeEventListener('resize', stand); hush(); });
+  const gone = new MutationObserver(() => { if (box.isConnected) return; gone.disconnect(); view?.removeEventListener('resize', stand); hush(); unwatch(); });
   gone.observe(box.parentNode, { childList: true });
   return box;
-}
-/** the song to hear an effect in: this one, with the effect in it, where only what it is for plays, from a bar that has notes. What
- *  has none of its own yet plays a phrase. at: { t }, { t, pad }, { g }, or { bus: null } for one on a new bus that the track sends to */
-async function heardOn(g, at, name, kind) {
-  const { S88: M, S88Ops: O, S88C: C } = W, now = M.song;
-  const t = at.t ?? (at.g != null ? now.tracks.findIndex(x => x.out === at.g + 1) : g.U.t), bar = barWith(g, now, t, at.pad);
-  const s = bar == null ? await phraseOn(now.tracks[t], name) : O.clone(now), i = bar == null ? 0 : t, one = s.tracks[i];
-  if (bar != null) {
-    for (const x of [...s.tracks, ...(s.buses || [])]) x.solo = 0;
-    if (at.g !== -1) (at.g != null ? s.buses[at.g] : one).solo = 1; // (the master's: the whole song)
-    one.mute = 0;
-    if (at.pad != null) for (const p of one.patterns) p.notes = p.notes.filter(n => n.n === at.pad);
-  }
-  const done = song => ({ song, bar: bar || 0 });
-  let x = make(name, kind);
-  // The audition song is private. Let the preview capture and age a short phrase.
-  if (name === 'LOOPLAB') x.p.splice(0,4,1,4,2,60);
-  if (program(name)) {
-    s.micro = [...(s.micro || []), O.clone(program(name))];
-    x = W.S88App.userInsert(s, s.micro.length - 1);
-  }
-  if (at.bus !== undefined) {
-    const k = s.buses.push(M.newBus(s.buses.length, M.gridOf(null, [{ ...x, mix: 100 }]))) - 1;
-    one.sends = s.buses.map((_, j) => (j === k ? 80 : one.sends?.[j] || 0));
-  } else if (at.pad != null && one.kit?.[at.pad]) {
-    const st = one.kit[at.pad].strip || M.PAD_STRIP_DEFAULTS();
-    one.kit[at.pad].strip = { ...st, ...M.gridOf(st, [...(st.inserts || []), x]) };
-  } else {
-    const into = at.g === -1 ? (s.mix ||= {}) : at.g != null && bar != null ? s.buses[at.g] : one, has = (into.inserts || []).filter(q => q && q.type !== 'OFF');
-    Object.assign(into, M.gridOf(into, [...has, x]));
-  }
-  return done(s);
-}
-/** the bar from which track T (or one drum of it) is heard: in the section one is in, else the first that has it, or null */
-function barWith(g, song, t, pad) {
-  const tr = song.tracks[t], at = Math.floor(g.where());
-  if (!tr) return null;
-  const has = k => { const p = g.patAt(k, t); return p >= 0 && tr.patterns[p].notes.some(n => pad == null || n.n === pad); };
-  const spans = song.sections.flatMap((x, k) => (has(k) ? [[g.secStart(k), g.secStart(k) + g.secBars(x)]] : []));
-  if (!spans.length && tr.clips?.length) return Math.floor(Math.min(...tr.clips.map(c => c.at)) / 16);
-  return (spans.find(([a, b]) => a <= at && at < b) || spans[0])?.[0] ?? null;
-}
-/** a phrase, on the sound of a track that has nothing to play yet, or on a plain one where it has no sound either */
-async function phraseOn(tr, name) {
-  const { S88Ops: O, S88Audition: Au, S88Library: Lib } = W, sounds = tr && tr.mode !== 4 && (tr.mode === 3 || tr.patch?.name !== 'INIT');
-  if (!sounds && name === 'PITCHLAB') return Au.sung();
-  if (!sounds) await Lib.ready();
-  const ops = sounds ? ['mode', 'patch', 'kit'].filter(k => tr[k] !== undefined).map(k => (k === 'mode' ? O.set : O.replaceSound)(['tracks', 0, k], O.clone(tr[k])))
-    : await W.S88SoundKinds.itemOps(0, Lib.get('patches:poly-synth'));
-  return Au.sample(typeof ops === 'function' ? ops : () => ops, { notes: [[0, 60, 6, 100], [8, 64, 6, 100], [16, 67, 12, 100]] }, { drums: tr?.mode === 3 });
 }
 const make = (type, choice) => {
   const x = W.S88.insert({type});
@@ -1021,6 +962,6 @@ function finishingChain(g, opts={}) {
       fxStage('DELAYLAB',delay,delaySlot,msg('chain-delay'),'#0f8193')));
 }
 
-W.S88DawEffects = { channel, reuse, open, heardOn, make, card, finishingChain, banks };
+W.S88DawEffects = { channel, reuse, open, make, card, finishingChain, banks };
 
 })();

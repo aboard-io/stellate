@@ -52,6 +52,7 @@ Table: Commands on this page
 | [`lesson.ear.pick`](#lesson-ear-pick) | Answers the question in the ear studio. |
 | [`lesson.ear.play`](#lesson-ear-play) | Plays the question in the ear studio, or plays it again. |
 | [`lesson.form.play`](#lesson-form-play) | Plays the sections of the form studio in your order, or stops them. |
+| [`lesson.hear`](#lesson-hear) | Plays a lesson of a course: its example, or what you wrote in it. |
 | [`lesson.hearFix`](#lesson-hearfix) | Plays your note in the counterpoint studio, and then a note that follows the rules. |
 | [`lesson.melody.bars`](#lesson-melody-bars) | Sets the length of the tune. |
 | [`lesson.melody.bed`](#lesson-melody-bed) | Puts the next set of chords under the tune. |
@@ -911,6 +912,27 @@ lesson.form.play
 The song does not change.
 
 See also: [`lesson.block`](cmd-lesson.md#lesson-block), [`studio.play`](cmd-studio.md#studio-play).
+
+## lesson.hear
+
+```text
+lesson.hear course=TEXT [pitch=WHOLE] [which=TEXT] [track=WHOLE]
+```
+
+Plays a lesson of a course: its example, or what you wrote in it.
+
+Table: Arguments of lesson.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `course` | string | Yes |  |  | The course, such as `"harmony"` or `"drums"`. |
+| `pitch` | whole number | No |  |  | The lesson, counted from 1. |
+| `which` | string | No |  |  | `"example"`, or `"mine"` for what you wrote. In counterpoint also `"given"`, the tune alone, and `"line"`, what you wrote alone. |
+| `track` | whole number | No |  |  | Plays it on that track of the song and on those after it, and not on the sounds of the lesson. |
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`library.hush`](cmd-view.md#library-hush).
 
 ## lesson.hearFix
 

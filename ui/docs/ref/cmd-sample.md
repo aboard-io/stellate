@@ -18,8 +18,10 @@ Table: Commands on this page
 | [`sample.chopBy`](#sample-chopby) | Sets how `sample.chop` finds its slices. |
 | [`sample.codec`](#sample-codec) | Plays a recording as if it was stored in fewer bits, with the noise that this adds. |
 | [`sample.era`](#sample-era) | Sets the interpolation, the codec, the bits and the rate together, to sound like one kind of machine. |
+| [`sample.import`](#sample-import) | Reads a sound file as a sample, and puts it on a sound, on one of its layers, or on a pad. |
 | [`sample.importEra`](#sample-importera) | Chooses the era that the song gives to every sample you import from now on. |
 | [`sample.interp`](#sample-interp) | Chooses how a recording is read between its frames when it plays at another pitch. |
+| [`sample.load`](#sample-load) | Loads an SFZ or SF2 instrument with its recordings, and puts it on a track. |
 | [`sample.loopFind`](#sample-loopfind) | Looks for loop points in the chosen recording where the wave joins without a click, and sets the best pair. |
 | [`sample.loopNext`](#sample-loopnext) | Sets the next pair of loop points that `sample.loopFind` found. |
 | [`sample.map`](#sample-map) | Replaces the sound of a melodic track with a map of recordings. |
@@ -161,6 +163,35 @@ song.tracks[2].patch.ops[0].codec: added 0
 
 See also: [`sample.importEra`](cmd-sample.md#sample-importera), [`sample.interp`](cmd-sample.md#sample-interp), [`sample.codec`](cmd-sample.md#sample-codec).
 
+## sample.import
+
+```text
+sample.import [file=TEXT] [data=TEXT] [name=TEXT] [files=LIST] [track=WHOLE] [pad=WHOLE] [operator=WHOLE] [alone=TRUE]
+```
+
+Reads a sound file as a sample, and puts it on a sound, on one of its layers, or on a pad. On a kit, several files go on the pads one after another.
+
+Table: Arguments of sample.import
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `file` | string | No |  |  | The key that the page holds the file by, in place of `data`. |
+| `data` | string | No |  |  | The bytes of the file in base 64. Without it, the computer's file window opens. |
+| `name` | string | No |  |  | The name of the file, which names the sample. |
+| `files` | list | No |  |  | Several files: a list of maps, each with `data` and `name`, or with `file`. |
+| `track` | whole number | No |  |  | The track, from 0. Without it, the selected one. |
+| `pad` | whole number | No |  |  | The first pad of a drum track, from 0. Without it, the selected one. |
+| `operator` | whole number | No |  |  | The operator, from 0. |
+| `alone` | true or false | No |  |  | Turns the other layers of the sound off. |
+
+Changes: the sound or the pads, as one step of undo.
+
+Errors: `sample.import REFUSED` on an AUDIO track, and for a pad or a layer that is not there. A file that cannot be read is named, and the others go in.
+
+This command has no example here. It needs a file, and there is none here.
+
+See also: [`sample.use`](cmd-sample.md#sample-use), [`audio.import`](cmd-audio.md#audio-import), [`sample.load`](cmd-sample.md#sample-load).
+
 ## sample.importEra
 
 ```text
@@ -212,6 +243,32 @@ song.tracks[2].patch.ops[0].interp: added 0
 ```
 
 See also: [`sample.era`](cmd-sample.md#sample-era), [`sample.codec`](cmd-sample.md#sample-codec).
+
+## sample.load
+
+```text
+sample.load [track=WHOLE] [file=TEXT] [data=TEXT] [name=TEXT] [files=LIST] [entry=TEXT] [layer=TEXT]
+```
+
+Loads an SFZ or SF2 instrument with its recordings, and puts it on a track. When there is something to choose first, the song stays as it is and the command gives what there is: the instruments of the folder, or the layers of one that is too large.
+
+Table: Arguments of sample.load
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, from 0. Without it, the selected one. |
+| `file` | string | No |  |  | The key that the page holds the file or the folder by, in place of `data`. |
+| `data` | string | No |  |  | The bytes of the file in base 64. Without it, the computer's file window opens. |
+| `name` | string | No |  |  | The name of the file, with its folder, such as `"Piano/soft.sfz"`. |
+| `files` | list | No |  |  | Several files: a list of maps, each with `data` and `name`, or with `file`. |
+| `entry` | string | No |  |  | Which instrument of the folder, by its path. |
+| `layer` | string | No |  |  | One layer of an instrument that is too large, by its name. |
+
+Needs: a track that plays notes. Changes: the sound of the track, as one step of undo.
+
+This command has no example here. It needs the files of an instrument, and there are none here.
+
+See also: [`sample.map`](cmd-sample.md#sample-map), [`sample.sfz`](cmd-sample.md#sample-sfz), [`sample.import`](cmd-sample.md#sample-import).
 
 ## sample.loopFind
 

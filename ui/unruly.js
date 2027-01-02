@@ -19,7 +19,7 @@ function mount(el, id, host) {
   if (page && page.id === id && el.contains(page.box)) return; stop();
   const { S88Display: D, S88: M, S88App: A, S88C: C, S88Plain: P, S88LabStore: Store, S88SeqKit: K } = root, { h } = P, U = A.unruly, Arts = root.S88UnrulyArt, Art = Arts[id], lab = Store.get(id), calm = root.matchMedia('(prefers-reduced-motion: reduce)');
   let s, t = (n => (n >= 0 && M.song.tracks[n].mode !== 3 ? n : [M.song.tracks.findIndex(q => q.mode === 0), M.song.tracks.findIndex((q, i) => q.mode !== 3 && U.track(i) >= 0), n, U.track()].find(i => i >= 0) ?? -1))(U.track(host?.selectedTrack?.())), // (a kit when it is asked for)
-    chosen = id === 'proof' ? 0 : null, hold = null, pulled = null, goes = true, to = '', heard = false, half = 0, drawn = '', frame = 0;
+    chosen = id === 'proof' ? 0 : null, hold = null, pulled = null, goes = true, to = '', drawn = '', frame = 0;
   const lp = Store.page(id, { moved: x => { s = x; if (!hold) paint(); drawn = ''; M.commit?.(); } }); s = lp.now();
   const track = () => M.song.tracks[t], env = () => U.env(t), playing = () => A.playing(), say = x => { line.textContent = x; }; let quiet = 0;
   /** said over the picture for a moment: what cannot be, and what was kept. All else is seen in the picture, and is said for who listens to the page */
@@ -27,17 +27,15 @@ function mount(el, id, host) {
   const run = (act, args = {}) => { const why = C.whyNot(id + '.' + act, args), ok = lp.run(act, args); if (ok === false) tellAll(why || msg('unruly-silent')); return ok !== false; };
 
   // ---------------------------------------------------------------- heard: in place of the track's own patterns, while the song runs
-  /** a track that rests in the scene that plays is started, and rests again when another is chosen or the room is left */
-  let woke = -1, soon = 0; const rest = () => { if (woke >= 0 && playing()) M.queuePattern?.(woke, -1); woke = -1; };
-  const listen = () => { if (playing()) soon = 0; const want = (playing() || performance.now() < soon) && t >= 0; if (want && playing() && heard && woke !== t && M.playSteps[t] < 0 && M.transport.mode === 'PATTERN' && M.transport.posSteps > 1) { woke = t; M.queuePattern?.(t, track().cur ?? 0); } if (want === heard && (!want || U.holds(id))) return; if (want && !heard) half = 0; heard = want; if (want) U.listen(id, t, { half: () => (goes ? half : null), to: () => to }); else { woke = -1; U.listen(); } M.flush?.(); };
-  // (what is heard is put in place before the scene starts, so that the track is in it)
-  const go = () => { if (playing()) { C.exec('transport.stop', {}); return; } soon = performance.now() + 2000; listen(); C.exec('transport.loop', {}); };
-  const again = () => { if (heard) { U.listen(id, t, { half: () => (goes ? half : null), to: () => to }); M.flush?.(); } };
+  const heard = () => U.now.id === id, hear = a => C.exec(id + '.hear', a);
+  /** while this room is open the song plays it, whoever started the song */
+  const listen = () => { if (playing() && t >= 0 && !heard()) U.take(id, { t, to, goes }); };
+  const go = () => hear(playing() ? { on: false } : { t, to, goes }), again = () => { if (heard()) hear({ t, to, goes }); };
   /** where it is: the bars that are heard, and the step of them */
   function now() {
-    const e = env(), step = heard && playing() ? M.playSteps[t] : -1; if (!(step >= 0)) return { r: K.play(id, e), t: null, e };
-    if (!goes) return { r: K.play(id, e), t: step % K.play(id, e).len, e }; const H = U.halfOf(id, e) * e.span, x = Math.floor(step / H) % 2; if (x !== half % 2) { ++half; M.commit?.(); }
-    const inside = step % H, b = Math.floor(inside / e.span), { r, at } = U.barAt(id, e, half * U.halfOf(id, e) + b); return { r, t: at * e.span + inside % e.span, e };
+    const e = env(), step = heard() && playing() ? M.playSteps[t] : -1; if (!(step >= 0)) return { r: K.play(id, e), t: null, e };
+    if (!goes) return { r: K.play(id, e), t: step % K.play(id, e).len, e }; const H = U.halfOf(id, e) * e.span;
+    const inside = step % H, b = Math.floor(inside / e.span), { r, at } = U.barAt(id, e, U.now.half * U.halfOf(id, e) + b); return { r, t: at * e.span + inside % e.span, e };
   }
   /** a note by itself, to hear what a thing is: while the song is still */
   const sound = note => { if (playing() || t < 0) return; const e = env(), n = K.key(e, note, s.low); host.playNote(t, e.pads ? 36 + n : n, 300, s.loud); };
@@ -129,7 +127,7 @@ function mount(el, id, host) {
     const tracks = M.song.tracks.map((tr, i) => [i, tr.name]).filter(([i]) => U.track(i) >= 0), dst = U.moves(t), groups = new Map(M.DESTS.map(d => [d.id, d.group && root.S88Settings.nice(d.group)]));
     keepFocus(top, () => { top.replaceChildren(btn('play', playing() ? msg('unruly-stop') : msg('unruly-start'), go, { cls: 'un-go', on: playing() }), pickList('use', [...(s.preset ? [] : [['', '\u2026']]), ...lab.presets.map(p => [p.id, root.S88L10n.fromKey(p.say)])], s.preset || '', v => { if (v) { chosen = id === 'proof' ? 0 : null; run('use', { value: v }); } }, { say: msg('unruly-do-use') }), btn('roll', msg('unruly-do-roll'), () => run('roll'), { tip: msg('unruly-do-roll-tip') }), btn('keep', msg('unruly-do-keep'), keep, { tip: msg('unruly-do-keep-tip'), cls: 'un-keep' })); });
     keepFocus(rest_, () => { rest_.replaceChildren(
-      h('label', { class: 'un-pick' }, h('span', null, msg('unruly-track', { track: '' }).trim()), pickList('track', tracks, t, v => { rest(); t = +v; half = 0; drawn = ''; paint(); again(); }, { say: msg('unruly-track-tip') })), h('label', { class: 'un-pick' }, h('span', null, msg('unruly-moves')), pickList('moves', [['', msg('unruly-moves-none')], ...dst.map(d => [d, C.about?.('lane.add', { dst: d })?.label || d, groups.get(d)])], to, v => { to = v; again(); }, { say: msg('unruly-moves'), tip: msg('unruly-moves-tip') })), btn('goes', msg('unruly-on'), () => { goes = !goes; half = 0; paintTop(); again(); }, { on: goes, tip: msg('unruly-on-tip') }), btn('back', '−' + s.bars, () => run('next', { by: -1 }), { off: s.from - s.bars < 0, tip: msg('unruly-bar', { n: Math.max(1, s.from - s.bars + 1) }) }), h('output', { class: 'un-from' }, msg('unruly-bar', { n: s.from + 1 })), btn('next', '+' + s.bars, () => run('next'), { tip: msg('unruly-do-next-tip') }));
+      h('label', { class: 'un-pick' }, h('span', null, msg('unruly-track', { track: '' }).trim()), pickList('track', tracks, t, v => { t = +v; drawn = ''; paint(); again(); }, { say: msg('unruly-track-tip') })), h('label', { class: 'un-pick' }, h('span', null, msg('unruly-moves')), pickList('moves', [['', msg('unruly-moves-none')], ...dst.map(d => [d, C.about?.('lane.add', { dst: d })?.label || d, groups.get(d)])], to, v => { to = v; again(); }, { say: msg('unruly-moves'), tip: msg('unruly-moves-tip') })), btn('goes', msg('unruly-on'), () => { goes = !goes; paintTop(); again(); }, { on: goes, tip: msg('unruly-on-tip') }), btn('back', '−' + s.bars, () => run('next', { by: -1 }), { off: s.from - s.bars < 0, tip: msg('unruly-bar', { n: Math.max(1, s.from - s.bars + 1) }) }), h('output', { class: 'un-from' }, msg('unruly-bar', { n: s.from + 1 })), btn('next', '+' + s.bars, () => run('next'), { tip: msg('unruly-do-next-tip') }));
   }); }
   const order = [...lab.own.map(q => q[0]), 'bars', 'low', 'loud', 'seed'];
   function paintSets() { keepFocus(sets, () => sets.replaceChildren(...order.map(k => { const x = lab.setting(s, k); return P.range({ id: k, label: x.short, tip: x.tip, value: s[k], min: x.lo, max: x.hi, step: 1, def: x.def, format: x.show, set: v => { hold = hold || { id: -1, d: {} }; s[k] = Math.round(v); lp.push(s); drawn = ''; }, done: () => { hold = null; s = lp.now(); paint(); } }); }))); }
@@ -138,8 +136,8 @@ function mount(el, id, host) {
   // ---------------------------------------------------------------- the frame
   const pace = root.S88True.pace(cvs); let ran = playing();
   const tick = ms => { if (!box.isConnected) { stop(); return; } frame = requestAnimationFrame(tick); if (root.document.hidden) return; if (ran !== playing()) { ran = playing(); paintTop(); drawn = ''; } listen(); if (hold || pace.due(ms, true)) { try { draw(); } catch (e) { stop(); throw e; } } };
-  const song = why => { if (why === 'load') { heard = false; t = U.track(); paint(); } }; root.S88Doc.listeners.push(song); const see = new ResizeObserver(() => { drawn = ''; }); see.observe(cvs);
-  page = { id, box, look, get track() { return t; }, off() { cancelAnimationFrame(frame); dark(lamps); clearTimeout(quiet); see.disconnect(); lp.stop(); const l = root.S88Doc.listeners, i = l.indexOf(song); if (i >= 0) l.splice(i, 1); rest(); U.listen(); M.flush?.(); P.closeMenu?.(); } };
+  const song = why => { if (why === 'load') { t = U.track(); paint(); } }; root.S88Doc.listeners.push(song); const see = new ResizeObserver(() => { drawn = ''; }); see.observe(cvs);
+  page = { id, box, look, get track() { return t; }, off() { cancelAnimationFrame(frame); dark(lamps); clearTimeout(quiet); see.disconnect(); lp.stop(); const l = root.S88Doc.listeners, i = l.indexOf(song); if (i >= 0) l.splice(i, 1); U.drop(); P.closeMenu?.(); } };
   paint(); frame = requestAnimationFrame(tick);
 }
 root.addEventListener?.('pagehide', stop);

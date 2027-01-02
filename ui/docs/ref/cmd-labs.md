@@ -29,6 +29,7 @@ Table: Commands on this page
 | --- | --- |
 | [`chalk.change`](#chalk-change) | Moves, stretches, turns over or copies marks. |
 | [`chalk.draw`](#chalk-draw) | Draws on the current layer. |
+| [`chalk.hear`](#chalk-hear) | Plays what is drawn on a chalk board, and leaves the song as it is. |
 | [`chalk.layer`](#chalk-layer) | Chooses a layer to draw on. |
 | [`chalk.line`](#chalk-line) | Draws a straight line on one drum row or through the scale. |
 | [`chalk.new`](#chalk-new) | Adds a track to draw on, with a sound, a color and a lock of its own. |
@@ -111,7 +112,8 @@ Table: Commands on this page
 | [`drone.wire`](#drone-wire) | Draws a cord from a voice, an effect or the filter bank to another place. |
 | [`game.make`](#game-make) | Gives Stoats the levels of a [game block](../spl-games.md). |
 | [`hand.duplicate`](#hand-duplicate) | Duplicate this piece of paper on the canvas with all its writing and settings. |
-| [`hand.feel`](#hand-feel) | Plays a board by hand without writing on it. |
+| [`hand.feel`](#hand-feel) | What the hand does on a board now, heard and not written: live 100 takes the board in hand, pen is how hard it presses, place how far across it is, pace how fast. onward 100 reads what is written round and round while the song is still. |
+| [`hand.hear`](#hand-hear) | Plays a board of handwriting alone, also one that is not in the song yet. |
 | [`hand.lane`](#hand-lane) | Writes the stroke as an automation lane that goes round in the board's own length. |
 | [`hand.notes`](#hand-notes) | Writes the places where the chalk lands as notes of a drum track, each as early or late as it was. |
 | [`hand.place`](#hand-place) | Place a piece of paper at a bar and row on the canvas. |
@@ -138,11 +140,13 @@ Table: Commands on this page
 | [`radiophonic.choose`](#radiophonic-choose) | Gives one control of the Radiophonic Bench one of its kinds. |
 | [`radiophonic.clear`](#radiophonic-clear) | Takes the Radiophonic Bench out of the song. |
 | [`radiophonic.keep`](#radiophonic-keep) | Keeps the mix as a take. |
+| [`radiophonic.load`](#radiophonic-load) | Puts a sound file on a deck of the Radiophonic bench. |
 | [`radiophonic.play`](#radiophonic-play) | Plays the mix, or one deck alone. |
 | [`radiophonic.put`](#radiophonic-put) | Sets everything about the Radiophonic Bench at once. |
 | [`radiophonic.set`](#radiophonic-set) | Puts one control of the Radiophonic Bench at a value. |
 | [`radiophonic.stop`](#radiophonic-stop) | Stops the mix. |
 | [`radiophonic.wav`](#radiophonic-wav) | Prints the mix as a WAV file. |
+| [`stoats.hear`](#stoats-hear) | Plays your beat in a level of Stoats, or the beat that the level wants. |
 | [`stoats.keep`](#stoats-keep) | Gives the beat of the open level a drum track of its own, and plays it in one part of the song. |
 | [`stoats.level`](#stoats-level) | Opens a level of Stoats, or your own beat. |
 | [`stoats.put`](#stoats-put) | Changes hits on the paths of a drum pattern. |
@@ -155,6 +159,7 @@ Table: Commands on this page
 | [`synthbook.hush`](#synthbook-hush) | Stops the tune of the open record. |
 | [`synthbook.keep`](#synthbook-keep) | Puts the rack of the open page on a track, and its riff in a pattern there when you ask for it. |
 | [`synthbook.key`](#synthbook-key) | Play a note of the open page, until up lets it go |
+| [`synthbook.mono`](#synthbook-mono) | Turn knobs of the three oscillator mono: in its drawing, and on the rack of track t when one plays it. off: those whose switch is off, which the rack has at 0. |
 | [`synthbook.note`](#synthbook-note) | Holds a key of the page in place of the last one. |
 | [`synthbook.open`](#synthbook-open) | Turns to a page of the Synthbook. |
 | [`synthbook.page`](#synthbook-page) | Open a page of the Synth Book: rooms/plate, its name, or the sound or effect it is of. |
@@ -267,6 +272,26 @@ song.scenes[0].pats[0]: was 0, now 1
 ```
 
 See also: [`chalk.rub`](cmd-labs.md#chalk-rub).
+
+## chalk.hear
+
+```text
+chalk.hear [on=TRUE] [kind=TEXT] [paper=MAP]
+```
+
+Plays what is drawn on a chalk board, and leaves the song as it is. The same again stops it.
+
+Table: Arguments of chalk.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  | On plays it. Off stops it. |
+| `kind` | string | No |  |  | What the drawing is read as. Without it, as its track has it. |
+| `paper` | map | No |  |  | A drawing to hear, in place of the one on the track. |
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`library.hush`](cmd-view.md#library-hush).
 
 ## chalk.layer
 
@@ -779,7 +804,7 @@ See also: [`chordHarp.clear`](cmd-labs.md#chordharp-clear).
 ## chordHarp.keep
 
 ```text
-chordHarp.keep [track=WHOLE]
+chordHarp.keep [track=WHOLE] [k=WHOLE]
 ```
 
 Puts the take on a track, as a new pattern.
@@ -789,6 +814,7 @@ Table: Arguments of chordHarp.keep
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
+| `k` | whole number | No |  |  |  |
 
 Needs: a note in the take. Changes: the patterns of the track.
 
@@ -2001,7 +2027,7 @@ See also: [`drone.insert`](cmd-labs.md#drone-insert).
 ## drone.save
 
 ```text
-drone.save value=TEXT
+drone.save value=TEXT [track=WHOLE]
 ```
 
 Saves the sound of the drone by name in this browser.
@@ -2011,6 +2037,7 @@ Table: Arguments of drone.save
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | Yes |  |  | The name, up to 24 letters. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a browser that keeps files. Changes: the song's drone, or the one on track `t`.
 
@@ -2363,7 +2390,7 @@ song.scenes[0].pats length: was 9, now 10
 song.micro length: was 1, now 2
 ```
 
-See also: [`hand.feel`](cmd-labs.md#hand-feel), [`hand.lane`](cmd-labs.md#hand-lane).
+See also: [`hand.feel`](cmd-labs.md#hand-feel), [`hand.hear`](cmd-labs.md#hand-hear).
 
 ## hand.feel
 
@@ -2371,26 +2398,39 @@ See also: [`hand.feel`](cmd-labs.md#hand-feel), [`hand.lane`](cmd-labs.md#hand-l
 hand.feel values=MAP [track=WHOLE]
 ```
 
-Plays a board by hand without writing on it. What you send is heard at once.
+What the hand does on a board now, heard and not written: live 100 takes the board in hand, pen is how hard it presses, place how far across it is, pace how fast. onward 100 reads what is written round and round while the song is still.
 
 Table: Arguments of hand.feel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `values` | map | Yes |  |  | What the hand does now. `live` at 100 takes the board in hand. `pen` is how hard it presses, `pace` how fast it moves and `place` how far across the board it is, each 0 to 100. `onward` at 100 reads what is written round and round while the song is still. |
-| `track` | whole number | No |  |  | The track of the board. Without it, the last board. |
+| `values` | map | Yes |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
-Changes: the sound, not the song.
+See also: [`hand.duplicate`](cmd-labs.md#hand-duplicate), [`hand.hear`](cmd-labs.md#hand-hear), [`hand.lane`](cmd-labs.md#hand-lane).
 
-```spl alone
-hand.use preset="chalk"
-hand.feel values={live:100,pen:60,place:50}
-hand.feel values={live:0,pen:0}
+## hand.hear
+
+```text
+hand.hear [on=TRUE] [preset=TEXT] [track=WHOLE] [fresh=TRUE] [name=TEXT] [knobs=MAP]
 ```
 
-The song does not change.
+Plays a board of handwriting alone, also one that is not in the song yet.
 
-See also: [`hand.duplicate`](cmd-labs.md#hand-duplicate), [`hand.lane`](cmd-labs.md#hand-lane), [`hand.notes`](cmd-labs.md#hand-notes).
+Table: Arguments of hand.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  | On plays it. Off stops it. |
+| `preset` | string | No |  |  | `chalk`, `shaker`, `tops`, `dotted` or `bird`, to hear it in place of the board's own. |
+| `track` | whole number | No |  |  | The board's track, counted from 0. |
+| `fresh` | true or false | No |  |  | `true` plays a new board, and not the one of the track. |
+| `name` | string | No |  |  | The word that is written on the new board. |
+| `knobs` | map | No |  |  | Settings to hear it with: a map of names and values. |
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`hand.use`](cmd-labs.md#hand-use), [`hand.set`](cmd-labs.md#hand-set).
 
 ## hand.lane
 
@@ -3103,6 +3143,29 @@ The song does not change.
 
 See also: [`visualLab.choose`](cmd-labs.md#visuallab-choose), [`radiophonic.wav`](cmd-labs.md#radiophonic-wav).
 
+## radiophonic.load
+
+```text
+radiophonic.load deck=WHOLE [file=TEXT] [data=TEXT] [name=TEXT]
+```
+
+Puts a sound file on a deck of the Radiophonic bench. It plays at most 30 seconds of it, and the recording lasts as long as the window is open.
+
+Table: Arguments of radiophonic.load
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `deck` | whole number | Yes | 1 to 3 |  | The deck, 1 to 3. |
+| `file` | string | No |  |  | The key that the page holds the file by, in place of `data`. |
+| `data` | string | No |  |  | The bytes of the file in base 64. Without it, the computer's file window opens. |
+| `name` | string | No |  |  | The name of the file. |
+
+Changes: the source of the deck.
+
+This command has no example here. It needs a file, and there is none here.
+
+See also: [`radiophonic.keep`](cmd-labs.md#radiophonic-keep), [`radiophonic.play`](cmd-labs.md#radiophonic-play).
+
 ## radiophonic.play
 
 ```text
@@ -3203,6 +3266,29 @@ Needs: a browser, and an out point after the in point on each deck, and a mix of
 This command has no example here. A browser makes the file, and the machine that makes this page is not one.
 
 See also: [`radiophonic.keep`](cmd-labs.md#radiophonic-keep).
+
+## stoats.hear
+
+```text
+stoats.hear [goal=TRUE] [only=TEXT] [slow=TRUE] [on=TRUE]
+```
+
+Plays your beat in a level of Stoats, or the beat that the level wants.
+
+Table: Arguments of stoats.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `goal` | true or false | No |  |  | `true` plays the beat that the level wants. |
+| `only` | string | No |  |  | One row of the beat alone, by its name. |
+| `slow` | true or false | No |  |  | `true` plays it slower. |
+| `on` | true or false | No |  |  | On plays it. Off stops it. |
+
+Needs: an open level.
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`stoats.level`](cmd-labs.md#stoats-level), [`library.hush`](cmd-view.md#library-hush).
 
 ## stoats.keep
 
@@ -3400,10 +3486,16 @@ See also: [`synthbook.clear`](cmd-labs.md#synthbook-clear), [`synthbook.hear`](c
 ## synthbook.hear
 
 ```text
-synthbook.hear
+synthbook.hear [id=TEXT]
 ```
 
 Plays the tune of the open record, round and round, beside the song.
+
+Table: Arguments of synthbook.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | No |  |  | Its id. |
 
 Needs: an open record.
 
@@ -3499,7 +3591,25 @@ Table: Arguments of synthbook.key
 
 This command has no example here. The Synth Book loads the playable patch from the page library. Open a pitched instrument there before playing the key.
 
-See also: [`synthbook.hush`](cmd-labs.md#synthbook-hush), [`synthbook.keep`](cmd-labs.md#synthbook-keep), [`synthbook.note`](cmd-labs.md#synthbook-note), [`synthbook.open`](cmd-labs.md#synthbook-open).
+See also: [`synthbook.hush`](cmd-labs.md#synthbook-hush), [`synthbook.keep`](cmd-labs.md#synthbook-keep), [`synthbook.mono`](cmd-labs.md#synthbook-mono), [`synthbook.note`](cmd-labs.md#synthbook-note).
+
+## synthbook.mono
+
+```text
+synthbook.mono set=MAP [track=WHOLE] [off=LIST]
+```
+
+Turn knobs of the three oscillator mono: in its drawing, and on the rack of track t when one plays it. off: those whose switch is off, which the rack has at 0.
+
+Table: Arguments of synthbook.mono
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `set` | map | Yes |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+| `off` | list | No |  |  |  |
+
+See also: [`synthbook.keep`](cmd-labs.md#synthbook-keep), [`synthbook.key`](cmd-labs.md#synthbook-key), [`synthbook.note`](cmd-labs.md#synthbook-note), [`synthbook.open`](cmd-labs.md#synthbook-open).
 
 ## synthbook.note
 
@@ -3969,7 +4079,7 @@ See also: [`visualLab.add`](cmd-labs.md#visuallab-add).
 ## visualLab.mark
 
 ```text
-visualLab.mark step=WHOLE x=LIST y=LIST [tool=TEXT] [wide=NUMBER] [at=NUMBER]
+visualLab.mark step=WHOLE across=LIST down=LIST [tool=TEXT] [wide=NUMBER] [at=NUMBER]
 ```
 
 Draws on the film, in a step of the kind `SCRATCH`.
@@ -3979,8 +4089,8 @@ Table: Arguments of visualLab.mark
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `step` | whole number | Yes |  |  | The step, counted from 1. |
-| `x` | list | Yes |  |  | The places across, 0 to 100. |
-| `y` | list | Yes |  |  | The places down, 0 to 100, as many as in `x`. |
+| `across` | list | Yes |  |  | The places across, 0 to 100. |
+| `down` | list | Yes |  |  | The places down, 0 to 100, as many as in `x`. |
 | `tool` | string | No |  |  | `"SCRATCH"`, `"INK"`, `"CARMINE"` or `"PUNCH"`. |
 | `wide` | number | No |  |  | How wide the line is. |
 | `at` | number | No |  |  | Where in the loop of the film it is, 0 to 1. |

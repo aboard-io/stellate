@@ -379,7 +379,7 @@ See also: [`env.pick`](cmd-modulation.md#env-pick), [`env.add`](cmd-modulation.m
 ## env.put
 
 ```text
-env.put where=TEXT operator=WHOLE envelope=MAP
+env.put where=TEXT [operator=WHOLE] envelope=MAP
 ```
 
 Sets an envelope whole: its times, or its points.
@@ -389,7 +389,7 @@ Table: Arguments of env.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op, morph |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"morph"` the morph envelope of an operator. |
-| `operator` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
+| `operator` | whole number | No |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
 | `envelope` | map | Yes |  |  | The envelope: a map with `a`, `d`, `s` and `r`, the times in milliseconds, or its points. What it does not give stays. |
 
 Needs: a sound with that envelope. Changes: the envelope.

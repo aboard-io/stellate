@@ -676,10 +676,17 @@ See also: [`sound.builtGm`](cmd-sound.md#sound-builtgm), [`preset.load`](cmd-sou
 ## sound.init
 
 ```text
-sound.init
+sound.init [kind=TEXT] [k=WHOLE]
 ```
 
 Leaves only a saw wave on operator A. A drum pad keeps its MIDI note.
+
+Table: Arguments of sound.init
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | string | No |  |  |  |
+| `k` | whole number | No |  |  | The leg of the path, counted from 0. |
 
 Changes: every value of the sound, its name and its modulation routes.
 

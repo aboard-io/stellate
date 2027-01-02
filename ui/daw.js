@@ -675,7 +675,7 @@ function effectMenu(el, at, add = (name, kind) => { const slot = window.S88App.i
   // (what ducks a sound is found by the words for it, and not a compressor that hears nothing but itself. The kick is one press)
   const room = (id, name, go) => ({ id, kind: 'labs', icon: 'fx:LIMITLAB', name: msg(name), about: msg('fxface-make-room-tip'), words: msg('effects-words-room'), go });
   const kick = track && window.S88App.kickOf(S(), at.t);
-  Fx.open(el, { g: LENT, label, names: M.offeredInserts(track && at.pad == null).map(y => y.name), circuits: true, add, heard: (name, kind) => Fx.heardOn(LENT, at, name, kind),
+  Fx.open(el, { g: LENT, label, names: M.offeredInserts(track && at.pad == null).map(y => y.name), circuits: true, add, heard: { ...at, t: at.t ?? U.t },
     more: track ? [kick && room('kick', 'fxface-make-room-kick', () => makeRoom(at.t, kick)), room('room', 'fxface-make-room', () => roomFor(at.t, el))].filter(Boolean) : [], library: track && LENT.find ? () => { U.t = at.t; paint(); LENT.find('effects'); } : null });
 }
 /** a setting under its whole name, and its value in hertz, decibels or milliseconds, where the effect says what they are: [setting, options] */

@@ -1581,6 +1581,7 @@
  "7b4056ca472c": "song.prog.text: was \"C Am F G\", now \"D Bm G A\"\nsong.progs[0].chords[0].root: was \"C\", now \"D\"\nsong.progs[0].chords[1].root: was \"A\", now \"B\"\nsong.progs[0].chords[2].root: was \"F\", now \"G\"\nand 1 more changes",
  "7b522daa8c29": "",
  "7b5f8aa63710": "song.mix.busAtk: added 30",
+ "7b669c3b6240": "",
  "7b6d82dfb1d8": "[\"time\", \"pitch\", \"order\", \"shape\"]\n{title: \"Retrograde\", op: \"rev\", args: {}}\n19",
  "7b7644953b04": "song.tracks[2].level: was 80, now 55",
  "7b7b54ecb1a6": "[\"low\", 0, -26, -20]",

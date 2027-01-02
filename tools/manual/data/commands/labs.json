@@ -1998,14 +1998,66 @@
    "about": "Draw the Synth Book by hand, or in clean lines and plain type. It is remembered",
    "example": "synthbook.page value=\"rooms/plate\" stay=true\nsynthbook.sketch value=true"
   },
-  "hand.feel": {
-   "about": "Plays a board by hand without writing on it. What you send is heard at once.",
+  "chalk.hear": {
+   "about": "Plays what is drawn on a chalk board, and leaves the song as it is. The same again stops it.",
    "args": {
-    "values": "What the hand does now. `live` at 100 takes the board in hand. `pen` is how hard it presses, `pace` how fast it moves and `place` how far across the board it is, each 0 to 100. `onward` at 100 reads what is written round and round while the song is still.",
-    "t": "The track of the board. Without it, the last board."
+    "on": "On plays it. Off stops it.",
+    "kind": "What the drawing is read as. Without it, as its track has it.",
+    "paper": "A drawing to hear, in place of the one on the track."
    },
-   "changes": "the sound, not the song",
-   "example": "hand.use preset=\"chalk\"\nhand.feel values={live:100,pen:60,place:50}\nhand.feel values={live:0,pen:0}"
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "library.hush"
+   ]
+  },
+  "hand.hear": {
+   "about": "Plays a board of handwriting alone, also one that is not in the song yet.",
+   "args": {
+    "on": "On plays it. Off stops it.",
+    "preset": "`chalk`, `shaker`, `tops`, `dotted` or `bird`, to hear it in place of the board's own.",
+    "t": "The board's track, counted from 0.",
+    "fresh": "`true` plays a new board, and not the one of the track.",
+    "name": "The word that is written on the new board.",
+    "knobs": "Settings to hear it with: a map of names and values."
+   },
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "hand.use",
+    "hand.set"
+   ]
+  },
+  "stoats.hear": {
+   "about": "Plays your beat in a level of Stoats, or the beat that the level wants.",
+   "args": {
+    "goal": "`true` plays the beat that the level wants.",
+    "only": "One row of the beat alone, by its name.",
+    "slow": "`true` plays it slower.",
+    "on": "On plays it. Off stops it."
+   },
+   "needs": "an open level",
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "stoats.level",
+    "library.hush"
+   ]
+  },
+  "radiophonic.load": {
+   "about": "Puts a sound file on a deck of the Radiophonic bench. It plays at most 30 seconds of it, and the recording lasts as long as the window is open.",
+   "args": {
+    "deck": "The deck, 1 to 3.",
+    "file": "The key that the page holds the file by, in place of `data`.",
+    "data": "The bytes of the file in base 64. Without it, the computer's file window opens.",
+    "name": "The name of the file."
+   },
+   "ranges": {
+    "deck": "1 to 3"
+   },
+   "changes": "the source of the deck",
+   "why": "It needs a file, and there is none here.",
+   "see": [
+    "radiophonic.keep",
+    "radiophonic.play"
+   ]
   }
  }
 }

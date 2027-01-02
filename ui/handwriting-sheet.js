@@ -37,20 +37,12 @@ function mount(el, host) {
   let paperKind = 0, tool = 0, hand = null, sel = [];
   let rubMode = 'slice', rubSize = 1, rubAll = false, stickyOn = false;
   let followPlay = true, sliceGrid = 'song', sliceCut = null;
-  let paperOverlay = null, paperCtrl = null, paperPreviewFn = null;
+  let paperOverlay = null, paperCtrl = null, paperTried = null;
   let chordRects = [], txRects = [], stickyBtnRect = null, stickyHover = -1, chordDrag = null;
   const playable = (/** @type {number} */ t) => { const tr = M.song.tracks[t]; return !!tr && tr.mode !== 4 && tr.host?.id !== 'tabletop'; };
   const allSongTracks = () => M.song.tracks.flatMap((tr, t) => (playable(t) ? [t] : []));
 
-  let madeOf = null;
-  function song() {
-    if (!hand?.fresh) return M.song;
-    if (madeOf?.s !== M.song || madeOf.kind !== hand.fresh) {
-      const ops = C.can('chalk.new', { kind: hand.fresh }) ? C.get('chalk.new').run({ ...C.ctx(), s: M.song }, { kind: hand.fresh }) : null;
-      madeOf = { s: M.song, kind: hand.fresh, is: ops ? O.applyAll(M.song, ops) : null };
-    }
-    return madeOf.is || M.song;
-  }
+  const song = () => (hand?.fresh ? A.chalk.withNew(hand.fresh) : M.song);
   const T = () => (hand.fresh ? song().tracks.length - 1 : hand.t);
   const track = () => song().tracks[T()] || song().tracks[0];
   const drums = () => track()?.mode === 3;
@@ -60,26 +52,16 @@ function mount(el, host) {
   const colorOf = (/** @type {number} */ t) => art.color(t, paperKind);
 
   // ================================================================ single audition hold (chalk + pending paper)
-  let heardOf = null;
-  const heard = s => {
-    // Only live audition needs a temporary instrument for the first stroke.
-    const source = paperOverlay ? s : song();
-    if (heardOf?.of !== source || heardOf.paper !== paperPreviewFn) {
-      heardOf = { of: source, paper: paperPreviewFn, is: K.played(paperPreviewFn ? paperPreviewFn(source) : source) };
-    }
-    return heardOf.is;
-  };
-  const listenIn = () => {
+  // (only live audition needs a temporary instrument for the first stroke)
+  let told = { kind: undefined, paper: null };
+  const listenIn = (again = false) => {
+    const kind = hand?.fresh && !paperOverlay ? hand.fresh : undefined, paper = paperTried;
+    if (!again && kind === told.kind && paper === told.paper && A.audition.holds('chalk')) return;
     // (the last notes of a take are still on their way: the next frame asks again)
-    if (M.unheard?.() && !A.audition.holds('chalk')) return;
-    const tr = M.song.tracks[0], p = tr.cur ?? 0;
-    A.audition.hold('chalk', { t: 0, p, pat: tr.patterns[p], stays: true, always: true, play: heard, exportSong: K.played });
+    if (!A.audition.holds('chalk') && (M.unheard?.() || A.audition.recording())) return;
+    if (C.exec('chalk.hear', { ...(kind ? { kind } : {}), ...(paper ? { paper } : {}) }) !== false) told = { kind, paper };
   };
-  const setPaperPreview = fn => {
-    paperPreviewFn = fn || null;
-    heardOf = null;
-    listenIn();
-  };
+  const setPaperPreview = tried => { paperTried = tried; listenIn(); };
 
   // ================================================================ live voice preview
   const REACH = 48;
@@ -214,12 +196,11 @@ function mount(el, host) {
     paperOverlay = null;
     paperCtrl = null;
     root.S88HandPaper.stop();
-    paperPreviewFn = null;
+    paperTried = null;
     paperLayer.hidden = true;
     for (const child of box.children) child.inert = false;
     paperLayer.replaceChildren();
     delete box.dataset.paperOpen;
-    heardOf = null;
     listenIn();
   }
   // clicking outside the floating paper card pins it back to the canvas
@@ -2638,7 +2619,7 @@ function mount(el, host) {
       M.pitchBend(voice.t, voice.bend, voice.on[0]);
       voice.bend = null;
     }
-    if (!A.audition.holds('chalk')) listenIn(); // (a take is over)
+    listenIn(); // (a take is over, or another chalk is in hand)
     if (playing !== !!A.playing()) { playing = !!A.playing(); stale = true; if (!pointers.size) show(); }
     if (now > until && line.textContent) write(line, '');
     if (tween && !rubbed && !live && !move) { const f = clamp((performance.now() - tween.began) / 240, 0, 1); tween.f = 1 - (1 - f) ** 3; if (f >= 1) tween = null; front(); }
@@ -2752,7 +2733,7 @@ function mount(el, host) {
     hush();
     const list = root.S88Doc.listeners, i = list.indexOf(listen);
     if (i >= 0) list.splice(i, 1);
-    A.audition.hold('chalk');
+    if (A.audition.holds('chalk')) C.exec('chalk.hear', { on: false });
     M.flush?.();
     observer.disconnect();
     removeEventListener('blur', blurSheet);
@@ -2762,7 +2743,7 @@ function mount(el, host) {
   root.S88Doc.listeners.push(listen);
   addEventListener('blur', blurSheet);
   listenIn(); settle(); show();
-  A.chalk.ready().then(() => { if (page !== own) return; madeOf = heardOf = null; listenIn(); changed(); });
+  A.chalk.ready().then(() => { if (page !== own) return; A.chalk.withNew(''); listenIn(true); changed(); });
   A.worldReady?.().then(() => { if (page === own) show(); });
   page.frame = requestAnimationFrame(tick);
 }

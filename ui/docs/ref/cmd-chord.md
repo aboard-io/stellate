@@ -39,6 +39,7 @@ Table: Commands on this page
 | [`chord.line`](#chord-line) | Moves the change between a chord and the next one. |
 | [`chord.move`](#chord-move) | Moves a chord to another place in the sequence. |
 | [`chord.pedal`](#chord-pedal) | Holds one bass note under a chord and the chords after it. |
+| [`chord.press`](#chord-press) | The key is the root of the chord from now on. On the root that it has, it is heard. |
 | [`chord.q`](#chord-q) | Sets the quality of a chord: major, minor, a seventh and so on. |
 | [`chord.remove`](#chord-remove) | Takes a chord out of the sequence. |
 | [`chord.root`](#chord-root) | Sets the root of a chord to a fixed note. |
@@ -56,6 +57,7 @@ Table: Commands on this page
 | [`prog.lay`](#prog-lay) | Replaces the chords of a sequence with a path that the song keeps. |
 | [`prog.library`](#prog-library) | Adds a sequence from the list of common ones. |
 | [`prog.loop`](#prog-loop) | Plays a sequence in a loop on a keyboard sound, or stops it. |
+| [`prog.loopStop`](#prog-loopstop) | The chords that go round stop. |
 | [`prog.new`](#prog-new) | Adds a sequence with the chords `I IV V I`, 4 beats each. |
 | [`prog.parallel`](#prog-parallel) | Changes each major chord to minor and each minor chord to major, on the same root. |
 | [`prog.path`](#prog-path) | Writes the sequence from a path through the cube of chords. |
@@ -465,6 +467,24 @@ song.progs[0].chords[0].pedal: added {"note":"C","span":4}
 ```
 
 See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.addBass`](cmd-chord.md#chord-addbass).
+
+## chord.press
+
+```text
+chord.press chord=WHOLE progression=WHOLE root=WHOLE
+```
+
+The key is the root of the chord from now on. On the root that it has, it is heard.
+
+Table: Arguments of chord.press
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `root` | whole number | Yes |  |  | The root, in semitones above C. |
+
+See also: [`chord.move`](cmd-chord.md#chord-move), [`chord.pedal`](cmd-chord.md#chord-pedal), [`chord.q`](cmd-chord.md#chord-q), [`chord.remove`](cmd-chord.md#chord-remove).
 
 ## chord.q
 
@@ -954,6 +974,16 @@ prog.loop progression=0
 The song does not change.
 
 See also: [`transport.play`](cmd-transport.md#transport-play).
+
+## prog.loopStop
+
+```text
+prog.loopStop
+```
+
+The chords that go round stop.
+
+See also: [`prog.library`](cmd-chord.md#prog-library), [`prog.loop`](cmd-chord.md#prog-loop), [`prog.new`](cmd-chord.md#prog-new), [`prog.parallel`](cmd-chord.md#prog-parallel).
 
 ## prog.new
 

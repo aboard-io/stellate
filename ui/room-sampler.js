@@ -2,12 +2,12 @@
 // locally and commit a single document step on pointer-up.
 (function () {
 'use strict';
-const {S88:M,S88Plain:{h,range,choice,menu},S88SFZ:F,S88Inst:I,S88C:C}=window;
+const {S88:M,S88Plain:{h,range,choice,menu},S88SFZ:F,S88C:C,S88Host:Host}=window;
 /** @param {string} id @param {Record<string, string | number>} [args] */
 const msg=(id,args)=>window.S88L10n?window.S88L10n.t(id,args):id;
 /** @typedef {{ isFile?: boolean; isDirectory?: boolean; fullPath: string; file(ok: (f: File) => void, no: (err: unknown) => void): void; createReader(): { readEntries(ok: (list: DropEntry[]) => void, no: (err: unknown) => void): void } }} DropEntry */
 /** @typedef {Record<string, string | number | number[] | SamplerMap | Record<string, string | number | undefined> | undefined>} SamplerActArgs */
-/** @typedef {{ U: { t: number }; samplerFiles?: (SfzFile | DropEntry | SfzInputFile)[] | null; act(id: string, args: SamplerActArgs, merge?: string): void; undo(): void }} SamplerPage */
+/** @typedef {{ U: { t: number }; samplerFiles?: (DropEntry | SfzInputFile)[] | null; act(id: string, args: SamplerActArgs, merge?: string): void; undo(): void }} SamplerPage */
 /** @typedef {HTMLElement & { width: number; height: number; getContext(id: '2d'): CanvasRenderingContext2D | null; resize?: () => void }} ResizableCanvas */
 /** @param {unknown} v @returns {v is ResizableCanvas} */
 function isCanvasLike(v) {
@@ -122,10 +122,6 @@ function snap(data,n) {
     for (const i of [n-d,n+d]) if ((data[i-1] ?? 0)<0 && (data[i] ?? -1)>=0) return i;
   return n;
 }
-/** @param {unknown} v @returns {v is SfzFile} */
-function isSfzFile(v) {
-  return typeof v === 'object' && v !== null && 'read' in v && typeof v.read === 'function';
-}
 /** @param {unknown} v @returns {v is DropEntry} */
 function isDropEntry(v) {
   return typeof v === 'object' && v !== null && 'isDirectory' in v && v.isDirectory != null;
@@ -144,16 +140,14 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
   let chosen=0, busy=false, zero=true, slider=false, zoom=false, origin=48, lastHit='';
   /** @type {string[]} */
   let messages=[];
-  /** @type {SfzFile[]} */
+  /** the key of the files in hand, and what can be chosen of them */
+  let held='', entry='';
+  /** @type {string[]} */
   let choices=[];
-  /** @type {SfzFile[]} */
-  let files=[];
   /** @type {Track | undefined} */
   let last;
-  /** @type {SfzLayerOption[]} */
+  /** @type {{ label: string; summary: string; ok: boolean }[]} */
   let options=[];
-  /** @type {SfzFile | null} */
-  let retry=null;
   /** @type {{ id: string; value: string | number } | null} */
   let filter=null;
   /** @type {number[]} */
@@ -199,54 +193,33 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
     if (why) { messages=[why]; paint(true); return; }
     g.act(id,a,merge);
   }
-  /** @param {() => Promise<void>} task */
-  async function read(task) {
-    if (busy) return;
+  /** an instrument of the files in hand, or one layer of it. What it came to is said by the command @param {{ entry?: string; layer?: string }} [which] */
+  async function load(which={}) {
+    if (busy || !held) return;
     busy=true;messages=[msg('sampler-reading-files')];paint(true);
-    try { await task(); } catch (e) { messages=[e instanceof Error ? e.message : String(e)]; }
-    finally { busy=false;paint(true); }
-  }
-  /** @param {SfzFile} f @param {SfzKeep} [keep] */
-  async function load(f,keep) {
-    const tr=track(), target=t();
-    if (!tr || tr.mode>=3) throw Error(msg('sampler-choose-pitched-track'));
-    retry=f;
-    if (!keep) options=[];
-    const plan=await F.prepare(files,f,keep,options);
-    if (!plan?.parts.length) { messages=[msg('sampler-no-playable-regions',{name:f.name}),...plan?.warnings||[]]; return; }
-    F.collecting(true);
-    try {
-      const p=await I.load(plan,true);
-      if (t()!==target || track()!==tr) throw Error(msg('sampler-track-changed',{name:f.name}));
-      const why=C.whyNot('sample.map',{t:target,map:p.sampler,name:p.name});
-      if (why || p.first<0) throw Error(msg('sampler-load-failed',{name:f.name,why:why||msg('sampler-no-playable-recordings')}));
-      messages=[[msg('sampler-loaded',{got:p.got,of:p.of}),keep?.label,
-        p.of>p.got?msg('sampler-omitted',{count:p.of-p.got}):''].filter(Boolean).join(' \u00b7 ')+(keep?.warning?' '+keep.warning:''),...p.warnings];
+    const target=t(), was=track()?.patch?.sampler;
+    try { await C.exec('sample.load',{t:target,file:held,...which}); }
+    catch (e) { messages=[e instanceof Error ? e.message : String(e)]; busy=false; paint(true); return; }
+    const got=window.S88App.instrument, now=M.song.tracks[target]?.patch?.sampler;
+    messages=got?.lines||[]; choices=got?.instruments||[]; options=got?.layers||[]; entry=got?.entry||'';
+    if (now && now!==was) {
       chosen=0; filter=null; stack=[]; lastHit=''; zoom=false;
-      const pk = p.sampler.regions[0]?.pitch_keycenter;
+      const pk=now.regions[0]?.pitch_keycenter;
       origin=clamp((typeof pk === 'number' ? pk : 60)-3,0,121);
-      act('sample.map',{map:p.sampler,name:p.name});
-      options=[]; retry=null;
-      if (choices.length===1) { files=[]; choices=[]; }
-    } finally { F.collecting(false); }
-  }
-  /** @param {(SfzFile | DropEntry | SfzInputFile)[]} input */
-  const open=input=>read(async()=>{
-    retry=null; options=[];
-    const first = input[0];
-    if (isSfzFile(first)) {
-      files = input.filter(isSfzFile);
-    } else if (isDropEntry(first)) {
-      files = await F.files(await dropped(input.filter(isDropEntry)), true);
-    } else {
-      files = await F.files(input.filter(isInputFile), true);
+      if (choices.length===1) letGo();
     }
-    choices=files.filter(f=>/\.(sfz|sf2)$/i.test(f.name)).sort((a,b)=>a.path.split('/').length-b.path.split('/').length);
-    if (!choices.length) throw Error(msg('sampler-include-sfz'));
-    const c0 = choices[0];
-    if (choices.length===1 && c0) await load(c0);
-    else messages=[msg('sampler-choose-instrument')];
-  });
+    busy=false;paint(true);
+  }
+  function letGo() { if (held) Host.letGo(held); held=''; choices=[]; options=[]; }
+  /** @param {(DropEntry | SfzInputFile)[]} input */
+  async function open(input) {
+    if (busy) return;
+    letGo();
+    const first=input[0];
+    try { held=Host.hold(isDropEntry(first) ? await dropped(input.filter(isDropEntry)) : input.filter(isInputFile)); }
+    catch (e) { messages=[e instanceof Error ? e.message : String(e)]; paint(true); return; }
+    await load();
+  }
   /** @param {boolean} folder */
   function pick(folder) {
     const input=h('input',{type:'file',multiple:true});
@@ -287,10 +260,9 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
     box.append(line(window.S88InstrumentName?.button(t(),tr?.patch?.name || tr?.name || msg('sampler-title'),'synth:SAMPLE') || h('strong',null,tr?.name||msg('sampler-title')),button(msg('sampler-files'),()=>pick(false)),button(msg('sampler-folder'),()=>pick(true)),
       button(msg('sampler-undo'),()=>{stop();g.undo();paint(true);})));
     if (choices.length>1) box.append(line(button(msg('sampler-instrument'),e=>pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,
-      choices.map(f=>({label:f.path,go:()=>read(()=>load(f))})),msg('sampler-instrument')))));
-    const currentRetry = retry;
-    if (currentRetry && options.length && !busy) box.append(line(button(msg('sampler-load-one-layer'),e=>pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,
-      options.map(o=>({label:o.summary,off:!o.ok,go:()=>read(()=>load(currentRetry,o.keep))})),msg('sampler-load-one-layer')))));
+      choices.map(path=>({label:path,go:()=>load({entry:path})})),msg('sampler-instrument')))));
+    if (options.length && !busy) box.append(line(button(msg('sampler-load-one-layer'),e=>pickMenu(e.currentTarget instanceof Element ? e.currentTarget : null,
+      options.map(o=>({label:o.summary,off:!o.ok,go:()=>load({entry,layer:o.label})})),msg('sampler-load-one-layer')))));
     if (messages.length) box.append(h('div',{role:'status',style:{'overflow-wrap':'anywhere'}},messages[0],
       messages.length>1 && h('details',null,h('summary',{style:{'min-height':'44px','line-height':'44px'}},msg('sampler-import-notes',{count:messages.length-1})),messages.slice(1).map(x=>h('div',null,x)))));
     if (busy || !tr || tr.mode===4) return;
@@ -571,6 +543,6 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
     resize();
   }
   paint();
-  return {paint,close(){stop();observer.disconnect();window.removeEventListener('blur',stop);}};
+  return {paint,close(){stop();letGo();observer.disconnect();window.removeEventListener('blur',stop);}};
 };
 })();

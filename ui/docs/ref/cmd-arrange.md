@@ -95,7 +95,7 @@ See also: [`section.launch`](cmd-arrange.md#section-launch), [`transport.play`](
 ## arrange.take
 
 ```text
-arrange.take bars=LIST
+arrange.take played=LIST
 ```
 
 Makes the arrangement from what each track played, bar by bar. A scene that plays the same patterns is used again, and a new scene is made for the rest.
@@ -104,7 +104,7 @@ Table: Arguments of arrange.take
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bars` | list | Yes |  |  | The bars, one after the other: each a list with the pattern that every track plays, counted from 0, and -1 for a track at rest. Up to 4096 bars. |
+| `played` | list | Yes |  |  | The bars, one after the other: each a list with the pattern that every track plays, counted from 0, and -1 for a track at rest. Up to 4096 bars. |
 
 Changes: the scenes and the sections of the song.
 

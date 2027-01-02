@@ -20,6 +20,7 @@ const state = {
   /** @type {AbortController | null} */ stop: null, /** @type {Any} the room, while it is open */ room: null,
   /** what does the work, brought by the room: { notes: S88FitNotes, job: S88FitJob, search: S88FitSearch, shapes: S88ModelShapes } @type {Any} */ tools: null,
   /** a promise to wait for while nobody is looking @type {null | ((stop?: AbortSignal) => Promise<void> | undefined)} */ hold: null,
+  /** how many recordings were begun or given: one still being read when there is another is let go */ takes: 0,
   /** ends active work and its workers at once @type {() => void} */ discard: () => {},
   changed: () => {}
 };
@@ -94,6 +95,15 @@ state.load = async samples => {
   if (!usable().length) { state.error = found.length ? 'unusable' : 'silent'; state.changed(); return false; }
   return guess();
 };
+/** a sound file as the recording @param {Any} a its key or its bytes */
+async function take(a) {
+  const id = ++state.takes, rate = state.tools.job.RATE;
+  await state.room?.quiet?.();
+  const f = await L.handed(a, L.SOUNDS), x = f && await window.S88Host.decode(await f.arrayBuffer(), rate);
+  if (id !== state.takes || !state.tools) return false;
+  if (!x) { state.error = 'unreadable'; state.changed(); return false; }
+  return state.load(L.oneChannel(x, rate, 180.01));
+}
 function clear() {
   discard(true);
   state.room?.play?.({ on: false });
@@ -182,7 +192,8 @@ const screen = 'Open Model a recording to listen in the browser.', first = 'Give
 const ready = () => state.samples != null && !state.busy;
 C.defs('sound', [
   { id: 'model.open', label: 'Model a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Make a modeled instrument sound like one you recorded.', screen: 'Opens the page for it.', when: () => !!A.openModel, whyNot: 'It opens on the screen only', run: () => A.openModel() },
-  { id: 'model.choose', label: 'Choose a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Open a sound file of single notes.', screen, when: () => !!state.room, whyNot: screen, run: () => state.room.choose() },
+  { id: 'model.choose', label: 'Choose a recording', icon: 'modelFrom', args: { file: 'str?', data: 'str?', name: 'str?' }, writes: [], tip: 'Open a sound file of single notes: the key it is held by (file), or its bytes in base 64 (data) and its name. Neither: it asks for one.', screen, examples: [{ say: 'model this recording', args: { file: 'guitar' } }],
+    when: (/** @type {Any} */ _, /** @type {Any} */ a) => a.file || a.data ? !!state.tools && !L.notHanded(a) : !!state.room, whyNot: (/** @type {Any} */ _, /** @type {Any} */ a) => state.tools && L.notHanded(a) || screen, run: (/** @type {Any} */ _, /** @type {Any} */ a) => a.file || a.data ? take(a) : state.room.choose() },
   { id: 'model.record', label: 'Record notes', icon: 'modelFrom', args: {}, writes: [], tip: 'Record single notes with the microphone. Again stops.', screen, when: () => !!state.room, whyNot: screen, run: () => state.room.record() },
   { id: 'model.note', label: 'Correct a note', icon: 'modelFrom', args: { n: 'int', key: 'int?', start: 'num?', end: 'num?' }, writes: [], tip: 'Set a recorded note’s pitch, or where it starts and ends in seconds.',
     when: (/** @type {Any} */ _, /** @type {Any} */ a) => !!state.notes[a.n], whyNot: first,

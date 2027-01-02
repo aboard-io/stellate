@@ -30,7 +30,7 @@ Table: Commands on this page
 | [`jam.offer`](#jam-offer) | Makes an invite code that connects two computers directly. |
 | [`jam.sync`](#jam-sync) | Sends your song to every player in the jam room. |
 | [`jam.syncPlay`](#jam-syncplay) | Starts or stops the song for every player in the jam room. |
-| [`keys.hear`](#keys-hear) | Plays notes on a track: a chord to try, a note that was drawn a moment ago, or a short phrase. |
+| [`keys.hear`](#keys-hear) | Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago. |
 | [`keys.modwheel`](#keys-modwheel) | Moves the modulation wheel. |
 | [`keys.note`](#keys-note) | Plays a note on the selected track, as a key of the computer keyboard does. |
 | [`keys.octDown`](#keys-octdown) | Moves the computer keyboard down an octave, to 3 octaves below its usual place at most. |
@@ -70,7 +70,7 @@ Table: Commands on this page
 | [`transport.metro`](#transport-metro) | Turns the metronome on or off. |
 | [`transport.play`](#transport-play) | Plays the song from the chosen section, or stops it if it is playing. |
 | [`transport.quant`](#transport-quant) | Sets how far a recorded note moves onto the steps. |
-| [`transport.rec`](#transport-rec) | Records what you play into the notes of a section, which goes round until you stop. |
+| [`transport.rec`](#transport-rec) | Turns recording on or off. |
 | [`transport.stop`](#transport-stop) | Stops the music and ends every note. |
 | [`transport.toggle`](#transport-toggle) | Stops the music if it plays. |
 
@@ -330,25 +330,27 @@ See also: [`jam.sync`](cmd-transport.md#jam-sync), [`transport.toggle`](cmd-tran
 ## keys.hear
 
 ```text
-keys.hear notes=LIST [track=WHOLE] [length=NUMBER] [velocity=WHOLE] [on=TRUE] [how=TEXT] [unit=TEXT] [region=WHOLE]
+keys.hear notes=LIST [track=WHOLE] [length=NUMBER] [velocity=WHOLE] [on=TRUE] [how=TEXT] [unit=TEXT] [region=WHOLE] [sound=TEXT] [beside=TRUE]
 ```
 
-Plays notes on a track: a chord to try, a note that was drawn a moment ago, or a short phrase. It can also hold them until you let them go. A key that is played by hand can go into the recording.
+Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago. It can also hold them until you let them go.
 
 Table: Arguments of keys.hear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `notes` | list | Yes |  |  | The notes, as MIDI numbers: 60 is middle C. A drum kit's pads start at 36. For a phrase, each note is {n, v, at, ms}: the key, how hard, when it starts and how long it sounds, both in milliseconds. |
+| `notes` | list | Yes |  |  | The notes, as MIDI numbers: 60 is middle C. |
 | `track` | whole number | No |  |  | The track. Without it, the selected track. |
 | `length` | number | No | 1 or more |  | How long they sound, in milliseconds. The default is 260. |
 | `velocity` | whole number | No | 1 to 127 |  | How hard, 1 to 127. The default is 100. |
 | `on` | true or false | No |  |  | On holds the notes. Off lets them go. Left out, they sound for the length given. |
-| `how` | string | No |  |  | How the keys are played. `sound` plays them as they are. `take` does too, and writes them down while the song records. `hand` plays them as a keyboard does, through what the track does to its keys, and writes them down while the song records. The default is `sound`. |
+| `how` | string | No |  |  | As it is (sound), as it is and into the recording while the song records (take), or as a keyboard plays it, through what the track does to its keys, and recorded (hand). |
 | `unit` | string | No |  |  | The machine in the track's rack that plays them, by its id. |
-| `region` | whole number | No |  |  | One region of the track's sampler, counted from 0. Only that region sounds. |
+| `region` | whole number | No |  |  | One region of the sampler alone, from 0. |
+| `sound` | string | No |  |  | A sound of the library to play the notes on, beside the song. |
+| `beside` | true or false | No |  |  | The notes are played on a track of the song that `song.hear` was given. |
 
-Errors: `keys.hear REFUSED` when there are no notes, when the track, the region or the machine does not exist, or when `how` is used on a track of recordings.
+Errors: `keys.hear REFUSED` when there are no notes or the track does not exist.
 
 > **Note:** The song does not change.
 
@@ -736,7 +738,7 @@ See also: [`play.pocketMode`](cmd-transport.md#play-pocketmode), [`sound.gm`](cm
 ## play.run
 
 ```text
-play.run [on=WHOLE]
+play.run [on=TRUE]
 ```
 
 Starts or stops a studio that makes its own notes, the orbits or the garden. The song stops, because the studio plays in its place.
@@ -745,7 +747,7 @@ Table: Arguments of play.run
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `on` | whole number | No | 0 or 1 |  | 1 starts it and 0 stops it. Without it, the command changes from one to the other. |
+| `on` | true or false | No | 0 or 1 |  | 1 starts it and 0 stops it. Without it, the command changes from one to the other. |
 
 ```spl alone
 play.run on=1
@@ -1128,10 +1130,16 @@ See also: [`transport.loopOff`](cmd-transport.md#transport-loopoff), [`transport
 ## transport.loopOff
 
 ```text
-transport.loopOff
+transport.loopOff [forget=TRUE]
 ```
 
 Lets the song go on past the loop of bars.
+
+Table: Arguments of transport.loopOff
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `forget` | true or false | No |  |  |  |
 
 Needs: a loop of bars.
 
@@ -1226,22 +1234,19 @@ See also: [`transport.rec`](cmd-transport.md#transport-rec), [`sel.quantize`](cm
 transport.rec [section=WHOLE] [track=WHOLE] [count=WHOLE]
 ```
 
-Records what you play into the notes of a section, which goes round until you stop. Give it a section, and it counts in, starts the music and puts the pattern in hand. Without a section it turns recording on or off for what is playing, and with nothing playing, recording starts at the next **LOOP SCENE**.
+Turns recording on or off. What you play goes into the patterns of the scene that loops. With the music stopped, recording starts at the next **LOOP SCENE**.
 
 Table: Arguments of transport.rec
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | No |  |  | The section whose notes go round, from 0. A track that rests there is given notes of its own. If you play nothing, the track rests again. |
-| `track` | whole number | No |  |  | The track to record on, from 0. Without it, the selected track. |
-| `count` | whole number | No |  |  | How many bars are clicked first, from 0 to 4. Without it, recording starts at once. |
-
-Errors: `transport.rec` is refused on an AUDIO track, which `audio.record` records. An empty take never loses an earlier one.
+| `section` | whole number | No |  |  | The part of the song that goes round and is recorded into, from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+| `count` | whole number | No |  |  | Bars that are counted before it. |
 
 ```spl alone
-transport.rec section=0 track=1
 transport.rec
-transport.stop
+transport.rec
 ```
 
 The song does not change.

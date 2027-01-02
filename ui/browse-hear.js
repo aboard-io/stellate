@@ -18,9 +18,6 @@ const msg = root.S88L10n.t;
 const SHORT = 5200, WHOLE = 12000, REST = 20000; // (ms: a phrase, a song, and how long the engine is kept after the last)
 const KEEP = 8;                                  // (songs made to be heard, kept so that going back is quick)
 const whole = e => e.shelf === 'songs' || e.shelf === 'genres';
-// what of a song a track of it needs to sound as it does there
-const PARTS = ['micro', 'tables', 'cubes', 'paths', 'tuning', 'ref', 'machine', 'fx', 'key', 'scale', 'bpm', 'swing', 'swingDiv', 'meter'];
-
 /** the bar at which the section of S begins in which most of it plays. Of several alike it is the first */
 function telling(s) {
   const E = root.S88Edits;
@@ -41,62 +38,27 @@ function telling(s) {
 
 root.S88BrowseHear = (g, how) => {
 const M = root.S88, O = root.S88Ops, A = root.S88App;
-const audition = () => root.S88Audition, page = () => audition().library;
+const page = () => root.S88Audition.library;
 
-// ======================================================================= the thing, as it is in this song
-const written = () => M.song.tracks.some(tr => tr.clips?.length || tr.patterns.some(p => p.notes.length));
-/** a song that plays one sound, in the key, the tuning and the tempo of the open one */
-function here(s) {
-  if (!written()) return s;
-  const now = M.song, tr = s.tracks[0];
-  for (const k of ['bpm', 'swing', 'swingDiv', 'key', 'scale', 'tuning']) if (now[k] !== undefined) s[k] = O.clone(now[k]);
-  if (tr.mode > 2) return s;
-  const { scaleOf, nearest } = A.audition, scale = scaleOf(now), by = now.key > 6 ? now.key - 12 : now.key || 0;
-  for (const n of tr.patterns[0].notes) {
-    const to = n.n + by;
-    n.n = scale.length && scale.length < 128 ? nearest(scale, to) : to;
-  }
-  return s;
-}
-/** what the chosen track plays, alone, on its own sound and through its own effects. null: it plays nothing that can be */
-function chosen(t = g.U.t) {
-  const now = M.song, tr = now.tracks[t];
-  if (!tr || tr.mode === 4) return null;
-  const at = tr.patterns[g.patAt(g.U.k, t)], pat = at?.notes.length ? at : tr.patterns.find(p => p.notes.length);
-  if (!pat) return null;
-  const s = audition().sample(() => [], { notes: [] });
-  for (const k of PARTS) if (now[k] !== undefined) s[k] = O.clone(now[k]);
-  s.tracks[0] = { ...O.clone({ ...tr, patterns: [pat], clips: [] }), cur: 0, out: 0, mute: 0, solo: 0, free: 0, freeze: null };
-  return s;
-}
+// ======================================================================= the thing, as it is in this song (ui/os/app/audition.js)
+const { alone, inKey } = A.audition;
 /** { song, at }: the song to play, and the bar it begins at. LOOP: how many steps long, where it goes round with the song */
 async function make(e) {
   if (whole(e)) {
     const r = e.shelf === 'songs' ? await how.songOf(e) : { song: await how.sample(e) };
     return { ...r, at: telling(r.song) };
   }
-  // The picker asks the command for edits on this isolated track. Keep the work inside
-  // hear's turn so closing the picker also cancels an instrument still being prepared.
-  if (e.instrumentOps) {
-    const own = chosen(e.track);
-    if (own) return { song: O.applyAll(own, await e.instrumentOps(own)), loop: own.tracks[0].patterns[0].len };
-    const { sample } = audition(), empty = sample(() => [], { notes: [] });
-    const ops = await e.instrumentOps(empty);
-    const library = root.S88Library;
-    await library?.ready().catch(() => {});
-    const home = e.phrase === 'bass' ? 36 : 60;
-    const phrase = library?.phrase({ phrase: e.phrase, home }) || { notes: [[0, home, 6, 96], [8, home + 7, 3, 84], [12, home, 9, 90]] };
-    return { song: here(sample(() => ops, phrase)) };
-  }
+  // (the command that asked for it makes it, in here, so that what is asked for next cancels it)
+  if (e.make) return e.make();
   const put = how.on(e);
   if (put) {
-    const s = chosen();
+    const s = alone(g.U.t, g.U.k);
     if (s) {
       const ops = await put(s);
       if (ops) return { song: O.applyAll(s, ops), loop: s.tracks[0].patterns[0].len };
     }
   }
-  return { song: here(await how.sample(e)) };
+  return { song: inKey(await how.sample(e)) };
 }
 /** @type {{ id: string, song: any, t: number, k: number, made: Promise<any> }[]} */ let kept = [];
 function made(e) {
@@ -144,7 +106,7 @@ async function hear(e, own, gain = 1, soft = false) {
   pointing = soft;
   tell();
   try {
-    const { song, media, at = 0, loop = 0 } = own ? { song: own } : await made(e);
+    const { song, media, at = 0, loop = 0 } = own ? { song: await own() } : await made(e);
     if (mine !== turn) return;
     // (what goes round with the song begins where the song is in it)
     const when = g.playing() && !own ? async () => {

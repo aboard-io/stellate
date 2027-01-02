@@ -51,6 +51,7 @@ Table: Commands on this page
 | [`pattern.clear`](#pattern-clear) | Removes every note, automation lane and SUB from the pattern shown now. |
 | [`pattern.double`](#pattern-double) | Makes the pattern twice as long, with its notes again in the second half. |
 | [`pattern.duplicate`](#pattern-duplicate) | Copies the pattern shown now, puts the copy after it and makes the copy current. |
+| [`pattern.hand`](#pattern-hand) | Take a pattern of a track in hand: it is the one that is open, and that recording writes into. |
 | [`pattern.keepBar`](#pattern-keepbar) | Keeps one bar of the pattern and removes the rest, so that bar repeats. |
 | [`pattern.key`](#pattern-key) | Play this pattern at the next bar or open it now when stopped. |
 | [`pattern.launch`](#pattern-launch) | Chooses the pattern that the selected track plays and that the note editor shows. |
@@ -61,6 +62,7 @@ Table: Commands on this page
 | [`pattern.queue`](#pattern-queue) | Chooses the pattern that any track plays, without selecting the track. |
 | [`pattern.remove`](#pattern-remove) | Deletes the pattern shown now. |
 | [`phrase.fugue`](#phrase-fugue) | Writes a fugue from a figure that is already in a track, with one voice on each of two to four melodic tracks. |
+| [`phrase.grow`](#phrase-grow) | A few notes grown into a line of copies, in one part of the song. how has a way for each copy: same, vary, answer, up, down, turn, back. oct: 0 low, 1 in the middle, 2 high. |
 | [`phrase.move`](#phrase-move) | Changes a span of notes as a whole: transposes it, turns it upside down or backwards, adds a voice above it, or removes it. |
 | [`phrase.put`](#phrase-put) | Writes a line of notes, typed as text, into a pattern. |
 | [`rhythm.density`](#rhythm-density) | Adds one hit to a pad or key, or takes one away. |
@@ -918,7 +920,7 @@ See also: [`note.remove`](cmd-pattern.md#note-remove), [`sel.remove`](cmd-select
 ## notes.put
 
 ```text
-notes.put notes=LIST
+notes.put [notes=LIST] [parts=LIST] [k=WHOLE] [chords=LIST]
 ```
 
 Writes a list of notes in place of all the notes of the pattern.
@@ -927,7 +929,10 @@ Table: Arguments of notes.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `notes` | list | Yes |  |  | The notes: each a map with `s`, `n` and, if wanted, `l` and `v`. An empty list clears the pattern. |
+| `notes` | list | No |  |  | The notes: each a map with `s`, `n` and, if wanted, `l` and `v`. An empty list clears the pattern. |
+| `parts` | list | No |  |  |  |
+| `k` | whole number | No |  |  | The section of the song, counted from 0. |
+| `chords` | list | No |  |  |  |
 
 Changes: the notes of the pattern; nothing is selected after it.
 
@@ -1131,6 +1136,23 @@ A+
 
 See also: [`pattern.new`](cmd-pattern.md#pattern-new), [`cell.copyNotes`](cmd-pattern.md#cell-copynotes).
 
+## pattern.hand
+
+```text
+pattern.hand track=WHOLE value=WHOLE
+```
+
+Take a pattern of a track in hand: it is the one that is open, and that recording writes into.
+
+Table: Arguments of pattern.hand
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | whole number | Yes |  |  | The track's pattern, from 0. |
+
+See also: [`pattern.double`](cmd-pattern.md#pattern-double), [`pattern.duplicate`](cmd-pattern.md#pattern-duplicate), [`pattern.keepBar`](cmd-pattern.md#pattern-keepbar), [`pattern.key`](cmd-pattern.md#pattern-key).
+
 ## pattern.keepBar
 
 ```text
@@ -1182,7 +1204,7 @@ song.tracks[0].patterns length: was 1, now 2
 song.tracks[0].cur: was 0, now 1
 ```
 
-See also: [`pattern.duplicate`](cmd-pattern.md#pattern-duplicate), [`pattern.keepBar`](cmd-pattern.md#pattern-keepbar), [`pattern.launch`](cmd-pattern.md#pattern-launch), [`pattern.length`](cmd-pattern.md#pattern-length).
+See also: [`pattern.hand`](cmd-pattern.md#pattern-hand), [`pattern.keepBar`](cmd-pattern.md#pattern-keepbar), [`pattern.launch`](cmd-pattern.md#pattern-launch), [`pattern.length`](cmd-pattern.md#pattern-length).
 
 ## pattern.launch
 
@@ -1415,6 +1437,27 @@ and 1 more changes
 
 See also: [`phrase.put`](cmd-pattern.md#phrase-put), [`phrase.move`](cmd-pattern.md#phrase-move), [Counterpoint](../counterpoint.md).
 
+## phrase.grow
+
+```text
+phrase.grow notes=LIST length=WHOLE [how=LIST] [oct=WHOLE] [track=WHOLE] [k=WHOLE]
+```
+
+A few notes grown into a line of copies, in one part of the song. how has a way for each copy: same, vary, answer, up, down, turn, back. oct: 0 low, 1 in the middle, 2 high.
+
+Table: Arguments of phrase.grow
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `notes` | list | Yes |  |  |  |
+| `length` | whole number | Yes |  |  |  |
+| `how` | list | No |  |  | What to do: up, down, octaves, scale steps, upside down, backwards, a voice added, taken out. |
+| `oct` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+| `k` | whole number | No |  |  | The section of the song, counted from 0. |
+
+See also: [`phrase.fugue`](cmd-pattern.md#phrase-fugue), [`phrase.move`](cmd-pattern.md#phrase-move), [`phrase.put`](cmd-pattern.md#phrase-put).
+
 ## phrase.move
 
 ```text
@@ -1637,7 +1680,7 @@ See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`roll.eraser`](cmd-pattern.m
 ## roll.chord
 
 ```text
-roll.chord value=WHOLE
+roll.chord value=WHOLE [keep=TRUE]
 ```
 
 Chooses what the drawing tool of the note editor adds at each click: one note or a chord. It also selects the drawing tool.
@@ -1647,6 +1690,7 @@ Table: Arguments of roll.chord
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes | 0 to 6 |  | 0 is one note, 1 a triad, 2 a seventh, 3 a suspended fourth, 4 an open triad, 5 an octave and 6 a power chord. |
+| `keep` | true or false | No |  |  | Keep the tool in hand, and not take the pencil up. |
 
 > **Note:** A track in MONO draws one note, and the other choices do nothing there.
 

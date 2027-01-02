@@ -194,6 +194,63 @@ const beside = (o, all, sings) => {
 const voiceNo = 'This sound has no VOICE operator';
 /** @param {CommandCtx} c */
 const squareNo = c => hasV(c) ? 'The vowel square is 0 to 127 each way' : voiceNo;
+// ---- the singer alone (voice.hear)
+const singer = (/** @type {number} */ t) => { const tr = M.song.tracks[t]; return !!tr && tr.mode < 3 && !!A.W?.sings(tr); };
+/** what is heard of it: two bars of what it sings in section K, or a short example @param {number} t @param {number} k */
+A.singerPhrase = (t, k) => {
+  const s = M.song, tr = (M.txPlayed?.(s) || s).tracks[t], sample = A.audition.sung(), solo = sample.tracks[0];
+  const p = window.S88Edits.sceneOf(s, k)?.pats[t] ?? -1, selected = tr.patterns[p], pattern = selected?.notes.length ? selected : tr.patterns.find((/** @type {Pattern} */ q) => q.notes.length);
+  Object.assign(solo, { patch: tr.patch, lang: tr.lang, vowel: M.vowelAt(s, t, k), mode: tr.mode });
+  sample.pron = s.pron;
+  sample.tuning = s.tuning;
+  if (pattern) {
+    sample.bpm = s.bpm;
+    sample.key = s.key;
+    sample.scale = s.scale;
+    const first = Math.min(...pattern.notes.map((/** @type {Note} */ n) => n.s)), step = M._internal.DIV_STEPS[tr.div ?? 1] || 1;
+    solo.div = tr.div;
+    solo.patterns[0].len = Math.ceil(32 / step);
+    solo.patterns[0].notes = pattern.notes.filter((/** @type {Note} */ n) => n.s < pattern.len && n.s >= first && (n.s - first) * step < 32)
+      .map((/** @type {Note} */ n) => ({ ...n, s: n.s - first }));
+  } else {
+    // the example lies in this singer's own range
+    const who = M.SINGERS[M.singerOf(tr.patch)?.singer ?? -1];
+    if (who) for (const n of solo.patterns[0].notes) n.n += who.low - M.SINGERS[0].low;
+  }
+  return sample;
+};
+let singing = 0;
+/** @param {number} t @param {number} k */
+const hearSinger = async (t, k) => {
+  const id = 'voice:' + ++singing, s = A.singerPhrase(t, k);
+  if (window.S88Web) return C.exec('song.hear', { song: s, id, ms: Math.round(32 * 15000 / s.bpm + 300) });
+  // A plug-in has one engine, and its preview keys sing the current pattern. Lend it the
+  // same phrase, without touching the document.
+  if (A.playing()) { Host.say('Stop the song first'); return false; }
+  const tr = M.song.tracks[t], p = tr.cur || 0, sung = M.vowelPlayed(s).tracks[0];
+  A.beside.lend(id, () => A.audition.hold(id));
+  A.audition.hold(id, { t, p, pat: tr.patterns[p], play(/** @type {Song} */ song) {
+    const tracks = song.tracks.slice(), patterns = tr.patterns.slice();
+    if (sung?.patterns[0]) patterns[p] = sung.patterns[0];
+    tracks[t] = { ...tr, patterns, vowel: 'WORDS', wordsFrom: -1, lyric: '', word: 0 };
+    const sections = song.sections.map(sec => {
+      if (!sec.vowel?.[t]) return sec;
+      const vowel = sec.vowel.slice();
+      vowel[t] = 'WORDS';
+      return { ...sec, vowel };
+    });
+    return { ...song, tracks, sections };
+  } });
+  if (!A.audition.holds(id)) { C.exec('library.hush', {}); return false; }
+  M.flush?.();
+  const solo = s.tracks[0], step = 15000 / s.bpm * (M._internal.DIV_STEPS[solo.div ?? 1] || 1);
+  for (const n of solo.patterns[0].notes) setTimeout(() => {
+    if (A.audition.holds(id) && !A.playing()) C.exec('keys.hear', { t, notes: [n.n], vel: Math.round(n.v), ms: Math.round(Math.min(n.l * step, 4000)) });
+  }, n.s * step);
+  const end = Math.max(0, ...solo.patterns[0].notes.map((/** @type {Note} */ n) => (n.s + (n.l ?? 1)) * step));
+  setTimeout(() => { if (A.beside.on === id) C.exec('library.hush', {}); }, end + 300);
+  return true;
+};
 C.defs('sound', [
   { id: 'voice.singers', args: { k: 'int?' }, label: 'SINGERS', short: 'SINGERS', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'One singer, or a group: up to eight of SINGER, up to four of the others', value: opV('choir', { min: 1, max: 8, also: (c, a, v) => awake(c).concat([O.set(PP(c).concat('width'), v > 1 ? 70 : 40)]) }), /* (a choir stands wide) */ gen: (c, r) => ({ value: 1 + rnd(r, 8) }) },
   { id: 'voice.member', args: { i: 'int', sings: 'int?', voice: 'int?', k: 'int?' }, writes: ['tracks.*.patch'], label: 'ONE OF THE CHOIR', short: 'MEMBER', noIcon: 'a choice', requires: ['voice.op'], tip: 'What one of the choir sings, and with whose voice: the tune, a third over it, an octave under it',
@@ -258,6 +315,9 @@ C.defs('sound', [
     prompt: { title: 'SAVE A VOICE', text: 'A name for this voice:', value: c => (D.VOICE_TYPES[voi(c).voiceType | 0] || 'VOICE') + ' ' + 'MINE', max: 14 }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
     run: (c, a) => { const o = voi(c), from = D.VOICE_TYPES[o.voiceType != null ? o.voiceType : 1] || 'TENOR';
       return L.saveUser('voices', a.value, { name: a.value, cat: 'USER', type: o.voiceType != null ? o.voiceType : 1, about: 'Your voice, made from ' + from, voice: A.clone(voiceOf(o)) }).then(() => { Host.say('Saved the voice ' + a.value); return null; }); } },
+  { id: 'voice.hear', outside: 'it is heard, on an engine of its own', args: { t: 'int?', k: 'int?' }, label: 'HEAR THE SINGER', icon: 'speaker', goes: true, writes: [], words: ['sing', 'audition', 'listen'], next: () => [{ command: 'library.hush', args: {}, why: 'Stop hearing it' }],
+    tip: 'Hear the singer of a track alone: two bars of what it sings in a section, or a short example where nothing is written yet', when: (c, a) => singer(a.t ?? c.t), whyNot: 'Choose a track that sings', gen: c => ({ t: c.t }),
+    run: (c, a) => hearSinger(a.t ?? c.t, a.k ?? U.arrange.at) },
   // (the third panel's three tabs; U.voiceThroat holds which: 0 the vowel square, 1 the throat, 2 the cube)
   { id: 'voice.aim', args: {}, label: 'AIM', icon: 'bullseye', on: () => SQ.aim, requires: ['voice.op'], needs: needsV, tip: () => SQ.aim ? 'Click in the square to add points, here again when done' : 'Aim a path. Each click in the square adds a point to sing through', gen: () => ({}),
     run: () => { SQ.aim = !SQ.aim; if (!SQ.aim) Host.say('The path: done aiming'); } },

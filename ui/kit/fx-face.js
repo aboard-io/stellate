@@ -343,21 +343,18 @@ function hears(ctx) {
 // private song. Only Keep dispatches, once, with no monitoring trim or audition state.
 /** the knobs of a whole instrument that differ in a version, each as the track keeps it */
 const wholeKnobs = (host, version) => { const H = root.S88Hosts, x = H.nativeFace(host.song(), host.at.t); return Object.fromEntries(version.p.flatMap((v, k) => (v === x.p[k] ? [] : [[x.knobs[k].key, H.fromNorm(x.knobs[k], v / 100)]]))); };
-function versionOps(host, version) {
-  const { t, slot = 0 } = host.at;
-  const s = host.song();
-  if (!host.whole) return A().insOps(s, host.at, list => {
-    list[slot] = { ...list[slot], ...version, p: version.p.slice() };
-    return list;
-  });
-  return root.S88Hosts.setMany(s, t, wholeKnobs(host, version));
-}
+const versionOps = (host, version) => A().versionOps(host.song(), { ...host.at, whole: host.whole }, version);
 function snapshot(x) {
   const { p, mix, key, keyPad, keyHp, on, rows } = x;
   return { p: p.slice(), ...Object.fromEntries(Object.entries({ mix, key, keyPad, keyHp, on, send:x.send, threshold:x.threshold, hears:x.hears, pattern:x.pattern, length:x.length, sendSteps:x.sendSteps, ir:x.ir, labClock: x.labClock?.slice(), rows: rows && rows.slice() }).filter(([, v]) => v != null)) };
 }
-// Offline rendering is needed only on entering A/B comparison.
-const monitor = (host, drafts, status) => root.S88FxCompare.monitor(host, drafts, status, versionOps, A().referenceMath);
+/** the two versions are heard by command, each as it is now */
+function monitor(host, drafts, status) {
+  const run = a => root.S88C.exec('insert.compare', a), unwatch = A().compared.watch(status), { clone } = root.S88Ops;
+  const changed = () => run({ ...host.at, ...(host.whole ? { whole: true } : {}), a: clone(drafts.a), b: clone(drafts.b), on: drafts.on });
+  changed();
+  return { changed, flip: () => run({ on: drafts.on }), close() { unwatch(); run({ on: 'none' }); } };
+}
 
 function face(host, o = {}) {
   const { h, icon, menu } = P(), ctx = context(host), { sheet } = ctx, shown = []; let pic = null, more = false;

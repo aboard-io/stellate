@@ -414,7 +414,34 @@ function drawLine(c,a) {
   const mark={...K.stroke(0,pts),straight:1,lock:old?.lock||window.S88Lock.of(tr)};
   return addMarks(c.s,t,[mark],a.index);
 }
+// ---------------------------------------------------------------- heard, in place of what the patterns have
+let madeOf = /** @type {any} */ (null);
+/** the song with a chalk of KIND that it has not got yet, the last of its tracks */
+const withNew = (/** @type {string} */ kind) => {
+  if (madeOf?.s !== M.song || madeOf.kind !== kind) madeOf = { s: M.song, kind, is: C.can('chalk.new', { kind }) ? O.applyAll(M.song, /** @type {any} */ (C.get('chalk.new')).run({ ...C.ctx(), s: M.song }, { kind })) : M.song };
+  return madeOf.is;
+};
+const hearing = (/** @type {any} */ { kind, paper }) => {
+  let last = /** @type {any} */ (null);
+  return (/** @type {any} */ song) => {
+    const of = kind ? withNew(kind) : song;
+    if (last?.of !== of) last = { of, is: K.played(paper ? A.hand.tried(of, paper) : of) };
+    return last.is;
+  };
+};
+/** @param {any} c @param {any} a */
+const hearError=(c,a)=>A.audition.recording()&&!A.audition.holds('chalk')?msg('chalk-hear-take'):a.kind&&!Object.hasOwn(BOX,a.kind)?boxError(c,a)
+  :a.paper&&!C.when('hand.hear',a.paper)?C.whyNot('hand.hear',a.paper):'';
 C.defs('chalk', [
+  { id:'chalk.hear', args:{on:'bool?',kind:'str?',paper:'obj?'}, writes:[], icon, goes:true,
+    label:()=>msg('chalk-hear'), tip:()=>msg('chalk-hear-tip'), examples:[{say:'hear what is drawn on the canvas',args:{}}],
+    when:(c,a)=>a.on===false||!hearError(c,a), whyNot:hearError, gen:()=>({on:false}),
+    run(c,a) {
+      if (a.on===false) { A.audition.hold('chalk'); return null; }
+      const tr=c.s.tracks[0], p=tr.cur??0;
+      A.audition.hold('chalk',{ t:0, p, pat:tr.patterns[p], stays:true, always:true, play:hearing(a), exportSong:K.played });
+      return null;
+    } },
   { id:'chalk.line', args:{t:'int?',from:'num',to:'num',y:'num',end:'num?',v:'int?',index:'int?'}, writes:WRITES, icon,
     label:()=>msg('sheet-straight'), tip:()=>msg('chalk-line-tip'), when:(c,a)=>!lineError(c,a), whyNot:lineError,
     gen:()=>({from:0,to:8,y:6000}),run:drawLine },
@@ -652,7 +679,7 @@ C.defs('chalk', [
     } },
 ]);
 
-Object.assign(A, { chalk: { kick, sources, capture, rhythm, erase, mono, BOX: Object.keys(BOX), instrument, name, howOf, inkOf, clip: null, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
+Object.assign(A, { chalk: { kick, sources, capture, rhythm, erase, mono, BOX: Object.keys(BOX), instrument, name, howOf, inkOf, clip: null, withNew, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
 C.hints('chalk', c => {
   const t = c.t, tr = c.s.tracks[t];
   if (!tr || tr.mode === 4) return [];

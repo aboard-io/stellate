@@ -33,6 +33,7 @@ unruly-do-keep-tip = Write what it plays as a new pattern of the track.
 unruly-track = Plays { $track }
 unruly-track-tip = The track it plays.
 unruly-start = Loop
+unruly-do-hear-tip = Hear it on track t, in place of what the track has, while the scene goes round. to: something of the track that follows it too. goes off: the same bars again, and not the next ones. on false stops the song
 unruly-stop = Stop
 unruly-on = Goes on
 unruly-on-tip = When its bars are over it plays the next ones. Off, it plays these again.

@@ -2965,7 +2965,28 @@
     "audio.gain": [
       "value"
     ],
-    "audio.import": [],
+    "audio.hear": [
+      "media",
+      "from",
+      "length",
+      "reverse",
+      "file",
+      "data",
+      "name",
+      "gain",
+      "secs"
+    ],
+    "audio.import": [
+      "file",
+      "data",
+      "name",
+      "files",
+      "track",
+      "add",
+      "at",
+      "grid",
+      "free"
+    ],
     "audio.input": [
       "on",
       "track",
@@ -3486,6 +3507,11 @@
     "chalk.draw": [
       "strokes",
       "track"
+    ],
+    "chalk.hear": [
+      "on",
+      "kind",
+      "paper"
     ],
     "chalk.layer": [
       "track",
@@ -5499,12 +5525,21 @@
       "at",
       "scene"
     ],
+    "film.bring": [
+      "file",
+      "data",
+      "name",
+      "files"
+    ],
     "film.change": [
       "scene",
       "set"
     ],
     "film.duplicate": [
       "scene"
+    ],
+    "film.forget": [
+      "ref"
     ],
     "film.fx": [
       "scene",
@@ -5589,6 +5624,10 @@
     ],
     "film.shape": [
       "shape"
+    ],
+    "film.sound": [
+      "scene",
+      "id"
     ],
     "film.source": [
       "scene",
@@ -5787,6 +5826,12 @@
     ],
     "frogs.calm": [],
     "frogs.clear": [],
+    "frogs.hear": [
+      "track",
+      "to",
+      "goes",
+      "on"
+    ],
     "frogs.heron": [
       "bar",
       "x",
@@ -5931,6 +5976,14 @@
       "values",
       "track"
     ],
+    "hand.hear": [
+      "on",
+      "preset",
+      "track",
+      "fresh",
+      "name",
+      "knobs"
+    ],
     "hand.lane": [
       "target",
       "what",
@@ -6010,6 +6063,17 @@
       "pad",
       "bus",
       "loss"
+    ],
+    "insert.compare": [
+      "a",
+      "b",
+      "on",
+      "slot",
+      "track",
+      "pad",
+      "bus",
+      "loss",
+      "whole"
     ],
     "insert.copy": [
       "slot",
@@ -6364,7 +6428,9 @@
       "on",
       "how",
       "unit",
-      "region"
+      "region",
+      "sound",
+      "beside"
     ],
     "keys.modwheel": [
       "value"
@@ -6521,6 +6587,12 @@
     ],
     "lesson.ear.play": [],
     "lesson.form.play": [],
+    "lesson.hear": [
+      "course",
+      "pitch",
+      "which",
+      "track"
+    ],
     "lesson.hearFix": [],
     "lesson.melody.bars": [
       "bars"
@@ -6680,7 +6752,19 @@
     ],
     "library.hear": [
       "id",
-      "point"
+      "point",
+      "track",
+      "k",
+      "pad",
+      "g",
+      "bus",
+      "part",
+      "sound",
+      "phrase",
+      "notes",
+      "bpm",
+      "settings",
+      "gain"
     ],
     "library.hush": [],
     "library.keep": [
@@ -7157,7 +7241,11 @@
     "model.begin": [
       "name"
     ],
-    "model.choose": [],
+    "model.choose": [
+      "file",
+      "data",
+      "name"
+    ],
     "model.clear": [],
     "model.compare": [
       "model"
@@ -8581,6 +8669,12 @@
     ],
     "proof.clean": [],
     "proof.clear": [],
+    "proof.hear": [
+      "track",
+      "to",
+      "goes",
+      "on"
+    ],
     "proof.keep": [
       "track",
       "from",
@@ -8623,6 +8717,12 @@
     "purl.drop": [
       "stitch",
       "row"
+    ],
+    "purl.hear": [
+      "track",
+      "to",
+      "goes",
+      "on"
     ],
     "purl.keep": [
       "track",
@@ -8813,6 +8913,12 @@
     ],
     "radiophonic.clear": [],
     "radiophonic.keep": [
+      "name"
+    ],
+    "radiophonic.load": [
+      "deck",
+      "file",
+      "data",
       "name"
     ],
     "radiophonic.play": [
@@ -9535,11 +9641,30 @@
     "sample.era": [
       "value"
     ],
+    "sample.import": [
+      "file",
+      "data",
+      "name",
+      "files",
+      "track",
+      "pad",
+      "operator",
+      "alone"
+    ],
     "sample.importEra": [
       "value"
     ],
     "sample.interp": [
       "value"
+    ],
+    "sample.load": [
+      "track",
+      "file",
+      "data",
+      "name",
+      "files",
+      "entry",
+      "layer"
     ],
     "sample.loopFind": [],
     "sample.loopNext": [],
@@ -10199,6 +10324,17 @@
       "curve",
       "points"
     ],
+    "song.hear": [
+      "song",
+      "id",
+      "at",
+      "section",
+      "still",
+      "length",
+      "gain",
+      "media",
+      "over"
+    ],
     "song.import": [
       "data",
       "text",
@@ -10494,6 +10630,12 @@
       "i",
       "beats"
     ],
+    "stoats.hear": [
+      "goal",
+      "only",
+      "slow",
+      "on"
+    ],
     "stoats.keep": [
       "scene"
     ],
@@ -10662,6 +10804,14 @@
       "by",
       "name"
     ],
+    "sung.hear": [
+      "track",
+      "clip",
+      "note",
+      "key",
+      "pitch",
+      "voice"
+    ],
     "sung.join": [
       "track",
       "clip",
@@ -10759,7 +10909,9 @@
     "synthbook.feed": [
       "value"
     ],
-    "synthbook.hear": [],
+    "synthbook.hear": [
+      "id"
+    ],
     "synthbook.hold": [
       "value"
     ],
@@ -10924,6 +11076,12 @@
     ],
     "tide.calm": [],
     "tide.clear": [],
+    "tide.hear": [
+      "track",
+      "to",
+      "goes",
+      "on"
+    ],
     "tide.keep": [
       "track",
       "from",
@@ -11395,6 +11553,11 @@
     "tuning.export": [
       "where"
     ],
+    "tuning.hear": [
+      "step",
+      "over",
+      "where"
+    ],
     "tuning.import": [
       "where"
     ],
@@ -11672,6 +11835,10 @@
     "voice.growl": [
       "operator",
       "value"
+    ],
+    "voice.hear": [
+      "track",
+      "operator"
     ],
     "voice.inhale": [
       "operator",

@@ -162,5 +162,16 @@ module.exports = (H, assert) => {
       doc.undo();
       assert.equal(song(), wasRub, 'rub is one undo');
     },
+    'hand: a board is heard before it is in the song, with its knobs, and then no more'() {
+      clean();
+      const was = song(), said = () => window.S88Host.said.at(-1);
+      assert.notEqual(C.exec('hand.hear', { preset: 'chalk', fresh: true, knobs: { level: -12 } }), false);
+      const heard = M.previewPattern(M.song), [t] = hand.boards(heard);
+      assert.equal(hand.boards(heard).length, 1); assert(hand.board(heard, t).strokes.length > 0); assert(Math.abs(hand.board(heard, t).set.level + 12) < .01);
+      assert.equal(song(), was, 'the song has none'); assert.equal(hand.boards(M.song).length, 0);
+      assert.equal(C.exec('hand.hear', { knobs: { wobble: 1 } }), false); assert.equal(said(), C.whyNot('hand.hear', { knobs: { wobble: 1 } }));
+      assert.equal(C.exec('hand.hear', { preset: 'nothing' }), false);
+      C.exec('hand.hear', { on: false }); assert.equal(M.previewPattern(M.song), M.song);
+    },
   };
 };

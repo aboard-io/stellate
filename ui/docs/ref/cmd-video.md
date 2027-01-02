@@ -12,8 +12,10 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`film.add`](#film-add) | Adds a scene after scene `i`. |
+| [`film.bring`](#film-bring) | Keeps a film of your own in this browser, so that you can put it in the song. |
 | [`film.change`](#film-change) | Sets how a scene comes in: the kind of change, how many beats it takes, the soft edge of a wipe, its line, its angle and its direction. |
 | [`film.duplicate`](#film-duplicate) | Copies scene `i` and puts the copy after it, with 2 added to its name. |
+| [`film.forget`](#film-forget) | Takes one of your own films out of this browser for good. |
 | [`film.fx`](#film-fx) | Adds, changes or removes a picture effect on one thing. |
 | [`film.fxMove`](#film-fxmove) | Puts an effect of a thing in another place. |
 | [`film.grade`](#film-grade) | Adjusts the light and color of one thing before its effects. |
@@ -31,6 +33,7 @@ Table: Commands on this page
 | [`film.ripple`](#film-ripple) | Removes a thing and shifts later things on the same layer earlier by its length. |
 | [`film.set`](#film-set) | Sets what a scene is: its name, its background color, its color and how many bars it lasts. |
 | [`film.shape`](#film-shape) | Makes the film wide, upright or square. |
+| [`film.sound`](#film-sound) | Puts the sound of a clip in the song, as a recording on a track of its own. |
 | [`film.source`](#film-source) | Chooses the part of a film that a clip shows. |
 | [`film.split`](#film-split) | Cuts a thing in two so you can edit each part separately. |
 | [`film.spread`](#film-spread) | Gives the color and the effects of one thing to every picture on its layer, through the whole film. |
@@ -82,6 +85,29 @@ BRIDGE
 ```
 
 See also: [`film.duplicate`](cmd-video.md#film-duplicate), [`film.remove`](cmd-video.md#film-remove).
+
+## film.bring
+
+```text
+film.bring [file=TEXT] [data=TEXT] [name=TEXT] [files=LIST]
+```
+
+Keeps a film of your own in this browser, so that you can put it in the song. It gives back `films`, and each has a `ref`, which is the `clip` of a thing for `film.put`.
+
+Table: Arguments of film.bring
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `file` | string | No |  |  | The key that the page holds the file by, in place of `data`. |
+| `data` | string | No |  |  | The bytes of the file in base 64. Without it, the computer's file window opens. |
+| `name` | string | No |  |  | The name of the film. |
+| `files` | list | No |  |  | Several files: a list of maps, each with `data` and `name`, or with `file`. |
+
+Changes: the films kept in this browser, and not the song.
+
+This command has no example here. It needs a film, and there is none here.
+
+See also: [`film.put`](cmd-video.md#film-put), [`film.forget`](cmd-video.md#film-forget).
 
 ## film.change
 
@@ -142,6 +168,30 @@ say song.film.scenes.length
 
 See also: [`film.add`](cmd-video.md#film-add), [`film.move`](cmd-video.md#film-move).
 
+## film.forget
+
+```text
+film.forget ref=TEXT
+```
+
+Takes one of your own films out of this browser for good. It asks first.
+
+Table: Arguments of film.forget
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `ref` | string | Yes |  |  | The film, as `film.bring` gave it: `"own:"` and its number. |
+
+Changes: the films kept in this browser. Undo does not bring it back.
+
+> **Note:** On the screen this command asks before it acts. In a script it acts at once.
+
+Errors: `film.forget REFUSED` while the song shows the film.
+
+This command has no example here. It cannot be undone, and there is no film of yours here.
+
+See also: [`film.bring`](cmd-video.md#film-bring).
+
 ## film.fx
 
 ```text
@@ -172,7 +222,7 @@ film.fx scene=0 id=0 slot=0 set={drive:"BEAT"}
 song.sections[0].picture.mine.things.shot1.fx[0].drive: was "HELD", now "BEAT"
 ```
 
-See also: [`film.change`](cmd-video.md#film-change), [`film.duplicate`](cmd-video.md#film-duplicate), [`film.fxMove`](cmd-video.md#film-fxmove), [`film.grade`](cmd-video.md#film-grade).
+See also: [`film.duplicate`](cmd-video.md#film-duplicate), [`film.forget`](cmd-video.md#film-forget), [`film.fxMove`](cmd-video.md#film-fxmove), [`film.grade`](cmd-video.md#film-grade).
 
 ## film.fxMove
 
@@ -658,6 +708,29 @@ TALL
 
 See also: [`film.look`](cmd-video.md#film-look).
 
+## film.sound
+
+```text
+film.sound scene=WHOLE id=ANY
+```
+
+Puts the sound of a clip in the song, as a recording on a track of its own. It starts where the clip starts, and plays at its own speed, once.
+
+Table: Arguments of film.sound
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `scene` | whole number | Yes |  |  | The scene, from 0. |
+| `id` | any value | Yes |  |  | The clip: its id, or its place from the back, from 0. |
+
+Needs: a clip of a film in the scene, and room for a track. Changes: the tracks, as one step of undo.
+
+Errors: A film with no sound that can be read changes nothing.
+
+This command has no example here. It needs a clip of a film, and the browser to read its sound.
+
+See also: [`film.put`](cmd-video.md#film-put), [`film.bring`](cmd-video.md#film-bring), [`audio.import`](cmd-audio.md#audio-import).
+
 ## film.source
 
 ```text
@@ -688,7 +761,7 @@ film.source scene=0 id=0 from=2 to=5 slip=0.5
 song.sections[0].picture.mine.things: added a map
 ```
 
-See also: [`film.set`](cmd-video.md#film-set), [`film.shape`](cmd-video.md#film-shape), [`film.split`](cmd-video.md#film-split), [`film.spread`](cmd-video.md#film-spread).
+See also: [`film.shape`](cmd-video.md#film-shape), [`film.sound`](cmd-video.md#film-sound), [`film.split`](cmd-video.md#film-split), [`film.spread`](cmd-video.md#film-spread).
 
 ## film.split
 
@@ -720,7 +793,7 @@ song.sections[0].picture.mine.things: added a map
 song.sections[0].picture.mine.order: added ["shot1","o2","shot2","shot3","shot4","bars","o1"]
 ```
 
-See also: [`film.shape`](cmd-video.md#film-shape), [`film.source`](cmd-video.md#film-source), [`film.spread`](cmd-video.md#film-spread), [`film.thingDuplicate`](cmd-video.md#film-thingduplicate).
+See also: [`film.sound`](cmd-video.md#film-sound), [`film.source`](cmd-video.md#film-source), [`film.spread`](cmd-video.md#film-spread), [`film.thingDuplicate`](cmd-video.md#film-thingduplicate).
 
 ## film.spread
 

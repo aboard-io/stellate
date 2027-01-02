@@ -128,8 +128,9 @@ export async function live() {
     plays++;
     return true;
   }, stop() { stops++; }, end() { ends++; } } };
+  Object.assign(A, { shelves: { ready: async () => {}, get: () => null, search: () => [], get on() { return ear.on; }, stop: ear.stop, hear: ear.hear, sample: assert.fail } });
   win.S88InstrumentName.connect({ ...page, pickerSong: { ops: O }, browse: { get on() { return ear.on; },
-    stop: ear.stop, end: ear.end, audition: ear.hear, watchHearing: ear.watch } });
+    stop: ear.stop, end: ear.end, watchHearing: ear.watch } });
   page.paint();
   const name = get('.instrument-name');
   const started = performance.now();
