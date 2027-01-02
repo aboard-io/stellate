@@ -177,15 +177,15 @@ These play a song that the page made, in a second engine (`S88Audition`), and le
 | Sounds like this: a row, by the list's own phrase | [`alike-page.js:254`](../ui/alike-page.js#L254) | map | `library.hear`, with notes, a tempo and a gain. The sound it began with: `song.hear` |
 | Singer: hear the phrase | [`daw-singer.js:234`](../ui/daw-singer.js#L234) | map | `voice.hear` |
 | A related operator in the Synth Book | [`synthbook/page.js:337`](../ui/synthbook/page.js#L337) | map | `synthbook.hear`, with the operator |
-| Lessons: an example, or your own answer | [`room-learn.js:240`](../ui/room-learn.js#L240) | todo | needs one: in the `lesson` family |
-| Lessons: a note, a drum or a chord | [`room-learn.js:131`](../ui/room-learn.js#L131) | todo | `keys.hear`, in the lesson's own engine |
-| Notation lesson: a written note | [`room-notation.js:102`](../ui/room-notation.js#L102) | todo | the same |
-| Sight-reading: a key | [`room-sight.js:320`](../ui/room-sight.js#L320) | todo | the same |
-| Stellate 85 alone: play, stop, go to a place | [`stellate-85.js:101`](../ui/stellate-85.js#L101) | todo | `song.hear` is near, but this page has an engine of its own |
-| Stoats: the goal, mine, slowly | [`stoats.js:152`](../ui/stoats.js#L152) | todo | needs one: in the `stoats` family |
-| The unruly labs, in place of a track | [`unruly.js:32`](../ui/unruly.js#L32) | todo | needs one: in each lab's family |
-| Handwriting: a board that is not in the song | [`handwriting.js:73`](../ui/handwriting.js#L73) | todo | needs one: in the `hand` family |
-| Chalk: what is drawn, in place of the pattern | [`handwriting-sheet.js:76`](../ui/handwriting-sheet.js#L76) | todo | needs one: in the `chalk` family. An export has it too |
+| Lessons: an example, or your own answer | [`room-learn.js:240`](../ui/room-learn.js#L240) | map | `lesson.hear` |
+| Lessons: a note, a drum or a chord | [`room-learn.js:131`](../ui/room-learn.js#L131) | map | `keys.hear`, with the sound it is on, in an engine beside the song |
+| Notation lesson: a written note | [`room-notation.js:102`](../ui/room-notation.js#L102) | map | `keys.hear`, with the sound |
+| Sight-reading: a key | [`room-sight.js:320`](../ui/room-sight.js#L320) | map | `keys.hear`, with the sound, and on |
+| Stellate 85 alone: play, stop, go to a place | [`stellate-85.js:101`](../ui/stellate-85.js#L101) | map | `song.hear`, still while only its keys are played, and `keys.hear` |
+| Stoats: the goal, mine, slowly | [`stoats.js:152`](../ui/stoats.js#L152) | map | `stoats.hear` |
+| The unruly labs, in place of a track | [`unruly.js:32`](../ui/unruly.js#L32) | map | `frogs.hear`, `tide.hear`, `purl.hear`, `proof.hear` |
+| Handwriting: a board that is not in the song | [`handwriting.js:73`](../ui/handwriting.js#L73) | map | `hand.hear` |
+| Chalk: what is drawn, in place of the pattern | [`handwriting-sheet.js:76`](../ui/handwriting-sheet.js#L76) | map | `chalk.hear` |
 
 ## 6. Sounds that the page makes by itself
 

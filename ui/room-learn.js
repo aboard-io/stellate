@@ -8,7 +8,7 @@
 'use strict';
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
-const { h, icon, slider, menu, choice } = root.S88Plain, need = root.S88Rooms.need, M = root.S88, A = root.S88App, L = () => root.S88Learn, copy = v => JSON.parse(JSON.stringify(v)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pc = n => ((n % 12) + 12) % 12;
+const { h, icon, slider, menu, choice } = root.S88Plain, need = root.S88Rooms.need, M = root.S88, A = root.S88App, C = root.S88C, L = () => root.S88Learn, copy = v => JSON.parse(JSON.stringify(v)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pc = n => ((n % 12) + 12) % 12;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), noteName = n => M.noteName(n), low = s => String(s).toLowerCase(), cap = s => { s = low(s); return s[0] ? s[0].toUpperCase() + s.slice(1) : s; };
 /** the lessons' texts name buttons in capitals, and some places of the Studio they were written for; here they are words, and this room's */
 const WAS = [[/Choose Hear\./g, () => msg('learn-room-hear-example-dot')], [/Choose Hear\b/g, () => msg('learn-room-hear-example')], [/Choose Write\. /g, ''], [/ Choose Show to locate them\./g, ''], [/^On Bass, ([a-z])/, (_, c) => c.toUpperCase()], [/^In Notes, each/, 'Each'], [/In the lane below the hats, try/, () => msg('learn-room-accent-ghost-try')], [/ on Lower\b/g, ' below'], [/ on Upper\b/g, ' above'], [/The outlined bars are the cello\. The solid bars are the oboe\./, () => msg('learn-room-cello-oboe')], [/The outlined notes are chords\. The solid line is the bass\./, () => msg('learn-room-chords-bass')]];
@@ -89,64 +89,37 @@ const steps = (n, now, title, done, go) => h('ol', { class: 'steps', 'aria-label
 const progress = () => { const p = L().state.progress; for (const k of ['drafts', 'done', 'at', 'pick', 'shown', 'beforeAnswer']) p[k] = p[k] || {}; return p; }, keep = () => L().saveProgress();
 const playedBy = g => h('label', { class: 'by' }, h('span', null, msg('learn-played-by')), h('select', { class: 'pl-pick', 'data-k': 'by', onchange: e => { g.U.t = +e.target.value; A.U.track = g.U.t; g.paint(); } }, M.song.tracks.map((t, i) => t.mode !== 3 && t.mode !== 4 ? h('option', { value: i, selected: i === g.U.t }, g.nice(t.name)) : null)));
 
-// Preview lesson instruments on a separate engine. Never repatch the open song.
-const voices = {
-  counterpoint: ['Oboe', 'Cello'], harmony: ['Pipe organ'], bass: ['Finger bass', 'Tine piano'],
-  chords: ['Grand piano'], drums: ['Finger bass'], ear: ['Grand piano'], cof: ['Grand piano']
-};
+/** keys held until they are let go, on what ON says: a track, or a sound */
+function keysOn(on) {
+  const down = new Map(), release = n => { const a = down.get(n); if (!a) return; down.delete(n); C.exec('keys.hear', { ...a, notes: [n], on: false }); };
+  return { release, allUp: () => [...down.keys()].forEach(release), press(n, vel) { release(n); const a = on(); down.set(n, a); C.exec('keys.hear', { ...a, notes: [n], vel: clamp(Math.round(vel), 1, 127), on: true }); } };
+}
+
+// The lesson's own sounds, which play beside the song, or the song's: what a key is heard on. It never changes the open song.
 function practice(g, id) {
-  const fallback = hostOf(g), names = voices[id];
-  if (!root.S88Web || !names) return { ...fallback, stop() {}, close() {}, picker: () => id === 'form' || id === 'drums' ? '' : playedBy(g) };
-  let useSong = false, engine, pending, closed = false, turn = 0;
-  const held = new Map();
-  async function setup() {
-    const s = g.blankSong();
-    names.forEach((name, i) => {
-      const t = s.tracks[i + 1];
-      t.patch = root.S88L.patchFrom(root.S88L.presetNamed('patches', name + ', model'));
-      t.mode = 0; t.follow = 'OFF';
-    });
-    s.tracks[0].kit = copy(root.S88L.presetNamed('kits', 'Room kit, model').kit);
-    const e = await root.S88Web.engine();
-    if (closed) { e.dispose(); return; }
-    engine = e;
-    if ((await e.call('setSong', M.songForEngine(s), 1)) !== true) throw Error(msg('learn-instrument-unavailable'));
-    e.node.connect(e.context.destination);
-    return e;
-  }
-  function stop() {
-    turn++;
-    for (const release of [...held.values()]) release();
-  }
-  async function note(t, n, ms = 360, v = 100) {
-    if (useSong) return fallback.playNote(t,n,ms,v);
-    const ticket = turn;
-    try {
-      const e = await (pending ||= setup());
-      if (!e || closed || turn !== ticket) return;
-      if (e.context.state === 'suspended') await e.context.resume();
-      if (closed || turn !== ticket) return;
-      const key = t + '/' + n;
-      held.get(key)?.();
-      e.call('noteOn', t, n, clamp(Math.round(v), 1, 127));
-      const release = () => { clearTimeout(timer); held.delete(key); e.call('noteOff', t, n); };
-      const timer = setTimeout(release, ms);
-      held.set(key, release);
-    } catch {
-      if (!closed && !useSong) { stop(); useSong = true; g.say(msg('learn-using-your-song-sounds-for-this')); }
-    }
-  }
-  return { ...fallback, stop, close() { closed = true; stop(); engine?.dispose(); },
-    releaseNote: (t,n) => held.get(t+'/'+n)?.(),
-    playNote: note, melodicTrack: (n = 0) => useSong ? fallback.melodicTrack(n) : 1 + n % names.length,
-    drums: () => useSong ? fallback.drums() : 0,
-    playDrum: (pad, v) => useSong ? fallback.playDrum(pad,v) : note(0,pad,220,v),
+  const song = hostOf(g), names = L().VOICES[id], held = new Map();
+  let useSong = A.audition.bandless;
+  const keys = keysOn(() => ({ t: song.melodicTrack(), ...(useSong || !root.S88Web || !names ? {} : { sound: L().soundOf(id) }) }));
+  if (!root.S88Web || !names) return { ...song, ...keys, track: () => g.U.t, stop: keys.allUp, close: keys.allUp, picker: () => id === 'form' || id === 'drums' ? '' : playedBy(g) };
+  const stop = () => { keys.allUp(); for (const release of [...held.values()]) release(); };
+  const note = (sound, t, n, ms, v) => {
+    const key = sound + '/' + n, a = { notes: [n], sound, ...(t >= 0 ? { t } : {}) };
+    held.get(key)?.();
+    const timer = setTimeout(() => held.delete(key), ms);
+    held.set(key, () => { clearTimeout(timer); held.delete(key); C.exec('keys.hear', { ...a, on: false }); });
+    C.exec('keys.hear', { ...a, ms, vel: clamp(Math.round(v), 1, 127) });
+  };
+  return { ...song, stop, close: stop, ...keys,
+    /** the song's track it is heard on, or nothing: its own sounds */ track: () => (useSong ? g.U.t : undefined),
+    playNote: (t, n, ms = 360, v = 100) => useSong ? song.playNote(t, n, ms, v) : note(L().soundOf(id, t), song.melodicTrack(t), n, ms, v), melodicTrack: (n = 0) => useSong ? song.melodicTrack(n) : n,
+    drums: () => useSong ? song.drums() : 0,
+    playDrum: (pad, v) => useSong ? song.playDrum(pad, v) : note(L().KIT, song.drums(), pad, 220, v),
     picker: () => h('label', { class: 'by' }, msg('learn-sound'), h('select', { class: 'pl-pick', 'data-k': 'by', onchange: e => {
       stop(); useSong = e.target.value !== 'models';
       if (useSong && id !== 'drums') { g.U.t = Number(e.target.selectedOptions[0].dataset.track); A.U.track = g.U.t; }
       g.paint();
     } }, h('option', { value: 'models', selected: !useSong }, id === 'drums' ? msg('learn-room-kit-model') : msg('learn-model', { value: names.join(' + ') })),
-    M.song.tracks.map((t,j) => (id === 'drums' ? j === fallback.drums() : t.mode !== 3 && t.mode !== 4) &&
+    M.song.tracks.map((t,j) => (id === 'drums' ? j === song.drums() : t.mode !== 3 && t.mode !== 4) &&
       h('option', { value: 'song-'+j, 'data-track': j, selected: useSong && (id === 'drums' || j === g.U.t) }, msg('learn-song', { name: g.nice(t.name) }))))) };
 }
 const reading = (name, url) => h('a', { class: 'study-link', href: url, target: '_blank', rel: 'noopener noreferrer' }, name + ' ↗');
@@ -227,17 +200,19 @@ const deeper = window.S88L10n.table(() => ({
 const routes = {harmony:'chords',drums:'beatlab',bass:'rhythm',chords:'chords',form:'first-song'};
 
 async function course(el, g, id) {
-  await need('learn-engine.js', 'kit/course.js'); const E = root.S88Course, c = E.COURSES[id]; if (!c) throw new Error(msg('learn-there-is-no-course-called', { id }));
-  if (!['chords', 'form'].includes(id) && !L().state.courses[id]) { const r = await fetch('spl/courses/' + id + '.spl'); if (!r.ok) throw new Error(msg('learn-its-lessons-are-not-here')); L().state.courses[id] = L().parseCourseSpl(id, await r.text()); }
+  await need('learn-engine.js', 'kit/course.js'); const E = root.S88Course, c = await E.bring(id); if (!c) throw new Error(msg('learn-there-is-no-course-called', { id }));
   if (!el.isConnected) return {};   // (closed while its files came)
   const n = c.phases().length, H = practice(g, id), past = new Map(), P = progress(); let lastMessage = '', helpKey = '', i = clamp(P.at[id] || 0, 0, n - 1), d = null, r = null, fresh = true, playing = '', board = null, score = false, gone = false, at = 0; if (c.bar) c.bar = 0;
   const bar = h('div', { class: 'rbar' }), ask = h('section', { class: 'rcard ask', 'data-scroll': 'ask' }), tools = h('div', { class: 'ltools' }), acts = h('div', { class: 'lacts' }), foot = h('div', { class: 'legend' }), sheet = h('div', { class: 'score' }), place = h('div', { class: 'board' }), said = h('p', { class: 'said', role: 'status' });
   el.append(bar, h('div', { class: 'fill lesson' }, ask, h('section', { class: 'rcard work', 'aria-label': msg('learn-your-work') }, acts, said, tools, place, foot, sheet)));
-  const key = () => (c.key ? c.key(i) : id + ':' + i), stop = () => { L().stopLearnPlayback(); H.stop(); }, B = (label, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b' + (o.go ? ' go' : ''), 'data-k': k, disabled: o.off || null, 'aria-pressed': o.on == null ? null : String(o.on), onclick: go }, o.icon && sign(o.icon), label);
+  const key = () => (c.key ? c.key(i) : id + ':' + i), ours = () => A.beside.on.startsWith('lesson:' + id + ':'), stop = () => { if (ours()) C.exec('library.hush', {}); H.stop(); }, B = (label, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b' + (o.go ? ' go' : ''), 'data-k': k, disabled: o.off || null, 'aria-pressed': o.on == null ? null : String(o.on), onclick: go }, o.icon && sign(o.icon), label);
   const write = (x, revealed = false) => { const k = key(); if (revealed && P.shown[k]) return;
     if (revealed) P.beforeAnswer[k] = copy(d);
     if (!past.has(k)) past.set(k, []); past.get(k).push({ draft: copy(d), revealed: P.shown[k] }); P.shown[k] = revealed; lent?.wrote(); if (past.get(k).length > 60) past.get(k).shift(); P.drafts[k] = x; keep(); if (playing) stop(); draw(); };
-  const play = which => { if (playing === which) return stop(); const s = c.sound(i, d, which); if (!s) return; if (g.playing()) g.play(); stop(); playing = which; L().scheduleSequence('lesson', s.play(H), { bpm: s.bpm, totalSteps: s.end, onTick: t => { at = t; if (!gone) board.tick(t >= s.end ? -1 : t); }, onStop: () => { playing = ''; at = 0; lent?.changed(); if (!gone) { board.tick(-1); draw(); } } }); draw(); };
+  const play = which => { if (playing === which) return stop(); if (!c.sound(i, d, which)) return; H.stop(); C.exec('lesson.hear', { course: id, n: i + 1, which, ...(H.track() == null ? {} : { t: H.track() }) }); };
+  // (what is heard is the command's to say, whoever asked for it)
+  const ticked = (t, now = 0) => { at = now; if (!gone) board.tick(t); }, unheard = A.beside.watch(() => { const which = ours() && A.beside.on.split(':')[2] === String(i + 1) ? A.beside.on.split(':')[3] : ''; if (which === playing) return; if (!which) { at = 0; lent?.changed(); } playing = which; if (!gone) { if (!which) board.tick(-1); draw(); } });
+  L().state.tick = ticked;
   const hit = (s, p) => { const x = copy(d), t = c.tool, at = x.hits.findIndex(q => q.s === s && q.n === p), kind = q => (q.r >= 2 ? 'roll' : q.a ? 'accent' : q.v <= 50 ? 'ghost' : 'hit'), again = at >= 0 && kind(x.hits[at]) === t; if (at >= 0) x.hits.splice(at, 1); if (!again) { const q = { s, n: p, l: 1, v: t === 'accent' ? 120 : t === 'ghost' ? 36 : 96 }; if (t === 'accent') q.a = 1; if (t === 'roll') q.r = 3; x.hits.push(q); H.playDrum(p, q.v); } return x; };
   const press = (s, x) => { if (playing) { const was = playing; stop(); if (was === 'example') return; } write(id === 'drums' ? hit(s, x) : c.touch(i, copy(d), s, x, H)); };
   function make() { board = c.board === 'drums' ? drumBoard({ press, bar: () => c.bar, turn: b => { c.bar = b; draw(); }, hits: () => (playing === 'example' ? c.phases()[i].exHits : d.hits), mark: () => (!fresh && !playing && r.mark) || null })
@@ -293,7 +268,7 @@ async function course(el, g, id) {
     canUndo: () => !!past.get(key())?.length, undo: () => acts.querySelector('[data-k=lundo]')?.click(),
   });
   open(i); steppable(n, () => i, open); const ro = new ResizeObserver(() => { if (!gone && c.view) board.draw(c.view(i, d, playing === 'example')); }); ro.observe(place);
-  return { paint: () => { if (!root.S88Plain.dragging) draw(); }, close: () => { gone = true; lent?.end(); ro.disconnect(); stop(); H.close(); } };
+  return { paint: () => { if (!root.S88Plain.dragging) draw(); }, close: () => { gone = true; lent?.end(); ro.disconnect(); stop(); unheard(); if (L().state.tick === ticked) L().state.tick = null; H.close(); } };
 }
 
 /** a lesson with steps says which one is open, for its address (ui/rooms.js) @param {number} n @param {() => number} now @param {(k: number) => void} open */

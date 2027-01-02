@@ -6554,7 +6554,19 @@
     ],
     "library.hear": [
       "id",
-      "point"
+      "point",
+      "track",
+      "k",
+      "pad",
+      "g",
+      "bus",
+      "part",
+      "sound",
+      "phrase",
+      "notes",
+      "bpm",
+      "settings",
+      "gain"
     ],
     "library.hush": [],
     "library.keep": [
@@ -9984,7 +9996,8 @@
       "at",
       "length",
       "gain",
-      "media"
+      "media",
+      "over"
     ],
     "song.import": [
       "data",
@@ -10535,7 +10548,9 @@
     "synthbook.feed": [
       "value"
     ],
-    "synthbook.hear": [],
+    "synthbook.hear": [
+      "id"
+    ],
     "synthbook.hold": [
       "value"
     ],

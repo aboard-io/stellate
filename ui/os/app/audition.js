@@ -109,6 +109,49 @@ function plain(/** @type {any} */ song) {
   return song;
 }
 
+// ------------------------------------------------------- keys on a sound of the library, beside the song (keys.hear, lesson.hear)
+// The sounds asked for so far are the tracks of one song, which an engine of its own has (the host's band). It is let go when no key was
+// pressed for a while. Where there is none, or not that sound, the song's own track is played
+const REST = 60000;
+/** @type {{ names: string[], song: any, ready: Promise<boolean> | null, rest: ReturnType<typeof setTimeout> | undefined, none: boolean }} */
+const band = { names: [], song: null, ready: null, rest: undefined, none: false };
+/** @type {Map<string, { off: () => void }>} */
+const pressed = new Map();
+/** a sound by its name: a kit's drums, or a patch */
+const soundOf = (/** @type {string} */ name) => { const L = window.S88L, kit = L.presetNamed('kits', name); return kit?.kit ? { mode: 3, kit: window.S88Ops.clone(kit.kit) } : { mode: 0, patch: L.patchFrom(L.presetNamed('patches', name)) }; };
+/** whether there is a sound of that name */
+const hasSound = (/** @type {string} */ name) => !!(window.S88L.presetNamed('kits', name) || window.S88L.presetNamed('patches', name));
+/** the engine has these sounds: true, or false where it cannot @param {string[]} names @returns {Promise<boolean>} */
+function seated(names) {
+  clearTimeout(band.rest);
+  band.rest = setTimeout(() => { if (pressed.size) return void seated([]); band.names = []; band.song = band.ready = null; void window.S88Host.band(null); }, REST);
+  const more = names.filter(n => !band.names.includes(n));
+  if (!more.length && band.ready) return band.ready;
+  const song = band.song ||= sample(() => [], { notes: [] });
+  for (const name of more) { const t = band.names.push(name) - 1; song.tracks[t] = { ...window.S88Ops.clone(song.tracks[0]), ...soundOf(name), follow: 'OFF' }; }
+  const before = band.ready || Promise.resolve(true);
+  return band.ready = before.then(() => window.S88Host.band(song)).catch(() => false);
+}
+/** keys of the sound NAME go down: for MS, or until they are let go. INSTEAD plays them where the engine cannot @param {string} name @param {number[]} notes @param {{ ms?: number, vel?: number, instead?: () => void }} how */
+function strike(name, notes, { ms = 0, vel = 100, instead } = {}) {
+  const going = seated([name]), mine = notes.map(n => {
+    const key = name + '/' + n; pressed.get(key)?.off();
+    const k = { on: true, down: false, off: () => { if (!k.on) return; k.on = false; if (pressed.get(key) === k) pressed.delete(key); if (k.down) window.S88Host.press(band.names.indexOf(name), n, 0); } };
+    pressed.set(key, k); return { k, n };
+  });
+  void going.then(ok => {
+    if (!ok) {
+      const any = mine.some(x => x.k.on); for (const { k } of mine) k.off();
+      if (!band.none) { band.none = true; window.S88Host.say(window.S88L10n.t('learn-using-your-song-sounds-for-this')); }
+      if (any) instead?.(); return;
+    }
+    for (const { k, n } of mine) if (k.on) { k.down = true; window.S88Host.press(band.names.indexOf(name), n, Math.max(1, Math.min(127, Math.round(vel)))); }
+    if (ms) setTimeout(() => { for (const { k } of mine) k.off(); }, ms);
+  });
+}
+/** keys of it come up, or all of them @param {string} [name] @param {number[]} [notes] */
+function letUp(name, notes) { for (const [key, k] of [...pressed]) if (!notes || notes.some(n => key === name + '/' + n)) k.off(); }
+
 // what of a song a track of it needs to sound as it does there
 const PARTS = ['micro', 'tables', 'cubes', 'paths', 'tuning', 'ref', 'machine', 'fx', 'key', 'scale', 'bpm', 'swing', 'swingDiv', 'meter'];
 const Ops = window.S88Ops, E = window.S88Edits;
@@ -202,7 +245,7 @@ function abandon() {
 for (const event of ['pagehide','error','unhandledrejection'])
   window.addEventListener?.(event,abandon);
 
-A.audition = { nearest,scaleOf,grid,hold, sample,sung,plain,padAt, alone,inKey,withEffect,
+A.audition = { recording: () => !!recording(), nearest,scaleOf,grid,hold, sample,sung,plain,padAt, alone,inKey,withEffect, hasSound,seated,strike,letUp, /** no engine for them here */ get bandless() { return band.none; },
   exportSong() {
     const own = window.S88Doc.own();
     return preview?.owner === 'chalk' ? (preview.exportSong || preview.play)(own) : own;

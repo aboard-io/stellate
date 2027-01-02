@@ -432,7 +432,7 @@ interface S88AppApi {
   copyProg(s: Song, p: number): Prog;
   playingChord(p: number): number;
   /** notes heard for a moment on the chosen (or first) track that sounds: a chord edited, a note on VOICES pressed */
-  hearNotes(notes: number[], s: Song): void;
+  hearNotes(notes: number[], s: Song): void; hearOn(t: number, notes: number[], ms: number, vel: number): void;
   /** LOOP: sequence p round and round on a keys sound of its own (the song, transport and undo untouched) */
   chordLoop: { start(p: number): boolean; stop(): boolean; on(): boolean; p(): number; at(): number };
   /** the scenes (names) that play sequence p */

@@ -58,5 +58,46 @@ module.exports = (H, assert) => {
     } finally { delete A.shelves; }
     assert.strictEqual(JSON.stringify(M.song), was); assert.strictEqual(Doc.history.length, n);
   };
+  T['keys: notes are heard on a sound of the library beside the song, held, for a moment, or on the song where there is no engine for it'] = async () => {
+    const ear = window.S88Host.ear, was = JSON.stringify(M.song), SAX = 'Oboe, model', KIT = 'Room kit, model', keys = () => ear.keys.map(k => [k.t, k.n, k.vel]), A = window.S88App;
+    C.exec('keys.hear', { notes: [60, 64], sound: SAX, on: true, vel: 90 }); await H.tick(4);
+    assert.deepStrictEqual(keys(), [[0, 60, 90], [0, 64, 90]]); assert.strictEqual(ear.band.tracks[0].patch.name, window.S88L.patchFrom(window.S88L.presetNamed('patches', SAX)).name);
+    C.exec('keys.hear', { notes: [60], sound: SAX, on: false }); assert.deepStrictEqual(keys(), [[0, 64, 90]]);
+    C.exec('library.hush'); assert.deepStrictEqual(keys(), []);
+    C.exec('keys.hear', { notes: [2], sound: KIT, ms: 300 }); await H.tick(4); assert.deepStrictEqual(keys(), [[1, 2, 100]]); assert.strictEqual(ear.band.tracks[1].mode, 3); H.wait(310); assert.deepStrictEqual(keys(), []);
+    // (let go before the engine is there: it never sounds)
+    C.exec('keys.hear', { notes: [70], sound: SAX, on: true }); C.exec('keys.hear', { notes: [70], sound: SAX, on: false }); await H.tick(4); assert.deepStrictEqual(keys(), []);
+    assert.strictEqual(C.exec('keys.hear', { notes: [60], sound: 'NO SUCH' }), false); assert(/no sound called NO SUCH/.test(window.S88Host.said.at(-1)));
+    H.wait(61000); assert.strictEqual(ear.band, null, 'let go of after a minute');
+    const back = window.S88Host.use({ band: async () => false }); H.calls.length = 0;
+    try { C.exec('keys.hear', { notes: [60], sound: SAX, t: 1 }); await H.tick(4); assert(H.calls.some(x => x[0] === 'noteOn' && x[1] === 1 && x[2] === 60), JSON.stringify(H.calls)); assert(A.audition.bandless); } finally { window.S88Host.use(back); H.wait(61000); }
+    assert.strictEqual(JSON.stringify(M.song), was);
+  };
+  T['song.hear: a song that is there and still has its keys, and plays from a section'] = async () => {
+    const { ear, said } = window.S88Host, A = window.S88App, song = JSON.parse(JSON.stringify(M.song));
+    assert.strictEqual(C.exec('keys.hear', { notes: [60], t: 0, beside: true }), false); assert(/No song is heard beside/.test(said.at(-1)));
+    await C.exec('song.hear', { song, id: 'its', still: true }); assert.strictEqual(ear.song.still, true); assert.deepStrictEqual([A.beside.on, A.beside.still], ['its', true]);
+    ear.keys = []; C.exec('keys.hear', { notes: [60, 67], t: 2, beside: true, on: true }); assert.deepStrictEqual(ear.keys.map(k => [k.t, k.n]), [[2, 60], [2, 67]]);
+    C.exec('keys.hear', { notes: [60, 67], t: 2, beside: true, on: false }); C.exec('keys.hear', { notes: [1], t: 0, beside: true, ms: 200 }); assert.strictEqual(ear.keys.length, 1); H.wait(210); assert.strictEqual(ear.keys.length, 0);
+    await C.exec('song.hear', { song, id: 'its', section: 1 }); assert.deepStrictEqual([ear.song.section, ear.song.still, A.beside.still], [1, undefined, false]);
+    C.exec('library.hush'); assert.strictEqual(ear.song, null); assert.strictEqual(A.beside.song, null);
+  };
+  T['lesson: an example, and what is written, are heard on its own sounds or on the song'] = async () => {
+    const ear = window.S88Host.ear, A = window.S88App, said = window.S88Host.said, heard = [], back = window.S88Host.use({ press: (t, n, vel) => { if (vel) heard.push([t, n]); } });
+    try {
+      assert.strictEqual(await C.exec('lesson.hear', { course: 'counterpoint', n: 1 }), true, said.at(-1));
+      assert.strictEqual(A.beside.on, 'lesson:counterpoint:1:example'); assert.deepStrictEqual(ear.band.tracks.length >= 2, true);
+      H.wait(50); await H.tick(4); assert(heard.length, 'it has begun'); assert(new Set(heard.map(x => x[0])).size >= 1);
+      for (let i = 0; i < 60; ++i) { H.wait(300); await H.tick(1); } assert.strictEqual(A.beside.on, '', 'and ends by itself'); assert(heard.length > 8, String(heard.length));
+      await C.exec('lesson.hear', { course: 'harmony', n: 2 }); heard.length = 0; C.exec('library.hush'); H.wait(5000); await H.tick(4); assert.deepStrictEqual(heard, [], 'it stops when it is told to'); assert.strictEqual(A.beside.on, '');
+      // (chords that were not written yet, then four, on a track of the song)
+      assert.strictEqual(await C.exec('lesson.hear', { course: 'chords', n: 1, which: 'mine' }), false);
+      window.S88Learn.state.progress.drafts['chords:0'] = [0, 5, 3, 4]; H.calls.length = 0;
+      assert.strictEqual(await C.exec('lesson.hear', { course: 'chords', n: 1, which: 'mine', t: 1 }), true); H.wait(30); await H.tick(2);
+      assert(H.calls.some(x => x[0] === 'noteOn' && x[1] === 1), JSON.stringify(H.calls)); C.exec('library.hush');
+      for (const [a, why] of [[{ course: 'form' }, /courses to hear/], [{ course: 'bass', which: 'given' }, /example, or mine/], [{ course: 'bass', n: 0 }, /first lesson/]]) { assert.strictEqual(C.exec('lesson.hear', a), false); assert(why.test(said.at(-1)), said.at(-1)); }
+      assert.strictEqual(await C.exec('lesson.hear', { course: 'bass', n: 99 }), false); assert(/has \d+ lessons/.test(said.at(-1)));
+    } finally { window.S88Host.use(back); delete window.S88Learn.state.progress.drafts['chords:0']; }
+  };
   return T;
 };

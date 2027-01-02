@@ -847,7 +847,7 @@ const playState = {
 function stopLearnPlayback() {
   for (const id of playState.timers) clearTimeout(id);
   playState.timers = [];
-  if (playState.raf) { cancelAnimationFrame(playState.raf); playState.raf = 0; }
+  if (playState.raf) { root.cancelAnimationFrame?.(playState.raf); playState.raf = 0; }
   const wasDemo = playState.demoActive;
   const cb = playState.onStop;
   playState.activeKey = '';
@@ -908,10 +908,15 @@ function saveProgress(p) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
 }
 
+// the sounds that a course is heard on, in an engine beside the song: its melodies, the first the one in front, and its drums
+const VOICES = { counterpoint: ['Oboe', 'Cello'], harmony: ['Pipe organ'], bass: ['Finger bass', 'Tine piano'], chords: ['Grand piano'], drums: ['Finger bass'], ear: ['Grand piano'], cof: ['Grand piano'] };
+const soundOf = (/** @type {string} */ id, n = 0) => (VOICES[id] ? VOICES[id][n % VOICES[id].length] + ', model' : ''), KIT = 'Room kit, model';
+
 // Live session state inside S88Learn
 const state = {
   progress: loadProgress(),
   fux: { coachMode: 'guide' }, // guide | hint | off
+  /** @type {((at: number, now?: number) => void) | null} */ tick: null, // (the page's: how far what is heard is, in steps)
   courses: {}, // id -> parsed course
 };
 
@@ -950,5 +955,6 @@ root.S88Learn = {
   twoVoiceToAbc,
   stopLearnPlayback,
   scheduleSequence,
+  VOICES, soundOf, KIT,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

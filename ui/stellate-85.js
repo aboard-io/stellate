@@ -1,5 +1,5 @@
-// STELLATE 85: the 8-bit studio (docs/STELLATE-85.md). Four tracks, CHIP, FM, SPEECH and DRUMS, on an engine of their own
-// (S88Web.engine), and four screens, one at a time: SONG, NOTES, SOUND and FILE. The sound and the piece are ui/stellate-85-voices.js; this is the
+// STELLATE 85: the 8-bit studio (docs/STELLATE-85.md). Four tracks, CHIP, FM, SPEECH and DRUMS, heard beside the song
+// (song.hear), and four screens, one at a time: SONG, NOTES, SOUND and FILE. The sound and the piece are ui/stellate-85-voices.js; this is the
 // page. The piece is kept in the open song (song.s85) through the song's own document, so it is saved with the song and
 // undone with everything else. In a rack (ui/kit/classics/eightyfive.js) each stands on a page of its own: HOST.rack is what it is set to
 // and what is done to it (ui/kit/rack-lab-face.js), the song's engine is what sounds, and the rack says when to look. HOST.set: laid out
@@ -70,49 +70,49 @@ async function demo(name) {
 
 // ============================================================================ the sound
 const built = () => D.song(S.p, root.S88Edits, S.mode === 'SONG' ? null : S.pat);
-let starting;
-async function engine() {
-  if (S.rack) return null; if (S.run) return S.run; if (S.busy) return S.busy;
+// By itself it is heard beside the song (song.hear), by the page that has this room's frame in it
+const page = root.parent?.S88C ? root.parent : root, HEARD = 's85', GAIN = 1 / 0.9; // (song.hear leaves a little room, and this has its own)
+const ours = () => page.S88App.beside.on === HEARD, player = () => page.S88Audition.page;
+const give = more => page.S88C.exec('song.hear', { song: page.JSON.parse(JSON.stringify(built())), id: HEARD, gain: GAIN, ...more });
+let unwatch = null;
+/** the piece is there, for its keys. What is heard of it: where it is, how loud, and the wave */
+async function there() {
+  if (S.rack) return null; if (ours() && S.run) return S.run; if (S.busy) return S.busy;
   const box = S.box;
-  starting = new AbortController();
   return S.busy = (async () => {
-    let e = null;
     try {
-      const run = { status: null, timer: 0, playing: false };
-      e = await root.S88Web.engine({ signal: starting.signal, status: s => { run.status = s; S.dirty = true; }, failed: () => { if (S.run === run) { S.run = null; say(msg('stellate-85-the-sound-stopped-press-play-to')); buttons(); } } });
-      if (S.box !== box) { e.dispose(); return null; }
-      const ac = e.context, gain = ac.createGain(), scope = ac.createAnalyser(); scope.fftSize = 1024; e.node.connect(gain); gain.connect(scope); gain.connect(ac.destination);
-      Object.assign(run, { engine: e, gain, ac, scope, wave: new Float32Array(1024) });
-      if ((await e.call('setSong', JSON.stringify(built()), 1)) !== true) throw new Error('The engine refused the piece');
-      e.call('transport', { mode: 'SONG' }); if (S.box !== box) { e.dispose(); return null; }
-      return S.run = run;
-    } catch (x) { root.S88Faults.error('', x); if (e) e.dispose(); say(msg('stellate-85-the-sound-did-not-start')); return null; } finally { S.busy = null; }
+      const went = await give({ still: true });
+      if (S.box !== box) { if (ours()) page.S88C.exec('library.hush', {}); return null; }
+      if (!went) { say(msg('stellate-85-the-sound-did-not-start')); return null; }
+      return begun();
+    } finally { S.busy = null; }
   })();
 }
+function begun() {
+  unwatch ||= page.S88App.beside.watch(on => { if (on !== HEARD && S.run && !S.run.rack) { S.run = null; if (S.box) buttons(); } });
+  return S.run ||= { playing: false, timer: 0, wave: new Float32Array(1024), get status() { return player().status; }, get scope() { return player().an?.[0]; } };
+}
 /** the piece as it is now, to the engine */
-function push() { const r = S.run; if (!r || S.rack || r.timer) return; r.timer = setTimeout(() => { r.timer = 0; if (S.run === r) r.engine.call('setSong', JSON.stringify(built()), false); }, 50); }
+function push() { const r = S.run; if (!r || S.rack || r.timer) return; r.timer = setTimeout(() => { r.timer = 0; if (S.run === r && ours()) give({ still: !r.playing }); }, 50); }
 async function play(on = !(S.run && S.run.playing)) {
   if (S.rack) { root.S88C.exec(on ? 'transport.play' : 'transport.stop', {}); return; } // (the song's own: it plays with it)
-  if (!on) { S.ring = performance.now() + 700; if (S.run) { S.run.playing = false; S.run.engine.call('stop'); } buttons(); return; }
+  if (!on) { S.ring = performance.now() + 700; if (S.run) { S.run.playing = false; give({ still: true }); } buttons(); return; }
   S.mode = S.view === 'notes' || S.view === 'sound' ? 'PATTERN' : 'SONG'; // PLAY plays what is on the screen
-  if (S.host && S.host.stopPlayback) S.host.stopPlayback();
-  const r = await engine(); if (!r) return;
-  clearTimeout(r.timer); r.timer = 0; await r.engine.call('setSong', JSON.stringify(built()), false);
-  r.engine.call('locate', S.mode === 'SONG' ? S.place : 0); r.engine.call('play'); r.playing = true; say(''); buttons();
+  const box = S.box;
+  if (!await give({ section: S.mode === 'SONG' ? S.place : 0 })) { if (S.box === box) say(msg('stellate-85-the-sound-did-not-start')); return; }
+  if (S.box !== box) { if (ours()) page.S88C.exec('library.hush', {}); return; }
+  begun().playing = true; say(''); buttons();
 }
 function hush() {
-  starting?.abort(); starting = null;
-  const r = S.run; S.run = null;
-  if (!r || r.rack) return;
-  // Back removes this frame and its timers, but the worklet lives upstairs.
-  clearTimeout(r.timer);
-  r.engine.dispose();
-  r.gain.disconnect();
+  const r = S.run; S.run = null; unwatch?.(); unwatch = null;
+  if (r?.timer) clearTimeout(r.timer);
+  if (ours()) page.S88C.exec('library.hush', {});
 }
 const engineKey = (t, n) => t === DRUMS ? 36 + n : n;
+const key85 = (t, n, how) => page.S88C.exec('keys.hear', { beside: true, t, notes: [engineKey(t, n)], ...how });
 /** key N of part T, down or up, on the track that is that part in a rack */
 const hand = (t, n, on) => { const M = root.S88, i = S.rack.tracks()[t]; if (i == null) return; if (on && M.start) M.start(); M.call(on ? 'noteOn' : 'noteOff', i, engineKey(t, n), on ? 100 : 64); };
-async function sound(n, t = S.t, ms = 220) { if (S.rack) { if (S.run && S.run.playing && ms) return; hand(t, n, true); if (ms) setTimeout(() => S.rack && hand(t, n, false), ms); return; } const r = await engine(); if (!r || (r.playing && ms)) return; S.ring = performance.now() + 1500; r.engine.call('noteOn', t, engineKey(t, n), 100); if (ms) setTimeout(() => r.engine.call('noteOff', t, engineKey(t, n), 64), ms); }
+async function sound(n, t = S.t, ms = 220) { if (S.rack) { if (S.run && S.run.playing && ms) return; hand(t, n, true); if (ms) setTimeout(() => S.rack && hand(t, n, false), ms); return; } const r = await there(); if (!r || (r.playing && ms)) return; S.ring = performance.now() + 1500; key85(t, n, ms ? { ms } : { on: true }); }
 /** a sound just changed, heard once the engine has it */
 const hear = pad => setTimeout(() => { if (S.box) sound(S.t === DRUMS ? pad || 0 : S.oct[S.t] + (S.t ? 0 : 12), S.t, 500); }, 90);
 // a key held down, from the screen or the typing keyboard
@@ -123,7 +123,7 @@ function down(who, n) {
   if (S.step) enter(n);
 }
 function up(who) {
-  const h = S.held.get(who); if (!h) return; S.held.delete(who); S.ring = performance.now() + 1500; if (S.rack) hand(h.t, h.n, false); else engine().then(r => r && r.engine.call('noteOff', h.t, engineKey(h.t, h.n), 64)); lit();
+  const h = S.held.get(who); if (!h) return; S.held.delete(who); S.ring = performance.now() + 1500; if (S.rack) hand(h.t, h.n, false); else there().then(r => r && key85(h.t, h.n, { on: false })); lit();
   if (S.step && !S.held.size) advance(1);
 }
 const release = () => [...S.held.keys()].forEach(up);
@@ -202,11 +202,12 @@ function lights() { // the meters, the scope, where the chain is
   const at = r && r.playing && st && S.mode === 'SONG' ? st.section : -1; box.querySelectorAll('.s5-place').forEach((b, i) => b.classList.toggle('now', i === at));
   const c = box.querySelector('.s5-scope'); if (!c || !c.clientWidth) return; const x = c.getContext('2d'); x.fillStyle = DARKROW; x.fillRect(0, 0, 64, 17); x.fillStyle = COLOR[S.t];
   if (r && r.rack && r.wave) { for (let i = 0; i < 64; ++i) x.fillRect(i, 8 - Math.round(clamp(r.wave[i] * 2, -1, 1) * 8), 1, 1); }
-  else if (r && r.scope) { r.scope.getFloatTimeDomainData(r.wave); for (let i = 0; i < 64; ++i) x.fillRect(i, 8 - Math.round(clamp(r.wave[i * 12] * 2, -1, 1) * 8), 1, 1); } else x.fillRect(0, 8, 64, 1);
+  else if (r && !r.rack && r.scope) { r.scope.getFloatTimeDomainData(r.wave); for (let i = 0; i < 64; ++i) x.fillRect(i, 8 - Math.round(clamp(r.wave[i * 12] * 2, -1, 1) * 8), 1, 1); } else x.fillRect(0, 8, 64, 1);
 }
 function frame() {
   S.raf = 0; if (!S.box || S.rack) return; if (!S.box.isConnected) { if (++S.gone > 30) return unmount(); } else S.gone = 0;
   S.raf = root.requestAnimationFrame(frame);
+  const status = S.run && S.run.status; if (status !== S.last) { S.last = status; S.dirty = true; }
   if (S.box.isConnected) { const w = S.box.clientWidth; if (w !== S.width) { S.width = w; draw(); } if (S.dirty || (S.run && S.run.playing) || performance.now() < S.ring + 100) { S.dirty = false; paint(); lights(); } }
 }
 /** the rows that show the most of the track's notes */
@@ -327,7 +328,7 @@ function songView(box) {
   const wide = S.set ? clamp(700 / p.chain.reduce((n, i) => n + p.pats[i].len, 0), 1.5, 5.4) : 1.5; // (in a rack a short piece has all the room there is)
   p.chain.forEach((i, k) => {
     const pat = p.pats[i], c = el(lanes, 'div', 's5-col'), w = Math.max(S.set ? 50 : 44, Math.floor(pat.len * wide)); c.style.width = w + 'px';
-    button(c, D.letter(i), 'place-' + k, () => { S.place = k; if (!S.rack && S.run && S.run.playing && S.mode === 'SONG') S.run.engine.call('locate', k); open(i); }, { on: k === S.place, cls: 's5-place', label: msg('stellate-85-place', { index: k + 1, pattern: D.letter(i) }) });
+    button(c, D.letter(i), 'place-' + k, () => { S.place = k; if (!S.rack && S.run && S.run.playing && S.mode === 'SONG') give({ section: k }); open(i); }, { on: k === S.place, cls: 's5-place', label: msg('stellate-85-place', { index: k + 1, pattern: D.letter(i) }) });
     D.TRACKS.forEach((q, t) => { const b = button(c, null, 'cell-' + k + '-' + t, () => { S.place = k; S.pat = i; S.page = 0; track(t); view('notes'); }, { cls: 's5-cell' + (p.tracks[t].mute ? ' off' : ''), label: msg('stellate-85-edit-in-place', { name: q.name, index: k + 1, pattern: D.letter(i), empty: pat.notes[t].length ? 'no' : 'yes' }) }); mini(el(b, 'canvas'), t, pat, w - 4, S.set ? 128 : 48); });
   });
   const row = el(box, 'div', 's5-row', null, { role: 'group', 'aria-label': msg('stellate-85-the-place-picked') }); el(row, 'span', 's5-lab', msg('stellate-85-place-plays', { index: S.place + 1 }));

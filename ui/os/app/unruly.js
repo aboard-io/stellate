@@ -6,6 +6,7 @@
 //   A.unruly.plan(id, t, o)         what it plays on t. o: { from }
 //   A.unruly.listen(id, t, o)       hear that in place of the track's own patterns, the song's as it was; with no id, no more. o: { half(), when it goes on: how many halves of its
 //                                   ring have gone by, to() }
+//   A.unruly.now                    what is heard so: { id, t, to, goes, half }. take(id, { t, to, goes }) hears it from here on, until the song stops or drop()
 //   A.unruly.moves(t)               what a lane of track t may move
 (function () {
 'use strict';
@@ -36,8 +37,30 @@ const listen = (id, t = 0, o = {}) => {
     return [O.set(['scenes'], song.scenes.map((/** @type {any} */ c) => ({ ...c, pats: c.pats.map((/** @type {number} */ x, /** @type {number} */ i) => (i === t ? p : x)) }))), O.set(['sections'], song.sections.map((/** @type {any} */ c) => (c.pc ? { ...c, pc: c.pc.map((/** @type {number} */ x, /** @type {number} */ i) => (i === t ? -1 : x)) } : c))), O.set(['tracks', t, 'patterns'], now.patterns.map((/** @type {any} */ pat) => { const next = { ...pat, len: r.len, notes: notesOf(r), lanes: to ? [lane(r, to)] : [], subs: [] }; delete next.mangles; delete next.shaped; return next; }))].reduce((all, op) => O.apply(all, op), song);
   } });
 };
+// ---- a machine heard while the song runs. A track that rests in the scene that plays is started, and rests again when another is chosen
+const now = { id: '', t: -1, to: '', goes: true, half: 0, woke: -1, ran: false, from: 0 }, GRACE = 2000;
+const rest = () => { if (now.woke >= 0 && A.playing()) M.queuePattern?.(now.woke, -1); now.woke = -1; };
+/** what is not told stays as it was */
+const take = (/** @type {string} */ id, /** @type {{ t?: number, to?: string, goes?: boolean }} */ { t = now.id === id ? now.t : track(undefined), to, goes } = {}) => {
+  if (now.id && (now.id !== id || now.t !== t)) rest();
+  if (now.id && now.id !== id) listen();
+  if (now.id !== id || now.t !== t || goes != null && goes !== now.goes) now.half = 0;
+  if (now.id !== id) Object.assign(now, { ran: A.playing(), from: W.S88Host.now() });
+  Object.assign(now, { id, t, to: to ?? (now.id === id ? now.to : ''), goes: goes ?? (now.id === id ? now.goes : true) });
+  listen(id, t, { half: () => (now.goes ? now.half : null), to: () => now.to }); M.flush?.();
+};
+const drop = () => { if (!now.id) return; rest(); now.id = ''; listen(); M.flush?.(); };
+const beforeStatus = M.onStatus;
+M.onStatus = (/** @type {any} */ st) => {
+  beforeStatus?.(st); if (!now.id) return;
+  if (!A.playing()) { if (now.ran || W.S88Host.now() - now.from > GRACE) drop(); return; }
+  now.ran = true; const { id, t } = now, tr = M.song.tracks[t], step = M.playSteps[t]; if (!tr) return drop();
+  if (!A.audition.holds('unruly ' + id)) return take(id); // (a song was loaded, or taken back further than this)
+  if (now.woke !== t && step < 0 && M.transport.mode === 'PATTERN' && M.transport.posSteps > 1) { now.woke = t; M.queuePattern?.(t, tr.cur ?? 0); }
+  if (now.goes && step >= 0) { const e = env(t); if (Math.floor(step / (halfOf(id, e) * e.span)) % 2 !== now.half % 2) { ++now.half; M.commit?.(); } }
+};
 const TITLES = /** @type {any} */ ({ frogs: 'frogs-title', tide: 'tide-title', purl: 'purl-title', proof: 'proof-title' }), ICONS = /** @type {any} */ ({ frogs: 'rx:BOUNCE', tide: 'fx:VERBLAB', purl: 'grid16', proof: 'studioFux' });
-A.unruly = { IDS, env, track, plan, ring, halfOf, barAt, TITLES, listen, moves, holds: (/** @type {string} */ id) => A.audition.holds('unruly ' + id) };
+A.unruly = { IDS, env, track, plan, ring, halfOf, barAt, TITLES, listen, now, take, drop, moves, holds: (/** @type {string} */ id) => A.audition.holds('unruly ' + id) };
 
 /** @typedef {() => number} Rnd */
 const pick = (/** @type {Rnd} */ r, /** @type {any[]} */ l) => l[Math.floor(r() * l.length)], n = (/** @type {Rnd} */ r, /** @type {number} */ k) => Math.floor(r() * k), st = (/** @type {string} */ id) => Store.state(id);
@@ -54,10 +77,21 @@ const common = (/** @type {string} */ id) => [
   { id: id + '.use', act: 'use', args: { value: 'str?' }, ...words('unruly-do-use', 'unruly-do-use-tip'), noIcon: 'a list', choices: () => Store.get(id).presets.map((/** @type {any} */ p) => ({ label: msg(p.say), value: p.id })), get: () => st(id).preset || '', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ value: pick(r, Store.get(id).presets).id }) },
   { id: id + '.next', act: 'next', args: { by: 'int?' }, ...words('unruly-do-next', 'unruly-do-next-tip'), icon: 'noteLater' },
   { id: id + '.roll', act: 'roll', args: {}, ...words('unruly-do-roll', 'unruly-do-roll-tip'), icon: 'dice' },
+  { id: id + '.hear', args: { t: 'int?', to: 'str?', goes: 'bool?', on: 'bool?' }, writes: [], ...words('unruly-start', 'unruly-do-hear-tip'), icon: 'loop', on: () => now.id === id && A.playing(), gen: () => ({}),
+    examples: [{ say: 'hear this machine go round', args: {} }, { say: 'let it move the filter too', args: { to: 'CUTOFF' } }],
+    when: (/** @type {any} */ _c, /** @type {any} */ a) => a.on === false || !hearNo(a), whyNot: (/** @type {any} */ _c, /** @type {any} */ a) => hearNo(a),
+    run: (/** @type {any} */ _c, /** @type {any} */ a) => {
+      if (a.on === false) { if (A.playing()) A.transport('STOP'); drop(); return null; }
+      const was = A.playing(); take(id, { ...(a.t != null || now.id !== id ? { t: track(a.t) } : {}), to: a.to, goes: a.goes });
+      // (the scene that is open goes round: a song starts every pattern again at each of its sections, and the machine would begin again with it)
+      if (!was) C.exec('transport.loop', {});
+      return null;
+    } },
   { id: id + '.keep', args: { t: 'int?', from: 'int?', to: 'str?' }, writes: ['tracks.*.patterns', 'tracks.*.cur'], ...words('unruly-do-keep', 'unruly-do-keep-tip'), icon: 'noteRepeat', gen: () => ({}),
     when: (/** @type {any} */ _c, /** @type {any} */ a) => !keepNo(id, a), whyNot: (/** @type {any} */ _c, /** @type {any} */ a) => keepNo(id, a),
     run: (/** @type {any} */ _c, /** @type {any} */ a) => { const t = track(a.t), r = plan(id, t, { from: a.from == null ? undefined : a.from - 1 }); return A.labNotes(t, msg(TITLES[id]) + ' ' + (r.from + 1), r.notes, r.len, a.to ? { lanes: [lane(r, a.to)] } : {}); } },
 ];
+const hearNo = (/** @type {any} */ a) => { const t = track(a.t); return t < 0 ? msg('unruly-no-track') : a.to && !moves(t).includes(a.to) ? msg('unruly-no-move', { name: a.to }) : ''; };
 const keepNo = (/** @type {string} */ id, /** @type {any} */ a) => { const t = track(a.t); if (t < 0) return msg('unruly-no-track'); if (a.from != null && !(a.from >= 1 && a.from <= K.FAR + 1)) return msg('unruly-last'); if (a.to && !moves(t).includes(a.to)) return msg('unruly-no-move', { name: a.to }); if (M.song.tracks[t].patterns.length >= 64) return msg('unruly-many'); return plan(id, t, { from: a.from == null ? undefined : a.from - 1 }).notes.length ? '' : msg('unruly-silent'); };
 /** @type {Record<string, any[]>} */
 const OWN = {

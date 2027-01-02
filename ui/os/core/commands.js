@@ -222,6 +222,8 @@ const question = (c, ctx, args, how) => {
 const LIGHT = new Set(['noteOn', 'noteOff', 'liveNoteOn', 'liveNoteOff', 'keyIn', 'allOff', 'say', 'modWheel', 'select', 'loopSelect', 'go', 'setSong', 'editSong', 'setValues', 'launchScene', 'locate', 'transport', 'play', 'stop', 'fill']);
 const engine = C.engine = G.createLive({
   join: '.', undo: 'edit.undo',
+  // (a song that is heard is large, and the last of a row of them says enough)
+  moves: { 'song.hear': ['song.hear'] },
   holds: {
     song: { get: () => M.song, put: (/** @type {Song} */ s) => { Doc.stand(s); } },
     ui: { get: () => State.plain(), put: (/** @type {UiState} */ u) => { State.put(u); }, mark: () => U, passing: true },
@@ -281,7 +283,7 @@ C.hints = (family, f) => { hints.set(family, f); };
 const say = Host.say;
 Host.say = text => { engine.said(String(text)); if (!engine.trying) say(text); };
 /** the host's calls that only tell something, and those that give a promise. Each of the others does something in the world */
-const TELLS = ['said', 'ear', 'keep', 'file', 'letGo', 'say', 'now', 'frame', 'hidden', 'gesture', 'micRead', 'pictures', 'use', 'headless', 'nextFrame', 'clamp'], LATER = ['pickFile', 'script', 'mic', 'hear', 'sound', 'encoder'];
+const TELLS = ['said', 'ear', 'keep', 'file', 'letGo', 'say', 'now', 'frame', 'hidden', 'gesture', 'micRead', 'pictures', 'use', 'headless', 'nextFrame', 'clamp'], LATER = ['pickFile', 'script', 'mic', 'hear', 'sound', 'band', 'encoder'];
 for (const k of Object.keys(Host)) if (!TELLS.includes(k)) { const door = /** @type {(...a: unknown[]) => unknown} */ (Reflect.get(Host, k)); Reflect.set(Host, k, (/** @type {unknown[]} */ ...a) => !engine.reaches(k) ? door(...a) : LATER.includes(k) ? Promise.resolve(null) : false); }
 M.onlyTried = what => engine.reaches(what);
 /** give it a command, its file's own in place of the words that stood for it @param {CommandSpec} c @param {boolean} [again] */

@@ -1268,6 +1268,10 @@ function lessonNeighbor(/** @type {number} */ dir) {
   return '';
 }
 const toLesson = async (/** @type {string} */ uid) => { if (!uid) return; if (Host.enterLesson) Host.enterLesson(uid); else await open(uid.slice(7), false, ''); };
+/** why a lesson cannot be heard, or '' @param {CommandCtx} c @param {any} a */
+const lessonWhy = (c, a) => (!['counterpoint', 'harmony', 'bass', 'drums', 'chords'].includes(a.course) ? 'The courses to hear are counterpoint, harmony, bass, drums and chords'
+  : a.n != null && a.n < 1 ? 'The first lesson is 1' : !(a.course === 'counterpoint' ? ['example', 'mine', 'given', 'line'] : ['example', 'mine']).includes(a.which || 'example') ? 'Hear the example, or mine'
+    : a.t != null && !c.s.tracks[a.t] ? 'There is no such track' : '');
 C.defs('studios', [
   { id: 'studio.open', outside: 'it opens a room', args: { name: 'str', genre: 'str?' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
     tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t && t.about ? t.about : 'Open a studio'; },
@@ -1311,6 +1315,36 @@ C.defs('studios', [
     run: async () => { if (U.room.phase === 'goal') C.exec('lesson.try'); await earAsk(); } },
   { id: 'lesson.ear.pick', args: { i: 'int' }, label: 'THIS ONE', icon: 'check', tip: 'What you heard', when: (c, a) => !!(A.roomStep() && A.roomStep().choices && A.roomStep().choices[a.i]) && !ear.busy && U.room.phase !== 'show' && U.room.phase !== 'recap', whyNot: () => 'Listen first', gen: () => ({ i: 0 }),
     run: async (c, a) => { await earPick(a.i | 0); } },
+  // (ui/room-learn.js: a course's lesson, its example or what is written in it, on the course's own sounds or the song's)
+  { id: 'lesson.hear', outside: 'it waits for the lesson to come, and is heard beside the song', args: { course: 'str', n: 'int?', which: 'str?', t: 'int?' }, label: 'HEAR THE LESSON', icon: 'play', writes: [],
+    examples: [{ say: 'hear the example of the second harmony lesson', args: { course: 'harmony', n: 2 } }, { say: 'play what I wrote in the first drum lesson', args: { course: 'drums', n: 1, which: 'mine' } }],
+    tip: 'Hear a lesson of a course: its example, or mine, what is written in it. In counterpoint also given, the tune alone, and line, what is written alone. t: on that track of the song and those after it, and not on the lesson\'s own sounds. library.hush stops it',
+    when: (c, a) => !lessonWhy(c, a), whyNot: lessonWhy, next: () => [{ command: 'library.hush', why: 'Stop hearing it' }], gen: () => ({ course: 'harmony', n: 1 }),
+    run: async (c, a) => {
+      const E = window.S88Course, L = window.S88Learn, id = a.course, which = a.which || 'example', i = (a.n || 1) - 1, name = ['lesson', id, i + 1, which].join(':');
+      try {
+        const course = await E.bring(id);
+        if (!course.phases()[i]) { Host.say('The course ' + id + ' has ' + course.phases().length + ' lessons'); return false; }
+        const s = course.sound(i, E.draft(id, i), which);
+        if (!s) { Host.say(window.S88L10n.t('learn-nothing-written-yet')); return false; }
+        const parts = M.song.tracks.map((t, j) => (t.mode !== 3 && t.mode !== 4 ? j : -1)).filter(j => j >= 0), drums = M.song.tracks.findIndex(t => t.mode === 3);
+        const own = a.t == null, melodic = (/** @type {number} */ n = 0) => parts[(Math.max(0, parts.indexOf(a.t ?? c.t)) + n) % parts.length] ?? -1;
+        const play = (/** @type {string} */ sound, /** @type {number} */ t, /** @type {number} */ n, /** @type {number} */ ms, /** @type {number} */ vel) => {
+          const song = () => { if (t >= 0) A.hearOn(t, [n], ms, Math.max(16, Math.min(127, Math.round(vel)))); };
+          if (own) A.audition.strike(sound, [n], { ms, vel, instead: song }); else song();
+        };
+        const host = { getSong: () => M.song, melodicTrack: (n = 0) => n, playDrum: (/** @type {number} */ pad, /** @type {number} */ v) => play(L.KIT, drums, pad, 220, v),
+          playNote: (/** @type {number} */ part, /** @type {number} */ n, ms = 360, v = 100) => play(L.soundOf(id, part), melodic(part), n, ms, v) };
+        if (A.playing()) A.transport('STOP');
+        A.beside.lend(name, () => L.stopLearnPlayback());
+        // (the sounds are there first, so that the first notes are together)
+        if (own) await A.audition.seated([...L.VOICES[id].map((/** @type {string} */ _, /** @type {number} */ j) => L.soundOf(id, j)), ...(id === 'drums' ? [L.KIT] : [])]);
+        if (A.beside.on !== name) return false;
+        const over = () => { L.state.tick?.(-1); A.beside.done(name); };
+        L.scheduleSequence(name, s.play(host), { bpm: s.bpm, totalSteps: s.end, onTick: (/** @type {number} */ at) => L.state.tick?.(at >= s.end ? -1 : at, at), onStop: over });
+        return true;
+      } catch (e) { Host.say(String(e instanceof Error && e.message || e)); return false; }
+    } },
   { id: 'lesson.try', args: {}, label: 'MY TURN', icon: 'hand', tip: 'Skip the demonstration and try it yourself', when: () => !!A.roomStep() && !U.room.busy && U.room.phase !== 'do', whyNot: () => 'Already your turn', gen: () => ({}),
     run: () => { beginDo(); } },
   { id: 'lesson.next', args: {}, icon: 'right',

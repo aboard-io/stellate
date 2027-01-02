@@ -30,9 +30,10 @@ interface S88HostHandlers {
   encoder(o: S88FilmEncoderOptions): Promise<S88FilmEncoder | { why: string }>;
   hear(o: S88HeardSong | null): Promise<boolean>;
   sound(o: S88Sound | null, over?: () => void): Promise<boolean>;
+  band(song: any): Promise<boolean>; press(t: number, n: number, vel: number, heard?: boolean): void;
 }
 /** a song heard beside the open one: its id (the same one goes on, changed), the recordings that came with it, its bar and its gain */
-interface S88HeardSong { id: string; song: any; media?: TakeFile[]; at?: number; gain?: number }
+interface S88HeardSong { id: string; song: any; media?: TakeFile[]; at?: number; section?: number; still?: boolean; gain?: number }
 /** a sound by itself: tones, each at its moment for so long (seconds), or samples */
 interface S88Sound { tones?: S88Tone[]; left?: Float32Array; right?: Float32Array; rate?: number; gain?: number; fade?: number; secs?: number }
 interface S88Tone { hz: number; at?: number; len?: number; level?: number }
@@ -40,7 +41,8 @@ interface S88Tone { hz: number; at?: number; len?: number; level?: number }
 interface S88HostApi {
   hear(o: S88HeardSong | null): Promise<boolean>;
   sound(o: S88Sound | null, over?: () => void): Promise<boolean>;
-  ear: { song: S88HeardSong | null; sound: S88Sound | null };
+  band(song: any): Promise<boolean>; press(t: number, n: number, vel: number, heard?: boolean): void;
+  ear: { song: S88HeardSong | null; sound: S88Sound | null; band: any; keys: { t: number, n: number, vel: number }[] };
   keep(f: File): string; file(key: string): File | null; letGo(key: string): void;
   textMask?(pt:PaintApi,name:string,size:number,s:string):ReturnType<PaintApi['typeset']>;
   fontReady?(font:string): boolean;

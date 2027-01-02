@@ -202,5 +202,18 @@ function noteBoard(page) {
   }, tick(step) { head.hidden = step < 0; if (step < 0 || !v) return; const q = K().reduced() ? (v.slots.filter(t => t.s <= step).pop() || v.slots[0]).s : step, x = X(q); head.style.transform = `translateX(${x}px)`; if (x > roll.scrollLeft + roll.clientWidth - 20 || x < roll.scrollLeft) roll.scrollLeft = x - 20; } };
 }
 
-root.S88Course = { sentence, noteBoard, COURSES };
+/** a course by its name, with its lessons here. null: there is none of that name */
+async function bring(id) {
+  const c = Object.hasOwn(COURSES, id) ? COURSES[id] : null, all = L().state.courses;
+  if (c && !['chords', 'form'].includes(id) && !all[id]) {
+    const text = await root.S88L.fetchText('spl/courses/' + id + '.spl');
+    if (typeof text !== 'string') throw new Error(root.S88L10n.t('learn-its-lessons-are-not-here'));
+    all[id] = L().parseCourseSpl(id, text);
+  }
+  return c;
+}
+/** what is written in lesson I of it so far, or what it begins with */
+const draft = (id, i) => { const c = COURSES[id]; return S().drafts[c.key ? c.key(i) : id + ':' + i] || c.blank(i); };
+
+root.S88Course = { sentence, noteBoard, COURSES, bring, draft };
 })(typeof window !== 'undefined' ? window : globalThis);

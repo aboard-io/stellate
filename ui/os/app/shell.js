@@ -118,7 +118,7 @@ const goBar = bar => { if (M.start) M.start(); if (M.flush) M.flush(); if (M.tra
 // notes heard for a moment: the last ones let go before the next chord, so that they do not pile up
 /** @type {(() => void) | null} */ let letGo = null;
 /** @param {number} t @param {number[]} notes @param {number} ms @param {number} vel */
-const hear = (t, notes, ms, vel) => { if (letGo && notes.length > 1) letGo(); if (!M.noteOn || !M.noteOff) return; if (M.start) M.start(); for (const n of notes) M.noteOn(t, n, vel); let on = true; const off = () => { if (!on) return; on = false; for (const n of notes) M.noteOff(t, n); if (letGo === off) letGo = null; }; if (notes.length > 1) letGo = off; setTimeout(off, ms); };
+const hear = A.hearOn = (t, notes, ms, vel) => { if (letGo && notes.length > 1) letGo(); if (!M.noteOn || !M.noteOff) return; if (M.start) M.start(); for (const n of notes) M.noteOn(t, n, vel); let on = true; const off = () => { if (!on) return; on = false; for (const n of notes) M.noteOff(t, n); if (letGo === off) letGo = null; }; if (notes.length > 1) letGo = off; setTimeout(off, ms); };
 /** the track of a hand, or of the one that is not in front; -1: there are not two @param {CommandCtx} c @param {string} [hand] */
 const handAt = (c, hand) => { const h = window.S88Piece.hands(c.s, U.track); return h.left < 0 || h.right < 0 || hand && !/^(left|right)$/.test(hand) ? -1 : hand ? /** @type {any} */ (h)[hand] : h.left === U.track ? h.right : h.left; };
 /** @param {CommandCtx} c @param {CommandArgs} a */
@@ -266,8 +266,15 @@ C.defs('global', [
   // key pressed while a zone LEARNs sets its end. own: the track's own key (NOTES' keys, to hear a row), no zones
   { id: 'keys.note', args: { key: 'str?', n: 'int', on: 'bool?', tap: 'bool?' }, label: 'PLAY A NOTE', icon: 'piano', keys: QW.split(''), keyArgs: (c, key) => ({ n: 60 + U.oct * 12 + QW.indexOf(key), on: true, key }), tip: 'Play notes on the selected track', gen: (c, r) => ({ n: 48 + Math.floor(r() * 24), tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (U.zones.learn) A.zoneLearn(a.n); keyDown(c.t, a.n, 100); U.sample.last = a.n; } if (a.tap || a.on === false) keyUp(c.t, a.n); if (a.key && a.on) U.keys.typed[a.key] = a.n; } },
-  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?', on: 'bool?' }, label: 'HEAR NOTES', icon: 'speaker', tip: 'Play some notes together on a track for a moment: a chord to try, a note just drawn. With on they are held, and with on off they are let go', when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && !!c.s.tracks[a.t == null ? c.t : a.t], whyNot: 'Give it notes, and a track there is', gen: () => ({ notes: [60, 64, 67], ms: 200 }), run: (c, a) => {
+  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?', on: 'bool?', sound: 'str?', beside: 'bool?' }, label: 'HEAR NOTES', icon: 'speaker', tip: 'Play some notes together on a track for a moment: a chord to try, a note just drawn. With on they are held, and with on off they are let go. sound: on this sound of the library instead, beside the song. beside: on track t of the song that song.hear was given', when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && !!(a.beside ? A.beside.song : c.s)?.tracks[a.t == null ? c.t : a.t] && (a.sound == null || A.audition.hasSound(a.sound)),
+    whyNot: (c, a) => a.beside && !A.beside.song ? 'No song is heard beside this one. song.hear has one heard' : a.sound != null && !A.audition.hasSound(a.sound) ? 'There is no sound called ' + a.sound : 'Give it notes, and a track there is', gen: () => ({ notes: [60, 64, 67], ms: 200 }), run: (c, a) => {
       const t = a.t ?? c.t;
+      if (a.beside) {
+        for (const n of a.notes) Host.press(t, n, a.on === false ? 0 : a.vel || 100, true);
+        if (a.on == null) setTimeout(() => { for (const n of a.notes) Host.press(t, n, 0, true); }, a.ms || 260);
+        return;
+      }
+      if (a.sound != null) return a.on === false ? A.audition.letUp(a.sound, a.notes) : A.audition.strike(a.sound, a.notes, { vel: a.vel || 100, ms: a.on ? 0 : a.ms || 260, instead: () => hear(t, a.notes, a.ms || 260, a.vel || 100) });
       if (a.on == null) return void hear(t, a.notes, a.ms || 260, a.vel || 100);
       if (a.on) M.start?.();
       for (const n of a.notes) if (a.on) M.noteOn?.(t, n, a.vel || 100); else M.noteOff?.(t, n);

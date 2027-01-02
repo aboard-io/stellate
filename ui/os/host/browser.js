@@ -91,9 +91,12 @@ window.S88Host.use({
   hear: o => {
     const Au = Reflect.get(window, 'S88Audition');
     if (!Au) return Promise.resolve(false);
-    if (o) return Au.page.play(o.id, o.song, o.media || [], o.at || 0, o.gain ?? 1);
+    if (o?.still) return Au.page.still(o.id, o.song, o.media || [], o.gain ?? 1);
+    if (o) return Au.page.play(o.id, o.song, o.media || [], o.section != null ? { section: o.section } : o.at || 0, o.gain ?? 1);
     return Promise.resolve(Au.page.stop()).then(() => false);
   },
+  band: song => { const Au = Reflect.get(window, 'S88Audition'); return Au ? Au.band(song) : Promise.resolve(false); },
+  press: (t, n, vel, heard) => { Reflect.get(window, 'S88Audition')?.press(t, n, vel, heard); },
   sound: async (o, over) => {
     soundOff();
     const Ctor = window.AudioContext || window.webkitAudioContext;

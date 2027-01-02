@@ -18,10 +18,14 @@
 //   script: src -> Promise<bool>               a vendored script brought in when it is first wanted (once); headless: none
 //   mic: on -> Promise<bool>                   the microphone opened (true once it is listening) or closed; headless: none
 //   micRead: -> {buf, rate}|null               the newest window of what it hears (a Float32Array at rate), or null
-//   hear: {id, song, media, at, gain}|null -> Promise<bool>   a song heard on an engine beside the open one's, from bar at: true when it
-//                                              has begun. The same id while it is heard: it goes on, changed. null: no more
+//   hear: {id, song, media, at, section, gain, still}|null -> Promise<bool>   a song heard on an engine beside the open one's, from bar at or
+//                                              a section: true when it has begun. The same id while it is heard: it goes on, changed (and
+//                                              from the section). still: it is there for its keys, and does not play. null: no more
 //   sound: {tones}|{left, right, rate, gain, fade, secs}|null, over -> Promise<bool>   a sound by itself, in place of the last one: tones
 //                                              ({hz, at, len, level}, in seconds) or samples. over() when it has ended; null: no more
+//   band: song|null -> Promise<bool>           an engine beside the song's for keys: what each track of this song sounds like. The same one is
+//                                              given again when a track is added. null: it is let go
+//   press: t, n, vel, heard                    a key of it goes down (vel 1 to 127) or up (0). heard: of the song that hear was given
 //   encoder: {w, h, fps, rate, scale} -> Promise<{why} | encoder>   a film's encoder (os/host/encoder.js is a
 //                                              browser's, WebCodecs), or why there is none here. An encoder:
 //     kind ('WEBM VP9 + OPUS')   frame(rgba, k)   audio(left, right)   ready() -> Promise (room for more: wait on it)
@@ -34,7 +38,7 @@
 //   keep: file -> key                          it is held
 //   file: key -> File|null                     the one held by that key
 //   letGo: key                                 it is held no more: whoever kept it says so
-//   ear                                        (the headless host's) what is heard now beside the song: {song, sound}, as hear and sound were given it
+//   ear                                        (the headless host's) what is heard now beside the song: {song, sound, band, keys}, as hear, sound and band were given it, and the keys down
 (function () {
 'use strict';
 const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -45,7 +49,7 @@ const said = [];
 const files = new Map();
 let fileNo = 0;
 /** @type {S88HostApi['ear']} */
-const ear = { song: null, sound: null };
+const ear = { song: null, sound: null, band: null, keys: [] };
 /** @type {S88HostHandlers} */
 const headless = {
   say: s => { said.push(String(s)); if (said.length > 100) said.shift(); },
@@ -65,12 +69,14 @@ const headless = {
   picturePanel: () => {},
   hear: o => { ear.song = o; return Promise.resolve(!!o); },
   sound: o => { ear.sound = o; return Promise.resolve(!!o); },
+  band: s => { ear.band = s; ear.keys = []; return Promise.resolve(!!s); },
+  press: (t, n, vel, _heard) => { ear.keys = ear.keys.filter(k => k.t !== t || k.n !== n); if (vel) ear.keys.push({ t, n, vel }); },
   encoder: () => Promise.resolve({ why: 'No film encoder on this machine' }),
 };
 /** @type {readonly (keyof S88HostHandlers)[]} */
 const KEYS = [
   'say', 'now', 'confirm', 'prompt', 'frame', 'hidden', 'gesture', 'go',
-  'pickFile', 'download', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'hear', 'sound', 'encoder',
+  'pickFile', 'download', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'hear', 'sound', 'band', 'press', 'encoder',
 ];
 /** @type {S88HostHandlers} */
 let impl = { ...headless };
@@ -105,6 +111,8 @@ const Host = {
   picturePanel: (slot, focus) => impl.picturePanel(slot, focus),
   hear: o => impl.hear(o),
   sound: (o, over) => impl.sound(o, over),
+  band: s => impl.band(s),
+  press: (t, n, vel, heard) => impl.press(t, n, vel, heard),
   encoder: o => impl.encoder(o),
   use: o => {
     /** @type {Partial<S88HostHandlers>} */

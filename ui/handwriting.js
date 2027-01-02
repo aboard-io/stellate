@@ -19,7 +19,7 @@ function stop() {
  * opts:
  *   track?: number       specific board track to open (-1 for new)
  *   fresh?: boolean      open as a fresh piece of paper (Pencil on Paper)
- *   onPreview?: fn       callback(transformOrNull) so Canvas composes preview inside its single audition hold
+ *   onPreview?: fn       callback(a board as hand.hear is given it, or null): Canvas hears it with its own (chalk.hear)
  *   onClose?: fn         callback when user pins paper back onto the canvas
  *   onTrack?: fn         callback(t, source?) where source is the original on duplication
  *   onToast?: fn         callback(msg) to announce status
@@ -50,27 +50,11 @@ function mount(el, host, opts = {}) {
     const at = has() ? t : all.includes(chosen) && !fresh ? chosen : all[all.length - 1] ?? -1;
     return hand.board(song, at);
   }
-  const makePreview = song => {
-    const f = future(), c = { ...C.ctx(), s: song };
-    const ops = C.get('hand.use').run(c, f) || [];
-    let w = ops.reduce((s, op) => O.apply(s, op), song);
-    const b = hand.board(w, hand.boards(w).at(-1) ?? -1);
-    if (b.slot >= 0 && Object.keys(wanted).length) {
-      const p = b.x.p.slice();
-      for (const [key, value] of Object.entries(wanted)) p[KNOBS[key]] = Math.round(hand.knobOf(key, value) * 1000) / 1000;
-      w = O.apply(w, O.set(['tracks', b.t, 'inserts', b.slot, 'p'], p));
-    }
-    return w;
-  };
-  function hold() {
-    if (has() || !C.can('hand.use', future())) {
-      if (opts.onPreview) opts.onPreview(null);
-      else A.audition.hold('hand');
-      return;
-    }
-    if (opts.onPreview) { opts.onPreview(makePreview); return; }
-    const pat = M.song.tracks[0].patterns[M.song.tracks[0].cur ?? 0];
-    A.audition.hold('hand', { t: 0, p: M.song.tracks[0].cur ?? 0, pat, stays: true, play: makePreview });
+  /** the board that is held up is heard, or no more: by the canvas that this is on, with its own */
+  function hold(off = false) {
+    const tried = off || has() || !C.can('hand.use', future()) ? null : { ...future(), knobs: { ...wanted } };
+    if (opts.onPreview) opts.onPreview(tried);
+    else if (tried || A.audition.holds('hand')) C.exec('hand.hear', tried || { on: false });
   }
 
   // -------------------------------------------------------------- the hand, straight to the engine
@@ -137,8 +121,7 @@ function mount(el, host, opts = {}) {
     if (!run(id, more, merge)) return false;
     if (!has() || fresh) t = hand.boards(M.song).find(k => !was.includes(k)) ?? hand.boards(M.song)[0];
     fresh = false;
-    if (opts.onPreview) opts.onPreview(null);
-    else A.audition.hold('hand');
+    hold(true);
     opts.onTrack?.(t);
     return true;
   }
@@ -682,8 +665,7 @@ function mount(el, host, opts = {}) {
     cancelAnimationFrame(old.frame);
     if (stroke || pending.length) finish();
     feel({ onward: 0, live: 0, pen: 0, pace: 0 });
-    if (opts.onPreview) opts.onPreview(null);
-    else A.audition.hold('hand');
+    hold(true);
     M.flush?.();
     clearTimeout(timer);
     clearInterval(beat);
