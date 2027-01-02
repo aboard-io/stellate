@@ -16,6 +16,7 @@
     "lib": ["es2022", "dom"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
+    "typeRoots": ["tools/type-roots"],
     "skipLibCheck": false
   },
   "include": [
