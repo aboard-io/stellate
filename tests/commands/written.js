@@ -41,6 +41,9 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
     C.exec('track.level', { t, value: 41 }); assert(Doc.trying()); C.exec('transform.try', { preset: 'canon', t, p: 0, live: true }); C.exec('transform.try', { off: true }); assert(!Doc.trying()); assert.strictEqual(M.song.tracks[t].level, 41);
     C.exec('edit.undo'); assert.strictEqual(song(), was); no('transform.try', { t: 99, preset: 'canon' }, /track/);
   };
+  T['chordHarp.keep, with k: that part of the song plays the take'] = async () => {
+    const t = keys(); C.exec('chordHarp.sweep', { from: 1, to: 4 }); await once(() => C.exec('chordHarp.keep', { t, k: 1 }), () => assert.strictEqual(plays(1, t).notes.length, 4)); no('chordHarp.keep', { t, k: 99 }, /no such part/);
+  };
   T['edit.keep: what a room was given to show stays in the song, as one step'] = () => {
     no('edit.keep', {}, /looked at/); const n = Doc.history.length; Doc.look('A ROOM', () => C.exec('track.level', { t: 0, value: 33 }), () => false); assert.strictEqual(Doc.history.length, n);
     C.exec('edit.keep'); Doc.lookDone(); assert.strictEqual(Doc.history.length, n + 1); assert.strictEqual(M.song.tracks[0].level, 33); C.exec('edit.undo'); assert.notStrictEqual(M.song.tracks[0].level, 33);
