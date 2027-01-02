@@ -5,9 +5,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { refused, refusedFile, replace } from '../tools/out-folder.mjs';
 import { downloadPage } from '../plugins/installer/page.mjs';
-import { FORMATS, notices, settle, taken } from '../tools/package_mac_vsts.mjs';
+import { signer } from '../tools/mac-sign.mjs';
+import { BANK, FORMATS, lighten, notices, settle, taken } from '../tools/package_mac_vsts.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -96,4 +98,17 @@ test('the native licence file includes shipped code, banks and learned sounds', 
   for(const id of ['fmt','psl','ara','fluent']) assert(credits.some(e=>e.id===id),id);
   assert(!credits.some(e=>e.id==='mts-esp'));
   for(const c of credits) assert(text.includes(c.licenseText),c.id);
+});
+
+test('a bundle is whole without its sounds and with them, and not with others', { skip: process.platform !== 'darwin' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-seal-')), at = path.join(dir, 'T.vst3'), bank = path.join(at, BANK), kept = path.join(dir, 'kept'), sig = signer({ env: {} });
+  try {
+    for (const f of ['Contents/MacOS/T', BANK]) fs.mkdirSync(path.dirname(path.join(at, f)), { recursive: true });
+    fs.copyFileSync('/usr/bin/true', path.join(at, 'Contents/MacOS/T')); fs.writeFileSync(bank, 'sounds'); fs.writeFileSync(kept, 'sounds'); fs.writeFileSync(path.join(at, 'Contents/Resources/Licenses.txt'), 'words');
+    fs.writeFileSync(path.join(at, 'Contents/Info.plist'), '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>T</string><key>CFBundleIdentifier</key><string>test.seal</string><key>CFBundlePackageType</key><string>BNDL</string></dict></plist>');
+    sig.bundle(at); lighten(at, sig); assert(!fs.existsSync(bank));
+    execFileSync('/bin/ln', [kept, bank]); sig.verify(at);
+    fs.rmSync(bank); fs.writeFileSync(bank, 'others'); assert.throws(() => sig.verify(at), /sealed resource/);
+    fs.rmSync(bank); fs.rmSync(path.join(at, 'Contents/Resources/Licenses.txt')); assert.throws(() => sig.verify(at), /sealed resource/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

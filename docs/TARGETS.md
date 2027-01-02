@@ -135,7 +135,7 @@ Use comma-separated catalog IDs in `S88_PRODUCTS`. Leaving it empty
 selects all 17 instruments and 10 effects. The four self-contained bundles
 are `Stellate.clap`, `Stellate.vst3`, `Stellate.component` and `Stellate.app` under
 `Stellate_artefacts/Release`. Each links the engine privately. Each carries one
-`Contents/Resources/Stellate.data` archive with a per-product index and one
+`Contents/Resources/en.lproj/Stellate.data` archive with a per-product index and one
 compressed copy of each distinct file. In Stellate.app, choose a product from the list to open a window.
 You can open the same product twice. Windows share one audio and MIDI setup.
 Instruments receive the same MIDI input and effects receive the same audio input.
@@ -174,7 +174,7 @@ It replaces `dist/plugins/` only if it made what is there. If the folder holds a
 | App | `/Applications/Stellate` |
 | Shared sounds | `/Library/Application Support/Stellate/<SHA-256>/Stellate.data` |
 
-A hidden component carries the shared sounds once. Each selected format hard-links that file into its resources and verifies the bundle signature before cleaning up old formats. The bank digest is part of its receipt ID so a later build can leave unselected formats using their original bank.
+A hidden component carries the shared sounds once. Each selected format hard-links that file into its resources and verifies the bundle signature before cleaning up old formats. In the package a bundle has no sounds yet. They belong in `en.lproj` because a signature allows a file in a language's folder to be missing, and Apple refuses a package with a broken signature in it. The bank digest is part of its receipt ID so a later build can leave unselected formats using their original bank.
 
 **Installing over what is there.** Each selected format replaces older versions of the suite. The install log lists the old individual bundles, runtime libraries and receipts it removes for that format. The installer and remover use the same list of exact filenames and receipt IDs in `plugins/installer/remove.command`. Unknown revisions, altered files and another maker's products stay in place.
 

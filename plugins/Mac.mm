@@ -165,7 +165,7 @@ struct Archive {
     NSDictionary *manifest;
     size_t start = 0;
     Archive() {
-        data = [NSData dataWithContentsOfURL:[resources() URLByAppendingPathComponent:@"Stellate.data"]
+        data = [NSData dataWithContentsOfURL:[resources() URLByAppendingPathComponent:@"en.lproj/Stellate.data"]
                                      options:NSDataReadingMappedIfSafe error:nil];
         if (!data.length) return;
         auto base = static_cast<const char *>(data.bytes);
