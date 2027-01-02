@@ -105,6 +105,13 @@ ${lic.parts.map(([n, t]) => `<h2>${esc(n)}</h2><pre>${esc(t.trim())}</pre>`).joi
 <h2>Removal</h2><p>Open “Remove Stellate plug-ins” on the same disk to remove the installed bundles and app.</p>`));
 }
 
+/** Where a bundle has the sounds. A signature lets what is in a language's folder be missing, but not be something else: so a bundle
+ * is whole in its package, without them, and again when the installer has linked them in */
+export const BANK = 'Contents/Resources/en.lproj/Stellate.data';
+/** the sounds out of a signed bundle, which must still pass: Apple refuses a package with one that does not
+ * @param {string} at @param {{ verify(at: string): void }} sig */
+export function lighten(at, sig) { fs.unlinkSync(path.join(at, BANK)); sig.verify(at); }
+
 const suite = {id:'suite', name:'Stellate', target:'Stellate'};
 /** @param {PluginEntry[]} list */
 export const payloads = list => list.length ? FORMATS.map(f => ({p:suite,f})) : [];
@@ -125,7 +132,7 @@ export function upgradeScript(format,hash,before=false) {
   const link = hash ? `
 bank="$base/Library/Application Support/Stellate/${hash}/Stellate.data"
 bundle="$base/${part.to}/Stellate.${part.ext}"
-enter "$base" "${part.to}/Stellate.${part.ext}/Contents/Resources/Stellate.data" || exit 1
+enter "$base" "${part.to}/Stellate.${part.ext}/${BANK}" || exit 1
 if [[ ! -e Stellate.data ]]; then
   [[ ! -L Stellate.data && -f $bank && ! -L $bank ]] || exit 1
   [[ $(/usr/bin/shasum -a 256 < "$bank") == "${hash}  -" ]] || exit 1
@@ -281,7 +288,7 @@ export async function pack({ build = 'build/native', out = 'dist/plugins', only 
       if (targets.length!==2 || targets.some(m=>m[1]!==minimum)) throw Error('Unexpected macOS target in '+bin);
       if (/@(?:loader_path|executable_path|rpath)/.test(run('otool', ['-L', bin])))
         throw Error('External dependency in ' + bin);
-      if (sha(path.join(from,'Contents/Resources/Stellate.data'))!==digest) throw Error('Mismatched bank in '+bin);
+      if (sha(path.join(from,BANK))!==digest) throw Error('Mismatched bank in '+bin);
       if (read(path.join(from,'Contents/Resources/Licenses.txt'))!==licenseText())
         throw Error('Rebuild with current notices before packing '+p.name);
       fs.mkdirSync(path.dirname(at), { recursive: true });
@@ -315,7 +322,7 @@ export async function pack({ build = 'build/native', out = 'dist/plugins', only 
         // but different IDs. Strict identifier checking protects unreceipted copies.
         fs.writeFileSync(path.join(scripts,'preinstall'),upgradeScript(f.id,undefined,true),{mode:0o755});
         fs.writeFileSync(path.join(scripts,'postinstall'),upgradeScript(f.id,digest),{mode:0o755});
-        fs.unlinkSync(path.join(at,'Contents/Resources/Stellate.data'));
+        lighten(at, sig);
         run('pkgbuild', ['--scripts',scripts,'--root', root(p, f), '--component-plist', plist, '--identifier', id, '--version', version, '--install-location', '/', '--min-os-version', minimum, '--compression', 'latest', file]);
         if (rehearse) {
           const listing = run('pkgutil',['--payload-files',file]).split('\n');

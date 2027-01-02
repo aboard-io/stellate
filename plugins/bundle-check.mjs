@@ -30,13 +30,14 @@ for (const file of binaries) {
   assert.equal(plist.CFBundleShortVersionString,catalog.version);
   assert.equal(!!plist.NSMicrophoneUsageDescription,app);
   assert.deepEqual(fs.readdirSync(resources).sort(),app ?
-    [plist.CFBundleIconFile,'MainMenu.nib','MainMenu.xib','Stellate.data','Licenses.txt'].sort() : ['Licenses.txt','Stellate.data']);
+    [plist.CFBundleIconFile,'MainMenu.nib','MainMenu.xib','en.lproj','Licenses.txt'].sort() : ['Licenses.txt','en.lproj']);
+  assert.deepEqual(fs.readdirSync(path.join(resources,'en.lproj')),['Stellate.data']);
   const notices=fs.readFileSync(path.join(resources,'Licenses.txt'),'utf8');
   assert.equal(notices,licenseText());
   for (const line of run('otool','-L',file).split('\n').filter(s=>s.startsWith('\t')))
     assert.match(line,/^\t\/(usr\/lib|System\/Library)\//,file);
 
-  const packed = fs.readFileSync(path.join(resources,'Stellate.data'));
+  const packed = fs.readFileSync(path.join(resources,'en.lproj/Stellate.data'));
   const start = packed.indexOf(10)+1, {ids,index} = JSON.parse(packed.subarray(0,start).toString());
   assert.deepEqual(ids,list.map(p=>p.id));
   const seen = new Map();

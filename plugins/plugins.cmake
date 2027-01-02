@@ -56,7 +56,10 @@ target_compile_definitions(clap-wrapper-shared-detail PRIVATE STATICALLY_LINKED_
 function(stellate_bundle t target format data)
   set(out "${CMAKE_BINARY_DIR}/${target}_artefacts/${CMAKE_BUILD_TYPE}/${format}")
   set(asset "${S88_PLUGIN_BAKED}/${data}/Stellate.data" "${S88_PLUGIN_BAKED}/${data}/Licenses.txt")
-  set_source_files_properties(${asset} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+  # The sounds are in a language's folder, which a signature lets be missing: the installer brings them once and links them in
+  # (tools/package_mac_vsts.mjs, BANK). Anywhere else, a bundle without them has a broken signature, and Apple refuses the package
+  set_source_files_properties("${S88_PLUGIN_BAKED}/${data}/Stellate.data" PROPERTIES MACOSX_PACKAGE_LOCATION Resources/en.lproj)
+  set_source_files_properties("${S88_PLUGIN_BAKED}/${data}/Licenses.txt" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
   set_target_properties(${t} PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${out}" RUNTIME_OUTPUT_DIRECTORY "${out}"
     CXX_VISIBILITY_PRESET hidden OBJCXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)

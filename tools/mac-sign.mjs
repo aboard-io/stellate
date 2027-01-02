@@ -51,13 +51,20 @@ export function signer({ env = process.env, run: call = run, rehearse = false, s
     bundle(at, entitlements) {
       const runtime = hard ? ['--options', 'runtime'] : [];
       for (const inner of within(at)) sign(inner, runtime);
-      sign(at, [...runtime, ...(entitlements ? ['--entitlements', entitlements] : [])]); go('codesign', ['--verify', '--strict', '--deep', at]);
+      sign(at, [...runtime, ...(entitlements ? ['--entitlements', entitlements] : [])]); this.verify(at);
     },
+    /** whether what was signed is whole @param {string} at */
+    verify(at) { go('codesign', ['--verify', '--strict', '--deep', at]); },
     /** FILE (a zip, a package or a disk image) sent to Apple and waited for; then what Apple said is fastened to each of STAPLE
      * @param {string} file @param {string[]} [staple] */
     notarize(file, staple = [file]) {
       if (!notary) return; say(`${rehearse ? 'Not sent' : 'Sent'} to Apple: ${path.basename(file)}`);
-      const text = clean(apple(['notarytool', 'submit', file, ...notary, '--wait'])); if (!/status: Accepted/.test(text)) throw new Error(`Apple did not accept ${path.basename(file)}:\n${text}`);
+      const text = clean(apple(['notarytool', 'submit', file, ...notary, '--wait'])); if (!/status: Accepted/.test(text)) {
+        // (why, in Apple's own words: the log of this one)
+        const id = /^\s*id: (\S+)/m.exec(text)?.[1]; let why = '';
+        if (id) try { why = clean(apple(['notarytool', 'log', id, ...notary])); } catch (e) { why = e instanceof Error ? e.message : String(e); }
+        throw new Error(`Apple did not accept ${path.basename(file)}:\n${text}${why && '\n' + why}`);
+      }
       for (const s of staple) { apple(['stapler', 'staple', s]); apple(['stapler', 'validate', s]); }
     },
     /** as a Mac that downloaded it would judge it @param {string} at */
