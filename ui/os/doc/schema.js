@@ -632,8 +632,19 @@ function build(M) {
   };
   /** @param {unknown} v */
   const show = v => { const s = JSON.stringify(v); return s && s.length > 40 ? s.slice(0, 40) + '…' : s; };
+  // Where the whole document is frozen (the tests run so: S88_FROZEN), a part that was found right stays right: an edit makes new
+  // objects only on its way down, and only those are looked at again
+  /** @type {WeakMap<object, Set<SchemaNode>>} */ const sound = new WeakMap();
   S.check = (n, v, path = [], errs = []) => {
     if (errs.length > 40) return errs;
+    if (!root.S88_FROZEN || !v || typeof v !== 'object' || !Object.isFrozen(v)) return checked(n, v, path, errs);
+    const was = sound.get(v); if (was?.has(n)) return errs;
+    const had = errs.length; checked(n, v, path, errs);
+    if (errs.length === had) { if (was) was.add(n); else sound.set(v, new Set([n])); }
+    return errs;
+  };
+  /** @param {SchemaNode} n @param {unknown} v @param {Path} path @param {string[]} errs */
+  const checked = (n, v, path, errs) => {
     if (v === undefined) return errs;
     if (v === null) { if (!n.nullable && n.t !== 'any') errs.push(path.join('.') + ': null'); return errs; }
     if (n.t === 'or') { if (!n.alts.some(a => !S.check(a, v, path, []).length)) errs.push(path.join('.') + ': ' + show(v) + ' is none of the kinds'); return errs; }

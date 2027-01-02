@@ -334,6 +334,12 @@ function near(s, bars) {
   const from = s.sections.slice(0, k).reduce((/** @type {number} */ v, /** @type {any} */ q) => v + q.bars * 16, 0), b = Math.min(all - 1, Math.floor((from + (just || last).s) / m.bar)), a = b - b % 2;
   return [a + 1, Math.min(all, a + 2)];
 }
+/** the long notes of these bars as shorter ones, and how many more there are @param {CommandCtx} c @param {any} a */
+const quicker = (c, a) => {
+  const x = about(c.s, a, 'right'), on = a.beat ? (/** @type {any} */ n) => Math.floor((n.s % x.m.bar) / x.m.beat) === a.beat - 1 : undefined;
+  const to = x.parts.map((/** @type {any} */ p) => ({ t: p.t, was: p.notes.length, notes: written(c.s, p.t, Acc.quicken(p.notes, { each: EACH[a.each] || 1, ...x.k, only: on }), a) }));
+  return { x, to, more: to.reduce((/** @type {number} */ n, /** @type {any} */ p) => n + p.notes.length - p.was, 0) };
+};
 C.defs('global', [
   { id: 'score.begin', outside: 'it waits for a song to be made', args: { meter: 'str?', key: 'str?', bpm: 'num?', bars: 'int?', sound: 'str?', name: 'str?' }, label: 'START A PIECE', icon: 'newdoc',
     tip: 'Start a piece for two hands on one instrument. Choose the metre, key and tempo. Undo restores the previous piece.',
@@ -434,13 +440,11 @@ C.defs('global', [
     run: (c, a) => { const r = relay(c.s, a); return done(r, !r.why ? `${named(r.x)}: ${r.x.next.slice(r.x.from - 1, r.x.to).map((/** @type {any[]} */ l) => l.map(q => q.name).join(' ')).join(' | ')}${a.style ? ', ' + a.style : ''}` : ''); } },
   { id: 'score.quicken', args: { ...WHERE, heardAt: 'num?', each: 'str?', beat: 'int?' }, label: 'DIVIDE LONG NOTES', icon: 'noteShorten', writes: ['tracks', 'scenes', 'sections'], tip: 'Replace long single notes with quavers or semiquavers leading to the next note. Notes followed by a rest stay as they are.',
     words: ['ornament', 'decorate', 'variation', 'vary', 'faster', 'runs', 'sixteenths', 'eighths', 'embellish', 'complex'], spares: ['note.split', 'sel.split'], examples: [{ say: 'semiquavers on the first beat of each bar of the repeat', args: { bars: '9-16', hand: 'right', beat: 1 } }, { say: 'divide long notes in the tune into quavers', args: { hand: 'right', each: 'eighths' } }],
-    when: (c, a) => (!a.each || !!EACH[a.each]) && !empty(about(c.s, a, 'right')), whyNot: (c, a) => (a.each && !EACH[a.each] ? 'Choose a note length, ' + Object.keys(EACH).join(' or ') : empty(about(c.s, a, 'right'))), needs: (c, a) => first(c.s, a),
+    when: (c, a) => (!a.each || !!EACH[a.each]) && !empty(about(c.s, a, 'right')) && quicker(c, a).more > 0, whyNot: (c, a) => (a.each && !EACH[a.each] ? 'Choose a note length, ' + Object.keys(EACH).join(' or ') : empty(about(c.s, a, 'right')) || 'Choose a long single note followed immediately by another note'), needs: (c, a) => first(c.s, a),
     gen: (c, r) => ({ each: some(r, Object.keys(EACH)), hand: 'right' }),
     next: (c, a) => [hear(c.s, Q.span(c.s, a.bars).from), ...a.bars != null && a.hand !== 'left' && plain(c.s, a.bars) ? [{ command: 'score.chord', args: { bars: a.bars, style: 'alberti' }, why: 'Try Alberti bass here. The chords stay the same.' }] : []],
     run: (c, a) => {
-      const x = about(c.s, a, 'right'), on = a.beat ? (/** @type {any} */ n) => Math.floor((n.s % x.m.bar) / x.m.beat) === a.beat - 1 : undefined;
-      const to = x.parts.map((/** @type {any} */ p) => ({ t: p.t, was: p.notes.length, notes: written(c.s, p.t, Acc.quicken(p.notes, { each: EACH[a.each] || 1, ...x.k, only: on }), a) })), more = to.reduce((/** @type {number} */ n, /** @type {any} */ p) => n + p.notes.length - p.was, 0);
-      if (!more) { Host.say('Choose a long single note followed immediately by another note.'); return false; }
+      const { x, to, more } = quicker(c, a);
       return done(Q.put(c.s, to, x.a, Math.min(x.b, Q.long(c.s))), `${named(x)}: ${count(more, 'more note')}`);
     } },
   { id: 'score.shade', args: { ...WHERE, from: 'str?', to: 'str?', arch: 'bool?', every: 'int?', accent: 'bool?' }, label: 'SET DYNAMICS', icon: 'noteVelocity', writes: ['tracks', 'scenes', 'sections'], tip: 'Set the starting and finishing dynamics. The left hand plays more softly. You can accent the first beat of each bar.',

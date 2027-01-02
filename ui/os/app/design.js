@@ -704,8 +704,8 @@ C.defs('design', [
         Host.say(p.name + ' on ' + c.pat.name + ', mangle ' + ((c.pat.mangles || []).length + 1));
         return E.addMangle(c.s, c.t, c.p, m);
       }
-      showInsert(c,p);
-      return effectInsert(c,p,i); } },
+      const ops = effectInsert(c,p,i); if (ops?.length) showInsert(c,p);
+      return ops; } },
   { id: 'design.edit', args: { value: 'int' }, label: 'EDIT', icon: 'pencil', when: (c, a) => !!progs(c.s)[a.value], whyNot: () => 'No design chosen', tip: 'Edit design', gen: (c, r) => progs(c.s).length ? { value: rnd(r, progs(c.s).length) } : null,
     run: (c, a) => { U.design.prog = a.value | 0; U.design.tool = TOOL_AT[toolOfProg(progs(c.s)[U.design.prog])]; U.design.sel = ''; Host.go('design'); } },
 ]);

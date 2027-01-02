@@ -19,7 +19,7 @@ const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>
 
 /** @param {any} H the commands with no screen (tests/headless.js) */
 module.exports = H => {
-  const G = /** @type {any} */ (globalThis), M = H.M, C = G.S88C, O = G.S88Ops, S = G.S88Schema, Doc = G.S88Doc, E = G.S88Edits, A = G.S88App, U = H.U, Host = G.S88Host;
+  const G = /** @type {any} */ (globalThis), M = H.M, C = G.S88C, O = G.S88Ops, S = G.S88Schema, Doc = G.S88Doc, E = G.S88Edits, A = G.S88App, U = H.U, Host = G.S88Host, State = G.S88State;
   const pick = (/** @type {any[]} */ l, /** @type {() => number} */ r) => l[Math.floor(r() * l.length)];
   const inserts = (/** @type {any} */ t) => A.inserts(t);
 
@@ -138,7 +138,7 @@ module.exports = H => {
   };
   // what is no part of the walk: it leaves the song (a file, a room of another page, a network), or it plays, and a song that plays changes by itself
   // (track.lyric, words.flow: a lyric is put on the notes when a song is read, so a song that has one is another when it has been: words.js)
-  const AWAY = /^(track\.lyric$|words\.flow$|song\.(load|export|exportStop|init|put)|transport\.|disk\.|jam\.|feedback\.|file\.|go\.|spl\.|sdk\.|console\.|course\.|room\.|band\.|undo|edit\.(undo|redo)|model\.|reference\.|design\.genre\.|dj\.|play\.|table\.cube|midi\.(web|clock)|vid\.(render|social|photo|disk|cart|sing)|audio\.(record|import|input)|loop\.(rec|play|dub)|tapeTable\.(record|dub)|game\.|library\.|mix\.(smart|listen|learn|console|era|voiceRoom))/;
+  const AWAY = /^(track\.lyric$|words\.flow$|song\.(load|export|exportStop|init|put)|transport\.|disk\.|jam\.|feedback\.|file\.|go\.|spl\.|sdk\.|console\.|studio\.open$|course\.|undo|edit\.(undo|redo)|model\.|reference\.|design\.genre\.|playground\.route$|dj\.|table\.cube|midi\.(web|clock)|vid\.(render|social|photo|disk|cart|sing)|audio\.(record|import|input)|loop\.(rec|play|dub)|tapeTable\.(record|dub)|game\.)/;
   // what makes, moves, copies and takes away comes more often than one knob of hundreds
   const BIG = /^(track\.(add|dup|remove|move|mode|out|wordsFrom|playsInto)|insert\.(add|move|copy|remove|key|type)|group\.(add|remove|out)|pattern\.(new|dup|delete|len|double)|scene\.|section\.|cell\.|sound\.(keep|edit|remove|pad)|auto\.|lane\.(add|automate|remove|dst)|mod\.(add|init|dst|wire|remove)|mangle\.|design\.(new|remove|use)|table\.(new|copy|delete|use|rename)|clip\.|comp\.|marker\.|midi\.learn|zone\.|prog\.|sub\.|rack\.(cube|copy))/;
 
@@ -157,7 +157,21 @@ module.exports = H => {
   const run = (step, o = {}) => still(() => one(step, o));
   // (a song that plays is changed by its own lanes, in place (ui/os/app/automation.js, tick): they are held still)
   const still = async (/** @type {() => Promise<any>} */ f) => { const { tick } = A.auto; A.auto.tick = () => {}; try { return await f(); } finally { A.auto.tick = tick; } };
+  /** a step, and then the rules (tests/rules), where who walks gives a judge: o.judge(what was done) says which it broke */
   const one = async (/** @type {any} */ step, /** @type {any} */ o = {}) => {
+    const { id, args = {}, at } = step, c = C.get(id);
+    if (!o.judge || !c || c.tries) return act(step, o);
+    if (at) C.front(at);
+    /* (what a console word answers is what it said) */ const ui = () => { const x = State.plain(); return { ...x, words: { ...x.words, answer: null } }; };
+    const before = { song: M.song, ui: ui() }, was = text(args), can = C.when(id, args), got = /** @type {any[]} */ ([]); Host.said.length = 0; // (the host keeps the last hundred)
+    const did = await act({ ...step, at: null }, { ...o, got }); if (!did) return did;
+    const after = { song: M.song, ui: ui() }, said = Host.said.join(' ');
+    // (a turn of a drag after the first is the same step again: what it was given is not what it did)
+    const broken = o.judge({ command: id, args: step.also || args, can: can || 'no', ok: got[0] !== false, ...(got[0] === false && { why: said || C.whyNot(id, args) || undefined }), ...(said && { said }), gave: got[0], changed: !same(before, after), goes: !!C.engine.registry.commands.get(id)?.command.goes, outside: c.outside || '', passing: ['ui'], kept: text(args) === was, before, after }).filter((/** @type {any} */ b) => (!step.also || !/^(keeps-to-its-track|said-in-a-breath)$/.test(b.id)) && (!c.outside || b.id !== 'offered-is-done')); // (two turns may be of two tracks, and say it twice; a machine may say no late)
+    if (broken.length) throw new Fault(id + ' breaks ' + broken[0].id, broken[0].why);
+    return did;
+  };
+  const act = async (/** @type {any} */ step, /** @type {any} */ o = {}) => {
     const { id, args = {}, at } = step;
     if (id === 'UNDO' || id === 'REDO') { for (let k = 0; k < (args.n || 1); ++k) Doc[id === 'UNDO' ? 'undo' : 'redo'](); H.frames(1); heard(id); check(id, null); return true; }
     if (at) C.front(at);
@@ -167,7 +181,7 @@ module.exports = H => {
       if (got && typeof got.then === 'function') { let done = false; got.then((/** @type {any} */ x) => { got = x; done = true; }, (/** @type {any} */ e) => { H.errors.push('REJECTED ' + (e && e.stack || e)); done = true; }); await H.until(() => done, 3000, 6000); }
       if (step.also && got !== false && C.when(id, step.also)) C.exec(id, O.clone(step.also), { confirmed: true, merge: 'walk' }); // (a drag: both one step of undo)
     } catch (e) { throw new Fault(id + ' throws', String(e && /** @type {any} */ (e).stack || e).slice(0, 500)); }
-    Doc.sync(); if (M.transport?.playing) M.stop(); heard(id);
+    o.got?.push(got); if (M.transport?.playing) M.stop(); A.live?.clear(); /* (what was muted to play a clip alone comes back when it stops) */ Doc.sync(); heard(id);
     if (text(before) !== was) throw new Fault(id + ' writes in the song', where(JSON.parse(was), before));
     if (!can && !same(before, M.song)) throw new Fault(id + ' cannot, and does', where(before, M.song));
     if (same(before, M.song)) { if (can && got !== false && Host.said.length === said && o.silent) o.silent(step); return can; }
@@ -223,7 +237,7 @@ module.exports = H => {
 
   // ===================================================================== the walk
   /** the commands it may take, the big ones more often @param {RegExp | null} only */
-  const pool = only => { const all = C.all().filter((/** @type {any} */ c) => c.scope !== 'ui' && !c.screen && !AWAY.test(c.id) && (!only || only.test(c.id)) && (c.gen || WAYS[c.id])).map((/** @type {any} */ c) => c.id), big = all.filter((/** @type {string} */ id) => BIG.test(id)); return { all, big: big.length ? big : all }; };
+  const pool = only => { const all = C.all().filter((/** @type {any} */ c) => c.scope !== 'ui' && !c.screen && (process.env.AWAY ? !new RegExp(process.env.AWAY).test(c.id) : !AWAY.test(c.id)) && (!only || only.test(c.id)) && (c.gen || WAYS[c.id])).map((/** @type {any} */ c) => c.id), big = all.filter((/** @type {string} */ id) => BIG.test(id)); return { all, big: big.length ? big : all }; };
   /** a step chosen, or null @param {{ all: string[], big: string[] }} p @param {() => number} r */
   const next = (p, r) => {
     if (r() < 0.05) return { id: r() < 0.6 ? 'UNDO' : 'REDO', args: { n: 1 + Math.floor(r() * 4) } };
@@ -231,7 +245,7 @@ module.exports = H => {
     if (at) C.front(at);
     const id = pick(r() < 0.5 ? p.big : p.all, r), c = C.ctx(), gen = WAYS[id] || C.get(id).gen;
     let args; try { args = gen(c, r); } catch (e) { return { id, bad: String(e && /** @type {any} */ (e).stack || e).slice(0, 300) }; }
-    if (!args) { let need = C.get(id).needs?.(c); /* (one command, or a list of them) */ if (Array.isArray(need?.[0])) [need] = need; return need ? { id: need[0], args: need[1] || {}, at } : null; }
+    if (!args) { let need = C.get(id).needs?.(c, {}); /* (one command, or a list of them) */ if (Array.isArray(need?.[0])) [need] = need; return need ? { id: need[0], args: need[1] || {}, at } : null; }
     const more = r() < 0.12 ? gen(c, r) : null;
     return { id, args: O.clone(args), at, ...(more ? { also: O.clone(more) } : {}) };
   };
@@ -239,7 +253,7 @@ module.exports = H => {
   const walk = (song, seed, count, o = {}) => still(async () => {
     const r = rng(seed), p = pool(o.only || null), done = /** @type {any[]} */ ([]), faults = /** @type {any[]} */ ([]), ids = new Set(); let ran = 0;
     start(song);
-    const note = (/** @type {any} */ e, /** @type {any} */ step) => { const f = e instanceof Fault ? e : new Fault(step.id + ' breaks the walk', String(e && e.stack || e).slice(0, 400)); if (!faults.some(x => x.kind === f.kind)) faults.push({ kind: f.kind, why: f.message, steps: done.concat(step) }); };
+    const note = (/** @type {any} */ e, /** @type {any} */ step) => { const f = e instanceof Fault ? e : new Fault(step.id + ' breaks the walk', String(e && e.stack || e).slice(0, 400)); if (!faults.some(x => x.kind === f.kind)) faults.push({ kind: f.kind, why: f.message, song, steps: done.concat(step) }); };
     for (let k = 0; k < count; ++k) {
       const step = /** @type {any} */ (next(p, r)); if (!step || (o.skip && o.skip.test(step.id))) continue;
       if (step.bad) { note(new Fault(step.id + '\'s gen throws', step.bad), step); H.errors.length = 0; if (!o.keep) return { ran, faults, ids }; continue; }
@@ -252,22 +266,23 @@ module.exports = H => {
       }
     }
     // all of it undone and done again, twice, and no larger for it
-    const end = M.song, size = text(end).length, n = Doc.history.length; let first = null;
+    // (which part and which patterns are in front moves with what is launched, and no undo takes it back)
+    const bare = (/** @type {any} */ s) => ({ ...s, curScene: 0, tracks: s.tracks.map((/** @type {any} */ t) => ({ ...t, cur: 0 })) }), end = bare(M.song), size = text(end).length, n = Doc.history.length; let first = null;
     for (let turn = 0; turn < 2; ++turn) {
       let u = 0; while (Doc.canUndo()) { Doc.undo(); ++u; }
-      if (first && !same(first, M.song)) { note(new Fault('undo of it all', where(first, M.song)), { id: 'UNDO', args: { n } }); break; }
+      if (first && !same(first, bare(M.song))) { note(new Fault('undo of it all', where(first, bare(M.song))), { id: 'UNDO', args: { n } }); break; }
       if (!turn && n < 200 && !done.some(x => /^(UNDO|REDO)$/.test(x.id)) && !same(S.readSong(O.clone(song)), M.song)) { const d = O.diff(song, M.song).filter((/** @type {{path:(string|number)[]}} */ op) => op.path[0] !== 'curScene' && op.path[2] !== 'cur'); if (d.length) note(new Fault('undo of it all is not the first song', where(song, M.song)), { id: 'UNDO', args: { n } }); }
-      first = M.song; while (u--) Doc.redo();
-      if (!same(end, M.song) || text(M.song).length !== size) { note(new Fault('redo of it all', where(end, M.song) + ` ${size} > ${text(M.song).length}`), { id: 'REDO', args: { n } }); break; }
+      first = bare(M.song); while (u--) Doc.redo();
+      const now = bare(M.song); if (!same(end, now) || text(now).length !== size) { note(new Fault('redo of it all', where(end, now) + ` ${size} > ${text(now).length}`), { id: 'REDO', args: { n } }); break; }
     }
     return { ran, faults, ids };
   });
-  /** do these steps, from this song, end in that kind of fault? @param {any} song @param {any[]} steps @param {string} [kind] */
-  const replay = async (song, steps, kind) => { start(song); for (const st of steps) try { await run(st); } catch (e) { H.errors.length = 0; if (!kind || /** @type {any} */ (e).kind === kind) return /** @type {Error} */ (e).message; } return ''; };
-  /** the shortest run of STEPS that still ends in it: halves, quarters, then one by one @param {any} song @param {any[]} steps @param {string} kind */
-  const shorten = async (song, steps, kind) => {
-    if (!await replay(song, steps, kind)) return null;
-    for (let size = Math.ceil(steps.length / 2); size >= 1; size = size === 1 ? 0 : Math.ceil(size / 2)) for (let i = 0; i < steps.length;) { const less = steps.slice(0, i).concat(steps.slice(i + size)); if (less.length < steps.length && less.length && await replay(song, less, kind)) steps = less; else i += size; }
+  /** do these steps, from this song, end in that kind of fault? @param {any} song @param {any[]} steps @param {string} [kind] @param {any} [o] with what the walk had: the judge */
+  const replay = async (song, steps, kind, o) => { start(song); for (const st of steps) try { await run(st, { judge: o?.judge }); } catch (e) { H.errors.length = 0; if (!kind || /** @type {any} */ (e).kind === kind) return /** @type {Error} */ (e).message; } return ''; };
+  /** the shortest run of STEPS that still ends in it: halves, quarters, then one by one @param {any} song @param {any[]} steps @param {string} kind @param {any} [o] */
+  const shorten = async (song, steps, kind, o) => {
+    if (!await replay(song, steps, kind, o)) return null;
+    for (let size = Math.ceil(steps.length / 2); size >= 1; size = size === 1 ? 0 : Math.ceil(size / 2)) for (let i = 0; i < steps.length;) { const less = steps.slice(0, i).concat(steps.slice(i + size)); if (less.length < steps.length && less.length && await replay(song, less, kind, o)) steps = less; else i += size; }
     return steps;
   };
   return { SONGS, WAYS, aims, loose, walk, replay, shorten, start, run, Fault, rng };
@@ -279,10 +294,12 @@ if (require.main === module) (async () => {
   const list = which === 'all' ? Object.keys(W.SONGS) : which.split(','), re = (/** @type {string | undefined} */ v) => v ? new RegExp(`^(${v.split(',').join('|').replace(/\./g, '\\.')})(\\.|$)`) : null;
   const print = (/** @type {string} */ s) => process.stdout.write(s + '\n'), seen = new Set(), ids = new Set(), silent = /** @type {Record<string, any>} */ ({}); let ran = 0, bad = 0;
   print('seed ' + seed);
+  // (RULES=1: every rule of a step too, tests/rules)
+  const judge = process.env.RULES ? require('./rules')(H, W, await import('../ui/lib/command-graph/index.js')).judged : null;
   for (const name of list) {
-    const song = W.SONGS[name](), t0 = Date.now(), out = await W.walk(song, seed, +count, { keep: !!process.env.KEEP, only: re(process.env.ONLY), skip: re(process.env.SKIP), silent: (/** @type {any} */ s) => { silent[s.id] = s; } });
+    const song = W.SONGS[name](), t0 = Date.now(), out = await W.walk(song, seed, +count, { judge, keep: !!process.env.KEEP, only: re(process.env.ONLY), skip: re(process.env.SKIP), silent: (/** @type {any} */ s) => { silent[s.id] = s; } });
     ran += out.ran; out.ids.forEach(x => ids.add(x)); print(`${name}: ${out.ran} steps, ${out.faults.length} faults, ${Date.now() - t0} ms`);
-    for (const f of out.faults) { if (seen.has(f.kind)) continue; seen.add(f.kind); bad++; print('  ' + f.why.replace(/\n/g, '\n    ')); const s = process.env.NOSHORT ? null : await W.shorten(song, f.steps, f.kind); print(s ? s.map(x => '    ' + JSON.stringify(x)).join('\n') : `    (after ${f.steps.length} steps; not from the start alone) ` + JSON.stringify(f.steps[f.steps.length - 1])); }
+    for (const f of out.faults) { if (seen.has(f.kind)) continue; seen.add(f.kind); bad++; print('  ' + f.why.replace(/\n/g, '\n    ')); const s = process.env.NOSHORT ? null : await W.shorten(f.song, f.steps, f.kind, { judge }); print(s ? s.map(x => '    ' + JSON.stringify(x)).join('\n') : `    (after ${f.steps.length} steps; not from the start alone) ` + JSON.stringify(f.steps[f.steps.length - 1])); }
   }
   if (process.env.IDS) print('ids ' + [...ids].join(' '));
   print(`${ran} steps of ${ids.size} commands on ${list.length} songs, ${bad} kinds of fault, seed ${seed}`);

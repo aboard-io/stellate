@@ -170,6 +170,8 @@ function remapRefs(s, t, map) {
   ops.push(...E.followKnobs(['tracks', t, 'midiKnobs'], tr.midiKnobs, 'inserts', n => map(n + 1) - 1));
   return { ops, gone };
 }
+/** a song made over (a genre mixed in), without the lanes, routes and controllers of effects that did not come along @param {Song} s @returns {Song} */
+A.freeRefs = s => s.tracks.reduce((was, tr, t) => { const l = A.inserts(tr), { ops } = remapRefs(was, t, n => (l[n - 1] && l[n - 1].type !== 'OFF' ? n : 0)); return ops.length ? O.applyAll(was, ops) : was; }, s);
 /** What came with an insert, on the other track, addressing it where it lands (slot N, from 1): its routes in free route slots, a drum's on
  * the same drum; its lanes in the patterns that play where theirs did; its controllers. What has no room there is left out, and counted.
  * @param {Song} s the song with the insert gone from the first track @param {number} from @param {number} t @param {number} n @param {InsertRefs} gone */

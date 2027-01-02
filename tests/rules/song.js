@@ -22,13 +22,15 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
   const moved = s => s.before.song !== s.after.song;
   /** the same of everything in front of and behind a step: only what the step made wrong is its own fault
    * @param {(s: any) => string[]} wrong @returns {Rule['each']} */
-  const noMore = wrong => s => { if (!moved(s)) return; const was = new Set(wrong(s.before.song)); return wrong(s.after.song).find(x => !was.has(x)) || true; };
+  const noMore = wrong => { /** @type {WeakMap<object, Set<string>>} the song that a run of steps begins from is asked once */ const had = new WeakMap(); return s => { if (!moved(s)) return; const now = wrong(s.after.song); if (!now.length) return true; let was = had.get(s.before.song); if (!was) had.set(s.before.song, was = new Set(wrong(s.before.song))); return now.find(x => !was.has(x)) || true; }; };
   /** the same of a track, which takes its faults along when it is moved or copied @param {(t: any) => string} wrong @returns {Rule['each']} */
   const noMoreOf = wrong => s => { if (!moved(s)) return; const was = s.before.song.tracks.filter(wrong), k = s.after.song.tracks.findIndex((/** @type {any} */ t) => wrong(t) && !was.some((/** @type {any} */ w) => O.equal(w.patterns, t.patterns) || w.name === t.name)); return k < 0 || `track ${k + 1} ${wrong(s.after.song.tracks[k])}`; };
   const twice = (/** @type {any[]} */ l) => l.find((x, i) => l.indexOf(x) !== i);
   const note = (/** @type {object} */ o) => M.note({ s: 0, n: 60, ...o });
   /** every number and word in the song that no file can hold @param {any} x @param {string} at @returns {string} */
-  const unsaid = (x, at) => x === undefined ? at : typeof x === 'number' ? Number.isFinite(x) ? '' : at : typeof x === 'function' ? at
+  const unsaid = (x, at) => { if (!x || typeof x !== 'object' || !Object.isFrozen(x)) return unsaid_(x, at); if (said.has(x)) return ''; const w = unsaid_(x, at); if (!w) said.add(x); return w; };
+  /** @type {WeakSet<object>} */ const said = new WeakSet();
+  const unsaid_ = (/** @type {any} */ x, /** @type {string} */ at) => x === undefined ? at : typeof x === 'number' ? Number.isFinite(x) ? '' : at : typeof x === 'function' ? at
     : x && typeof x === 'object' ? (Object.entries(x).map(([k, v]) => v === undefined ? '' : unsaid(v, `${at}.${k}`)).find(Boolean) || '') : '';
   /** round from K by NEXT, back to K? @param {number} k @param {(k: number) => number | null | undefined} next */
   const round = (k, next) => { const seen = new Set(); let at = /** @type {number | null | undefined} */ (k); while (at != null && at >= 0 && !seen.has(at)) { seen.add(at); at = next(at); } return at === k; };
@@ -38,7 +40,7 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
     // ---- it is a song, whole
     { id: 'song-fits-its-shape', says: 'The song is always one that the file and the engine take', each: noMore(s => S.validate(s)), breaks: [makes(s => { s.bpm = -3; }), makes(s => { s.scenes[0].pats[0] = 60; })], fits: fine },
     { id: 'song-saves-whole', says: 'A song saved and opened again is the same song',
-      each: s => { if (!moved(s)) return; const again = S.readSong(JSON.parse(JSON.stringify(s.after.song))); return O.equal(again, S.readSong(JSON.parse(JSON.stringify(again)))) && O.equal(again, s.after.song) || O.diff(s.after.song, again).slice(0, 3).map((/** @type {any} */ o) => o.path.join('.')).join(', '); },
+      each: s => { if (!moved(s)) return; const song = s.after.song, back = S.readSong(JSON.parse(JSON.stringify(song))); return O.equal(back, song) || O.diff(song, back).slice(0, 3).map((/** @type {any} */ o) => o.path.join('.')).join(', '); },
       breaks: [makes(s => { s.bpm = 9999; })], fits: fine },
     { id: 'song-is-data', says: 'A song holds only what a file can hold: no NaN, no endless number, no function', each: s => !moved(s) || !unsaid(s.after.song, 'song') || unsaid(s.after.song, 'song'), breaks: [makes(s => { s.tracks[0].level = NaN; }), makes(s => { s.bpm = Infinity; }), makes(s => { s.band = { f() {} }; })], fits: fine },
     { id: 'song-is-not-written-in', says: 'A command gives a new song and leaves the one before as it was', each: s => s.was === undefined || JSON.stringify(s.before.song) === s.was, breaks: [/** @type {any} */ ({ ...makes(() => {}), was: '{}' })] },
@@ -62,10 +64,10 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
     // ---- notes
     { id: 'notes-inside-their-pattern', says: 'A note is written inside its pattern. (One that was there, and that a shorter pattern hides, comes back with the length)',
       each: s => {
-        if (!moved(s)) return; const at = (/** @type {any} */ n) => n.s + ':' + n.n;
+        if (!moved(s)) return; const at = (/** @type {any} */ n) => n.s; /* (the key may change while it is hidden) */
         for (const [k, t] of s.after.song.tracks.entries()) {
           const past = t.patterns.flatMap((/** @type {any} */ p, /** @type {number} */ j) => p.notes.filter((/** @type {any} */ n) => n.s < 0 || n.s >= ((t.mode === 3 && p.padSteps?.[n.n]) || p.len)).map((/** @type {any} */ n) => [j, n])); if (!past.length) continue;
-          const was = new Set((s.before.song.tracks.find((/** @type {any} */ x) => x.name === t.name) || s.before.song.tracks[k])?.patterns.flatMap((/** @type {any} */ p) => p.notes.map(at))), odd = past.find((/** @type {any} */ [, n]) => !was.has(at(n)));
+          const was = new Set((s.before.song.tracks.find((/** @type {any} */ x) => x.name === t.name || x.patterns.length && x.patterns.length === t.patterns.length && x.patterns.every((/** @type {any} */ q, /** @type {number} */ i) => O.equal(q.notes, t.patterns[i].notes))) || s.before.song.tracks[k])?.patterns.flatMap((/** @type {any} */ p) => p.notes.map(at))), odd = past.find((/** @type {any} */ [, n]) => !was.has(at(n)));
           if (odd) return `track ${k + 1}, pattern ${odd[0] + 1} has a note past its end`;
         } },
       breaks: [makes(s => { const p = s.tracks[0].patterns[0]; p.notes = [note({ s: p.len })]; })], fits: fine },
@@ -74,7 +76,7 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
     { id: 'no-note-twice', says: 'No note is written twice in one place: it would only be louder, and stay when one is deleted',
       each: noMore(s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k) => t.patterns.flatMap((/** @type {any} */ p, /** @type {number} */ j) => twice(p.notes.map((/** @type {any} */ n) => JSON.stringify({ ...n, id: 0 }))) ? [`track ${k + 1}, pattern ${j + 1} has a note twice`] : []))),
       breaks: [makes(s => { s.tracks[0].patterns[0].notes = [note({}), note({})]; })], fits: fine },
-    { id: 'drum-notes-hit-drums', says: 'A note of a drum track is one of the pads it has', each: noMoreOf(t => t.mode === 3 && t.patterns.some((/** @type {any} */ p) => p.notes.some((/** @type {any} */ n) => n.n >= M.padsOf(t))) ? 'has notes on pads that are not there' : ''),
+    { id: 'drum-notes-hit-drums', says: 'A note written on a drum track is one of the pads it has. (A melody whose track becomes drums waits there, for when it is a melody again)', each: s => s.command === 'track.mode' || noMoreOf(t => t.mode === 3 && t.patterns.some((/** @type {any} */ p) => p.notes.some((/** @type {any} */ n) => n.n >= M.padsOf(t))) ? 'has notes on pads that are not there' : '')(s),
       breaks: [makes(s => { const t = s.tracks[0]; t.mode = 3; t.kit = [M.patch({})]; t.patterns[0].notes = [note({ n: 99 })]; })], fits: fine },
 
     // ---- time
@@ -94,8 +96,8 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
     { id: 'somebody-is-heard', says: 'Writing music never turns the music off',
       each: s => { if (!moved(s) || !/^(pattern|note|notes|roll|chord|lane|step|drums|beat|scene|section|marker)s?\./.test(s.command)) return; const heard = (/** @type {any} */ x) => x.tracks.some((/** @type {any} */ t) => !t.mute && t.level > 0) && (x.master ?? 1) > 0; return !heard(s.before.song) || heard(s.after.song); },
       breaks: [{ command: 'pattern.new', ...makes(s => { s.tracks.forEach((/** @type {any} */ t) => { t.mute = 1; }); }) }], fits: [{ command: 'track.mute', ...makes(s => { s.tracks.forEach((/** @type {any} */ t) => { t.mute = 1; }); }) }] },
-    { id: 'what-is-moved-takes-its-names', says: 'When a track is put elsewhere or taken out, whatever named another track still names the same one',
-      each: s => { if (!moved(s) || !/^track\.(move|remove|dup)|^group\.remove$/.test(s.command)) return; const names = (/** @type {any} */ x) => aims(x).filter(a => a.kind === 'track' && a.to).map(a => a.at.replace(/\d+/g, '#') + ' ' + a.to.name); const was = names(s.before.song); return names(s.after.song).find(n => !was.includes(n)) || true; },
+    { id: 'what-is-moved-takes-its-names', says: 'When a track is put elsewhere or taken out, whatever named another track still names the same one. (A copy of the track with the table plays into that one)',
+      each: s => { if (!moved(s) || !/^track\.(move|remove|dup)|^group\.remove$/.test(s.command)) return; const names = (/** @type {any} */ x) => aims(x).filter(a => a.kind === 'track' && a.to).map(a => a.at.replace(/\d+/g, '#') + ' ' + a.to.name); const was = names(s.before.song); return names(s.after.song).find(n => !was.includes(n) && !(/dup/.test(s.command) && / playsInto|\.playsInto /.test(n))) || true; },
       breaks: [{ command: 'track.move', before: { song: spoilt(s => { s.tracks[0].wordsFrom = 1; }) }, after: { song: spoilt(s => { s.tracks.push(O.clone(s.tracks[0])); s.tracks[2].name = 'NEW'; s.tracks[0].wordsFrom = 2; }) } }], fits: fine },
   ];
 };

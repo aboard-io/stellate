@@ -25,7 +25,7 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
     await once(() => C.exec('band.rewrite', { genre: 'Techno', seed: 2, t: bass }), () => { assert.notDeepStrictEqual(M.song.tracks[bass].patterns, made.tracks[bass].patterns); assert.deepStrictEqual(M.song.tracks[made.band.members[0]].patterns, made.tracks[made.band.members[0]].patterns, 'the others stay'); });
     await once(() => C.exec('band.rewrite', { song: G.S88Ops.clone(M.song), k: 0 }), () => {}).catch(() => {}); // (from itself: the same part, or nothing)
     void t; const no = (/** @type {any} */ a) => { assert.strictEqual(C.when('band.rewrite', a), false); return C.whyNot('band.rewrite', a); };
-    assert.match(no({ genre: 'House' }), /Say which/); assert.match(no({ genre: 'NO SUCH', k: 0 }), /no genre/); assert.match(no({ k: 0 }), /Name a genre/); assert.match(no({ genre: 'House', k: 999 }), /no such part/);
+    assert.match(no({ genre: 'House' }), /Say which/); assert.match(no({ genre: 'NO SUCH', k: 0 }), /no genre/); assert.match(no({ k: 0 }), /Name a genre/); assert.match(no({ genre: 'House', k: 999 }), /no such part|no number \d+ of the/);
   };
   T['phrase.grow: an idea and its copies are a line in one part of the song'] = async () => {
     const t = keys(), idea = [{ s: 0, l: 2, d: 0 }, { s: 8, l: 2, d: 3 }];
@@ -42,7 +42,7 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
     C.exec('edit.undo'); assert.strictEqual(song(), was); no('transform.try', { t: 99, preset: 'canon' }, /track/);
   };
   T['chordHarp.keep, with k: that part of the song plays the take'] = async () => {
-    const t = keys(); C.exec('chordHarp.sweep', { from: 1, to: 4 }); await once(() => C.exec('chordHarp.keep', { t, k: 1 }), () => assert.strictEqual(plays(1, t).notes.length, 4)); no('chordHarp.keep', { t, k: 99 }, /no such part/);
+    const t = keys(); C.exec('chordHarp.sweep', { from: 1, to: 4 }); await once(() => C.exec('chordHarp.keep', { t, k: 1 }), () => assert.strictEqual(plays(1, t).notes.length, 4)); no('chordHarp.keep', { t, k: 99 }, /no number 99/);
   };
   T['edit.keep: what a room was given to show stays in the song, as one step'] = () => {
     no('edit.keep', {}, /looked at/); const n = Doc.history.length; Doc.look('A ROOM', () => C.exec('track.level', { t: 0, value: 33 }), () => false); assert.strictEqual(Doc.history.length, n);

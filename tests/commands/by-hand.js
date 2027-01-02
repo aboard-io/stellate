@@ -29,7 +29,7 @@ module.exports = (H, assert) => {
   };
   T['by hand: a region alone, and why a key is refused'] = () => {
     const t = poly(), none = M.song.tracks.length;
-    assert.match(C.whyNot('keys.hear', { t: none, notes: [60] }), /no such track/); assert.match(C.whyNot('keys.hear', { t, notes: [] }), /Give it notes/);
+    assert.match(C.whyNot('keys.hear', { t: none, notes: [60] }), /no such track|no number \d+ of the/); assert.match(C.whyNot('keys.hear', { t, notes: [] }), /Give it notes/);
     assert.match(C.whyNot('keys.hear', { t, notes: [60], how: 'loud' }), /sound, take, hand/); assert.match(C.whyNot('keys.hear', { t, notes: [60], unit: 'nobody' }), /no such machine/);
     assert.match(C.whyNot('keys.hear', { t, notes: [60], region: 3 }), /no such region/); assert(C.can('keys.hear', { t: none, notes: [60], on: false }), 'what is down can always be let go');
     const calls = told(() => C.engine.preview('keys.hear', { t, notes: [60] })); H.wait(1000); assert.deepStrictEqual(calls, [], 'only tried');
@@ -41,7 +41,7 @@ module.exports = (H, assert) => {
   };
   T['by hand: a finger on a wheel of a machine'] = () => {
     const t = poly();
-    assert.match(C.whyNot('builder.touch', { wheel: 0 }), /stopped/); assert.match(C.whyNot('builder.touch', { wheel: 0, t: 999 }), /no such track/);
+    assert.match(C.whyNot('builder.touch', { wheel: 0 }), /stopped/); assert.match(C.whyNot('builder.touch', { wheel: 0, t: 999 }), /no such track|no number \d+ of the/);
     const calls = told(() => { C.exec('builder.touch', { t, unit: 'WHEELS', wheel: 2, turn: 0.5, far: 20 }); C.exec('builder.touch', { t, unit: 'WHEELS', wheel: -1 }); }, /^fourthTouch$/);
     assert.deepStrictEqual(calls, [['fourthTouch', t, 'u WHEELS', 2, 0.5, 20], ['fourthTouch', t, 'u WHEELS', -1, 0, 8]]);
   };
@@ -113,7 +113,7 @@ module.exports = (H, assert) => {
     } finally { M.heardSteps = was; }
   };
   T['recorded: why a part cannot be'] = () => {
-    assert.match(C.whyNot('transport.rec', { k: 999 }), /no such part/); assert.match(C.whyNot('transport.rec', { k: 0, t: 999 }), /no such track/); assert.match(C.whyNot('transport.rec', { k: 0, t: poly(), count: 9 }), /0 to 4/);
+    assert.match(C.whyNot('transport.rec', { k: 999 }), /no such part|no number \d+ of the/); assert.match(C.whyNot('transport.rec', { k: 0, t: 999 }), /no such track|no number \d+ of the/); assert.match(C.whyNot('transport.rec', { k: 0, t: poly(), count: 9 }), /0 to 4/);
     C.exec('track.select', { t: poly() }); C.exec('track.mode', { v: 3 }); assert.match(C.whyNot('transport.rec', { k: 0 }), /audio.record/); assert(C.can('transport.rec', {}));
   };
   // ---- the microphone and a MIDI keyboard
@@ -126,7 +126,7 @@ module.exports = (H, assert) => {
     M.audioInput = async (...a) => { asked.push(a); return true; };
     try {
       await host({ say: x => { said.push(x); }, soundDevices: async () => ({ inputs: [{ id: 'a1', name: 'Desk' }, { id: 'b2', name: 'Booth' }], outputs: [] }) }, async () => {
-        assert.match(C.whyNot('audio.input', { on: true, t: 999 }), /no such track/); assert.match(C.whyNot('audio.input', { on: true, device: 'Desk' }), /which track/); assert.match(C.whyNot('audio.input', { on: true, t: M.song.tracks.findIndex(x => x.mode !== 4) }), /recordings/);
+        assert.match(C.whyNot('audio.input', { on: true, t: 999 }), /no such track|no number \d+ of the/); assert.match(C.whyNot('audio.input', { on: true, device: 'Desk' }), /which track/); assert.match(C.whyNot('audio.input', { on: true, t: M.song.tracks.findIndex(x => x.mode !== 4) }), /recordings/);
         assert.strictEqual(await C.exec('audio.input', { on: true, t, device: 'Attic' }), false); assert.match(said.at(-1), /Attic.*Desk, Booth/); assert.deepStrictEqual(asked, []);
         assert.strictEqual(await C.exec('audio.input', { on: true, t, device: 'booth' }), true); assert.deepStrictEqual(asked, [[true, 'b2']]); assert(M.mic.listening(t) && M.song.tracks[t].arm); assert.notStrictEqual(M.song.tracks[t].monitor, 'IN');
         await C.exec('audio.input', { on: false, t }); assert.deepStrictEqual(asked.at(-1), [false]); assert(!M.mic.listening(t));
@@ -166,7 +166,7 @@ module.exports = (H, assert) => {
     try {
       const k = M.song.sections.findIndex((_, i) => M.song.tracks[t].patterns[window.S88Edits.sceneOf(M.song, i)?.pats[t] ?? -1]?.notes.length); assert(k >= 0);
       const p = window.S88Edits.sceneOf(M.song, k).pats[t]; C.exec('track.select', { t: t ? 0 : 1 }); const steps = Doc.canUndo();
-      assert(C.exec('words.open', { k, t }) !== false); assert.deepStrictEqual(asked, [[t, true, k]]); assert.strictEqual(M.song.tracks[t].cur, p); assert.strictEqual(Doc.canUndo(), steps); assert.match(C.whyNot('words.open', { k: 999, t }), /no such section/);
+      assert(C.exec('words.open', { k, t }) !== false); assert.deepStrictEqual(asked, [[t, true, k]]); assert.strictEqual(M.song.tracks[t].cur, p); assert.strictEqual(Doc.canUndo(), steps); assert.match(C.whyNot('words.open', { k: 999, t }), /no such section|no number \d+ of the/);
     } finally { W.openLyric = was; }
   };
   // ---- what plays

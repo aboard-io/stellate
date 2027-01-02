@@ -180,7 +180,7 @@ function compute(pos, held) {
     crossings: st.crossings, deps: { M, band, S } });
   // a pattern written anew is no longer the music its clips were cut from (ui/os/doc/cells.js)
   // (a player that comes with the genre may send to a bus that this song has not)
-  res.song.tracks.forEach((/** @type {any} */ tr) => { if (tr.sends?.length > res.song.buses.length) tr.sends = tr.sends.slice(0, res.song.buses.length); });
+  res.song.tracks.forEach((/** @type {any} */ tr) => { if (tr.sends?.some((/** @type {number} */ v, /** @type {number} */ k) => v && k >= res.song.buses.length)) tr.sends = tr.sends.map((/** @type {number} */ v, /** @type {number} */ k) => (k < res.song.buses.length ? v : 0)); });
   res.song.tracks.forEach((/** @type {any} */ tr) => { const there = E.knobsThere(tr); if (there) tr.midiKnobs = there; });
   res.song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => tr.patterns.forEach((/** @type {any} */ q, /** @type {number} */ i) => {
     // (a genre's own lanes say only what they move)

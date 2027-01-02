@@ -79,7 +79,7 @@ const toPct = (/** @type {string} */ k, /** @type {number} */ v) => {
 function findPatch(/** @type {string} */ name) {
   const p = L.presetNamed('patches', name);
   if (!p || !p.patch) throw new Error('No instrument called ' + name);
-  return { ...copy(p.patch), gain: (p.patch.gain || 0) + (TRIM[name] || 0) };
+  return M.patch({ ...copy(p.patch), gain: (p.patch.gain || 0) + (TRIM[name] || 0) }); // (whole: a preset says only what it sets)
 }
 
 /** the instrument's own settings, with the step's over them. Nothing it does not have is written */

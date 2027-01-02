@@ -9,9 +9,12 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
   const wired = (/** @type {(s: any) => void} */ f = () => {}) => { const s = W.SONGS.wired(); f(s); return s; };
   const given = process.env.WALK_SEED, seed = given === 'any' ? Math.floor(Math.random() * 1e6) : Number(given) || 88;
 
+  /** every rule of a step (tests/rules), asked after each @type {Promise<any> | undefined} */ let rules;
+  const judge = () => rules ||= import('../../ui/lib/command-graph/index.js').then(g => require('../rules')(H, W, g).judged);
+
   for (const [name, count] of /** @type {[string, number][]} */ ([['wired', 90], ['kit', 25], ['audio', 50], ['racks', 25], ['empty', 60]]))
     T[`walk: ${name}, ${count} commands at random, seed ${seed}`] = async () => {
-      const out = await W.walk(W.SONGS[name](), seed, count);
+      const out = await W.walk(W.SONGS[name](), seed, count, { judge: await judge() });
       assert(!out.faults.length, `seed ${seed}: ` + out.faults.map((/** @type {any} */ f) => f.why + '\n' + f.steps.map((/** @type {any} */ x) => JSON.stringify(x)).join('\n')).join('\n\n') + `\nto make it short: node tests/command-walk.js ${name} ${seed} ${count}`);
       assert(out.ran > count / 4, 'it did something: ' + out.ran);
     };

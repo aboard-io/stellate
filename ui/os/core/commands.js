@@ -197,7 +197,8 @@ const made = c => {
   };
 };
 /** @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args */
-const able = (c, ctx, args) => { try { return !c.when || !!c.when(ctx, args); } catch { return false; } };
+// (one answer for a page that asks and for the engine that does it: C.when is this too)
+const able = (c, ctx, args) => { try { return !beyond(c.id, args, ctx) && (!c.when || !!c.when(ctx, args)); } catch { return false; } };
 /** what is wrong with what it was given, in words @param {CommandSpec} c @param {CommandArgs} args @param {string[]} bad @returns {string} */
 const ill = (c, args, bad) => {
   const takes = C.argsOf(c.id, {}, { now: false }), missing = takes.filter(a => !a.optional && args[a.name] === undefined && !(a.name === 'value' && c.prompt));
@@ -207,7 +208,7 @@ const ill = (c, args, bad) => {
 };
 /** why not, in words, always @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args @returns {string} */
 const refusedFor = (c, ctx, args) => {
-  let why = ''; try { why = String(call(c.whyNot, ctx, args, '') || ''); } catch (e) { /* what it needs, then */ }
+  let why = ''; try { why = (beyond(c.id, args, ctx, 1) ? '' : String(call(c.whyNot, ctx, args, '') || '')) || gone(c.id, args); } catch (e) { /* what it needs, then */ }
   if (why) return why;
   const needs = C.needsOf(c.id).filter(n => !/a test of its own/.test(n)).join(', ');
   return needs || `${C.labelOf(c.id, args) || c.id} cannot be done with this`;
@@ -409,7 +410,7 @@ const call = (f, ctx, args, d) => typeof f === 'function' ? f(ctx, args || {}) :
 C.tipOf = (id, args) => { const c = spec(id); if (!c) return ''; try { return call(c.tip, C.ctx(), args, '') + (c.keys && c.keys.length ? ' (' + c.keys.slice(0, 2).map(C.keyName).join(', ') + ')' : ''); } catch (e) { return typeof c.label === 'string' ? c.label : c.id; } };
 C.labelOf = (id, args) => { const c = spec(id); return c ? call(c.label, C.ctx(), args, '') : ''; };
 C.iconOf = (id, args) => { const c = spec(id); if (!c) return null; try { const ic = call(c.icon, C.ctx(), args, null); return typeof ic === 'string' ? ic : null; } catch (e) { return null; } };
-C.when = (id, args, ctx) => { const c = spec(id); if (!c) return false; try { return !beyond(id, args, ctx) && (!c.when || !!c.when(ctx || C.ctx(), args || {})); } catch (e) { return false; } };
+C.when = (id, args, ctx) => { const c = spec(id); return !!c && able(c, ctx || C.ctx(), args || {}); };
 // can it run now, for a control drawn this frame: C.when, kept for the frame (a page asks the same few commands for
 // many controls; the cache goes with the frame's regions, so a command run between two frames is seen by the next)
 /** @type {unknown} */

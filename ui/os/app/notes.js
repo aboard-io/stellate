@@ -925,8 +925,9 @@ const mutateSub = (c, k, R) => {
   const ops = E.setNotes(c.s, c.t, c.p, here, n => { const x = R(), y = R(), v = n.v ?? 100;
     if (!c.drum) return x < 0.35 ? { n: snap(n.n + (y < 0.5 ? -2 : 2)) } : x > 0.75 ? { v: clamp(Math.round(v + (y - 0.4) * 40), 48, 127) } : {};
     return { v: clamp(Math.round(v + (y - 0.5) * 44), 35, 127), ...(x > 0.72 ? { r: (n.r || 1) > 1 ? 1 : 2 } : x < 0.18 && u.len >= 4 ? { s: u.s + (n.s - u.s + 1) % u.len } : {}) }; });
-  if (!c.drum || here.length >= u.len) return ops;
-  return ops.concat(E.addNotes(ops.length ? O.applyAll(c.s, ops) : c.s, c.t, c.p, [newNote(u.s + rnd(R, u.len), u.lo + rnd(R, u.hi - u.lo + 1), { v: 92, p: 80 })]));
+  const hi = Math.min(u.hi, topOf(c)); // (a SUB may reach past the last pad)
+  if (!c.drum || here.length >= u.len || u.lo > hi) return ops;
+  return ops.concat(E.addNotes(ops.length ? O.applyAll(c.s, ops) : c.s, c.t, c.p, [newNote(u.s + rnd(R, u.len), u.lo + rnd(R, hi - u.lo + 1), { v: 92, p: 80 })]));
 };
 /** @returns {[string, object] | null} */
 const needLines = (/** @type {CommandCtx} */ c) => {

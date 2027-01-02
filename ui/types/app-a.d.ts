@@ -407,6 +407,8 @@ interface S88AppApi {
   /** words copied, and said so only when they were */
   /** what a command needs first that a drum cannot have: a track with notes, and some chosen */
   tuneNeeds(c: CommandCtx): [string, object] | null;
+  /** a song made over, without what addressed effects that did not come along */
+  freeRefs(s: Song): Song;
   copyText(text: string, done: string): Promise<false | { copied: number }>;
   effectIcon(program?: MicroProg | null): string;
   userInsert(song: Song, prog: number, defaults?: number[]): Insert;

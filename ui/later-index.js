@@ -482,7 +482,7 @@ files: [
 {"file":"os/app/jam-wire.js","lines":24,"hash":"29ri4215npz","names":{"S88JamWire":"o"}},
 {"file":"instrument-photos.js","lines":4,"hash":"1qtvxcf81e8","names":{"S88InstrumentPhotos":"a","S88InstrumentPoints":"o"}},
 {"file":"instrument-tree.js","lines":2458,"hash":"1ky5uipoi8x","names":{"S88Instruments":"o"}},
-{"file":"os/app/args.js","lines":851,"hash":"y7kebqbua5","names":{},"about":1},
+{"file":"os/app/args.js","lines":851,"hash":"16zm4b83enx","names":{},"about":1},
 {"file":"os/video/mp4.js","lines":370,"hash":"21wb936ow69","names":{"S88Mp4":"o"}},
 {"file":"os/video/footage.js","lines":1189,"hash":"1hw0otv2zkd","names":{"S88Footage":"o","S88L.filmsIn":"f","S88L.filmsOut":"f"}},
 {"file":"theory-phrases.js","lines":26,"hash":"1dbyxarkzw3","names":{"S88TheoryPhrases":"o"}},

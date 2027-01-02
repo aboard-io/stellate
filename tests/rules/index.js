@@ -94,5 +94,5 @@ module.exports = (H, W, g) => {
     if (!c.value && !c.prompt && Object.values(c.args || {}).every((/** @type {any} */ t) => t.endsWith('?'))) l.push({});
     return l.filter((/** @type {any} */ a, /** @type {number} */ k) => l.findIndex((/** @type {any} */ b) => O.equal(a, b)) === k);
   };
-  return { cases, song, acts, commands, whole, steps, all: [...steps, ...commands], held, env };
+  return { cases, judged, song, acts, commands, whole, steps, all: [...steps, ...commands], held, env };
 };
