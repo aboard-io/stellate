@@ -22,7 +22,7 @@ export function recorder({ w = 1440, h = 900, dpr = 2 } = {}) {
   // ---- a canvas: its 2D side knows how wide words are, and nothing else
   function plain() {
     const cx = new Proxy({ font: '' }, { get(q, k) {
-      if (k in q) return Reflect.get(q, k);
+      if (k in q) return q[/** @type {'font'} */ (k)];
       if (k === 'measureText') return (/** @type {string} */ t) => { ++now.measured; const size = Number(/([\d.]+)px/.exec(q.font)?.[1] || 10), wide = t.length * .56 * size; return { width: wide, actualBoundingBoxLeft: 0, actualBoundingBoxRight: wide, actualBoundingBoxAscent: .7 * size, actualBoundingBoxDescent: 0 }; };
       if (k === 'getImageData') return (/** @type {number} */ _, /** @type {number} */ __, /** @type {number} */ w1, /** @type {number} */ h1) => { ++now.read; return { data: new Uint8ClampedArray(4 * w1 * h1), width: w1, height: h1 }; };
       return () => {};
@@ -32,7 +32,7 @@ export function recorder({ w = 1440, h = 900, dpr = 2 } = {}) {
   // ---- WebGL: what is asked for is counted, and what is drawn is looked at
   function gl(/** @type {{ width: number, height: number }} */ canvas) {
     let bytes = new Float32Array(0), whole = new Uint32Array(0), from = 0, clips = new Float32Array(4 * 4096), /** @type {[x: number, y: number, w: number, h: number] | null} */ cut = null;
-    const num = (/** @type {ArrayLike<number>} */ l, /** @type {number} */ i) => { const v = l[i]; if (v === undefined) throw Error('nothing was sent at ' + i); return v; };
+    const num = (/** @type {ArrayLike<number>} */ l, /** @type {number} */ i) => /** @type {number} */ (l[i]);
     const count = {
       /** @param {string} _ @param {Float32Array<ArrayBuffer>} data @param {string} __ @param {number} at @param {number} n */
       bufferData(_, data, __, at, n) { bytes = data.slice(at, at + n); whole = new Uint32Array(bytes.buffer); now.sent += n * 4; },
@@ -63,24 +63,24 @@ export function recorder({ w = 1440, h = 900, dpr = 2 } = {}) {
             const half = num(new Float32Array(new Uint32Array([num(whole, k + 4)]).buffer), 0) + 1;
             [x, y, x1, y1] = [Math.min(x, x1) - half, Math.min(y, y1) - half, Math.max(x, x1) + half, Math.max(y, y1) + half];
           } else { x1 += x; y1 += y; }
-          const [a, b, a1, b1] = c ? [num(clips, c), num(clips, c + 1), num(clips, c + 2), num(clips, c + 3)] : [0, 0, room.w, room.h];
+          const [a, b, a1, b1] = /** @type {[number, number, number, number]} */ (c ? [...clips.subarray(c, c + 4)] : [0, 0, room.w, room.h]);
           now.filled += Math.max(0, Math.min(x1, a1, room.w) - Math.max(x, a, 0)) * Math.max(0, Math.min(y1, b1, room.h) - Math.max(y, b, 0)) * dpr * dpr;
         }
       } };
     const /** @type {Set<string>} */ on = new Set(), out = { getShaderParameter: () => true, getProgramParameter: () => true, isContextLost: () => false,
       getExtension: () => null, getParameter: () => '', createTexture: () => ({}), checkFramebufferStatus: () => 'FRAMEBUFFER_COMPLETE' };
-    /** what is called, by its name, if it is there @param {object} of @param {string | symbol} k @param {unknown[]} q @param {unknown} [none] */
-    const call = (of, k, q, none) => { const f = Reflect.get(of, k); return f ? f(...q) : none; };
+    /** what is called, by its name @typedef {Partial<Record<string | symbol, (...q: unknown[]) => unknown>>} Calls */
+    const counts = /** @type {Calls} */ (/** @type {object} */ (count)), outs = /** @type {Calls} */ (out);
     // (a name in capitals is a number of WebGL's: here it is its own name)
     return new Proxy({}, { get: (_, k) => typeof k === 'string' && /^[A-Z][A-Z0-9_]+$/.test(k) ? (/^TEXTURE\d$/.test(k) ? Number(k.slice(7)) : k)
-      : (/** @type {unknown[]} */ ...q) => { ++now.calls; call(count, k, q); return call(out, k, q, {}); } });
+      : (/** @type {unknown[]} */ ...q) => { ++now.calls; counts[k]?.(...q); const f = outs[k]; return f ? f(...q) : {}; } });
   }
 
   class Element extends EventTarget {
     /** @type {Element[]} */ children = [];
     /** @type {Map<string, string>} */ attributes = new Map(); classList = new Classes();
     /** @type {string} */ tag;
-    /** @type {Record<string, string | ((k: string, v: string) => void)>} */ style = {};
+    /** @type {Record<string, unknown>} */ style = {};
     /** @type {Record<string, string>} */ dataset = {}; hidden = false; textContent = '';
     /** @type {Element | undefined} */ parent; width = 0; height = 0;
     /** @type {object | undefined} */ cx;
@@ -109,8 +109,8 @@ export function recorder({ w = 1440, h = 900, dpr = 2 } = {}) {
     naturalWidth = 0; naturalHeight = 0;
     /** @type {(() => void) | undefined} */ onload;
     /** @param {string} s */ set src(s) { const [, a = 64, b = 64] = /(\d+)x(\d+)/.exec(s) || []; queueMicrotask(() => { this.naturalWidth = +a; this.naturalHeight = +b; this.onload?.(); }); } }
-  const el = new Element('div'), { setTimeout: wait, clearTimeout: stop } = globalThis;
-  Object.assign(globalThis, { devicePixelRatio: dpr, Image: Picture, HTMLButtonElement: class {}, HTMLElement: Element, Path2D: class {},
+  const el = new Element('div'), g = /** @type {{ setTimeout: (f: (...a: unknown[]) => void, ms?: number, ...a: unknown[]) => unknown, clearTimeout: (n: number) => void }} */ (/** @type {object} */ (globalThis));
+  Object.assign(g, { devicePixelRatio: dpr, Image: Picture, HTMLButtonElement: class {}, HTMLElement: Element, Path2D: class {},
     document: Object.assign(new EventTarget(), { createElement: (/** @type {string} */ t) => new Element(t), activeElement: null, fonts: { size: 0 } }),
     location: { hash: '', origin: 'http://here', pathname: '/', search: '' }, matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
     ResizeObserver: class {
@@ -118,19 +118,16 @@ export function recorder({ w = 1440, h = 900, dpr = 2 } = {}) {
       /** @param {() => void} f */ constructor(f) { this.f = f; } observe() { sizes.add(this.f); } disconnect() { sizes.delete(this.f); } },
     addEventListener() {}, removeEventListener() {},
     requestAnimationFrame: (/** @type {(at: number) => void} */ f) => { due.set(++named, f); return named; }, cancelAnimationFrame: (/** @type {number} */ n) => due.delete(n) });
+  const wait = g.setTimeout, stop = g.clearTimeout;
   // (the clock goes with the frames: how fast the machine is that counts them makes no difference)
   const clock = performance.now;
   performance.now = () => tick.at;
-  Object.assign(globalThis, {
-    setTimeout: (/** @type {(...a: unknown[]) => void} */ f, ms = 0, /** @type {unknown[]} */ ...a) => { timers.set(++named, { f: () => f(...a), at: tick.at + ms }); return named; },
-    clearTimeout: (/** @type {number} */ n) => { timers.delete(n); } });
+  g.setTimeout = (f, ms = 0, ...a) => { timers.set(++named, { f: () => f(...a), at: tick.at + ms }); return named; };
+  g.clearTimeout = n => { timers.delete(n); };
   const event = (/** @type {string} */ type, /** @type {object} */ q) => Object.assign(new Event(type, { bubbles: true, cancelable: true }), { ctrlKey: false, metaKey: false, deltaMode: 0, deltaX: 0, deltaY: 0, clientX: room.w / 2, clientY: room.h / 2 }, q);
   Object.defineProperty(Event.prototype, 'target', { get() { return el; }, configurable: true });
-  // (a stand-in: HTMLElement is the Element above, since there is no other here. It has what the map asks of one, and no more)
-  if (!(el instanceof HTMLElement)) throw Error('the page is not made');
-  /** @type {HTMLElement} */ const seen = el;
   return {
-    el: seen,
+    el: /** @type {HTMLElement} */ (/** @type {object} */ (el)),
     /** frames of 60 a second. each: what a hand does before each of them @param {number} n @param {(i: number) => void} [each] */
     async step(n, each) {
       for (let i = 0; i < n; ++i) {
@@ -148,6 +145,6 @@ export function recorder({ w = 1440, h = 900, dpr = 2 } = {}) {
     /** another window @param {number} w1 @param {number} h1 */ resize(w1, h1) { room = { w: w1, h: h1 }; for (const f of sizes) f(); },
     /** what was done since this was last asked. filled: how often each pixel of the window was, on average */
     take() { const { filled, ...q } = now, full = room.w * room.h * dpr * dpr; Object.assign(now, NONE); return { ...q, filled: Math.round(100 * filled / full) / 100 }; },
-    close() { Object.assign(globalThis, { setTimeout: wait, clearTimeout: stop }); performance.now = clock; },
+    close() { g.setTimeout = wait; g.clearTimeout = stop; performance.now = clock; },
   };
 }

@@ -268,7 +268,7 @@ function got(a) {
   return { ...r, id };
 }
 C.defs('global', [
-  { id: 'theory.use', args: { id: 'str?', thing: 'obj?', play: 'bool?', tempo: 'bool?', notes: 'list?', swing: 'num?' }, label: 'USE A THING OF THE SHELF', icon: 'star', tip: 'Put a rhythm, a scale, a tuning or an example of the theory shelf in the song, by its name there: rhythm/north-india/tintal',
+  { id: 'theory.use', outside: 'it waits for a book to come', args: { id: 'str?', thing: 'obj?', play: 'bool?', tempo: 'bool?', notes: 'list?', swing: 'num?' }, label: 'USE A THING OF THE SHELF', icon: 'star', tip: 'Put a rhythm, a scale, a tuning or an example of the theory shelf in the song, by its name there: rhythm/north-india/tintal',
     when: (c, a) => !!(a.id || a.thing), whyNot: 'Say which one, as in id="rhythm/north-india/tintal"', gen: (c, r) => { const l = W.all(); return { id: l.length ? l[Math.floor(r() * l.length)].id : 'rhythm/north-india/tintal' }; },
     run: async (c, a) => {
       await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); const x = got(a); if (!x) { Host.say('The shelf has no ' + a.id); return []; }
@@ -301,7 +301,7 @@ C.defs('global', [
       if (all || a.what === 'scale') th.scale = '';
       if (all) delete th.example;
       return ops.concat(c.s.theory ? [remember(th)] : []); } },
-  { id: 'theory.guide', place: 'theory.guide', placeArg: 'id', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
+  { id: 'theory.guide', outside: 'it waits for a book to come', place: 'theory.guide', placeArg: 'id', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
     when: (c, a) => !a.id || !W.all().length || (W.inSong(M.song, a.id) || { pulses: 0 }).pulses > 0, whyNot: 'It takes a rhythm of the shelf, as in id="rhythm/caribbean/son-clave-3-2"', gen: () => ({ id: 'rhythm/caribbean/son-clave-3-2' }),
     run: async (c, a) => {
       await A.worldReady();
@@ -313,7 +313,7 @@ C.defs('global', [
     run: (c, a) => { const t = a.t != null ? a.t : c.t, tr = c.s.tracks[t], p = tr.cur || 0, o = M.octave(c.s, tr), sc = o ? null : W.now(c.s).scale, key = c.s.key || 0, notes = tr.patterns[p].notes, line = notes.map((n, i) => ({ n: n.n, s: n.s, i })).sort((x, y) => x.s - y.s || x.n - y.n);
       const ok = (/** @type {number} */ n, /** @type {number} */ way) => { if (!sc) return o ? o.in(n) : M.inScale(n, { key, scale: c.s.scale || 'MINOR' }); const q = W.say(sc, n - key); return q.in && (way > 0 ? q.up : way < 0 ? q.down : q.up || q.down); };
       return line.flatMap((x, k) => { const next = line.slice(k + 1).find(y => y.s > x.s), way = next ? Math.sign(next.n - x.n) : 0; if (ok(x.n, way)) return []; for (let d = 1; d < (o ? o.per : 12) / 2 + 1; ++d) for (const g of way < 0 ? [-d, d] : [d, -d]) if (ok(x.n + g, way)) return [O.set(['tracks', t, 'patterns', p, 'notes', x.i, 'n'], Math.max(0, Math.min(127, x.n + g)))]; return []; }); } },
-  { id: 'theory.why', args: {}, label: 'WHY DOES THIS WORK', icon: 'mHELP', tip: 'What the song is made of, named: its cycle, the lines it shares with other music, its scale, its feel', gen: () => ({}),
+  { id: 'theory.why', outside: 'it waits for a book to come', args: {}, label: 'WHY DOES THIS WORK', icon: 'mHELP', tip: 'What the song is made of, named: its cycle, the lines it shares with other music, its scale, its feel', gen: () => ({}),
     run: async c => { await A.worldReady(); const found = W.why(c.s); return /** @type {any} */ ({ found }); } },
 ]);
 })();

@@ -62,6 +62,8 @@ interface CommandSpec {
   place?: string | string[];
   /** it needs a page (a list it opens, a picture it draws on): why, in words. Without it a command runs with no screen */
   screen?: string;
+  /** it reaches what cannot be put back (a sound, a file, a network, a dialog): what, in words. The engine does not try it aside */
+  outside?: string;
   /** the argument that is the value put there, where it is not `value` */
   placeArg?: string;
   /** it takes no value: it turns its place over (its `on` tells which way it is) */
@@ -135,7 +137,9 @@ interface S88CApi {
   /** how a value reads on every surface */
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
   reached: Map<string, number>;
-  ran: { id: string; args: CommandArgs; at?: FrontPlace }[];
+  readonly ran: { id: string; args: CommandArgs; at?: FrontPlace }[];
+  /** the engine that every command is run by (command-graph's createLive): its registry is the only list of them */
+  engine: import('../lib/command-graph/index.js').Live;
   /** told of each command as it runs (a tutorial's steps), with how it was run (o.merge: one gesture's) */
   watchers: ((id: string, args: CommandArgs, o?: ExecOpts) => void)[];
   all(): CommandSpec[];

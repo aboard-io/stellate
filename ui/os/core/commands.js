@@ -17,12 +17,16 @@
 //     screen?: 'why' (it needs a page: what cannot run in tests/headless.js says so) }
 // The registry is the map of what STELLATE can do. C.map() and C.info(id, args) read it whole, for an interface to be made
 // from; C.about says what arguments are (ui/os/app/args.js); C.front and C.exec's o.at say what a command acts on: docs/GRAPH.md
+// THE ENGINE IS COMMAND-GRAPH'S (createLive, ui/lib/command-graph/live.js). C.def gives a command to it, and there is no other list and
+// no other way to run one: C.exec, C.can's reasons, C.heard, the keys, the help, the hand and the maps are all its. What is Stellate's own
+// is below: what a command sees, how its changes get into the document, what it says and asks, and how its fields read as a control.
+//     outside?: 'why' (it reaches what cannot be put back, a sound, a file, a network: the engine does not try it aside)
 // Widgets name a command (a button by {cmd, args}, C.bind(cmd, args) for a value); their label, icon and
 // tooltip come from here. A key goes to the command of the page first, then the everywhere ones. Commands are pages'
 // too: each page's file registers its own with C.defs. Defines window.S88C.
 (function () {
 'use strict';
-const M = window.S88, Host = window.S88Host, O = window.S88Ops, S = window.S88Schema, Doc = window.S88Doc, E = window.S88Edits;
+const M = window.S88, Host = window.S88Host, O = window.S88Ops, S = window.S88Schema, Doc = window.S88Doc, E = window.S88Edits, G = window.S88CommandGraph, State = window.S88State;
 const U = window.S88State.U;
 // The registry and the app are populated in place as their files load.
 /** @type {{ S88C: Partial<S88CApi>, S88App: Partial<S88AppApi> }} */
@@ -154,13 +158,140 @@ A.drumFace=(tr,k)=>{
 };
 /** Drop the numeric prefix on a narrow pad. */
 A.padShort = (/** @type {Track} */ tr, /** @type {number} */ k) => A.padName(tr, k).replace(/^(\d{3}|PAD) (?=\S)/, '') || A.padName(tr, k);
-/** @type {Map<string, CommandSpec>} */
-const reg = new Map();
+// ======================================================================= the engine, and a command as it has it
+const TYPE = /** @type {Record<string, string>} */ ({ int: 'integer', num: 'number', bool: 'boolean', str: 'string', list: 'array', obj: 'object' });
+const GOES = /^(go|sel|view|nav|edit\.find|roll|track\.select|section\.select|pattern\.launch|transport|library\.find|score\.read)(\.|$)/;
+/** read once, when it is asked for @template T @param {() => T} read */
+const once = read => { /** @type {{ value: T } | undefined} */ let saved; return () => (saved ||= { value: read() }).value; };
+/** words that are about something in the song are about an example of it, so that they never say "undefined" @param {string} id @param {Lazy<string>} f @returns {string} */
+const told = (id, f) => {
+  if (typeof f !== 'function') return f;
+  const bare = String(f(C.ctx(), {}) ?? '');
+  return /undefined|NaN/.test(bare) ? String(f(C.ctx(), C.info(id, undefined, { now: false }).example || {})).replace(/^.*(undefined|NaN).*$/, '') : bare;
+};
+/** what a command takes, as JSON Schema @param {string} id */
+const inputOf = id => {
+  /** @type {Record<string, { type?: string | string[], description?: string, minimum?: number, maximum?: number }>} */ const properties = {}, /** @type {string[]} */ required = [];
+  for (const a of C.argsOf(id, {}, { now: false })) {
+    const kind = a.type.split('|').flatMap(k => TYPE[k] ?? []), one = kind.length > 1 ? kind : kind[0];
+    properties[a.name] = { ...(one && { type: one }), ...(a.tip && { description: a.tip }), ...(typeof a.min === 'number' && { minimum: a.min }), ...(typeof a.max === 'number' && { maximum: a.max }) };
+    if (!a.optional) required.push(a.name);
+  }
+  return { type: 'object', properties, ...(required.length ? { required } : {}) };
+};
+/** a command of Stellate's as the engine has it. Its words are read when they are wanted: many are worked out from the song
+ * @param {CommandSpec} c @returns {import('../../lib/command-graph/index.js').LiveCommand} */
+const made = c => {
+  const doc = once(() => { try { return told(c.id, c.tip); } catch { return c.id; } }), input = once(() => inputOf(c.id));
+  const label = once(() => { try { const l = told(c.id, c.label) || c.id; return l.charAt(0) + l.slice(1).toLowerCase(); } catch { return c.id; } });
+  return {
+    own: c, page: c.scope === 'global' ? '' : c.scope, keys: c.keys || [], ...(c.shadows && { shadows: c.shadows }),
+    get doc() { return doc() || c.id; }, get label() { return label(); }, get input() { return input(); },
+    get words() { return c.words; }, get examples() { return c.examples; }, get next() { return c.next; }, get spares() { return c.spares; },
+    get goes() { return c.goes ?? GOES.test(c.id); }, get outside() { return c.outside; },
+    ...(c.on && { pressed: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => c.on?.(ctx, args) }),
+    needs: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => { const n = c.needs?.(ctx, args); return !n ? [] : Array.isArray(n[0]) ? n : [n]; },
+    can: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => able(c, ctx, args) || refusedFor(c, ctx, args),
+    asks: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args, /** @type {ExecOpts} */ how) => question(c, ctx, args, how),
+    acts: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args, /** @type {ExecOpts} */ how) => c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args, how) : null,
+  };
+};
+/** @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args */
+const able = (c, ctx, args) => { try { return !c.when || !!c.when(ctx, args); } catch { return false; } };
+/** what is wrong with what it was given, in words @param {CommandSpec} c @param {CommandArgs} args @param {string[]} bad @returns {string} */
+const ill = (c, args, bad) => {
+  const takes = C.argsOf(c.id, {}, { now: false }), missing = takes.filter(a => !a.optional && args[a.name] === undefined && !(a.name === 'value' && c.prompt));
+  if (missing.length) return `It needs ${missing.map(a => a.word + (a.tip ? ` (${a.tip})` : '')).join(', ')}`;
+  const strange = Object.keys(args).filter(k => !takes.some(a => a.name === k));
+  return strange.length ? `It does not take ${strange.join(', ')}. It takes ${takes.map(a => a.word).join(', ') || 'nothing'}` : bad[0] || '';
+};
+/** why not, in words, always @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args @returns {string} */
+const refusedFor = (c, ctx, args) => {
+  let why = ''; try { why = String(call(c.whyNot, ctx, args, '') || ''); } catch (e) { /* what it needs, then */ }
+  if (why) return why;
+  const needs = C.needsOf(c.id).filter(n => !/a test of its own/.test(n)).join(', ');
+  return needs || `${C.labelOf(c.id, args) || c.id} cannot be done with this`;
+};
+/** what a person is asked first @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args @param {ExecOpts} how */
+const question = (c, ctx, args, how) => {
+  const q = c.confirm, p = c.prompt;
+  if (q && !how.confirmed) return { kind: 'confirm', title: call(q.title, ctx, args), text: call(q.text, ctx, args), ok: q.ok || 'OK' };
+  return p && args.value === undefined ? { kind: 'prompt', title: call(p.title, ctx, args), text: call(p.text, ctx, args), value: call(p.value, ctx, args, ''), max: p.max || 20, upper: p.upper } : null;
+};
+/** the engine's calls that only make a sound, move the playhead or follow what is chosen */
+const LIGHT = new Set(['noteOn', 'noteOff', 'liveNoteOn', 'liveNoteOff', 'keyIn', 'allOff', 'say', 'modWheel', 'select', 'loopSelect', 'go', 'setSong', 'editSong', 'setValues', 'launchScene', 'locate', 'transport', 'play', 'stop', 'fill']);
+const engine = C.engine = G.createLive({
+  join: '.', undo: 'edit.undo',
+  holds: {
+    song: { get: () => M.song, put: (/** @type {Song} */ s) => { Doc.stand(s); } },
+    ui: { get: () => State.plain(), put: (/** @type {UiState} */ u) => { State.put(u); }, mark: () => U, passing: true },
+  },
+  context: () => C.ctx(),
+  aside: f => Doc.apart(() => { const back = State.keep(); try { return f(); } finally { back(); } }),
+  // (what is tried on the song is taken off for a command that is done meanwhile, and goes on after it)
+  around: (f, how) => {
+    if (how['trial'] || how['played'] || how.asking || !Doc.trying()) return withFront(/** @type {ExecOpts} */ (how).at, f);
+    /** @type {unknown} */ let r;
+    Doc.beneath(() => { r = withFront(/** @type {ExecOpts} */ (how).at, f); return Reflect.get(Object(r), 'waits') || r; });
+    return r;
+  },
+  // (a lesson's room may refuse what is done meanwhile. Until it has been used nothing can: ui/later.js)
+  refuse: (e, _args, how) => !how['played'] && !how.asking && (!window.S88Later || window.S88Later.ran('os/app/rooms.js')) && A.roomRefuses?.(e.id) ? 'The lesson is showing something. Stop it first' : '',
+  refused: (e, args, why, how) => { if (!how['answer'] && e.command.own.whyNot && why) { const w = call(e.command.own.whyNot, C.ctx(), /** @type {CommandArgs} */ (args), ''); if (w) Host.say(w); } },
+  read: args => O.ours(/** @type {CommandArgs} */ (args) || {}),
+  wrong: (e, args, how) => {
+    const bad = C.checkArgs(e.id, /** @type {CommandArgs} */ (args)); if (!bad.length) return '';
+    if (!how.asking) { C.argErrors.push(...bad); if (!how['answer'] && typeof console !== 'undefined') (window.S88Faults || console).error('command arguments: ' + bad.join('; ')); }
+    return ill(e.command.own, /** @type {CommandArgs} */ (args), bad);
+  },
+  write: (ops, { entry, args, how, ctx, late }) => wrote(entry.command.own, /** @type {CommandArgs} */ (args), /** @type {Op[]} */ (ops), /** @type {ExecOpts} */ (how), /** @type {CommandCtx} */ (ctx), late),
+  ask: (q, go) => {
+    const { kind, ...o } = /** @type {any} */ (q);
+    if (kind === 'confirm') Host.confirm(o, () => result(go(undefined, { confirmed: true })));
+    else Host.prompt(o, (/** @type {string} */ value) => result(go(a => ({ .../** @type {CommandArgs} */ (a), value }))));
+  },
+  // (the song playing itself is not something done)
+  began: (e, args, how) => { window.S88Faults?.did(e.id); for (const f of C.watchers) f(e.id, /** @type {CommandArgs} */ (args), /** @type {ExecOpts} */ (how)); },
+  fell: (x, e, args, half) => fell(x, e.id, /** @type {CommandArgs} */ (args), half),
+  // (what a command threw is told by fell, in its own words)
+  fault: f => { if (f.code !== 'command.throws' || !/^acts/.test(f.found)) (window.S88Faults || console).error(f.at + ': ' + f.found, f.cause); },
+  // (what is only tried on the song is not what was asked for, and a motion is not: what comes of it is, and that is heard)
+  quiet: (e, how) => !!how['trial'] || e.owner === 'pointer',
+  // (not hearing a thing, or not seeing a page, is no loss while a command is only tried. A file, a dialog, a setting of the machine is)
+  light: what => LIGHT.has(what),
+  rank: id => later ? later.rank(id) : 0,
+  // A recorder needs the selection before a command changes it, and the names and places before a rename, a move or a removal; and the
+  // last operation it made. The operation survives a drag or a group being gathered
+  note: (_e, _args, how) => watching ? { before: latest(), front: { ...C.front(), .../** @type {ExecOpts} */ (how).at },
+    tracks: Doc.whos().map(({ id }, i) => ({ id, name: M.song.tracks[i]?.name || '', slots: M.song.tracks[i]?.inserts?.length || 0 })) } : {},
+  noted: more => { const { before, ...rest } = /** @type {{ before?: Op | undefined }} */ (more), step = latest(); return 'front' in rest ? { ...rest, step: step !== before ? step : undefined } : {}; },
+  parts: () => [...hints].map(([name, h]) => ({ name, hints: h })),
+  history: { get canUndo() { return C.when('edit.undo'); }, get canRedo() { return C.when('edit.redo'); }, undo() { C.exec('edit.undo'); }, redo() { C.exec('edit.redo'); } },
+});
+const latest = () => Doc.history.at(-1)?.ops.at(-1);
+/** how many hear what is asked for with what was in front */ let watching = 0;
+C.heard = (f, withFront) => {
+  if (!withFront) return engine.heard(q => { f(/** @type {CommandAsked} */ (q)); });
+  ++watching; const off = engine.heard((q, more) => { f(/** @type {CommandAsked} */ ({ ...q, ...more })); });
+  let on = true; return () => { if (on) --watching; on = false; off(); };
+};
+/** what a family would do as things stand, best first @type {Map<string, (ctx: CommandCtx) => CommandHint[]>} */ const hints = new Map();
+C.hints = (family, f) => { hints.set(family, f); };
+// ---- the doors to the world: what a command says is its answer, and while it is only tried nothing goes out of them
+const say = Host.say;
+Host.say = text => { engine.said(String(text)); if (!engine.trying) say(text); };
+for (const k of /** @type {const} */ (['confirm', 'prompt', 'go', 'download', 'picturePanel'])) { const door = /** @type {(...a: any[]) => any} */ (Host[k]); Reflect.set(Host, k, (/** @type {unknown[]} */ ...a) => engine.reaches(k) ? false : door(...a)); }
+for (const k of /** @type {const} */ (['pickFile', 'script', 'mic'])) { const door = /** @type {(...a: any[]) => any} */ (Host[k]); Reflect.set(Host, k, (/** @type {unknown[]} */ ...a) => engine.reaches(k) ? Promise.resolve(null) : door(...a)); }
+M.onlyTried = what => engine.reaches(what);
+/** give it a command, its file's own in place of the words that stood for it @param {CommandSpec} c @param {boolean} [again] */
+const give = (c, again = false) => { const i = c.id.indexOf('.'); engine.add(i < 0 ? '' : c.id.slice(0, i), { [c.id.slice(i + 1)]: made(c) }, { again }); list = null; };
+/** @param {string} id @returns {CommandSpec | undefined} */
+const spec = id => engine.registry.commands.get(id)?.command.own;
+/** @type {CommandSpec[] | null} in the order of the files, whenever each came */ let list = null;
 // (a command of a file that waits (ui/later.js) is here with the words it has of its own: what it does runs its file)
-const later = window.S88Later && window.S88Later.commands({ put: spec => { reg.set(spec.id, spec); }, get: id => reg.get(id) });
+const later = window.S88Later && window.S88Later.commands({ put: c => { give(c); }, get: spec });
 /** a command as its file made it @param {CommandSpec | undefined} c @returns {CommandSpec | null | undefined} */
 const whole = c => (later ? later.whole(c) : c);
-/** @type {CommandSpec[] | null} in the order of the files, whenever each came */ let list = null;
 // ---- how a value reads, the same on every surface
 C.fmt = {
   pct: (/** @type {number} */ v) => v + '%',
@@ -169,17 +300,18 @@ C.fmt = {
   signed: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v,
   pan: (/** @type {number} */ v) => v === 0 ? 'C' : (v < 0 ? 'L' : 'R') + Math.abs(v),
 };
-C.reached = new Map(); // id -> times run (the fuzz walk's coverage)
-C.ran = []; // the last commands run, for a replay
+C.reached = engine.times; // id -> times run (the fuzz walk's coverage)
+// the last commands run, for a replay
+const ranOf = new WeakMap();
+Object.defineProperty(C, 'ran', { enumerable: true, get: () => engine.log.map(l => { let r = ranOf.get(l); if (!r) { const { at } = /** @type {ExecOpts} */ (l.how); ranOf.set(l, r = { id: l.command, args: l.args, ...(at && { at }) }); } return r; }) });
 C.watchers = []; // fn(id, args) told of each command as it runs (a lesson's steps)
-C.all = () => { if (!list) { list = [...reg.values()]; if (later) list = list.map(c => /** @type {const} */ ([later.rank(c.id), c])).sort((a, b) => a[0] - b[0]).map(x => x[1]); } return list.slice(); };
-C.get = id => reg.get(id);
-C.def = spec => {
-  if (!spec.id) throw new Error('a command without an id');
-  if (reg.has(spec.id) && !later?.waits(spec.id)) throw new Error('two commands called ' + spec.id);
-  spec.scope = spec.scope || 'global';
-  if (spec.requires) { const req = spec.requires, own = spec.when; spec.whenOwn = own; spec.when = (ctx, args) => req.every(n => C.holds(n, ctx, args)) && (!own || own(ctx, args)); }
-  reg.set(spec.id, spec); list = null; return spec;
+C.all = () => { list ||= engine.ordered().map(e => e.command.own); return list.slice(); };
+C.get = spec;
+C.def = c => {
+  if (!c.id) throw new Error('a command without an id');
+  c.scope = c.scope || 'global';
+  if (c.requires) { const req = c.requires, own = c.when; c.whenOwn = own; c.when = (ctx, args) => req.every(n => C.holds(n, ctx, args)) && (!own || own(ctx, args)); }
+  give(c, later?.waits(c.id)); return c;
 };
 C.defs = (scope, list) => list.forEach(s => C.def(Object.assign({ scope }, s)));
 // what a command sees
@@ -244,10 +376,10 @@ C.withFront = withFront;
  * @param {Lazy<T>} f @param {CommandCtx} ctx @param {CommandArgs | undefined} args @returns {T} */
 /** @param {unknown} f @param {CommandCtx} ctx @param {CommandArgs | undefined} args @param {unknown} [d] */
 const call = (f, ctx, args, d) => typeof f === 'function' ? f(ctx, args || {}) : f === undefined ? d : f;
-C.tipOf = (id, args) => { const c = reg.get(id); if (!c) return ''; try { return call(c.tip, C.ctx(), args, '') + (c.keys && c.keys.length ? ' (' + c.keys.slice(0, 2).map(C.keyName).join(', ') + ')' : ''); } catch (e) { return typeof c.label === 'string' ? c.label : c.id; } };
-C.labelOf = (id, args) => { const c = reg.get(id); return c ? call(c.label, C.ctx(), args, '') : ''; };
-C.iconOf = (id, args) => { const c = reg.get(id); if (!c) return null; try { const ic = call(c.icon, C.ctx(), args, null); return typeof ic === 'string' ? ic : null; } catch (e) { return null; } };
-C.when = (id, args, ctx) => { const c = reg.get(id); if (!c) return false; try { return !c.when || !!c.when(ctx || C.ctx(), args || {}); } catch (e) { return false; } };
+C.tipOf = (id, args) => { const c = spec(id); if (!c) return ''; try { return call(c.tip, C.ctx(), args, '') + (c.keys && c.keys.length ? ' (' + c.keys.slice(0, 2).map(C.keyName).join(', ') + ')' : ''); } catch (e) { return typeof c.label === 'string' ? c.label : c.id; } };
+C.labelOf = (id, args) => { const c = spec(id); return c ? call(c.label, C.ctx(), args, '') : ''; };
+C.iconOf = (id, args) => { const c = spec(id); if (!c) return null; try { const ic = call(c.icon, C.ctx(), args, null); return typeof ic === 'string' ? ic : null; } catch (e) { return null; } };
+C.when = (id, args, ctx) => { const c = spec(id); if (!c) return false; try { return !c.when || !!c.when(ctx || C.ctx(), args || {}); } catch (e) { return false; } };
 // can it run now, for a control drawn this frame: C.when, kept for the frame (a page asks the same few commands for
 // many controls; the cache goes with the frame's regions, so a command run between two frames is seen by the next)
 /** @type {unknown} */
@@ -267,7 +399,7 @@ const argKey = a => {
   return s;
 };
 C.can = (id, args) => {
-  const c = reg.get(id); if (!c) return false; if (!c.when) return true;
+  const c = spec(id); if (!c) return false; if (!c.when) return true;
   { const f = Host.frame(); if (canHits !== f) { canCache.clear(); canHits = f; } }
   const key = id + '|' + argKey(args); let v = canCache.get(key);
   if (v === undefined) { v = C.when(id, args); canCache.set(key, v); }
@@ -281,7 +413,7 @@ C.can = (id, args) => {
 const readsV = new Map();
 /** @param {CommandSpec} c the source of its when: its needs' tests and its own when */
 const whenSource = c => c.requires ? c.requires.map(n => String((needOf(n.replace(/^!/, '')) || {}).test)).join('\n') + '\n' + String(c.whenOwn || '') : String(c.when);
-C.readsValue = id => { if (!readsV.has(id)) { const c = whole(reg.get(id)); readsV.set(id, !!(c && c.when && /\.value\b|\bvalue\b/.test(whenSource(c)))); } return !!readsV.get(id); };
+C.readsValue = id => { if (!readsV.has(id)) { const c = whole(spec(id)); readsV.set(id, !!(c && c.when && /\.value\b|\bvalue\b/.test(whenSource(c)))); } return !!readsV.get(id); };
 // what a disabled control says: why it cannot run now (its whyNot), else its tooltip
 C.ghostTip = (id, args, tip) => C.whyNot(id, args) || tip || C.tipOf(id, args);
 C.keyName = k => k.replace('cmd+', '⌘').replace('shift+', '⇧').replace('alt+', '⌥').replace(/^space$/, 'SPACE').toUpperCase();
@@ -308,7 +440,7 @@ C.holds = (name, ctx, args) => {
 };
 // what a command needs, in plain words (its own when, not yet data: 'more', said as such)
 C.needsOf = id => {
-  const c = reg.get(id); if (!c) return [];
+  const c = spec(id); if (!c) return [];
   const out = (c.requires || []).map(r => { const not = r[0] === '!', n = needOf(not ? r.slice(1) : r); return n ? (not ? 'not: ' : '') + n.says : r; });
   if (c.requires ? c.whenOwn : c.when) out.push('more (a test of its own)');
   return out;
@@ -362,13 +494,18 @@ const placeOk = w => {
 // why a command cannot run now, in plain words ('' if it can, or nothing is said)
 // (one that may run, and whose change the song did not take: why it did not, while the song is the same)
 /** @type {{ id: string, args: unknown, song: Song, why: string } | null} */ let refusal = null;
-/** what a command changes, written @param {string} id @param {unknown} args @param {Op[]} ops @param {DispatchOpts} how */
-const wrote = (id, args, ops, how) => {
-  const ok = Doc.dispatch(ops, how);
-  refusal = ok ? null : { id, args, song: M.song, why: String(Doc.errors.at(-1) || '').replace(/^.*? refused: /, 'The song does not take it: ') };
-  return ok;
+/** what a command changes, written, or why not @param {CommandSpec} c @param {CommandArgs} args @param {Op[]} ops @param {ExecOpts} o @param {CommandCtx} ctx @param {boolean} late @returns {string | false} */
+const wrote = (c, args, ops, o, ctx, late) => {
+  checkWrites(c, ops, ctx, args);
+  if (!ops.length) return '';
+  const { id } = c; let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
+  const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), n = Doc.errors.length;
+  const ok = Doc.dispatch(ops, o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : late ? { label } : { label, merge });
+  const why = ok || Doc.errors.length === n ? '' : String(Doc.errors.at(-1) || '').replace(/^.*? refused: /, 'The song does not take it: ');
+  if (!engine.trying) refusal = ok ? null : { id, args, song: M.song, why };
+  return ok ? '' : why || false;
 };
-C.whyNot = (id, args) => { const c = reg.get(id); if (!c) return ''; if (C.when(id, args)) return refusal && refusal.id === id && refusal.song === M.song && O.equal(refusal.args, O.ours(args || {})) ? refusal.why : ''; if (!c.whyNot) return ''; try { return call(c.whyNot, C.ctx(), args, '') || ''; } catch (e) { return ''; } };
+C.whyNot = (id, args) => { const c = spec(id); if (!c) return ''; if (C.when(id, args)) return refusal && refusal.id === id && refusal.song === M.song && O.equal(refusal.args, O.ours(args || {})) ? refusal.why : ''; if (!c.whyNot) return ''; try { return call(c.whyNot, C.ctx(), args, '') || ''; } catch (e) { return ''; } };
 // what a command was given that its declaration does not allow ([] when all is well): a name it does not take, a
 // name it needs and lacks, a value of the wrong type. (Not a refusal: C.exec says so on the console, and the tests
 // fail on it.)
@@ -377,7 +514,7 @@ const TYPES = { int: Number.isInteger, num: v => typeof v === 'number' && isFini
   fn: v => typeof v === 'function', obj: v => !!v && typeof v === 'object' && !Array.isArray(v), list: Array.isArray, null: v => v === null, any: () => true };
 C.TYPES = TYPES;
 C.checkArgs = (id, args) => {
-  const c = reg.get(id); if (!c || !c.args) return [];
+  const c = spec(id); if (!c || !c.args) return [];
   /** @type {string[]} */
   const out = [], decl = c.args, a = args || {};
   for (const k in a) {
@@ -391,59 +528,31 @@ C.checkArgs = (id, args) => {
 };
 C.argErrors = []; // (what C.checkArgs found, for the tests)
 /** what a command let go of: it has the command's name from here on, and a slip of the program is told, on the console and in a line
- *  @param {unknown} e @param {string} id @param {CommandArgs} args @param {Song} was the song before it @returns {never} */
-const fell = (e, id, args, was) => {
-  const L = window.S88L10n;
-  if (e != null && Reflect.get(Object(e), 'part')) throw e; // (its file did not come, and that was said: ui/later.js)
+ *  @param {unknown} e @param {string} id @param {CommandArgs} args @param {boolean} half did it change the song before it? @returns {string} */
+const fell = (e, id, args, half) => {
+  const L = window.S88L10n, why = String(e != null && Reflect.get(Object(e), 'message') || e);
+  if (e != null && Reflect.get(Object(e), 'part')) return why; // (its file did not come, and that was said: ui/later.js)
   if (window.S88Faults?.command(e, id, args) && L) {
     let name = id; try { name = C.info(id, args).label || id; } catch { /* its id, then */ }
-    Host.say(L.t(M.song === was ? 'fault-command' : 'fault-command-half', { name }));
+    Host.say(L.t(half ? 'fault-command-half' : 'fault-command', { name }));
   }
-  throw e;
+  return why;
 };
-C.exec = (id, args = {}, o = {}) => {
-  args = O.ours(args); if (O.ours(o.at) !== o.at) o = Object.assign({}, o, { at: O.ours(o.at) });
-  const was = M.song;
-  /** @type {unknown} */ let r;
-  try { r = exec(id, args, o); } catch (e) { fell(e, id, args, was); }
-  return r instanceof Promise ? r.catch(e => fell(e, id, args, was)) : r;
+/** how a command ended, as whoever ran it has it: what it gave, or true; false when it could not be done; 'asked' when a person is asked first;
+ * 'no' when it would have done something else than o.expect; and what it threw is thrown @param {import('../../lib/command-graph/index.js').LiveRan} r @returns {unknown} */
+const result = r => {
+  if (r.waits) return r.waits.then(x => x.ok && !x.asked ? x.gave : result(x));
+  if ('cause' in r) throw r.cause;
+  return r.asked ? 'asked' : r.unlike ? 'no' : !r.ok ? false : Array.isArray(r.gave) ? true : r.gave ?? true;
 };
-// (a lesson's room, which may refuse what is done meanwhile: until it has been used nothing can: ui/later.js)
-const inRoom = () => !window.S88Later || window.S88Later.ran('os/app/rooms.js');
-/** @type {S88CApi['exec']} */
-const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? Doc.beneath(() => C.exec(id, args, o)) : withFront(o.at, () => {
-  if (!o.played && inRoom() && A.roomRefuses?.(id)) return false;
-  const c = cmd(id);
-  { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') (window.S88Faults || console).error('command arguments: ' + bad.join('; ')); } }
-  const ctx = C.ctx();
-  if (c.when && !c.when(ctx, args)) { const w = c.whyNot ? call(c.whyNot, ctx, args, '') : ''; if (w) Host.say(w); return false; } // (whyNot: in plain words, why it cannot run now)
-  if (c.confirm && !o.confirmed) {
-    const q = c.confirm; Host.confirm({ title: call(q.title, ctx, args), text: call(q.text, ctx, args), ok: q.ok || 'OK' }, () => C.exec(id, args, Object.assign({}, o, { confirmed: true })));
-    return 'asked';
-  }
-  if (c.prompt && args.value === undefined) {
-    const q = c.prompt; Host.prompt({ title: call(q.title, ctx, args), text: call(q.text, ctx, args), value: call(q.value, ctx, args, ''), max: q.max || 20, upper: q.upper }, (/** @type {string} */ v) => C.exec(id, Object.assign({}, args, { value: v }), o));
-    return 'asked';
-  }
-  const told = () => {
-    if (o.played) return; // (the song playing itself, not something done)
-    window.S88Faults?.did(id);
-    C.reached.set(id, (C.reached.get(id) || 0) + 1);
-    C.ran.push(Object.assign({ id, args: Object.assign({}, args, { open: undefined }) }, o.at ? { at: o.at } : {})); if (C.ran.length > 400) C.ran.shift();
-    for (const f of C.watchers) f(id, args, o);
-  };
-  if (!o.expect) told();
-  const r = c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args, o) : null;
-  if (o.expect) { if (!Array.isArray(r) || !o.expect(r)) return 'no'; told(); }
-  let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
-  const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : { label, merge };
-  if (Array.isArray(r)) { checkWrites(c, r, ctx, args); return r.length ? wrote(id, args, r, how) : true; }
-  if (C.isThenable(r)) return r.then((/** @type {unknown} */ x) => { checkWrites(c, x, ctx, args); return Array.isArray(x) && x.length && !wrote(id, args, x, 'history' in how ? how : { label }) ? false : x; });
-  return r == null ? true : r;
+C.exec = /** @type {S88CApi['exec']} */ ((id, args = {}, o = {}) => {
+  cmd(id); // (a name that there is not is a slip of the program)
+  const at = O.ours(o.at);
+  return result(engine.run(id, args, { ...o, ...(at && { at }), ...(o.played && { quiet: true }) }));
 });
 // a value command: the value at its path, kept in its range
 /** @param {string} id @returns {CommandSpec} */
-const cmd = id => { const c = reg.get(id); if (!c) throw new Error('no command ' + id); return c; };
+const cmd = id => { const c = spec(id); if (!c) throw new Error('no command ' + id); return c; };
 /** @param {CommandSpec} c */
 const valueOf = c => { if (!c.value) throw new Error(c.id + ' is not a value command'); return c.value; };
 /** @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args */
@@ -692,8 +801,7 @@ C.keyOf = keyOf;
 // the command a key runs here: the page's first, then the everywhere ones
 C.forKey = (key, page = U.page) => {
   const ctx = C.ctx();
-  for (const scope of [page, 'global']) for (const c of C.all()) if (c.scope === scope && c.keys && c.keys.includes(key) && (!c.when || C.when(c.id, c.keyArgs ? c.keyArgs(ctx, key) : {}, ctx))) return c;
-  return null;
+  return engine.forKey(key, page === 'global' ? '' : page, e => { const c = e.command.own; return !c.when || C.when(c.id, c.keyArgs ? c.keyArgs(ctx, key) : {}, ctx); })?.command.own ?? null;
 };
 C.key = e => {
   if (!M.song || !M.song.tracks) return false; // still starting (or the start failed): no commands yet
@@ -702,20 +810,7 @@ C.key = e => {
 };
 // two commands in force at once on one key: a page's and an everywhere one is a shadow (the page's wins) only when the
 // page's says so; two of one scope never
-C.collisions = () => {
-  /** @type {string[]} */
-  const out = [];
-  const list = C.all().filter(c => c.keys);
-  for (let i = 0; i < list.length; ++i) for (let j = i + 1; j < list.length; ++j) {
-    const a = list[i], b = list[j]; if (!a || !b) continue; const shared = (a.keys || []).filter(k => (b.keys || []).includes(k)); if (!shared.length) continue;
-    const meet = a.scope === b.scope || a.scope === 'global' || b.scope === 'global';
-    if (!meet) continue;
-    const shadow = (/** @type {CommandSpec} */ x, /** @type {CommandSpec} */ y) => x.scope !== 'global' && y.scope === 'global' && (x.shadows || []).includes(y.id);
-    if (a.scope !== b.scope && (shadow(a, b) || shadow(b, a))) continue;
-    out.push(a.id + ' ~ ' + b.id + ' on ' + shared.join(','));
-  }
-  return out;
-};
+C.collisions = () => engine.clashes().map(f => f.at + ': ' + f.found);
 // the lint: every command has a label, a tooltip, an icon or the reason it has none
 C.lint = () => {
   /** @type {string[]} */

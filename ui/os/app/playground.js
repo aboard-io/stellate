@@ -579,7 +579,7 @@ const turn=(id,field,label,tip)=>({id:'playground.'+id,args:{i:'int',on:'bool?'}
   when:(_,a)=>!!A.field?.can(id,a.i,''),whyNot:(_,a)=>noPlayer(a.i),gen:()=>({i:0}),
   run:(_,a)=>a.on==null||a.on!==!!seatOf(a.i)?.[field]?attempt(()=>A.field?.edit(id,a.i,'')):undefined});
 C.defs('design',[
-  {id:'playground.open',args:{mixer:'bool?'},label:'PLAYGROUND',icon:'pBand',tip:'Put six players on the map of genres. mixer: six sounds to pull toward the middle instead',gen:()=>({}),
+  {id:'playground.open',outside:'it opens a room',args:{mixer:'bool?'},label:'PLAYGROUND',icon:'pBand',tip:'Put six players on the map of genres. mixer: six sounds to pull toward the middle instead',gen:()=>({}),
     run:async(_,a)=>{
       C.get('band.newSong');C.get('design.genre.open');
       await bank().ready;await Promise.all(['genres','kits','patches'].map(k=>W.S88Drawers.ready(k)));

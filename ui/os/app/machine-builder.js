@@ -209,7 +209,7 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
   { id: 'builder.play', args: {}, ...words('play'), noIcon: 'a word', when: () => P.able(), whyNot: () => msg('builder-why-browser'), on: () => !!P.run, writes: [], gen: () => ({}), run: () => P.start() },
   { id: 'builder.stop', args: {}, ...words('stop'), noIcon: 'a word', when: () => !!(P.run || P.busy), whyNot: () => msg('builder-why-still'), writes: [], gen: () => ({}), run: () => { P.stop(); return null; } },
   { id: 'builder.keep', args: {}, ...words('keep'), icon: 'down', writes: ['tracks', 'scenes'], when: () => !F.keep(st(), M.song, O, E).error, whyNot: () => msg('builder-why-tracks'), gen: () => ({}), run: () => F.keep(st(), M.song, O, E).ops },
-  { id: 'builder.print', args: { t: 'int?' }, ...words('print'), icon: 'down', writes: ['tracks', 'scenes'], gen: () => ({}), when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !printNo(c, a), whyNot: printNo,
+  { id: 'builder.print', outside: 'it takes what was heard out of the sound engine', args: { t: 'int?' }, ...words('print'), icon: 'down', writes: ['tracks', 'scenes'], gen: () => ({}), when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !printNo(c, a), whyNot: printNo,
     run: (/** @type {any} */ _c, /** @type {any} */ a) => {
       const song = M.song, s = st(a.t), whole = F.bars(s), len = Math.min(LONGEST, Math.ceil(whole)) * 16, low = (F.boxOf(s) || { low: 48 }).low;
       const comb = s.comb;

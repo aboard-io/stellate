@@ -702,7 +702,7 @@ C.defs('studios', [
     on: (c, a) => PS.pocket.mode === String(a.mode || '').toUpperCase(),
     gen: () => ({ mode: 'HARP' }),
     run: (c, a) => { PS.pocket.mode = String(a.mode || 'HARP').toUpperCase(); PS.pocket.activeIdx = -1; } },
-  { id: 'play.pocketVoice', args: { preset: 'str' }, label: (c, a) => String(a.preset || 'PIANO').toUpperCase(), icon: 'pSound',
+  { id: 'play.pocketVoice', outside: 'it waits for a song to be made', args: { preset: 'str' }, label: (c, a) => String(a.preset || 'PIANO').toUpperCase(), icon: 'pSound',
     tip: 'Load a physically modeled instrument voice onto the active track',
     when: (c, a) => POCKET_VOICES.some(v => v.id === String(a.preset || '').toUpperCase()) && !!c.tr && c.tr.mode !== 4,
     on: (c, a) => PS.pocket.voice === String(a.preset || '').toUpperCase(),

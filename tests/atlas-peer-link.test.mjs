@@ -17,31 +17,26 @@ import { createRequire } from 'node:module';
 /** @typedef {Awaited<ReturnType<typeof someone>>} Someone */
 
 const need = createRequire(import.meta.url);
-/** @type {typeof import('../ui/lib/atlas/peers.js')} */ const P = need('../ui/lib/atlas/peers.js');
-/** @type {typeof import('../ui/lib/atlas/peer-link.js')} */ const L = need('../ui/lib/atlas/peer-link.js');
+const P = /** @type {typeof import('../ui/lib/atlas/peers.js')} */ (need('../ui/lib/atlas/peers.js'));
+const L = /** @type {typeof import('../ui/lib/atlas/peer-link.js')} */ (need('../ui/lib/atlas/peer-link.js'));
 const only = process.argv[2] || '';
 const { subtle } = globalThis.crypto;
 const utf8 = new TextEncoder();
 const text64 = (/** @type {ArrayBuffer} */ buf) => Buffer.from(buf).toString('base64url');
 const wait = (/** @type {number} */ ms) => new Promise(ok => setTimeout(ok, ms));
-/** What stands in for a thing of a browser, or for a whole map: the same object, and it must have what is asked for by name.
- * @template T @param {unknown} v @param {(keyof T)[]} uses @returns {v is T} */
-const has = (v, uses) => (typeof v === 'object' || typeof v === 'function') && v !== null && uses.every(k => k in v);
-/** @template T @param {unknown} part @param {(keyof T)[]} uses what the code under test asks of it @returns {T} */
-const standIn = (part, ...uses) => { assert(has(part, uses)); return part; };
 
 /**
  * @template T
  * @param {string} what
- * @param {() => T | false | 0 | '' | null | undefined} fn
- * @returns {Promise<T>}
+ * @param {() => T} fn
+ * @returns {Promise<Exclude<T, false | 0 | '' | null | undefined>>}
  */
 async function until(what, fn, ms = 4000) {
   const end = Date.now() + ms;
   for (;;) {
     const v = fn();
     if (v) {
-      return v;
+      return /** @type {Exclude<T, false | 0 | '' | null | undefined>} */ (v);
     }
     assert.ok(Date.now() < end, 'never came: ' + what);
     await wait(5);
@@ -99,7 +94,7 @@ function page(opts = {}) {
 
     createDataChannel(/** @type {'ops' | 'here' | 'media'} */ name) {
       /** @type {unknown[]} */ const got = [];
-      /** @type {Channel} */ const ch = { readyState: 'connecting', bufferedAmount: 0, got, send: d => { got.push(JSON.parse(d)); }, onopen() {}, onmessage() {} };
+      const ch = /** @type {Channel} */ ({ readyState: 'connecting', bufferedAmount: 0, got, send: d => { got.push(JSON.parse(d)); } });
       this[name] = ch;
       return ch;
     }
@@ -124,7 +119,7 @@ function page(opts = {}) {
   }
   const link = L.create({
     peers: P,
-    RTCPeerConnection: standIn(Rtc, 'prototype'),
+    RTCPeerConnection: /** @type {typeof RTCPeerConnection} */ (/** @type {unknown} */ (Rtc)),
     send: m => { p.sent.push(JSON.parse(JSON.stringify(m))); },
     refused: r => p.refused.push(r),
     missed: m => p.missed.push(m),
@@ -135,12 +130,7 @@ function page(opts = {}) {
         if (p.noStore) {
           throw new Error('full');
         }
-        // (as the real one does with one that is gone)
-        if (r.gone) {
-          p.records.delete(r.me);
-        } else {
-          p.records.set(r.me, structuredClone(r));
-        }
+        p.records.set(r.me, /** @type {Kept} */ (structuredClone(r)));
       },
     },
     ...opts,
@@ -176,8 +166,8 @@ function page(opts = {}) {
     const say = (/** @type {unknown} */ m) => raw(JSON.stringify(m));
     return { pc, got: ops.got, raw, say, op: (/** @type {unknown} */ op) => say({ kind: 'op', op }) };
   };
-  /** @type {Told} */ const me = { peer: '', who: '', role: '', key: '' };
-  const p = { sent, lines, refused, missed, states, records, noStore: false, link, hear, of, texts, enter, line, me };
+  const p = { sent, lines, refused, missed, states, records, noStore: false, link, hear, of, texts, enter, line,
+    me: /** @type {Told} */ ({ peer: '', who: '', role: '', key: '' }) };
   return p;
 }
 
@@ -393,9 +383,9 @@ const tests = {
   async 'voice and screens: what is said of them is a few words, and too much ends the line'() {
     const mal = await someone('mal');
     /** @type {unknown[]} */ const told = [];
-    /** @type {Parameters<NonNullable<LinkOpts['media']>['open']>[1][]} */ const opened = [];
+    let line = /** @type {Parameters<NonNullable<LinkOpts['media']>['open']>[1] | null} */ (null);
     const p = page({ most: 6, media: {
-      open: (peer, l) => { opened.push(l); told.push('open ' + peer); },
+      open: (peer, l) => { line = l; told.push('open ' + peer); },
       heard: (_, msg) => { told.push(msg); },
       gone: peer => { told.push('gone ' + peer); },
     } });
@@ -407,7 +397,6 @@ const tests = {
     media.onmessage({ data: '{"mic":"on"}' });
     media.readyState = 'open';
     media.onopen();
-    const line = opened.at(-1);
     assert(line);
     assert.deepEqual(pc.places.map(t => [t.receiver.track.kind, t.direction]),
       [['audio', 'sendrecv'], ['video', 'sendrecv']]);
@@ -417,8 +406,8 @@ const tests = {
     }
     media.onmessage({ data: '{"mic":"on"}' });
     assert.deepEqual(told, ['open ' + mal.id, { mic: 'on' }]);
-    line.say({ mic: 'muted', screen: false, hear: true });
-    assert.deepEqual(media.got, [{ mic: 'muted', screen: false, hear: true }]);
+    line.say(/** @type {Parameters<typeof line.say>[0]} */ ({ mic: 'muted' }));
+    assert.deepEqual(media.got, [{ mic: 'muted' }]);
     media.onmessage({ data: new ArrayBuffer(8) });
     assert.ok(pc.closed);
     assert.equal(told.at(-1), 'gone ' + mal.id);

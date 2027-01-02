@@ -269,7 +269,7 @@ A.consoleReset = () => { sess = P.session(host); U.console.at.length = 0; U.cons
 C.defs('global', [
   { id: 'console.open', args: {}, label: 'THE CONSOLE', icon: 'pConsole', on: () => !!U.console.open, keys: ['`'], tip: 'SPL console. Try help or ? song.bpm',
     gen: () => ({}), run: () => { U.console.open = U.console.open ? 0 : 1; U.console.focus = U.console.open; } },
-  { id: 'console.line', args: { value: 'str' }, label: 'A LINE', noIcon: 'typed', tip: 'Run a line at the console: one undo step',
+  { id: 'console.line', outside: 'it runs a script, which may do anything', args: { value: 'str' }, label: 'A LINE', noIcon: 'typed', tip: 'Run a line at the console: one undo step',
     gen: () => ({ value: 'where' }), run: (c, a) => A.consoleLine(String(a.value)).then(() => undefined) },
   { id: 'console.clear', args: {}, label: 'CLEAR', icon: 'trash', when: () => U.console.log.length > 0, whyNot: 'Nothing to clear', tip: 'Clear the console', gen: () => ({}), run: () => { U.console.log.length = 0; } },
 ]);

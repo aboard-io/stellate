@@ -327,6 +327,8 @@ const onEvent = (name, fn) => (app || /** @type {S88WebApi} */ (web)).addEventLi
 // Tape Table). The note and video editors locally bake a missing render.
 const invoke = call;
 call = (cmd, ...args) => {
+  // (a command is only tried: nothing is heard of it)
+  if (M.onlyTried?.(cmd)) return Promise.resolve(null);
   if ((M.refusedSong !== undefined || restoring) && ['setSong','replaceSong','ownSong','pageSong','setValues','editSong'].includes(cmd))
     return Promise.resolve(false);
   if (privatePlayback()) {

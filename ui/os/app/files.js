@@ -85,7 +85,7 @@ C.defs('files', [
       return A.setSong(song);
     } },
   { id: 'song.init', words: ['new song', 'clear', 'start over', 'blank'], args: {}, label: 'EMPTY SONG', short: 'EMPTY SONG', icon: 'newdoc', tip: 'Start an empty song at 120 BPM', confirm: replace('an empty song'), gen: () => ({}), run: () => { A.setSong(bare(), null, { label: 'NEW SONG' }); Host.say('New song: ' + M.song.name); } },
-  { id: 'song.save', args: { as: 'bool?', name: 'str?' }, words: ['keep', 'save as'], label: (_c, a) => a.as || a.name ? 'SAVE SONG AS' : 'SAVE SONG', icon: 'save', tip: 'Keep the song with your songs, in its own entry. With as, or another name, in a new one',
+  { id: 'song.save', outside: 'it keeps something on this computer', args: { as: 'bool?', name: 'str?' }, words: ['keep', 'save as'], label: (_c, a) => a.as || a.name ? 'SAVE SONG AS' : 'SAVE SONG', icon: 'save', tip: 'Keep the song with your songs, in its own entry. With as, or another name, in a new one',
     when: () => M.refusedSong === undefined, whyNot: 'This song could not be read. Choose Save original in Songs', gen: () => ({}),
     run: async (c, a) => {
       const name = (a.name || '').trim();
@@ -101,7 +101,7 @@ C.defs('files', [
       if (!was) { Host.say('There is no version from that time'); return false; }
       return A.setSong(was.song, L.entryOf(was.song.id || '')?.name, { label: 'OPEN' });
     } },
-  { id: 'song.link', args: {}, words: ['share', 'url', 'address'], label: 'LINK TO THE SONG', icon: 'link', tip: 'The song as a web address. Opening it opens the song',
+  { id: 'song.link', outside: 'it waits for a song to be made', args: {}, words: ['share', 'url', 'address'], label: 'LINK TO THE SONG', icon: 'link', tip: 'The song as a web address. Opening it opens the song',
     when: () => !!(window.S88SongPack || window.S88Rooms), whyNot: 'Nothing here can pack a song into an address', gen: () => ({}),
     run: async () => {
       if (!window.S88SongPack) await window.S88Rooms?.need('song-pack.js');
@@ -112,7 +112,7 @@ C.defs('files', [
       Host.say(L.hasMappedSamples(M.song) ? t('files-link-no-sampler') : t('files-this-song-is-too-long-for'));
       return false;
     } },
-  { id: 'disk.open', args: { file: 'str?', kind: 'str', name: 'str' }, label: 'OPEN A DISK', icon: 'open', tip: (c, a) => 'Open ' + a.name, when: (c, a) => !!a.name,
+  { id: 'disk.open', outside: 'it reads a file', args: { file: 'str?', kind: 'str', name: 'str' }, label: 'OPEN A DISK', icon: 'open', tip: (c, a) => 'Open ' + a.name, when: (c, a) => !!a.name,
     confirm: { title: (c, a) => 'OPEN ' + a.name, text: (c, a) => (a.kind === 'demo' && needsOf(a.file) ? a.name + ' needs ' + needsOf(a.file) + ': opening it puts the card in, 9 MB fetched now. ' : '') + 'Replace ' + c.s.name + ' with ' + a.name + '? Save first if you want to keep it.', ok: 'OPEN' },
     gen: (c, r) => { const it = diskItems().filter(d => d.kind !== 'new'); const x = it[rnd(r, it.length)]; return x ? { kind: x.kind, name: x.name, file: x.file } : null; },
     run: async (c, a) => {

@@ -13,6 +13,7 @@
 const M = window.S88, O = window.S88Ops, S = window.S88Schema;
 const Doc = window.S88Doc = /** @type {S88DocApi} */ ({});
 const LIMIT = 200;
+let aside = 0; // (something is done to the song only to see what comes of it: Doc.apart)
 /** the song as the store last left it: M.song is another one only when somebody has put it there (Doc.sync)
  * @type {Song | null} */ let known = null;
 /** all the way down, as far as it is not frozen already @param {unknown} x */
@@ -40,12 +41,12 @@ const put = song => {
   }
   if (window.S88_FROZEN) freeze(song);
   // (asked of the plug-ins that leave with this change, before the engine hears of it)
-  if (M.hosting && known) M.pluginsLeave?.(known, song);
+  if (M.hosting && known && !aside) M.pluginsLeave?.(known, song);
   M.song = known = song;
 };
 /** SONG is one that was here before. Its hosted plug-ins come back as they last were: what one of them was asked for is no edit,
  * and is not undone with one @param {Song} song */
-const putBack = song => put(M.hosting && M.pluginsBack ? M.pluginsBack(M.song, song) : song);
+const putBack = song => put(M.hosting && M.pluginsBack && !aside ? M.pluginsBack(M.song, song) : song);
 // A patch edit can pass back the document's own immutable list. Only lists
 // already admitted here can be shared. Clone all caller-owned input.
 /** @template T @param {T} value @returns {T} */
@@ -105,6 +106,7 @@ Doc.noted = new WeakSet();
 // when it is kept.
 /** @param {string} why @param {Op[]} ops @param {Op[]} recorded @param {DocNews} [more] */
 const changed = (why, ops = [], recorded = ops, more = {}) => {
+  if (aside) return;
   called(why, ops);
   // (what is done to a song that is only borrowed is nobody else's)
   if (away) more = { ...more, others: [] };
@@ -335,6 +337,29 @@ function ownStep(was, ops, inv) {
 // when applied.
 Doc.dispatch = (ops, o = {}) => dispatch(o.source === 'remote' ? O.clone(ops) : O.ours(ops), o);
 
+/** WORK, done to the song only to see what comes of it, and all of it put back: the song, undo and redo, what is looked at and what is
+ * tried. Nobody is told, and the engine hears nothing (the commands' own engine tries them so: ui/os/core/commands.js)
+ * @template T @param {() => T} work @returns {T} */
+Doc.apart = work => {
+  if (aside) return work();
+  Doc.ensure(); Doc.sync();
+  const was = { song: M.song, trial, look, open, away, songs, looks, shared, blocked, resting, quiet, held, whos, named, takenAway, loads: Doc.loads, errors: Doc.errors.length, log: Doc.log, past: history.slice(), ahead: future.slice() };
+  // (a gesture that goes on writes in the last step: here in a copy of it)
+  const copies = (/** @type {HistoryEntry[]} */ l) => l.map(e => ({ ...e }));
+  history.splice(0, history.length, ...copies(history)); future.splice(0, future.length, ...copies(future));
+  trial = look = open = null; takenAway = takenAway.slice(); Doc.log = null;
+  ++aside;
+  try { return work(); } finally {
+    M.song = known = was.song;
+    ({ trial, look, open, away, songs, looks, shared, blocked, resting, quiet, held, whos, named, takenAway } = was);
+    Doc.loads = was.loads; Doc.log = was.log; Doc.errors.length = Math.min(Doc.errors.length, was.errors);
+    history.splice(0, history.length, ...was.past); future.splice(0, future.length, ...was.ahead);
+    --aside;
+  }
+};
+/** another song stands here, as it is, while something is only tried @param {Song} song */
+Doc.stand = song => { if (!aside) throw new Error('another song may stand only apart'); M.song = known = song; };
+
 // JSON carries no authority. Rebuild each set through the same boundary
 // check as local loaders. The schema checks the sound in its song.
 Doc.receive = (ops,label = 'EDIT') => {
@@ -454,7 +479,7 @@ Doc.settle = (ops, step) => {
 function refuse(o, op, errs) {
   const msg = (o.label || 'EDIT') + ' refused: ' + O.describe(op) + ': ' + errs.slice(0, 3).join('; ');
   Doc.errors.push(msg);
-  if (typeof console !== 'undefined') (window.S88Faults || console).error(msg);
+  if (!aside && typeof console !== 'undefined') (window.S88Faults || console).error(msg);
   return false;
 }
 // ======================================================================= what is only tried

@@ -62,6 +62,8 @@ Copy both folders into your agent's skills directory, side by side.
 | Export | Purpose |
 | --- | --- |
 | `createEngine`, `foretell`, `replay`, `part` | Run commands atomically with undo/redo, async effects, derived state, deterministic log replay, and pure speculative outcome preview (`engine.preview` / `foretell`). `part()` infers TypeScript types directly from `state` and `input` schemas. |
+| `createLive`, `store` | The same command Map for an app that keeps its own stores. A command `acts` on them in place of returning a new state. One registry that grows as files load, keys by page, questions asked first, trial runs that are put back, and rules held against every command. See [An app with its own stores](#an-app-with-its-own-stores). |
+| `judge`, `idle`, `manners`, `stepOf` | Rules as data, and a check that each of them can fail. `manners` are the ones that any app owes its user: no refusal without a reason, no refusal that changes something, nothing offered that is then refused, nothing done in silence. |
 | `explore`, `fuzz`, `sweep`, `asItems` | Exhaustively visit reachable states (`explore`), run seeded random fuzzing with minimal counterexample shrinking (`fuzz`), or sweep every reachable command via BFS and `needs()` chaining (`sweep`). `asItems` converts a state graph into items for `zoom-atlas`. |
 | `findPaths`, `goalPaths`, `matchGoals` | Compute shortest or k-shortest weighted simple paths over static directed Maps (`findPaths`), search a live engine for shortest command sequences reaching a Goal (`goalPaths`), and rank declared Goals by natural-language query (`matchGoals`). |
 | `components`, `measure` | Measure structural Map health: iterative Tarjan strongly connected components, cyclomatic complexity, unreachable/unfinishable vertices, dead ends, cycles, bridges, DAG depth, and actor handoffs. |
@@ -84,6 +86,40 @@ Copy both folders into your agent's skills directory, side by side.
 External packages can contribute parts that plug straight into the same engine, log, and proofs. For example, [`zoom-atlas/earth`](https://github.com/ftrain/zoom-atlas/blob/main/docs/ZUI-EARTH.md) exports `earthPart`, a map-and-timeline part whose commands, shortcuts, and undo history share your engine.
 
 `explore` verifies your command state machine in isolation. Use `stroll` to verify the live UI or server that renders it.
+
+## An app with its own stores
+
+`createEngine` holds the state, and its commands are pure. That is the better way for new work, because `explore` can then visit every state. An app that already has a document store and a screen can have the same Map over them:
+
+```js
+import { createLive, manners } from 'command-graph';
+
+let doc = { name: 'Untitled' }, view = { page: 'list' };
+const engine = createLive({
+  holds: {
+    doc: { get: () => doc, put: d => { doc = d; } },
+    view: { get: () => view, put: v => { view = v; }, passing: true },   // where one is, and not what one made
+  },
+  context: () => ({ doc, view }),
+  rules: [...manners, { id: 'named', says: 'A document always has a name', always: s => !!s.doc.name, breaks: [{ after: { doc: { name: '' } } }] }],
+  check: true,                                                          // in tests
+});
+engine.add('doc', {
+  rename: {
+    doc: 'Give the document another name',
+    input: { type: 'object', properties: { to: { type: 'string', minLength: 1 } }, required: ['to'] },
+    can: (c, a) => c.doc.name !== a.to || 'It has that name',
+    acts: (c, a) => { doc = { ...doc, name: a.to }; },
+  },
+  print: { doc: 'Print it', outside: 'it goes to the printer', acts: () => 'printed' },
+});
+engine.run('doc:rename', { to: 'Plan' });       // { ok: true, changed: true }
+engine.run('doc:rename', { to: 'Plan' });       // { ok: false, why: 'It has that name', changed: false }
+engine.preview('doc:rename', { to: 'X' }).changes; // one change, and doc is still 'Plan'
+engine.preview('doc:print').why;                // 'doc:print cannot be only tried: it goes to the printer'
+```
+
+`createHelp(engine)`, `createCommandMap(engine)`, `createHand(engine)`, `sweep(engine)` and `acts(engine)` take it as it is. `explore`, `replay` and `fuzz` need pure parts.
 
 ## Checking a whole Map
 

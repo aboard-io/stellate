@@ -379,6 +379,7 @@ interface S88StateApi {
   /** a default for every field */
   SHAPE: UiState;
   U: UiState;
+  /** all of it as JSON, and another put in its place */ plain(): UiState; put(o: UiState): void;
   /** back to the shape's values, in place */
   reset(): void;
   /** the fields drifted from the shape's kinds */

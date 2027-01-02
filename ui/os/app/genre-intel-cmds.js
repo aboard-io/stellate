@@ -165,7 +165,7 @@ C.defs('intel', [
   { id: 'intel.room', args: { value: 'str' }, label: 'STUDIO TEMPLATE', noIcon: 'a choice', tip: 'Keep the name of a Studio Template with the song. Nothing uses it yet',
     when: (_c, a) => !!wordIn(Intel.STUDIO_TEMPLATES, a.value), whyNot: () => oneOf(Intel.STUDIO_TEMPLATES), gen: () => ({ value: 'house' }),
     run: (_c, a, o) => take([bandOp('room', wordIn(Intel.STUDIO_TEMPLATES, a.value) || '')], 'STUDIO TEMPLATE', 'Kept with the song. Nothing uses it yet', o) },
-  { id: 'intel.era', args: { value: 'str' }, label: 'ERA MASTER', noIcon: 'a choice', tip: 'Finish the song the way records of a time were finished (as MASTER does)',
+  { id: 'intel.era', outside: 'it waits for a book to come', args: { value: 'str' }, label: 'ERA MASTER', noIcon: 'a choice', tip: 'Finish the song the way records of a time were finished (as MASTER does)',
     when: (_c, a) => !!wordIn(Intel.ERAS, a.value), whyNot: () => oneOf(Intel.ERAS), gen: () => ({ value: 'LP, 1975' }),
     run: (_c, a) => A.eraOps(wordIn(Intel.ERAS, a.value) || '') },
   { id: 'intel.ir', args: { value: 'str', mix: 'num?', t: 'int?' }, label: 'CONVOLUTION IR', noIcon: 'a choice', tip: 'Put a recorded room in VERBLAB by its name (concert-hall, jazz-club, spring-tank): in the song’s own room, or on a track',

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import * as all from '../index.js';
 /** @import { Asked, Goal, Json, JsonObject, LogLine, Part, TraceRule } from '../index.js' */
-const { agree, asItems, checkup, clashes, compare, coupling, createEngine, createHand, createHelp, detour, drift, explore, follow, fuzz, goalPaths, habits, measure, mentions, outline, pairs, part, planted, ratchet, regroup, rehearse, replay, residue, sheet, stroll, structure, sweep, tour, traps, vouch } = all;
+const { agree, asItems, checkup, clashes, compare, coupling, createEngine, createHand, createHelp, createLive, detour, drift, explore, follow, fuzz, goalPaths, habits, idle, manners, measure, mentions, outline, pairs, part, planted, ratchet, regroup, rehearse, replay, residue, sheet, stroll, structure, sweep, tour, traps, vouch } = all;
 
 /** A shop. `slip` names the one thing that is wrong with it. @param {string} [slip] */
 const shop = (slip = '') => part({
@@ -231,6 +231,25 @@ test('35 names in a manual or in a page that are no command any more, and comman
   assert.deepEqual(said, { unknown: [{ id: 'shop:paid', file: 'help.md', line: 2, like: 'shop:pay' }], absent: ['shop:pay'] });
 });
 
+test('36 every command that is asked for is held against the rules', () => {
+  const live = (/** @type {boolean} */ slip) => {
+    let doc = { name: 'a' };
+    const e = createLive({ holds: { doc: { get: () => doc, put: d => { doc = d; } } }, context: () => doc, check: true, rules: [...manners, { id: 'named', says: 'It has a name', always: s => !!s['doc'].name }] });
+    e.add('doc', { clear: { doc: 'Clear the name', acts: () => { doc = { name: slip ? '' : 'none' }; } } });
+    e.run('doc:clear');
+    return e.broken.map(b => [b.command, b.rule, b.why]);
+  };
+  assert.deepEqual(live(false), []);
+  assert.deepEqual(live(true), [['doc:clear', 'named', 'It has a name']]);
+});
+test('37 a rule that cannot fail is found', () => {
+  assert.deepEqual(idle(manners), []);
+  const says = 'n is small';
+  assert.deepEqual(idle([{ id: 'n', says, always: s => s['n'] < 9, breaks: [{ after: { n: 9 } }], fits: [{ after: { n: 8 } }] }]), []);
+  assert.match(idle([{ id: 'n', says, always: () => true, breaks: [{ after: { n: 9 } }] }])[0]?.why ?? '', /finds nothing wrong/);
+  assert.match(idle([{ id: 'n', says, always: s => s['n'] < 9 }])[0]?.why ?? '', /no case that breaks it/);
+});
+
 test('checkup: an app that is right has no bug, and is told what to check next', () => {
   const r = checkup([shop()], { goals, node, trace, always: () => true });
   assert.deepEqual([r.ok, r.whole, r.findings], [true, true, []]);
@@ -283,7 +302,7 @@ test('the list of checks, these tests and the package say the same', () => {
   const list = fs.readFileSync(new URL('../skills/rehearsal/CHECKS.md', import.meta.url), 'utf8'), here = fs.readFileSync(new URL(import.meta.url), 'utf8');
   const rows = [...list.matchAll(/^\| (\d+) \|[^|]*\|([^|]*)\|/gm)], tested = [...here.matchAll(/^test\('((?:\d+ )+)/gm)].flatMap(m => (m[1] ?? '').trim().split(' '));
   assert.deepEqual(rows.map(m => m[1]), tested);
-  assert.deepEqual(tested, Array.from({ length: 35 }, (_, i) => String(i + 1)));
+  assert.deepEqual(tested, Array.from({ length: 37 }, (_, i) => String(i + 1)));
   const names = rows.flatMap(m => [...(m[2] ?? '').matchAll(/`([a-zA-Z]+)[`(]/g)].map(x => x[1] ?? ''));
   assert.ok(names.length >= 34);
   assert.deepEqual(names.filter(n => !(n in all)), []);

@@ -1,6 +1,7 @@
 // Run with node tests/browser/atlas-access.mjs. Mount on the unmodified demo.
 import assert from 'node:assert/strict';
 import { chromium, site } from './site.mjs';
+/** @typedef {import('./page.js').Shown} Shown */
 /** @typedef {import('../../ui/lib/atlas/index.js').Note} Note */
 const browser = await chromium.launch(), /** @type {string[]} */ errors = [];
 try {
@@ -10,21 +11,18 @@ try {
   await p.waitForFunction(() => window.map?.ready && !map.moving);
   await p.addStyleTag({ url:site + 'lib/atlas/access.css' });
   await p.evaluate(() => {
-    const at = document.querySelector('#map');
-    if (!(at instanceof HTMLElement)) throw Error('there is no map');
-    window.access = S88AtlasAccess.mount(at, map, { columns: false });
+    window.access = S88AtlasAccess.mount(/** @type {HTMLElement} */ (document.querySelector('#map')), map, { columns: false });
     window.words = [];
-    const live = document.querySelector('.access-live');
-    if (!live) throw Error('nothing is said');
+    const live = /** @type {Element} */ (document.querySelector('.access-live'));
     new MutationObserver(records => {
       for (const _ of records) words.push({ text: live.textContent, moving: map.moving });
     }).observe(live, { childList:true });
   });
   const key = (/** @type {string} */ k) => p.keyboard.press(k);
   const rest = () => p.waitForFunction(() => !map.moving && !map.space.size.going && !document.querySelector('[aria-busy=true]'));
-  const level = (/** @type {number} */ n) => p.waitForFunction(n => document.activeElement?.getAttribute('aria-level') === String(n), n);
+  const level = (/** @type {number} */ n) => p.waitForFunction(n => /** @type {Element} */ (document.activeElement).getAttribute('aria-level') === String(n), n);
   const spoken = (/** @type {string} */ text) => p.waitForFunction(text => words.at(-1)?.text === text, text);
-  const current = () => p.evaluate(() => { const e = document.activeElement; if (!(e instanceof HTMLElement)) throw Error('nothing has the keyboard'); return e.dataset['id']; });
+  const current = () => p.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).dataset['id']);
   assert.equal(await p.getByRole('status').count(), 1);
   assert.equal(await p.getByRole('tree').count(), 1);
   // Tab onto the map and the mode controls before entering the tree.
@@ -32,22 +30,22 @@ try {
   for (let i = 2; i <= 5; ++i) {
     if (i > 2) {
       await key('ArrowRight');
-      await p.waitForFunction(() => document.activeElement?.getAttribute('aria-expanded') === 'true');
+      await p.waitForFunction(() => /** @type {Element} */ (document.activeElement).getAttribute('aria-expanded') === 'true');
     }
     await key('ArrowRight'); await level(i); await rest();
     assert.equal(await current(), 'r' + '.0'.repeat(i-1));
     assert(await p.evaluate(() => {
-      const e = document.activeElement;
-      return e instanceof HTMLElement && e.getAttribute('aria-posinset') === '1' && Number(e.getAttribute('aria-setsize')) >= 12 &&
+      const e = /** @type {HTMLElement} */ (document.activeElement);
+      return e.getAttribute('aria-posinset') === '1' && Number(e.getAttribute('aria-setsize')) >= 12 &&
         e.dataset['id'] === map.chosen && e.getAttribute('aria-selected') === 'true';
     }));
   }
-  const file = await current(), name = await p.evaluate(() => { const s = map.chosen && map.scene.of(map.chosen); if (!s) throw Error('nothing is chosen'); return s.name; });
+  const file = await current(), name = await p.evaluate(() => /** @type {Shown} */ (map.scene.of(/** @type {string} */ (map.chosen))).name);
   await key('Enter'); await spoken('Opened ' + name + '.');
   await key('Shift+Tab');
-  assert(await p.evaluate(() => !!document.activeElement?.closest('[role=dialog]')));
+  assert(await p.evaluate(() => !!/** @type {Element} */ (document.activeElement).closest('[role=dialog]')));
   await key('Tab');
-  assert(await p.locator('.atlas-x').evaluate(e => e === document.activeElement && e instanceof HTMLElement && e.offsetHeight >= 44));
+  assert(await p.locator('.atlas-x').evaluate(e => e === document.activeElement && /** @type {HTMLElement} */ (e).offsetHeight >= 44));
   await key('Escape'); await spoken('Back to ' + name + '.'); await level(5);
   assert.equal(await current(), file);
   await p.emulateMedia({ reducedMotion:'no-preference' });
@@ -67,7 +65,7 @@ try {
   await key(']'); await rest();
   assert.equal(await p.evaluate(() => map.chosen), 'r.0');
   await key('['); await rest();
-  assert.equal(await p.evaluate(() => document.activeElement?.textContent), 'Everything');
+  assert.equal(await p.evaluate(() => /** @type {Element} */ (document.activeElement).textContent), 'Everything');
   await p.getByRole('button', { name:'Outline', exact:true }).click();
   await level(1);
   const stats = await p.evaluate(async () => {
@@ -75,12 +73,10 @@ try {
     const keys = ['ArrowUp','ArrowDown','ArrowDown','ArrowRight','ArrowLeft','Home','End',']','['];
     for (let i = 0; i < 2000; ++i) {
       seed = seed * 16807 % 2147483647;
-      const before = document.activeElement, key = keys[seed % keys.length];
-      if (!before || !key) throw Error('nothing to press');
-      before.dispatchEvent(new KeyboardEvent('keydown', { bubbles:true, cancelable:true, key }));
+      const before = /** @type {Element} */ (document.activeElement);
+      before.dispatchEvent(new KeyboardEvent('keydown', { bubbles:true, cancelable:true, key:/** @type {string} */ (keys[seed % keys.length]) }));
       if (i % 10 === 9) await new Promise(requestAnimationFrame);
-      const active = document.activeElement;
-      if (!active) throw Error('nothing has the keyboard');
+      const active = /** @type {Element} */ (document.activeElement);
       if (active !== before) ++moved;
       const stops = document.querySelectorAll('[role=treeitem][tabindex="0"]');
       if (stops.length !== 1 || stops[0] !== active || !active.isConnected) ++lost;
@@ -121,11 +117,9 @@ try {
       await p.emulateMedia({ reducedMotion:'reduce', forcedColors, contrast:forcedColors === 'active' ? 'more' : 'no-preference' });
       for (const u of [1,2,3,4]) for (const ground of ['paper','white','black']) for (const mode of /** @type {const} */ (['tree','card','map'])) {
         const result = await p.evaluate(({ u, ground, mode }) => {
-          /** @type {Note} */ const note = { id:'n', on:'r', by:'Guest', text:'x'.repeat(180), created_at:'' };
-          access.update({ u, ground, notes:[note] });
+          access.update({ u, ground, notes:[/** @type {Note} */ ({ on:'r', by:'Guest', text:'x'.repeat(180) })] });
           access.show(mode);
-          const nav = document.querySelector('.atlas-access');
-          if (!(nav instanceof HTMLElement)) throw Error('there is no outline');
+          const nav = /** @type {HTMLElement} */ (document.querySelector('.atlas-access'));
           const targets = [...nav.querySelectorAll('button, [role=treeitem]')].filter(e =>
             (mode === 'tree' || !e.closest('[role=tree]')) && e.getClientRects().length);
           const boxes = targets.map(e => e.getBoundingClientRect());
@@ -152,8 +146,7 @@ try {
     document.documentElement.style.zoom = '400%';
     access.update({ u:1 });
     access.show('tree');
-    const nav = document.querySelector('.atlas-access'), row = document.activeElement;
-    if (!(nav instanceof HTMLElement && row instanceof HTMLElement)) throw Error('there is no outline');
+    const nav = /** @type {HTMLElement} */ (document.querySelector('.atlas-access')), row = /** @type {HTMLElement} */ (document.activeElement);
     return { width:nav.clientWidth, overflow:nav.scrollWidth - nav.clientWidth,
       scale:row.getBoundingClientRect().width / row.offsetWidth };
   });

@@ -395,7 +395,7 @@ const tools = A.panelTools;
 let toolRequest=0;
 
 C.defs('global', [
-  { id: 'spl.tool', args: { name: 'str' }, label: 'OPEN PANEL', icon: 'shText', tip: 'Open a tool in Script and preview it in Notes',
+  { id: 'spl.tool', outside: 'it runs a script, which may do anything', args: { name: 'str' }, label: 'OPEN PANEL', icon: 'shText', tip: 'Open a tool in Script and preview it in Notes',
     when: (c,a) => tools.some(o => o.name === a.name && (!c.drum || !o.pitched)), whyNot: 'Choose a pitched track',
     gen: () => ({ name: 'drift' }),
     run: (c,a) => {

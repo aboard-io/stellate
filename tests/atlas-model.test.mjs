@@ -33,15 +33,6 @@ const make = (o = {}) => { const /** @type {string[]} */ said = []; let t = 0; c
 { const k = make(), { m } = k; await k.rest(WIDE); ok(m.found === null, 'nothing is lit at first'); m.find(['r.1']); ok(m.found?.has('r.1') && m.found.size === 1, 'what the page lights');
   m.find(null); ok(m.found === null, 'and no longer'); m.run('see.scope', { scope: { words: '1' } }); await k.rest(WIDE); ok(m.found?.size, 'what a scope lights'); m.close(); }
 
-// ---- out of sight: a page that has another view over the map gives it no room, and then the room that it had
-for (const less of [{ w: 0, h: 0 }, { w: 0, h: 844 }, { w: 390, h: 0 }]) {
-  const k = make(), { m } = k; await k.rest(PHONE); const all = m.view.z; await k.rest(less); await k.rest(PHONE);
-  ok(Math.abs(m.view.z / all - 1) < 1e-6, 'all of it is still seen after it was out of sight: ' + m.view.z + ' for ' + all);
-  m.run('eye.go', { id: 'r.1', now: true }); await k.rest(PHONE); const near = m.view; await k.rest(less); await k.rest(PHONE);
-  ok(near.z !== all && /** @type {const} */ (['x', 'y', 'z']).every(a => Math.abs(m.view[a] - near[a]) < 1e-6), 'and so is what was gone to'); m.close(); }
-{ const k = make(), { m } = k; await k.rest({ w: 0, h: 0 }); await k.rest(PHONE); const q = make(); await q.rest(PHONE);
-  ok(Math.abs(m.view.z / q.m.view.z - 1) < 1e-6, 'one that starts out of sight shows all when it is seen'); m.close(); q.m.close(); }
-
 // ---- by chance
 const kind = (/** @type {Model.Model} */ m) => [m.only ? 'only' : m.set.scope ? 'scoped' : 'all', m.lock.state, m.set.one ? 'one' : 'map', m.chosen ? 'chosen' : 'none'].join(' ');
 /** @type {Map<string, number>} */ const reached = new Map();

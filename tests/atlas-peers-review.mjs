@@ -12,29 +12,28 @@ import { createRequire } from 'node:module';
 /** @typedef {import('../ui/lib/atlas/peers.js').PeerOpts} PeerOpts */
 
 const other = process.env['PEERS'];
-/** @type {typeof import('../ui/lib/atlas/peers.js')} */ const P = createRequire(import.meta.url)(other ? path.resolve(other) : '../ui/lib/atlas/peers.js');
+const P = /** @type {typeof import('../ui/lib/atlas/peers.js')} */ (createRequire(import.meta.url)(other ? path.resolve(other) : '../ui/lib/atlas/peers.js'));
 const only = process.argv[2] || '';
 const NOW = 1_800_000_000_000;
 
 /** Machines, and between them a network that does what a real one does when nothing is wrong.
  * @param {string[]} names @param {Pick<PeerOpts, 'limits' | 'can'>} opts */
 function world(names, opts = {}) {
-  /** air: what is on its way. deaf: which way signals are lost: `a>b`
-   * @type {{ now: number, m: Record<string, Machine>, log: [string, PeerEffect][], timers: Map<string, number>, pushes: { from: string, op: PeerOp }[],
-   *   air: { to: string, event: PeerEvent }[], signals: boolean, deaf: Set<string>, drain: boolean }} */
   const w = {
     now: NOW,
-    m: {},
-    log: [],
-    timers: new Map(),
-    pushes: [],
-    air: [],
+    m: /** @type {{ [name: string]: Machine } & Record<'a' | 'b' | 'c', Machine>} */ ({}),
+    log: /** @type {[string, PeerEffect][]} */ ([]),
+    timers: /** @type {Map<string, number>} */ (new Map()),
+    pushes: /** @type {{ from: string, op: PeerOp }[]} */ ([]),
+    /** what is on its way */
+    air: /** @type {{ to: string, event: PeerEvent }[]} */ ([]),
     signals: true,
-    deaf: new Set(),
+    /** which way signals are lost: `a>b` */
+    deaf: /** @type {Set<string>} */ (new Set()),
     drain: true,
   };
   const keys = Object.fromEntries(names.map(n => [n, 'key:' + n]));
-  const one = (/** @type {string} */ n) => { const m = w.m[n]; assert(m, 'no machine ' + n); return m; };
+  const one = (/** @type {string} */ n) => /** @type {Machine} */ (w.m[n]);
   /** @param {string} n @param {Partial<PeerOpts>} extra */
   const make = (n, extra = {}) => w.m[n] = P.create({ me: n, now: () => w.now, ...opts, ...extra });
   /** @param {string} n @param {PeerEffect[]} fx */
@@ -72,8 +71,8 @@ function world(names, opts = {}) {
   };
   const settle = () => {
     for (let turn = 0; turn < 200; ++turn) {
-      for (let next = w.air.shift(); next; next = w.air.shift()) {
-        const { to, event } = next;
+      while (w.air.length) {
+        const { to, event } = /** @type {typeof w.air[number]} */ (w.air.shift());
         if (w.m[to]) {
           send(to, event);
         }
@@ -124,9 +123,9 @@ function world(names, opts = {}) {
   /** @param {string} a @param {string} b */
   const open = (a, b) => one(a).state().conns[b]?.state === 'open' && one(b).state().conns[a]?.state === 'open';
   /** a signed change. What is in `more` may be wrong on purpose
-   * @param {string} author @param {number} seq @param {Partial<Omit<PeerOp, 'text'>> & { text?: unknown }} more */
+   * @param {string} author @param {number} seq @param {import('../ui/lib/atlas/peers.js').Raw<PeerOp>} more */
   const op = (author, seq, more = {}) => {
-    const op = {
+    const op = /** @type {PeerOp} */ ({
       id: `${author}:${seq}`,
       author,
       seq,
@@ -137,12 +136,11 @@ function world(names, opts = {}) {
       room: 'r',
       text: 'x',
       ...more,
-    };
-    // (as defaultSign does, which takes only an op that has nothing wrong)
-    return { ...op, sig: 'sig:' + op.author + ':' + P.canonicalOpBody(op) };
+    });
+    return { ...op, sig: P.defaultSign(op, author) };
   };
   names.forEach(n => make(n));
-  return Object.assign(w, { one, make, act, send, settle, pass, join, note, texts, open, op });
+  return Object.assign(w, { make, act, send, settle, pass, join, note, texts, open, op });
 }
 
 const tests = {
@@ -180,7 +178,7 @@ const tests = {
     }
     w.join();
     w.pass(60000);
-    const s = w.one('b').state();
+    const s = w.m.b.state();
     assert.equal(w.texts('b').length, 10);
     assert.equal(s.deferredCount, 0, 'the delete waits for good for a note that nobody will send');
     assert.equal(s.vc['a'], 12, `b says it has the first ${s.vc['a'] || 0} of 12, and is sent the rest for ever`);
@@ -207,7 +205,7 @@ const tests = {
     w.pass(30000);
     w.signals = true;
     w.pass(300000);
-    assert.ok(w.open('a', 'b'), 'neither calls again: ' + JSON.stringify(w.one('a').state().conns));
+    assert.ok(w.open('a', 'b'), 'neither calls again: ' + JSON.stringify(w.m.a.state().conns));
   },
 
   'one side finds the line dead long before the other, and they still meet again'() {
@@ -216,24 +214,24 @@ const tests = {
       w.join();
       w.settle();
       assert.ok(w.open('a', 'b'));
-      const line = w.one(early).state().conns[late];
+      const line = w.m[early].state().conns[late];
       assert(line);
       w.send(early, { type: 'rtc.dc.close', peer: late, connId: line.connId });
       w.pass(30000);
       // (what a browser does: ICE gives up on this side half a minute later)
-      const c = w.one(late).state().conns[early];
+      const c = w.m[late].state().conns[early];
       if (!w.open('a', 'b') && c && c.state === 'open') {
         w.send(late, { type: 'rtc.dc.close', peer: early, connId: c.connId });
       }
       w.pass(300000);
-      const [sa, sb] = [w.one('a').state().conns['b']?.state, w.one('b').state().conns['a']?.state];
+      const [sa, sb] = [w.m.a.state().conns['b']?.state, w.m.b.state().conns['a']?.state];
       assert.ok(w.open('a', 'b'), `${early} first: a ${sa}, b ${sb}`);
     }
   },
 
   'a page that crashes twice before it saves again is still called back'() {
     const w = world(['a', 'b']);
-    const snap = w.one('a').snapshot();
+    const snap = w.m.a.snapshot();
     const keys = { a: 'key:a', b: 'key:b' };
     w.make('a', { snapshot: snap });
     w.join();
@@ -275,10 +273,8 @@ const tests = {
     }
     /** @type {Set<string>} */ const given = new Set();
     w.send('a', { type: 'server.up' });
-    for (let i = 0; i < 40; ++i) {
-      const push = w.pushes.shift();
-      if (!push) break;
-      const { op } = push;
+    for (let i = 0; i < 40 && w.pushes.length; ++i) {
+      const { op } = /** @type {typeof w.pushes[number]} */ (w.pushes.shift());
       given.add(op.id);
       w.send('a', { type: 'server.ack', id: op.id });
     }
@@ -294,8 +290,8 @@ const tests = {
     const op = w.op('a', 1, { hlc: { ts: year3000, c: 0 } });
     w.send('b', { type: 'dc.msg', from: 'a', payload: { kind: 'op', op } });
     w.note('b', 'mine');
-    assert.ok(w.one('b').state().hlc.ts < NOW + 7 * 86400000,
-      'b writes in the year ' + new Date(w.one('b').state().hlc.ts).getFullYear() + ', and so will all it meets');
+    assert.ok(w.m.b.state().hlc.ts < NOW + 7 * 86400000,
+      'b writes in the year ' + new Date(w.m.b.state().hlc.ts).getFullYear() + ', and so will all it meets');
   },
 
   'a clock that goes back does not put an answer before what it answers'() {
@@ -320,8 +316,8 @@ const tests = {
     w.send('b', { type: 'dc.msg', from: 'a', payload: { kind: 'presence', data } });
     w.send('c', { type: 'presence.local', at: w.now, point: { id: 'there', x: 1, y: 1 } });
     w.settle();
-    const point = w.one('b').state().presence['c']?.point;
-    assert.equal(point && typeof point === 'object' && 'id' in point ? point.id : undefined, 'there', 'a put c elsewhere, and c cannot say otherwise');
+    const point = /** @type {{ id: string } | undefined} */ (w.m.b.state().presence['c']?.point);
+    assert.equal(point?.id, 'there', 'a put c elsewhere, and c cannot say otherwise');
   },
 
   'a create makes its own thing and not another\'s'() {
@@ -332,7 +328,7 @@ const tests = {
     w.settle();
     const op = w.op('m', 1, { target: id, text: 'what m wants', hlc: { ts: w.now + 5, c: 0 } });
     w.send('b', { type: 'dc.msg', from: 'm', payload: { kind: 'op', op } });
-    const v = w.one('b').view()[id];
+    const v = w.m.b.view()[id];
     assert(v);
     assert.deepEqual([v.author, v.text], ['a', 'what a wrote'], `it is now by ${v.author}: ${v.text}`);
   },
@@ -344,7 +340,7 @@ const tests = {
     w.log.length = 0;
     const op = { ...w.op('a', 1), junk: 'j'.repeat(100000), html: '<script>' };
     w.send('b', { type: 'dc.msg', from: 'a', payload: { kind: 'op', op } });
-    const kept = JSON.stringify(w.one('b').snapshot()).length;
+    const kept = JSON.stringify(w.m.b.snapshot()).length;
     assert.ok(kept < 50000, `${kept} B kept, and passed on to c, of which the signature says nothing`);
   },
 
@@ -355,7 +351,7 @@ const tests = {
     [{ toString: 1 }, 'x'.repeat(5e6)].forEach((text, i) => {
       w.send('b', { type: 'dc.msg', from: 'a', payload: { kind: 'op', op: w.op('a', i + 1, { text }) } });
     });
-    for (const i of Object.values(w.one('b').view())) {
+    for (const i of Object.values(w.m.b.view())) {
       assert.equal(typeof i.text, 'string', 'an object is given to the page as text');
       assert.ok(i.text.length <= 64 * 1024, `a text of ${i.text.length} is kept: maxMsgBytes is not read`);
     }
@@ -368,7 +364,7 @@ const tests = {
     w.join();
     w.settle();
     const [one, two] = ['one', 'two'].map(text => w.op('a', 1, { text }));
-    const give = (/** @type {string} */ to, /** @type {string} */ from, /** @type {unknown} */ op) => w.send(to, { type: 'dc.msg', from, payload: { kind: 'op', op } });
+    const give = (/** @type {string} */ to, /** @type {string} */ from, /** @type {PeerOp | undefined} */ op) => w.send(to, { type: 'dc.msg', from, payload: { kind: 'op', op } });
     w.log.length = 0;
     give('b', 'a', one);
     give('c', 'a', two);
@@ -387,9 +383,9 @@ const tests = {
     w.settle();
     for (let i = 0; i < 2000; ++i) {
       const offer = { type: /** @type {const} */ ('sig.offer'), from: 'x' + i, bootEpoch: 1, epoch: 10001, connId: 1, sdp: '' };
-      w.one('a').send(offer);
+      w.m.a.send(offer);
     }
-    const s = w.one('a').state();
+    const s = w.m.a.state();
     assert.ok(s.members.length <= 10 && Object.keys(s.conns).length <= 10,
       `${s.members.length} members and ${Object.keys(s.conns).length} lines nobody vouched for`);
     assert.equal(s.mode, 'mesh');
@@ -399,7 +395,7 @@ const tests = {
     const w = world(['a'], { limits: { maxOps: 50 } });
     w.send('a', { type: 'room.join', room: 'r', members: ['a'], vouched: { a: 'key:a' } });
     w.send('a', { type: 'server.up' });
-    const size = () => JSON.stringify(w.one('a').snapshot()).length;
+    const size = () => JSON.stringify(w.m.a.snapshot()).length;
     const round = (/** @type {number} */ n) => {
       for (let i = 0; i < n; ++i) {
         const id = w.note('a', 'n');
@@ -419,12 +415,12 @@ const tests = {
   'what one will not take does not go round for ever, nor keep the rest from them'() {
     // (b has much from someone who left, whose key the server has forgotten: c can take none of it)
     const w = world(['a', 'b', 'c']);
-    const [now, b] = [w.now, w.one('b')];
+    const [now, b] = [w.now, w.m.b];
     b.send({ type: 'server.vouch', peer: 'x', pubKey: 'key:x' });
     b.send({ type: 'room.join', room: 'r', members: ['b'], vouched: { b: 'key:b' } });
     for (let i = 1; i <= 40; ++i) {
       const op = w.op('x', i, { hlc: { ts: now - 1000 + i, c: 0 } });
-      b.send({ type: 'server.msg', from: 'x', payload: { kind: 'op', op } });
+      b.send(/** @type {PeerEvent} */ ({ type: 'server.msg', payload: { kind: 'op', op } }));
     }
     for (let i = 0; i < 40; ++i) {
       w.note('b', 'mine ' + i);
@@ -442,11 +438,11 @@ const tests = {
     w.join();
     w.settle();
     for (let i = 1; i <= 500; ++i) {
-      const ts = Math.max(w.one('b').state().hlc.ts, w.now) + 290000;
+      const ts = Math.max(w.m.b.state().hlc.ts, w.now) + 290000;
       const op = w.op('a', i, { hlc: { ts, c: 0 } });
       w.send('b', { type: 'dc.msg', from: 'a', payload: { kind: 'op', op } });
     }
-    const ahead = (w.one('b').state().hlc.ts - w.now) / 60000;
+    const ahead = (w.m.b.state().hlc.ts - w.now) / 60000;
     assert.ok(ahead <= 5, `b is ${ahead} minutes ahead after 500 changes`);
   },
 
@@ -464,11 +460,11 @@ const tests = {
     // (a's own clock is ten seconds behind b's)
     w.now -= 10000;
     w.make('a');
-    w.one('a').send({ type: 'room.join', room: 'r', members: ['a', 'b'], vouched: { a: 'key:a', b: 'key:b' } });
+    w.m.a.send({ type: 'room.join', room: 'r', members: ['a', 'b'], vouched: { a: 'key:a', b: 'key:b' } });
     const ack = fx.find(f => f.type === 'op.ack');
     assert(ack);
     const { op: mine } = ack;
-    const got = w.one('a').send({ type: 'dc.msg', from: 'b', payload: { kind: 'op', op: mine } });
+    const got = w.m.a.send({ type: 'dc.msg', from: 'b', payload: { kind: 'op', op: mine } });
     assert.ok(!got.some(f => f.type === 'op.forged'), JSON.stringify(got.find(f => f.type === 'op.forged')));
   },
 
@@ -477,10 +473,10 @@ const tests = {
     w.join();
     w.settle();
     const first = w.op('a', 1);
-    const give = (/** @type {string} */ n, /** @type {unknown} */ op) => w.send(n, { type: 'dc.msg', from: 'a', payload: { kind: 'op', op } });
+    const give = (/** @type {string} */ n, /** @type {PeerOp} */ op) => w.send(n, { type: 'dc.msg', from: 'a', payload: { kind: 'op', op } });
     give('b', first);
     give('b', w.op('a', 2, { kind: 'delete', target: 'a:1', text: undefined }));
-    w.make('b', { snapshot: w.one('b').snapshot() });
+    w.make('b', { snapshot: w.m.b.snapshot() });
     w.join();
     w.log.length = 0;
     give('b', first);

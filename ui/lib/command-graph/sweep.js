@@ -57,7 +57,7 @@ function sampleArgs(s, named, name = '') {
 }
 
 /** What a command is tried with: its examples, nothing where nothing is required, and where neither is there some inputs that its schema has
- * @param {import('./index.js').Command} command @param {(name: string) => readonly (string | number)[] | undefined} [named] @returns {Json[]} */
+ * @param {Pick<import('./index.js').Command, 'examples' | 'input'>} command @param {(name: string) => readonly (string | number)[] | undefined} [named] @returns {Json[]} */
 function argsFor(command, named = () => undefined) {
   /** @type {Json[]} */ const out = [];
   for (const ex of command.examples || []) out.push(/** @type {Json} */ (ex.args ?? {}));

@@ -246,6 +246,8 @@ export interface FieldDiff {
 }
 /** Speculative outcome of running a command without mutating the engine. */
 export interface Foretold<P extends readonly Part[] = readonly Part[]> {
+  /** What it would do in the world outside the stores (a sound, a file), and did not. Only `createLive` tells. */
+  reached?: readonly string[];
   readonly ok: boolean;
   readonly why?: string;
   readonly said?: string;
@@ -402,8 +404,13 @@ export function keyOf(e: Pick<KeyboardEvent, 'key'> & Partial<Pick<KeyboardEvent
 export function keyName(key: string, mac?: boolean): string;
 
 /** Minimal interface required by `createHelp`. Satisfied by `Engine` and compatible host registries. */
+/** A command as help and the checks read it: what it is, and not how it is done. */
+export interface Listed extends Omit<Entry, 'keys' | 'command'> {
+  keys?: readonly string[];
+  command: Omit<Command, 'does' | 'can' | 'pressed' | 'needs' | 'next'> & { needs?(ctx: any, args: any): readonly Call[]; next?(ctx: any, args: any): readonly Hint[] };
+}
 export interface HelpSource {
-  readonly registry: { readonly commands: ReadonlyMap<string, Omit<Entry, 'keys'> & { keys?: readonly string[] }> };
+  readonly registry: { readonly commands: ReadonlyMap<string, Listed> };
   can(command: string, args?: Json): true | string;
   context(part: string): Context;
   heard?(f: (q: Asked) => void): () => void;
@@ -735,7 +742,6 @@ export interface Goal {
   readonly words?: readonly string[];
   done?(slices: Readonly<Record<string, JsonObject>>): boolean;
 }
-/** How far `goalPaths` looks, as whom, and what a call costs. */
 export interface GoalPathsOptions {
   readonly most?: number;
   readonly maxStates?: number;
@@ -758,13 +764,11 @@ export function goalPaths(source: HelpSource, goal: Goal | ((slices: Readonly<Re
 export function matchGoals<G extends Goal = Goal>(goals: readonly G[], query: string, options?: { most?: number; synonyms?: Record<string, string> }): { goal: G; score: number }[];
 
 // ---- Structural Map health metrics
-/** A place that is measured. */
 export interface MeasureVertex {
   readonly id: string;
   readonly entry?: boolean;
   readonly goal?: boolean;
 }
-/** A way from one place to another, and who may take it. */
 export interface MeasureEdge {
   readonly id: string;
   readonly from: string;
@@ -774,14 +778,12 @@ export interface MeasureEdge {
   readonly auto?: boolean;
   readonly actor?: boolean;
 }
-/** The places and ways that are measured. */
 export interface MeasureGraph {
   readonly vertices: readonly (string | MeasureVertex)[];
   readonly edges: readonly MeasureEdge[];
   readonly entries?: readonly string[];
   readonly goals?: readonly string[];
 }
-/** The size and shape of a Map, and the places in it that cannot be reached or finished. */
 export interface MapMetrics {
   readonly vertices: number;
   readonly edges: number;
@@ -802,18 +804,15 @@ export function components(graph: MeasureGraph | Graph): string[][];
 export function measure(graph: MeasureGraph | Graph): MapMetrics;
 
 // ---- Temporal / trace invariants
-/** One step of a trace: where it went, and by what. */
 export interface TraceStep {
   readonly to: string;
   readonly by?: string;
 }
-/** A rule about the order of steps. */
 export type TraceRule =
   | { readonly id?: string; readonly kind: 'before'; readonly step: string; readonly by: string }
   | { readonly id?: string; readonly kind: 'never'; readonly step: string; readonly forbidden: string }
   | { readonly id?: string; readonly kind: 'within'; readonly step: string; readonly targets: readonly string[]; readonly within: number }
   | { readonly id?: string; readonly kind: 'eventually'; readonly step: string; readonly targets: readonly string[] };
-/** Whether a rule held, and the steps that show it. */
 export interface TraceResult {
   readonly status: 'violation' | 'observed' | 'pending' | 'untested';
   readonly index: number;
@@ -825,7 +824,6 @@ export function checkTrace(rule: TraceRule, trace: readonly TraceStep[], ended?:
 export function auditTrace(rules: readonly TraceRule[], trace: readonly TraceStep[], ended?: boolean): (TraceResult & { id?: string })[];
 
 // ---- Prerequisite-chaining coverage sweep
-/** What a sweep tries, how far it goes, and as whom. */
 export interface SweepOptions {
   readonly words?: Record<string, readonly (string | number)[]>;
   only?(command: string): boolean;
@@ -835,7 +833,6 @@ export interface SweepOptions {
   /** Further engine options, such as `world` or `derive`, when `target` is a list of parts. */
   readonly engine?: Partial<Omit<EngineOptions, 'parts' | 'check' | 'fault'>>;
 }
-/** A command that fails when it is tried, and the calls that lead to it. */
 export interface SweepDefect {
   readonly command: string;
   /** `crash`: it throws, or breaks what the engine proves of each command (found only when `target` is a list of parts, since a live
@@ -845,7 +842,6 @@ export interface SweepDefect {
   readonly why: string;
   readonly way: readonly Call[];
 }
-/** What a sweep reached, what it did not, and what was wrong. */
 export interface SweepReport {
   readonly total: number;
   readonly reached: readonly string[];
@@ -907,7 +903,6 @@ export interface Outline {
 }
 export function outline(graph: Graph, o?: { goals?: readonly Goal[]; node?: (state: Readonly<Record<string, JsonObject>>) => string }): Outline;
 interface DriftSide { commands: string[]; nodes: string[]; moves: string[] }
-/** What differs between two outlines: what came, what went, and how far each goal is now. */
 export interface Drift {
   same: boolean;
   added: DriftSide; removed: DriftSide;
@@ -919,7 +914,6 @@ export interface Drift {
 export function drift(before: Outline, after: Outline): Drift;
 
 // ---- Checkup: every check that the parts alone can answer, and what to check next
-/** What `checkup` is told of the app besides its parts. */
 export interface CheckupOptions<P extends readonly Part[] = readonly Part[]> extends WalkOptions<P> {
   /** What people come to do. Each needs `done` to be checked. */
   goals?: readonly Goal[];
@@ -932,7 +926,6 @@ export interface CheckupOptions<P extends readonly Part[] = readonly Part[]> ext
 }
 /** `bug`: wrong whatever the app is for. `look`: a person must judge. `way` is the shortest known way there. */
 export interface Finding { level: 'bug' | 'look'; check: string; what: string; way?: string[] }
-/** What `checkup` found, and what to check next. */
 export interface Checkup {
   /** `true` when no finding is a `bug`. */
   ok: boolean;
@@ -988,3 +981,198 @@ export type { Cluster, ClusterEdge, ClusterResult, ClusterVertex } from './clust
 export { clusterMap, connectedComponents } from './clusters.js';
 export type { CpmDep, CpmResult, CpmTask, DepKind, ScheduledTask } from './cpm.js';
 export { schedule } from './cpm.js';
+
+// ---- An app that has its own stores
+
+/** One store that the app has. `get` gives plain JSON, and the same object as long as nothing changed. */
+export interface Hold<T = Json> {
+  get(): T;
+  /** Put this state in its place, as when something that was only tried is taken back. */
+  put(state: T): void;
+  /** It says where one is (a selection, a page), and not what was made. */
+  passing?: boolean;
+  /** A cheap value that is another one when the state is another. Defaults to `get()`. */
+  mark?(): unknown;
+}
+/** A command that acts on the app's own stores. The texts may be getters: they are read when they are needed. */
+export interface LiveCommand {
+  doc: string;
+  label?: string;
+  pressed?(ctx: any, args: any): unknown;
+  input?: Schema;
+  keys?: string | readonly string[];
+  /** Its keys work on this page, before those of everywhere. Omit for everywhere. */
+  page?: string;
+  /** Commands of everywhere whose key this one takes on its page, and is meant to. */
+  shadows?: readonly string[];
+  touch?: 'bar' | 'more' | 'tap' | 'view' | 'inner';
+  roles?: readonly string[];
+  /** `true`, or why not. */
+  can?(ctx: any, args: any): true | string;
+  /** Do it. A list is given to the engine's `write`, `false` is a refusal, and a promise is waited for. */
+  acts(ctx: any, args: any, how: LiveHow): unknown;
+  /** What must be asked of a person first, or nothing. Given to the engine's `ask`. */
+  asks?(ctx: any, args: any, how: LiveHow): unknown;
+  /** Why it cannot be only tried: what it reaches that cannot be put back (a file, a sound, a network). */
+  outside?: string;
+  words?: readonly string[];
+  examples?: readonly Example<any>[];
+  needs?(ctx: any, args: any): readonly Call[];
+  next?(ctx: any, args: any): readonly Hint[];
+  spares?: readonly string[];
+  goes?: boolean;
+  /** What the app itself keeps with it. The library does not look at it. */
+  own?: any;
+}
+export interface LiveEntry { id: string; owner: string; name: string; command: LiveCommand; keys: readonly string[]; page: string }
+/** How it is run. An app adds its own, which reach `around`, `write` and `acts`. */
+export interface LiveHow {
+  /** What is asked first has been answered. */
+  confirmed?: boolean;
+  /** Not something that was asked for: it is not heard, counted or held against the rules. */
+  quiet?: boolean;
+  /** What it would change must be this, or nothing is done. */
+  expect?(gave: readonly unknown[]): boolean;
+  /** Set by the engine when it is only asked whether it can be done. */
+  asking?: boolean;
+  [own: string]: unknown;
+}
+export type LiveRan = ({ ok: true; said?: string; why?: never } | { ok: false; why: string; said?: string }) & LiveMore;
+export interface LiveMore {
+  /** Something that was made is another now. */
+  changed: boolean;
+  /** What the command gave back. */
+  gave?: unknown;
+  /** A person was asked first, and it has not been done yet. */
+  asked?: boolean;
+  /** `how.expect` said no. */
+  unlike?: boolean;
+  /** What was thrown. */
+  cause?: unknown;
+  /** It goes on. This is what comes of it. */
+  waits?: Promise<LiveRan>;
+}
+export interface LiveOptions {
+  /** The app's stores by name. They are the engine's `slices`. */
+  holds: Readonly<Record<string, Hold<any>>>;
+  /** What a command of a part is given. */
+  context(owner: string): unknown;
+  /** Between a part's name and a command's. Defaults to `':'`. */
+  join?: string;
+  /** What is run is run inside this: for a command that acts somewhere else than where one is. */
+  around?(f: () => unknown, how: LiveHow, e: LiveEntry, args: unknown): unknown;
+  /** Why nothing but some commands can be done now, or ''. */
+  refuse?(e: LiveEntry, args: unknown, how: LiveHow): string | undefined;
+  /** Is told when `can` said no to something that was asked for. */
+  refused?(e: LiveEntry, args: unknown, why: string, how: LiveHow): void;
+  /** What it is given, made the app's own. */
+  read?(args: unknown): unknown;
+  /** What is wrong with what it was given, or ''. Without it, or for `undefined`, `input` decides. */
+  wrong?(e: LiveEntry, args: unknown, how: LiveHow): string | undefined;
+  /** Put what a command gave back in the app's document. Gives why it was not taken, or ''. False: it was not, and what was said is why. */
+  write?(changes: readonly unknown[], o: { entry: LiveEntry; args: unknown; how: LiveHow; ctx: unknown; late: boolean }): string | false;
+  /** A door that is no loss while a command is only tried (a note is not heard). Using any other, a command must say so (`outside`). */
+  light?(what: string): boolean;
+  /** Put a question to a person, and `go` on with the answer. */
+  ask?(question: unknown, go: (args?: unknown, how?: LiveHow) => LiveRan): void;
+  /** Is told just before a command acts. */
+  began?(e: LiveEntry, args: unknown, how: LiveHow): void;
+  /** Is told what a command threw. Gives what to say to a person. */
+  fell?(cause: unknown, e: LiveEntry, args: unknown, changed: boolean): string | undefined;
+  /** What those who listen are to know of how it stood before. */
+  note?(e: LiveEntry, args: unknown, how: LiveHow): object;
+  /** The same, when it is done. */
+  noted?(more: any): object;
+  /** Commands that are not themselves what is asked for, such as the movement of a pointer. */
+  quiet?(e: LiveEntry, how: LiveHow): boolean;
+  /** Run `f` with everything put back after it. Without it, each store is put back. */
+  aside?(f: () => unknown): unknown;
+  /** The order of the commands. */
+  rank?(id: string): number;
+  history?: History;
+  /** The command that takes back, so that those who listen know it. */
+  undo?: string;
+  parts?(): readonly Pick<Part, 'name' | 'hints'>[];
+  /** What must be so after every command, held against each with `check`. */
+  rules?: readonly Rule[];
+  check?: boolean;
+  fault?(f: Fault): void;
+  now?(): number;
+  /** How many of the last commands are kept. Defaults to 400. */
+  log?: number;
+}
+export interface Live extends HelpSource {
+  readonly registry: { readonly commands: ReadonlyMap<string, LiveEntry> };
+  /** More commands of a part, at any time. `again`: each takes the place of one that is there. */
+  add(owner: string, commands: Readonly<Record<string, LiveCommand>>, o?: { again?: boolean }): LiveEntry[];
+  ordered(): LiveEntry[];
+  run(id: string, args?: unknown, how?: LiveHow): LiveRan;
+  can(id: string, args?: any, how?: LiveHow): true | string;
+  pressed(id: string, args?: unknown): boolean | null;
+  /** What it would do, done aside. A command with `outside`, or one that waits, is refused. */
+  preview(id: string, args?: any): Foretold;
+  aside(id: string, args?: any): HelpSource | null;
+  /** Run `f` and put everything back. Nothing in it is heard. */
+  apart<T>(f: () => T): T;
+  from(slices: Readonly<Record<string, Json>>): HelpSource;
+  readonly slices: Readonly<Record<string, Json>>;
+  /** The command that a key runs on a page, now. */
+  forKey(key: string, page?: string, fits?: (e: LiveEntry) => boolean): LiveEntry | null;
+  /** Each door to the world outside the stores asks this first. True: it is only being tried, so do nothing. */
+  reaches(what: string): boolean;
+  /** Words said to a person now are the answer of the command that runs. */
+  said(text: string): boolean;
+  heard(f: (q: Asked, more: any) => void): () => void;
+  /** All that is wrong with the commands as they are written. For a test. */
+  lint(): Fault[];
+  /** Only its keys: two commands for one on a page, or one that hides an everywhere key without saying so. */
+  clashes(): Fault[];
+  readonly log: readonly { at: number; command: string; args: unknown; how: LiveHow }[];
+  /** How often each was run. */
+  readonly times: ReadonlyMap<string, number>;
+  readonly faults: readonly Fault[];
+  /** What broke a rule, with `check`. */
+  readonly broken: readonly { command: string; args: unknown; rule: string; why: string }[];
+  blame(f: Fault): void;
+  readonly history?: History;
+  readonly trying: boolean;
+  readonly running: boolean;
+  close(): void;
+}
+/** An engine for an app that keeps its own stores. Its commands `act` on them. What is only tried is done and put back. */
+export function createLive(o: LiveOptions): Live;
+/** A store of one frozen JSON value, for an app that has none. */
+export function store<T>(first: T): { get(): T; put(state: T): void };
+
+// ---- Rules as data
+export interface RuleStep {
+  command: string; args: unknown;
+  /** What can() said before it. */
+  can: true | string;
+  ok: boolean; why?: string | undefined; said?: string | undefined; gave?: unknown;
+  changed: boolean; goes: boolean; outside: string;
+  /** The names of the slices that only say where one is. */
+  passing: readonly string[];
+  before: Readonly<Record<string, any>>; after: Readonly<Record<string, any>>;
+}
+export interface Rule {
+  id: string;
+  /** What must be so, for a person. */
+  says: string;
+  /** Of every state. `true` or nothing when it is so, `false` or why not when it is not. */
+  always?(slices: Readonly<Record<string, any>>): boolean | string | void;
+  /** Of every step. */
+  each?(step: RuleStep): boolean | string | void;
+  /** Cases that break it, so that a rule that cannot fail is found. */
+  breaks?: readonly Partial<RuleStep>[];
+  /** Cases that are right, and that it must let be. */
+  fits?: readonly Partial<RuleStep>[];
+}
+/** The rules that a step breaks, each with why. */
+export function judge(rules: readonly Rule[], step: RuleStep): { id: string; why: string }[];
+/** The rules that do not see their own `breaks`, or find fault with their `fits`. None is right. */
+export function idle(rules: readonly Rule[]): { id: string; why: string }[];
+/** A whole step from the part that a test cares about. */
+export function stepOf(step: Partial<RuleStep>): RuleStep;
+/** What is owed to whoever asks, in any app. */
+export const manners: readonly Rule[];

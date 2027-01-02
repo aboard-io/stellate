@@ -410,11 +410,11 @@ C.defs('studios', [
         if (v && String(v).trim()) C.exec('jam.name', { value: String(v).trim() });
       });
     } },
-  { id: 'jam.offer', args: {}, label: 'P2P INVITE', icon: 'link',
+  { id: 'jam.offer', outside: 'it speaks to another player', args: {}, label: 'P2P INVITE', icon: 'link',
     tip: 'Create a serverless WebRTC invite code to jam across the internet',
     when: () => true, gen: () => ({}),
     run: async () => { await createOffer(); return null; } },
-  { id: 'jam.accept', args: { code: 'str?' }, label: 'PASTE INVITE', icon: 'import',
+  { id: 'jam.accept', outside: 'it asks a person', args: { code: 'str?' }, label: 'PASTE INVITE', icon: 'import',
     tip: 'Paste a peer P2P invite or answer code to link directly',
     when: () => true, gen: () => ({}),
     run: async (c, a) => {

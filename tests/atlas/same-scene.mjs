@@ -30,11 +30,8 @@ asOf(ROOT, commit, dir);
 /** @typedef {{ w: number, h: number }} Size */
 /** what a list is asked with @typedef {NonNullable<Parameters<Scene['build']>[3]>} Asks */
 const load = async (/** @type {string} */ root) => {
-  const at = (/** @type {string} */ f) => import(pathToFileURL(path.join(root, 'ui/lib/atlas', f)).href);
-  /** @type {Maths} */ const A = await at('math.js');
-  /** @type {Spaces} */ const Space = await at('space.js');
-  /** @type {Scenes} */ const Scene = await at('scene.js');
-  return { A, Space, Scene };
+  const at = (/** @type {string} */ f) => /** @type {Promise<unknown>} */ (import(pathToFileURL(path.join(root, 'ui/lib/atlas', f)).href));
+  return { A: /** @type {Maths} */ (await at('math.js')), Space: /** @type {Spaces} */ (await at('space.js')), Scene: /** @type {Scenes} */ (await at('scene.js')) };
 };
 const before = await load(dir), after = await load(ROOT);
 
@@ -52,7 +49,7 @@ const still = (list, going) => !INKS ? list : list.map(q => q.op === 'text' || '
 let seed = 7;
 const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 /** @template T @param {readonly T[]} l */
-const pick = l => l[Math.floor(random() * l.length)];
+const pick = l => /** @type {T} */ (l[Math.floor(random() * l.length)]);
 const later = () => new Promise(done => setImmediate(done));
 const measure = (/** @type {string} */ t, /** @type {number} */ w) => {
   let s = 0;
@@ -119,13 +116,10 @@ function demo(A, odd = false) {
       more: (/** @type {number} */ n) => n + ' others',
       inside: (/** @type {string} */ id) => hash(id) % 3 ? undefined : WORDS.slice(0, hash(id) % 9),
       face: (/** @type {string} */ id, /** @type {Rect} */ box) => hash(id) % 13 || box.w < 60 ? undefined
-        : (/** @type {Parameters<ReturnType<NonNullable<Source['face']>> & object>[0]} */ b) => {
-          /** @type {Op[]} */ const l = [{ op: 'rect', x: b.x, y: b.y, w: b.w, h: b.h, r: 0, color: b.ink, a: b.a },
-          ...b.wrap('some words on a face', b.w, b.h).map(/** @returns {Op} */ (text, i) =>
+        : (/** @type {Parameters<ReturnType<NonNullable<Source['face']>> & object>[0]} */ b) => /** @type {Op[]} */ ([{ op: 'rect', x: b.x, y: b.y, w: b.w, h: b.h, r: 0, color: b.ink, a: b.a },
+          ...b.wrap('some words on a face', b.w, b.h).map((text, i) =>
             ({ op: 'text', x: b.x, y: b.y + i, size: 11, weight: 500, color: b.ink, a: b.a, text, role: 'face',
-              most: b.measure(text, 500) }))];
-          return l;
-        },
+              most: b.measure(text, 500) }))]),
     } : {}),
   };
 }
@@ -135,13 +129,13 @@ const index = await buildIndex(clone), own = createAtlas({ index, watch: false, 
 const read = new Map();
 /** @returns {Source} */
 const repo = (root = index.rootId) => ({
-  root, chunk: async (/** @type {string} */ id) => { const c = index.chunk(id); if (!c) throw Error('no chunk ' + id); return c; }, search: async () => [], path: async () => [],
+  root, chunk: async (/** @type {string} */ id) => /** @type {import('../../ui/lib/atlas/index.js').Chunk} */ (index.chunk(id)), search: async () => [], path: async () => [],
   content: async (/** @type {string} */ id, from = 0) => {
     const key = id + ' ' + from;
     if (!read.has(key)) read.set(key, index.readContent(id, from));
     const c = await read.get(key);
-    if (!c || c.type === 'none') throw Error('nothing in ' + id);
-    return structuredClone(c);
+    if (!c) throw Error('nothing in ' + id);
+    return /** @type {import('../../ui/lib/atlas/index.js').Content} */ (structuredClone(c));
   },
   picture: (/** @type {string} */ id) => /\.(svg|png|wav)$/.test(id) ? 'pic:' + id : '',
 });
@@ -191,17 +185,17 @@ async function fly(name, source, o = {}) {
   for (let i = 0; i < 8; ++i) await frame();
   for (let trip = 0; trip < (o.trips || 40); ++trip) {
     const shown = two[0].scene.shown, near = shown.filter(s => s.depth && s.w > 20);
-    const some = () => new Set(Array.from({ length: 5 }, () => pick(shown)?.id).flatMap(id => id || []));
+    const some = () => new Set(Array.from({ length: 5 }, () => pick(shown)?.id).filter(id => !!id));
     heat.clear();
     if (trip % 3 === 0) for (const id of some()) heat.set(id, random());
     const ids = some(), under = Object.fromEntries([...some()].map(id => [id, 1 + Math.floor(random() * 9)]));
-    /** @type {Asks[]} */ const ways = [{}, {}, {}, { layer: 'age' }, { found: ids, under }, { found: ids, under, calm: 'sparse' },
+    q = pick(/** @type {Asks[]} */ ([{}, {}, {}, { layer: 'age' }, { found: ids, under }, { found: ids, under, calm: 'sparse' },
       { found: ids, under, calm: 'lit' }, { found: ids, like: 'sun' }, { like: 'sun' }, { like: 'moon', under },
-      { hide: pick(shown)?.id }, { still: true }];
-    q = { ...pick(ways), chosen: pick([null, pick(shown)?.id]), ground: pick(['paper', 'paper', 'white', 'black', undefined]),
-      unit: (o.scene?.unit || 1) * (pick([1, 1, 1, 1.5, 2, 4]) ?? 1) };
+      { hide: pick(shown)?.id }, { still: true }]));
+    q = { ...q, chosen: pick([null, pick(shown)?.id]), ground: pick(['paper', 'paper', 'white', 'black', undefined]),
+      unit: (o.scene?.unit || 1) * pick([1, 1, 1, 1.5, 2, 4]) };
     if (trip % 7 === 3) q.from = new Map(shown.map(s => [s.id, { x: s.y, y: s.x, w: s.h, h: s.w }]));
-    const s = trip % 6 === 5 || !near.length ? null : pick(near), share = pick([0.5, 0.8, 1, 2.5]) ?? 1;
+    const s = trip % 6 === 5 || !near.length ? null : pick(near), share = pick([0.5, 0.8, 1, 2.5]);
     const to = s ? A.hold({ x: v.x + s.x / v.z, y: v.y + s.y / v.z, w: s.w / v.z, h: s.h / v.z }, win, { share }) : home;
     const way = A.flight(v, to, win), steps = 4 + Math.floor(random() * 12);
     for (let i = 1; i <= steps; ++i) {

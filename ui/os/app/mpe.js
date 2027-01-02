@@ -20,10 +20,10 @@ try { take(store && JSON.parse(store.getItem(KEY) || 'null')); } catch (e) { /* 
 if (M.ready) M.ready.then(() => (M.plugin ? Promise.resolve(M.call ? M.call('mpe') : null).then(take) : now.lower || now.upper ? A.mpeSet({}) : null)).catch(() => {});
 const zone = () => { const i = ZONES.findIndex(z => (z.lower > 0) === (now.lower > 0) && (z.upper > 0) === (now.upper > 0)); return Math.max(0, i); };
 C.defs('zones', [
-  { id: 'midi.mpe', args: { value: 'int?' }, label: 'MPE', noIcon: 'a choice', tip: 'Each finger bends, presses and slides its own note. The notes go to the track on channel 1, or 16 for the upper zone',
+  { id: 'midi.mpe', outside: 'it sets the MIDI of this machine', args: { value: 'int?' }, label: 'MPE', noIcon: 'a choice', tip: 'Each finger bends, presses and slides its own note. The notes go to the track on channel 1, or 16 for the upper zone',
     get: () => zone(), opts: () => ZONES.map(z => z.name), gen: (c, r) => ({ value: Math.floor(r() * ZONES.length) }),
     run: (c, a) => { const z = ZONES[Host.clamp(a.value | 0, 0, ZONES.length - 1)]; A.mpeSet({ lower: z.lower, upper: z.upper }); } },
-  { id: 'midi.mpeBend', args: { value: 'int?' }, label: 'BEND RANGE', short: 'BEND', noIcon: 'a choice', tip: 'Semitones a finger bends at most. Set the same on the controller',
+  { id: 'midi.mpeBend', outside: 'it sets the MIDI of this machine', args: { value: 'int?' }, label: 'BEND RANGE', short: 'BEND', noIcon: 'a choice', tip: 'Semitones a finger bends at most. Set the same on the controller',
     get: () => Math.max(0, RANGES.indexOf(now.bend)), opts: () => RANGES.map(String), gen: (c, r) => ({ value: Math.floor(r() * RANGES.length) }),
     run: (c, a) => A.mpeSet({ bend: RANGES[Host.clamp(a.value | 0, 0, RANGES.length - 1)] }) },
 ]);

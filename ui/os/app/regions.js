@@ -70,7 +70,7 @@ C.defs('sample',[
       if (!q) { Host.say('No matching zero crossings'); return null; }
       return edit(c,a,{loop_start:q.start,loop_end:q.end-1,loop_mode:'loop_continuous'});
     }},
-  {id:'sample.sfz',label:'EXPORT SFZ',icon:'save',args:{t:'int?',keys:'list?',velocities:'list?',render:'int?'},
+  {id:'sample.sfz',outside:'it hands over a file',label:'EXPORT SFZ',icon:'save',args:{t:'int?',keys:'list?',velocities:'list?',render:'int?'},
     tip:'Save this sound as an SFZ and WAV files in a zip',when:(c,a)=>{ const tr = track(c,a); return !!tr && tr.mode!==4; },
     whyNot:()=> 'Choose an instrument or drum track',gen:()=>({keys:[60],velocities:[100]}),
     run:async(c,a)=>{

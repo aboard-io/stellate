@@ -433,7 +433,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'io.hwInsert.ping',
+    id: 'io.hwInsert.ping', outside: 'it measures a device that is plugged in',
     args: { sendBus: 'int?', returnBus: 'int?' },
     writes: ['io', 'tracks', 'buses', 'mix'],
     label: 'MEASURE OUTSIDE GEAR',

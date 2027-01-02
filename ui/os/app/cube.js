@@ -55,7 +55,7 @@ A.cubeOps = (/** @type {Song} */ s, /** @type {number} */ id, /** @type {string}
 };
 const busy = () => !!(M.cubeJob && M.cubeJob.state === 1) || !!A.cubeBusy;
 C.defs('global', [
-  { id: 'cube.capture', args: {}, label: 'Record a wave cube', icon: 'cube16', when: c => (c.tr.mode === 0 || c.tr.mode === 1) && !busy() && (c.s.cubes || []).length < 16,
+  { id: 'cube.capture', outside: 'it takes what was heard out of the sound engine', args: {}, label: 'Record a wave cube', icon: 'cube16', when: c => (c.tr.mode === 0 || c.tr.mode === 1) && !busy() && (c.s.cubes || []).length < 16,
     whyNot: c => busy() ? 'A cube is being made' : (c.s.cubes || []).length >= 16 ? 'The song has sixteen cubes' : 'Only a POLY or MONO track has a sound to hold',
     on: () => busy(), tip: 'The track\'s sound held at 8 keys and 4 velocities, as a cube', gen: () => ({}),
     run: async c => {

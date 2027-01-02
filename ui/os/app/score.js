@@ -335,7 +335,7 @@ function near(s, bars) {
   return [a + 1, Math.min(all, a + 2)];
 }
 C.defs('global', [
-  { id: 'score.begin', args: { meter: 'str?', key: 'str?', bpm: 'num?', bars: 'int?', sound: 'str?', name: 'str?' }, label: 'START A PIECE', icon: 'newdoc',
+  { id: 'score.begin', outside: 'it waits for a song to be made', args: { meter: 'str?', key: 'str?', bpm: 'num?', bars: 'int?', sound: 'str?', name: 'str?' }, label: 'START A PIECE', icon: 'newdoc',
     tip: 'Start a piece for two hands on one instrument. Choose the metre, key and tempo. Undo restores the previous piece.',
     words: ['new', 'start', 'compose', 'piano', 'two hands', 'minuet', 'waltz', 'song', 'empty'], spares: ['song.meter', 'song.key', 'song.scale', 'song.bpm', 'track.playsInto'],
     examples: [{ say: 'a minuet in G', args: { meter: '3/4', key: 'G', bpm: 112, bars: 8 } }, { say: 'a nocturne in E minor', args: { meter: '6/8', key: 'Em', bpm: 60 } }],

@@ -108,6 +108,8 @@ interface S88Model {
   ownSong?(): Song;
   /** is something heard that is not the song's own? */
   heardOnly?(): boolean;
+  /** asked before the engine is called: true while a command is only tried, and then nothing goes to it */
+  onlyTried?(what: string): boolean;
   previewing?: (owner?: string) => boolean;
   stopPreview?: () => void;
   previewPattern?: (song: Song) => Song;

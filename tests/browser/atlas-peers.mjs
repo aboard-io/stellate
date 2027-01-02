@@ -47,7 +47,7 @@ if (!q.has('wait')) go();
 async function serveAtlas() {
   const inst = createAtlas({ index: buildIndex(dir), watch: false, watchWorktrees: false, persist: false });
   /** @type {Set<string>} */ const out = new Set();
-  /** @type {Map<import('node:stream').Duplex, string>} */ const sockets = new Map();
+  /** @type {Map<import('node:net').Socket, string>} */ const sockets = new Map();
   const server = createServer((q, r) => {
     const { pathname } = new URL(q.url || '/', 'http://x');
     if (pathname.startsWith('/atlas/')) {
@@ -71,16 +71,14 @@ async function serveAtlas() {
       socket.destroy();
       return;
     }
-    sockets.set(socket, token);
-    socket.on('close', () => sockets.delete(socket));
+    sockets.set(/** @type {import('node:net').Socket} */ (socket), token);
+    socket.on('close', () => sockets.delete(/** @type {import('node:net').Socket} */ (socket)));
     inst.live.handleUpgrade(q, socket, head);
   });
   await new Promise(ok => server.listen(0, '127.0.0.1', () => ok(null)));
-  const at = server.address();
-  assert(at && typeof at === 'object');
   return {
     live: inst.live,
-    url: `http://127.0.0.1:${at.port}/peer.html`,
+    url: `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/peer.html`,
     invite(/** @type {string} */ id) {
       const made = inst.live.createInvite('owner', { id, name: id, role: 'editor' });
       assert('token' in made);
@@ -203,7 +201,7 @@ async function tests(name, browser, walled = false) {
     // ---- where the other is, by the line that may lose things
     await a.evaluate(() => window.link.here({ point: { id: 'f:src/a.js', x: 0.25, y: 0.5 } }));
     await b.waitForFunction(() => window.link.others()
-      .some(({ who, point: at }) => who === 'ann' && !!at && typeof at === 'object' && 'x' in at && at.x === 0.25));
+      .some(o => o.who === 'ann' && /** @type {{ x: number }} */ (o.point).x === 0.25));
 
     // ---- more than the machine sends or holds at a time, all at once
     await b.evaluate(() => {

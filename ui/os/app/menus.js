@@ -309,7 +309,7 @@ add('control', at => {
 
 /** a menu as a script reads it @param {(S88MenuRow | '-')[]} rows @returns {Promise<S88MenuTold[]>} */
 const told = rows => Promise.all(rows.filter(r => r !== '-').map(async r => ({ name: r.name, ...r.run && { command: r.run, args: r.args || {} }, ...r.on != null && { on: !!r.on }, ...r.off && { off: r.off }, ...r.rows && { rows: await told(await r.rows()) } })));
-C.defs('ui', [{ id: 'view.menu', args: { name: 'str', at: 'obj?' }, label: 'WHAT IS IN A MENU', noIcon: 'it answers', writes: [], words: ['menu', 'rows'], tip: 'The rows of a menu of the page, and the command of each. With no such menu, the names of those there are',
+C.defs('ui', [{ id: 'view.menu', outside: 'it waits for the library', args: { name: 'str', at: 'obj?' }, label: 'WHAT IS IN A MENU', noIcon: 'it answers', writes: [], words: ['menu', 'rows'], tip: 'The rows of a menu of the page, and the command of each. With no such menu, the names of those there are',
   gen: () => ({ name: 'song' }), run: async (_c, a) => all.has(a.name) ? { menu: a.name, rows: await told(of(a.name, a.at)) } : { menus: [...all.keys()] } }]);
 window.S88Menus = { add, of, run, names: () => [...all.keys()], scales };
 })();

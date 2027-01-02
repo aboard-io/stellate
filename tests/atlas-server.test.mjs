@@ -25,11 +25,11 @@ import { yardstick } from './atlas/yardstick.mjs';
 /** @typedef {{ method?: string, headers?: http.OutgoingHttpHeaders, body?: string, signal?: AbortSignal }} Asking */
 
 const need = createRequire(import.meta.url);
-/** @type {typeof import('../ui/lib/atlas/math.js')} */ const A = need('../ui/lib/atlas/math.js');
-/** @type {typeof import('../ui/lib/atlas/space.js')} */ const Space = need('../ui/lib/atlas/space.js');
-/** @type {typeof import('../ui/lib/atlas/scene.js')} */ const Scene = need('../ui/lib/atlas/scene.js');
-/** @type {typeof import('../ui/lib/atlas/term.js')} */ const Term = need('../ui/lib/atlas/term.js');
-/** @type {typeof import('../ui/lib/atlas/source-http.js')} */ const SourceHttp = need('../ui/lib/atlas/source-http.js');
+const A = /** @type {typeof import('../ui/lib/atlas/math.js')} */ (need('../ui/lib/atlas/math.js'));
+const Space = /** @type {typeof import('../ui/lib/atlas/space.js')} */ (need('../ui/lib/atlas/space.js'));
+const Scene = /** @type {typeof import('../ui/lib/atlas/scene.js')} */ (need('../ui/lib/atlas/scene.js'));
+const Term = /** @type {typeof import('../ui/lib/atlas/term.js')} */ (need('../ui/lib/atlas/term.js'));
+const SourceHttp = /** @type {typeof import('../ui/lib/atlas/source-http.js')} */ (need('../ui/lib/atlas/source-http.js'));
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURE_ROOT = path.join(ROOT, 'tests/fixtures/atlas');
@@ -46,25 +46,17 @@ function ok(cond, msg) {
   }
 }
 /** what a loop inside a list reads of it, which is there @template T @param {readonly T[]} l @param {number} i */
-const nth = (l, i) => { const v = l[i]; if (v === undefined) throw new Error('nothing at ' + i); return v; };
-const addressOf = (/** @type {http.Server} */ s) => { const a = s.address(); assert(a && typeof a === 'object'); return a; };
-const portOf = (/** @type {http.Server} */ s) => addressOf(s).port;
-/** a fetch that a test answers, told where as text @param {(url: string, init: RequestInit) => Promise<Response>} f @returns {typeof fetch} */
-const asFetch = f => (url, init = {}) => f(url instanceof Request ? url.url : String(url), init);
-/** an answer that is a chunk @param {{ body: Buffer }} r @returns {Chunk} */
-const readChunk = r => JSON.parse(r.body.toString('utf8'));
-/** an answer that is content @param {{ body: Buffer }} r @returns {Content} */
-const readContent = r => JSON.parse(r.body.toString('utf8'));
-
-/** @param {http.Server} s @returns {Promise<void>} */
-const listening = s => new Promise(r => s.listen(0, '127.0.0.1', () => r()));
-/** @param {http.Server} s @returns {Promise<void>} */
-const closed = s => new Promise(r => s.close(() => r()));
+const nth = (l, i) => /** @type {T} */ (l[i]);
+const portOf = (/** @type {http.Server} */ s) => /** @type {import('node:net').AddressInfo} */ (s.address()).port;
+/** a stand-in for fetch, as far as source-http.js reads what it gives @param {(url: string, init?: Asking) => Promise<{ ok: boolean, status: number | undefined, json(): Promise<unknown> }>} f */
+const asFetch = f => /** @type {typeof fetch} */ (/** @type {unknown} */ (f));
+/** an answer that is JSON @param {{ body: Buffer }} r @returns {unknown} */
+const read = r => JSON.parse(r.body.toString('utf8'));
 
 /** Detect once whether loopback TCP connect is permitted in this environment. */
 async function probeTcpLoopback() {
   const s = http.createServer((_q, r) => r.end('ok'));
-  await listening(s);
+  await /** @type {Promise<void>} */ (new Promise(r => s.listen(0, '127.0.0.1', () => r())));
   const port = portOf(s);
   try {
     await new Promise((resolve, reject) => {
@@ -73,11 +65,11 @@ async function probeTcpLoopback() {
     });
     return true;
   } catch (e) {
-    const code = e instanceof Error && 'code' in e ? e.code : undefined;
+    const code = /** @type {NodeJS.ErrnoException | null} */ (e)?.code;
     if (code === 'EPERM' || code === 'EACCES') return false;
     throw e;
   } finally {
-    await closed(s);
+    await /** @type {Promise<void>} */ (new Promise(r => s.close(() => r())));
   }
 }
 
@@ -160,7 +152,7 @@ function rawRequest(srv, reqPath, opts = {}) {
  */
 function makeFetchFor(srv) {
   if (USE_TCP) return fetch;
-  return asFetch((urlStr, init) => new Promise((resolve, reject) => {
+  return asFetch((urlStr, init = {}) => new Promise((resolve, reject) => {
     const u = new URL(urlStr);
     const signal = init.signal;
     if (signal && signal.aborted) return reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
@@ -169,7 +161,7 @@ function makeFetchFor(srv) {
       port: srv.port,
       method: init.method || 'GET',
       path: u.pathname + u.search,
-      headers: { Connection: 'close', ...Object.fromEntries(new Headers(init.headers)) },
+      headers: { Connection: 'close', ...(init.headers || {}) },
       createConnection: () => {
         const [clientSock, serverSock] = makeDuplexPair();
         srv.server.emit('connection', serverSock);
@@ -193,7 +185,13 @@ function makeFetchFor(srv) {
           },
           cancel() { req.destroy(); res.destroy(); },
         });
-        return resolve(new Response(body, { status: Number(res.statusCode) }));
+        const answer = {
+          ok: Number(res.statusCode) >= 200 && Number(res.statusCode) < 300,
+          status: res.statusCode,
+          body,
+          async json() { throw new Error('stream'); },
+        };
+        return resolve(answer);
       }
       /** @type {Buffer[]} */ const chunks = [];
       res.on('data', (/** @type {Buffer} */ d) => chunks.push(d));
@@ -201,7 +199,14 @@ function makeFetchFor(srv) {
         /** @type {Buffer} */ let buf = Buffer.concat(chunks);
         if (res.headers['content-encoding'] === 'gzip') buf = zlib.gunzipSync(buf);
         else if (res.headers['content-encoding'] === 'br') buf = zlib.brotliDecompressSync(buf);
-        resolve(new Response(new Uint8Array(buf), { status: Number(res.statusCode) }));
+        const answer = {
+          ok: Number(res.statusCode) >= 200 && Number(res.statusCode) < 300,
+          status: res.statusCode,
+          async json() { return read({ body: buf }); },
+          async text() { return buf.toString('utf8'); },
+          async arrayBuffer() { return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength); },
+        };
+        resolve(answer);
       });
     });
     req.on('error', reject);
@@ -472,7 +477,7 @@ const repoSrv = await startServer({ port: 0, index: repoIdx, watch: false });
 let chunkP95Ms = 0;
 let chunkMedMs = 0;
 try {
-  ok(addressOf(repoSrv.server).address === '127.0.0.1', 'server bound strictly to 127.0.0.1');
+  ok(/** @type {import('node:net').AddressInfo} */ (repoSrv.server.address()).address === '127.0.0.1', 'server bound strictly to 127.0.0.1');
 
   const sampleIds = [...repoIdx.chunks.keys()].slice(0, 60);
   await rawRequest(repoSrv, `/atlas/chunk/${encodeURIComponent('system')}`);
@@ -493,7 +498,7 @@ try {
   // ETag + 304 + Brotli check
   const brRes = await rawRequest(repoSrv, `/atlas/chunk/${encodeURIComponent('system')}`, { headers: { 'Accept-Encoding': 'br' } });
   ok(brRes.status === 200 && brRes.headers['content-encoding'] === 'br', 'brotli compression supported');
-  const brChunk = readChunk({ body: zlib.brotliDecompressSync(brRes.body) });
+  const brChunk = /** @type {Chunk} */ (read({ body: zlib.brotliDecompressSync(brRes.body) }));
   ok(brChunk.id === 'system' && brRes.headers.etag === `"${brChunk.rev}"`, 'brotli payload and ETag match');
   const r304 = await rawRequest(repoSrv, `/atlas/chunk/${encodeURIComponent('system')}`, { headers: { 'If-None-Match': brRes.headers.etag } });
   ok(r304.status === 304 && r304.body.length === 0, 'ETag returns 304 Not Modified');
@@ -501,7 +506,7 @@ try {
   // Content tokenization check on lib/math.js
   const mathRes = await rawRequest(repoSrv, `/atlas/content/${encodeURIComponent('f:lib/math.js')}`);
   ok(mathRes.status === 200, 'content of lib/math.js returns 200');
-  const mathContent = readContent(mathRes), { lines, spans, classes } = mathContent;
+  const mathContent = /** @type {Content} */ (read(mathRes)), { lines, spans, classes } = mathContent;
   assert(lines && spans && classes);
   ok(mathContent.type === 'text' && lines.length > 30, 'lib/math.js text lines returned');
   ok(Array.isArray(classes) && classes.join(',') === 'keyword,string,comment,number,name', 'tokenizer classes');
@@ -512,13 +517,13 @@ try {
   // Symbol content check
   const symRes = await rawRequest(repoSrv, `/atlas/content/${encodeURIComponent('s:lib/math.js#clamp')}`);
   ok(symRes.status === 200, 'symbol content returns 200');
-  const symContent = readContent(symRes);
+  const symContent = /** @type {Content} */ (read(symRes));
   ok(symContent.lines?.[0]?.includes('function clamp'), 'symbol content slices right lines');
 
   // PNG image dimension check
   const pngRes = await rawRequest(repoSrv, `/atlas/content/${encodeURIComponent('f:assets/pixel.png')}`);
   ok(pngRes.status === 200, 'content of assets/pixel.png returns 200');
-  const pngContent = readContent(pngRes);
+  const pngContent = /** @type {Content} */ (read(pngRes));
   ok(pngContent.type === 'image' && pngContent.width === 16 && pngContent.height === 12, 'PNG image dimensions parsed (16x12)');
 
   // Mounted handler test (as tools/serve.mjs will mount atlas(req, res))
@@ -527,14 +532,12 @@ try {
     if ((req.url || '').startsWith('/atlas/')) { mounted.atlas(req, res); return; }
     res.writeHead(404); res.end();
   });
-  await listening(mountSrv);
+  await /** @type {Promise<void>} */ (new Promise(r => mountSrv.listen(0, '127.0.0.1', () => r())));
   const mSrvObj = { server: mountSrv, port: portOf(mountSrv) };
   const mRes = await rawRequest(mSrvObj, '/atlas/chunk/system');
-  ok(mRes.status === 200 && readChunk(mRes).id === 'system', 'mounted atlas(req, res) handler works');
+  ok(mRes.status === 200 && /** @type {Chunk} */ (read(mRes)).id === 'system', 'mounted atlas(req, res) handler works');
   mounted.close();
-  const shut = closed(mountSrv);
-  mountSrv.closeAllConnections?.();
-  await shut;
+  await /** @type {Promise<void>} */ (new Promise(r => { mountSrv.close(() => r()); mountSrv.closeAllConnections?.(); }));
 } finally {
   await repoSrv.close();
   fs.rmSync(fixtureCopy, { recursive: true, force: true });
@@ -597,8 +600,8 @@ try {
     ok(swapRes.status === 404, `security: post-index symlink escape returned ${swapRes.status} (expected 404)`);
 
     // Content pagination (> 2000 lines)
-    const p0 = readContent(await rawRequest(srv, `/atlas/content/${encodeURIComponent('f:src/big.js')}?from=0`));
-    const p1 = readContent(await rawRequest(srv, `/atlas/content/${encodeURIComponent('f:src/big.js')}?from=2000`));
+    const p0 = /** @type {Content} */ (read(await rawRequest(srv, `/atlas/content/${encodeURIComponent('f:src/big.js')}?from=0`)));
+    const p1 = /** @type {Content} */ (read(await rawRequest(srv, `/atlas/content/${encodeURIComponent('f:src/big.js')}?from=2000`)));
     ok(p0.lines?.length === 2000 && p0.total === 2150 && p0.from === 0, 'pagination page 0');
     ok(p1.lines?.length === 150 && p1.total === 2150 && p1.from === 2000, 'pagination page 1');
     ok(p1.spans && p1.spans.length > 0 && p1.spans.every(s => s[0] >= 2000 && s[0] < 2150), 'paginated spans use absolute line indices');
@@ -631,7 +634,7 @@ try {
     /** @type {import('../ui/lib/atlas/index.js').LiveEvent[]} */ const liveEvents = [];
     /** @typedef {{ ids: string[], at: number }} Changed */
     /** @type {((c: Changed) => void) | null} */ let resolveChanged = null;
-    /** @type {Promise<Changed>} */ const changedPromise = new Promise(r => { resolveChanged = r; });
+    const changedPromise = /** @type {Promise<Changed>} */ (new Promise(r => { resolveChanged = r; }));
     const stopWatch = liveSource.watch(
       ids => { if (resolveChanged) { const fn = resolveChanged; resolveChanged = null; fn({ ids, at: performance.now() }); } },
       ev => { liveEvents.push(ev); }
@@ -666,8 +669,10 @@ try {
 
     const editStart = performance.now();
     fs.appendFileSync(path.join(fx.repo, targetRel), '\nexport function addedLiveFn() { return 99; }\n');
-    /** @type {Promise<never>} */ const late = new Promise((_, rej) => setTimeout(() => rej(new Error('SSE changed event timed out')), 2000));
-    const changed = await Promise.race([changedPromise, late]);
+    const changed = await Promise.race([
+      changedPromise,
+      /** @type {Promise<never>} */ (new Promise((_, rej) => setTimeout(() => rej(new Error('SSE changed event timed out')), 2000))),
+    ]);
     editEventMs = changed.at - editStart;
     // fs.watch + debounce + SSE round-trip can take 100-200 ms on a busy OS; scale by yardstick
     const editLimit = ys.limit(250);
@@ -775,8 +780,8 @@ try {
   const mockFetch = asFetch(async url => {
     seenUrls.push(url);
     ++calls;
-    if (calls < 3) return new Response('{}', { status: 503 });
-    return new Response(JSON.stringify({ v: 1, id: 's:a/b?c#d%20e' }));
+    if (calls < 3) return { ok: false, status: 503, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => ({ v: 1, id: 's:a/b?c#d%20e' }) };
   });
   const src = SourceHttp.create('http://127.0.0.1:9999/atlas', { mode: 'server', tries: 3, retryDelay: 5, fetch: mockFetch });
   const c = await src.chunk('s:a/b?c#d%20e');
@@ -787,51 +792,42 @@ try {
   let calls404 = 0;
   const src404 = SourceHttp.create('http://127.0.0.1:9999/atlas', {
     mode: 'server', tries: 3, retryDelay: 5,
-    fetch: asFetch(async () => { ++calls404; return new Response('{}', { status: 404 }); }),
+    fetch: asFetch(async () => { ++calls404; return { ok: false, status: 404, json: async () => ({}) }; }),
   });
   let got404 = false;
-  try { await src404.chunk('missing'); } catch (e) { got404 = e instanceof Error && 'status' in e && e.status === 404; }
+  try { await src404.chunk('missing'); } catch (e) { got404 = /** @type {{ status?: number }} */ (e).status === 404; }
   ok(got404 && calls404 === 1, 'source-http does not retry 404');
 
   // Abort cancels during retry backoff immediately
   const ac = new AbortController();
   const srcAbort = SourceHttp.create('http://127.0.0.1:9999/atlas', {
     mode: 'server', tries: 4, retryDelay: 2000,
-    fetch: asFetch(async () => { setTimeout(() => ac.abort(), 15); return new Response('{}', { status: 503 }); }),
+    fetch: asFetch(async () => { setTimeout(() => ac.abort(), 15); return { ok: false, status: 503, json: async () => ({}) }; }),
   });
   const t0 = performance.now();
   let aborted = false;
-  try { await srcAbort.chunk('x', ac.signal); } catch (e) { aborted = e instanceof Error && e.name === 'AbortError'; }
+  try { await srcAbort.chunk('x', ac.signal); } catch (e) { aborted = /** @type {Error} */ (e).name === 'AbortError'; }
   ok(aborted && performance.now() - t0 < ys.limit(500), 'source-http aborts retry backoff promptly');
 
   // EventSource path in source-http.js (browser environment)
-  /** @type {{ closed: boolean, url: string, changed: string[] | null, live: import('../ui/lib/atlas/index.js').LiveEvent | null }} */
-  const es = { closed: false, url: '', changed: null, live: null };
-  /** @type {Map<string, (e: MessageEvent) => unknown>} */ const listeners = new Map();
-  const tell = (/** @type {string} */ name, /** @type {object} */ data) => listeners.get(name)?.(new MessageEvent(name, { data: JSON.stringify(data) }));
-  // (all that an EventSource has, and says only what the test says)
-  class MockES extends EventTarget {
-    static CONNECTING = /** @type {const} */ (0);
-    static OPEN = /** @type {const} */ (1);
-    static CLOSED = /** @type {const} */ (2);
-    CONNECTING = MockES.CONNECTING; OPEN = MockES.OPEN; CLOSED = MockES.CLOSED;
-    readyState = 1; withCredentials = false; onerror = null; onmessage = null; onopen = null;
-    constructor(/** @type {string | URL} */ url) { super(); this.url = es.url = String(url); }
-    /** @override @param {string} name @param {EventListenerObject | ((this: EventSource, e: MessageEvent) => unknown) | null} fn */
-    addEventListener(name, fn) { if (fn) listeners.set(name, e => typeof fn === 'function' ? fn.call(this, e) : fn.handleEvent(e)); }
-    /** @override */
-    removeEventListener() {}
-    close() { es.closed = true; }
+  let esClosed = /** @type {boolean} */ (false);
+  let esUrl = '';
+  /** @type {Map<string, (e: { data: string }) => void>} */ const listeners = new Map();
+  class MockES {
+    constructor(/** @type {string} */ url) { esUrl = url; }
+    addEventListener(/** @type {string} */ name, /** @type {(e: { data: string }) => void} */ fn) { listeners.set(name, fn); }
+    close() { esClosed = true; }
   }
-  const srcES = SourceHttp.create('http://127.0.0.1:9999/atlas', { mode: 'server', fetch: mockFetch, EventSource: MockES });
-  const stopES = srcES.watch(ids => { es.changed = ids; }, ev => { es.live = ev; });
-  tell('changed', { ids: ['system', 'p:core'] });
-  tell('live', { id: 'f:src/dsp.cpp', heat: 0.5, what: 'hit' });
+  const srcES = SourceHttp.create('http://127.0.0.1:9999/atlas', { mode: 'server', fetch: mockFetch, EventSource: /** @type {typeof EventSource} */ (/** @type {unknown} */ (MockES)) });
+  let gotChanged = /** @type {string[] | null} */ (null), gotLive = /** @type {import('../ui/lib/atlas/index.js').LiveEvent | null} */ (null);
+  const stopES = srcES.watch(ids => { gotChanged = ids; }, ev => { gotLive = ev; });
+  listeners.get('changed')?.({ data: JSON.stringify({ ids: ['system', 'p:core'] }) });
+  listeners.get('live')?.({ data: JSON.stringify({ id: 'f:src/dsp.cpp', heat: 0.5, what: 'hit' }) });
   stopES();
-  ok(es.url === 'http://127.0.0.1:9999/atlas/events', 'EventSource connects to /events');
-  ok(Array.isArray(es.changed) && es.changed.length === 2, 'EventSource delivers changed ids');
-  ok(es.live && es.live.id === 'f:src/dsp.cpp' && es.live.heat === 0.5, 'EventSource delivers live event');
-  ok(es.closed === true, 'watch() cleanup closes EventSource');
+  ok(esUrl === 'http://127.0.0.1:9999/atlas/events', 'EventSource connects to /events');
+  ok(Array.isArray(gotChanged) && gotChanged.length === 2, 'EventSource delivers changed ids');
+  ok(gotLive && gotLive.id === 'f:src/dsp.cpp' && gotLive.heat === 0.5, 'EventSource delivers live event');
+  ok(esClosed === true, 'watch() cleanup closes EventSource');
 }
 
 // =========================================================================

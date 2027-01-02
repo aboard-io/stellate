@@ -309,10 +309,10 @@ C.defs('looper', [
 
   { id: 'loop.pick', args: { k: 'int' }, label: (c, a) => 'LOOP ' + ((a.k | 0) + 1), short: (c, a) => String((a.k | 0) + 1), noIcon: 'a number on it', on: (c, a) => (M.looper.sel | 0) === (a.k | 0),
     when: (c, a) => a.k >= 0 && a.k < N, tip: 'The loop the footswitch works', gen: gk, run: (c, a) => { M.looper.sel = a.k | 0; M.loopSelect(a.k | 0); } },
-  { id: 'loop.cycle', args: {}, label: 'FOOTSWITCH', short: 'SWITCH', icon: 'loop', keys: ['f2'],
+  { id: 'loop.cycle', outside: 'it is in the looper of the sound engine', args: {}, label: 'FOOTSWITCH', short: 'SWITCH', icon: 'loop', keys: ['f2'],
     tip: () => { const s = A.loopOf(M.looper.sel | 0).state; return s === 'EMPTY' ? 'Record the selected loop' : s === 'PLAY' ? 'Overdub the selected loop' : 'Play the selected loop'; },
     gen: () => ({}), run: () => { const k = M.looper.sel | 0, s = A.loopOf(k).state; return s === 'EMPTY' || s === 'PLAY' ? withInput(k, 'CYCLE') : act(k, 'CYCLE'); } },
-  { id: 'loop.rec', args: { k: 'int?' }, label: 'RECORD LOOP', short: 'REC', icon: 'rec', when: (c, a) => L(a).state === 'EMPTY',
+  { id: 'loop.rec', outside: 'it is in the looper of the sound engine', args: { k: 'int?' }, label: 'RECORD LOOP', short: 'REC', icon: 'rec', when: (c, a) => L(a).state === 'EMPTY',
     whyNot: 'CLEAR the loop first', tip: (c,a) => c.s.loss?.[K(a)]?.on ? 'Capture the track blend from the next '+(c.s.loss[K(a)].grid===4?'beat':'bar') :
       c.s.loss?.[K(a)]?.inputSteps ? 'Record '+c.s.loss[K(a)].inputSteps+' steps at song tempo' :
       (A.playing() ? 'Record from the next bar' : 'Record now. The first free loop sets the tempo'), gen: gk, run: (c, a) => withInput(K(a), 'REC') },
@@ -329,16 +329,16 @@ C.defs('looper', [
   { id: 'loop.half', args: { k: 'int?' }, label: 'HALF', icon: 'ruler', when: (c, a) => has(a) && (L(a).steps | 0) >= 8 && L(a).state !== 'REC', whyNot: 'Half a beat is too short', tip: 'Keep its first half', gen: gk, run: (c, a) => act(K(a), 'HALF') },
   { id: 'loop.double', whyNot: (_c, a) => has(a) ? 'Finish recording first' : 'Loop ' + (K(a) + 1) + ' is empty. Record into it first', args: { k: 'int?' }, label: 'DOUBLE', icon: 'dup', when: (c, a) => has(a) && L(a).state !== 'REC', tip: 'Twice as long, played twice: overdub the second half', gen: gk, run: (c, a) => act(K(a), 'DOUBLE') },
   { id: 'loop.reverse', whyNot: (_c, a) => 'Loop ' + (K(a) + 1) + ' is empty. Record into it first', args: { k: 'int?' }, label: 'REVERSE', icon: 'flip', on: (c, a) => !!L(a).rev, when: (c, a) => has(a), tip: (c, a) => (L(a).rev ? 'Play it forwards' : 'Play it backwards'), gen: gk, run: (c, a) => act(K(a), 'REVERSE') },
-  { id: 'loop.level', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'LEVEL', noIcon: 'a number', tip: 'How loud it plays, in %', get: (c, a) => L(a).level, range: { min: 0, max: 200, step: 1, def: 100 },
+  { id: 'loop.level', outside: 'it is in the looper of the sound engine', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'LEVEL', noIcon: 'a number', tip: 'How loud it plays, in %', get: (c, a) => L(a).level, range: { min: 0, max: 200, step: 1, def: 100 },
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 201) }), run: (c, a) => { const v = Math.max(0, Math.min(200, Math.round(+a.value || 0))); return setLoop(a, 'level', v); } },
-  { id: 'loop.fade', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'FADE', noIcon: 'a number', tip: 'What an overdub keeps of the layers under it, in %', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },
+  { id: 'loop.fade', outside: 'it is in the looper of the sound engine', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'FADE', noIcon: 'a number', tip: 'What an overdub keeps of the layers under it, in %', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 101) }), run: (c, a) => { const v = Math.max(0, Math.min(100, Math.round(+a.value || 0))); return setLoop(a, 'fade', v); } },
-  { id: 'loop.track', writes: ['loops'], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "Follow the track and its output buses for level, pan, mute and solo. Inserts and sends are bypassed to prevent feedback. Choose OFF for the main return.", get: (c, a) => L(a).track,
+  { id: 'loop.track', outside: 'it is in the looper of the sound engine', writes: ['loops'], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "Follow the track and its output buses for level, pan, mute and solo. Inserts and sends are bypassed to prevent feedback. Choose OFF for the main return.", get: (c, a) => L(a).track,
     opts: c => [{ label: 'OFF', value: -1 }].concat(c.s.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, value: i }))),
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, c.s.tracks.length + 1) - 1 }), run: (c, a) => { const v = Math.max(-1, Math.min(c.s.tracks.length - 1, a.value | 0)); return setLoop(a, 'track', v); } },
-  { id: 'loop.cc', writes: [], args: { value: 'int' }, label: 'FOOT CC', short: 'CC', noIcon: 'a number', tip: 'The MIDI CC that works the footswitch (-1: none)', get: () => M.looper.cc, range: { min: -1, max: 119, step: 1, def: 80 },
+  { id: 'loop.cc', outside: 'it is in the looper of the sound engine', writes: [], args: { value: 'int' }, label: 'FOOT CC', short: 'CC', noIcon: 'a number', tip: 'The MIDI CC that works the footswitch (-1: none)', get: () => M.looper.cc, range: { min: -1, max: 119, step: 1, def: 80 },
     gen: (c, r) => ({ value: rnd(r, 120) }), run: (c, a) => { const v = Math.max(-1, Math.min(119, a.value | 0)); M.looper.cc = v; M.loopCc(v); } },
-  { id: 'loop.monitor', writes: [], args: {}, label: 'MONITOR', when:c=>!!M.looper.monitor || !c.s.loss?.[M.looper.sel]?.on, whyNot:'Use Monitor in Loss Studio', noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
+  { id: 'loop.monitor', outside: 'it is in the looper of the sound engine', writes: [], args: {}, label: 'MONITOR', when:c=>!!M.looper.monitor || !c.s.loss?.[M.looper.sel]?.on, whyNot:'Use Monitor in Loss Studio', noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
     tip: () => (M.looper.monitor ? 'The input plays at its own level' : 'Hear the input at its own level'), gen: () => ({}),
     run: async () => {
       if (M.looper.monitor) {
@@ -354,11 +354,11 @@ C.defs('looper', [
       }
       return null;
     } },
-  { id: 'loop.trim', writes: [], args: { value: 'num' }, label: 'TRIM', noIcon: 'a number', tip: () => 'Loops earlier (+) or later, in ms. Now ' + ((M.looper.late || 0) | 0) + ' ms early',
+  { id: 'loop.trim', outside: 'it is in the looper of the sound engine', writes: [], args: { value: 'num' }, label: 'TRIM', noIcon: 'a number', tip: () => 'Loops earlier (+) or later, in ms. Now ' + ((M.looper.late || 0) | 0) + ' ms early',
     get: () => (M.looper.trim || 0) | 0, range: { min: -100, max: 100, step: 1, def: 0 }, gen: (c, r) => ({ value: rnd(r, 41) - 20 }),
     run: (c, a) => { const v = Math.max(-100, Math.min(100, Math.round(+a.value || 0))); M.looper.trim = v; M.loopIo({ trim: v });
       if (store && !M.plugin) try { store.setItem(KEY, JSON.stringify({ trim: v })); } catch (e) { /* kept for this run */ } } },
-  { id: 'loop.learn', args: {}, label: 'LEARN CC', short: 'LEARN', icon: 'ex:midi', on: () => !!M.looper.learn, tip: () => (M.looper.learn ? 'Waiting for a pedal' : 'Press a MIDI pedal to make it the footswitch'),
+  { id: 'loop.learn', outside: 'it is in the looper of the sound engine', args: {}, label: 'LEARN CC', short: 'LEARN', icon: 'ex:midi', on: () => !!M.looper.learn, tip: () => (M.looper.learn ? 'Waiting for a pedal' : 'Press a MIDI pedal to make it the footswitch'),
     gen: () => ({}), run: () => { M.looper.learn = !M.looper.learn; M.loopLearn(M.looper.learn); } },
   { id: 'loop.bar', writes: [], args: { value: 'int' }, label: 'KEEP AT', noIcon: 'a number', tip: 'The bar KEEP puts the loop on', get: () => U.looper.bar, range: { min: 1, max: 999, step: 1, def: 1 },
     gen: (c, r) => ({ value: 1 + rnd(r, 16) }), run: (c, a) => { U.looper.bar = Math.max(1, Math.min(999, a.value | 0)); } },

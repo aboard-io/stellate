@@ -99,5 +99,8 @@ window.S88State = {
   reset: () => into(U, fresh()),
   keep: () => { const was = heldObj(U); return () => into(U, was); },
   check,
+  /** all of it as JSON, for who looks on (the engine's checks, a rule): what is no JSON (a picture held, a map) is left out */
+  plain: () => JSON.parse(JSON.stringify(U)),
+  put: o => into(U, o),
 };
 })();

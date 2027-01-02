@@ -190,7 +190,7 @@ window.S88CommandGraph = (function(exports) {
 	/** Input that a schema takes, by chance. word: a text for a name
 	* @param {Schema | undefined} s @param {() => number} rnd @param {(name: string) => string} [word] @param {string} [name]
 	* @returns {Json} */
-	function made(s, rnd, word = () => "x", name = "") {
+	function made$1(s, rnd, word = () => "x", name = "") {
 		if (!s) return {};
 		if (s.enum) return s.enum[Math.floor(rnd() * s.enum.length)] ?? null;
 		const count = (a, b) => a + Math.floor(rnd() * (b - a + 1));
@@ -201,7 +201,7 @@ window.S88CommandGraph = (function(exports) {
 			case "string": return word(name).slice(0, s.maxLength ?? 400).padEnd(s.minLength ?? 0, "x");
 			case "array": {
 				const n = count(s.minItems ?? 0, Math.min(s.maxItems ?? 4, (s.minItems ?? 0) + 4));
-				return Array.from({ length: n }, () => made(s.items, rnd, word, name));
+				return Array.from({ length: n }, () => made$1(s.items, rnd, word, name));
 			}
 			case "number":
 			case "integer": {
@@ -211,7 +211,7 @@ window.S88CommandGraph = (function(exports) {
 			}
 			default: {
 				const o = {};
-				for (const [k, q] of Object.entries(s.properties || {})) if (s.required?.includes(k) || rnd() < .5) o[k] = made(q, rnd, word, k);
+				for (const [k, q] of Object.entries(s.properties || {})) if (s.required?.includes(k) || rnd() < .5) o[k] = made$1(q, rnd, word, k);
 				return o;
 			}
 		}
@@ -2087,7 +2087,7 @@ window.S88CommandGraph = (function(exports) {
 				const q = !m.commands.length || waits.length && rnd() < .4 ? null : one(m.commands);
 				const c = q ? {
 					command: q.id,
-					args: made(q.command.input, rnd, (name) => one(m.word(name)) ?? "x")
+					args: made$1(q.command.input, rnd, (name) => one(m.word(name)) ?? "x")
 				} : one(waits);
 				if (!c) break;
 				const r = m.go(s, c);
@@ -2756,7 +2756,7 @@ window.S88CommandGraph = (function(exports) {
 		return [null];
 	}
 	/** What a command is tried with: its examples, nothing where nothing is required, and where neither is there some inputs that its schema has
-	* @param {import('./index.js').Command} command @param {(name: string) => readonly (string | number)[] | undefined} [named] @returns {Json[]} */
+	* @param {Pick<import('./index.js').Command, 'examples' | 'input'>} command @param {(name: string) => readonly (string | number)[] | undefined} [named] @returns {Json[]} */
 	function argsFor(command, named = () => void 0) {
 		/** @type {Json[]} */ const out = [];
 		for (const ex of command.examples || []) out.push(ex.args ?? {});
@@ -4531,6 +4531,747 @@ window.S88CommandGraph = (function(exports) {
 		};
 		return hand;
 	}
+	// ui/lib/command-graph/rules.js
+	/** @typedef {import('./index.js').Rule} Rule */
+	/** @typedef {import('./index.js').RuleStep} RuleStep */
+	/** @typedef {import('./index.js').Json} Json */
+	/** what a rule says of a step, or '' @param {Rule} rule @param {RuleStep} step @returns {string} */
+	function breaks(rule, step) {
+		try {
+			const a = rule.always?.(step.after), b = a === void 0 || a === true ? rule.each?.(step) : a;
+			return b === void 0 || b === true ? "" : typeof b === "string" && b ? b : rule.says;
+		} catch (e) {
+			return `The rule threw: ${told(e)}`;
+		}
+	}
+	/** Every rule that a step breaks, each with why @param {readonly Rule[]} rules @param {RuleStep} step
+	* @returns {{ id: string, why: string }[]} */
+	const judge = (rules, step) => rules.flatMap((r) => {
+		const why = breaks(r, step);
+		return why ? [{
+			id: r.id,
+			why
+		}] : [];
+	});
+	/** A step as a test writes it: what is left out is as it is when nothing is wrong @param {Partial<RuleStep>} s @returns {RuleStep} */
+	const stepOf = (s) => {
+		const before = s.before ?? {};
+		return {
+			command: "do",
+			args: {},
+			can: true,
+			ok: true,
+			changed: false,
+			goes: false,
+			outside: "",
+			passing: [],
+			...s,
+			before,
+			after: s.after ?? before
+		};
+	};
+	/** The rules that do not notice what they are for: `breaks` is missing, or the rule is quiet about it; or that find fault with `fits`.
+	* @param {readonly Rule[]} rules @returns {{ id: string, why: string }[]} */
+	function idle(rules) {
+		const seen = /* @__PURE__ */ new Set(), out = [];
+		for (const r of rules) {
+			if (seen.has(r.id)) out.push({
+				id: r.id,
+				why: "There are two rules with this name"
+			});
+			seen.add(r.id);
+			if (!r.says?.trim()) out.push({
+				id: r.id,
+				why: "It does not say what must be so"
+			});
+			if (!r.always && !r.each) out.push({
+				id: r.id,
+				why: "It looks at nothing: give it always() or each()"
+			});
+			else if (!r.breaks?.length) out.push({
+				id: r.id,
+				why: "It has no case that breaks it"
+			});
+			else for (const [i, s] of r.breaks.entries()) if (!breaks(r, stepOf(s))) out.push({
+				id: r.id,
+				why: `It finds nothing wrong with its case ${i + 1}`
+			});
+			for (const [i, s] of (r.fits ?? []).entries()) {
+				const why = breaks(r, stepOf(s));
+				if (why) out.push({
+					id: r.id,
+					why: `It finds fault with what is right, case ${i + 1}: ${why}`
+				});
+			}
+		}
+		return out;
+	}
+	const ODD = /\b(?:undefined|NaN)\b|\[object \w+\]/;
+	/** the slices that are made, without those that only say where one is @param {RuleStep} s @param {Readonly<Record<string, Json>>} slices */
+	const made = (s, slices) => Object.fromEntries(Object.entries(slices).filter(([k]) => !s.passing.includes(k)));
+	/** What is owed to whoever asks, in any app @type {readonly Rule[]} */
+	const manners = Object.freeze([
+		{
+			id: "no-with-a-reason",
+			says: "A command that is refused says why",
+			each: (s) => s.ok || !!s.why?.trim(),
+			breaks: [{ ok: false }, {
+				ok: false,
+				why: " "
+			}],
+			fits: [{
+				ok: false,
+				why: "The basket is empty"
+			}]
+		},
+		{
+			id: "no-changes-nothing",
+			says: "A command that is refused changes nothing",
+			each: (s) => s.ok || same(s.before, s.after),
+			breaks: [{
+				ok: false,
+				why: "No",
+				before: { a: 1 },
+				after: { a: 2 }
+			}],
+			fits: [{
+				ok: false,
+				why: "No",
+				before: { a: 1 },
+				after: { a: 1 }
+			}]
+		},
+		{
+			id: "offered-is-done",
+			says: "What is offered can be done: can() and run() agree",
+			each: (s) => s.can !== true || s.ok || `It was offered, and then refused: ${s.why ?? ""}`,
+			breaks: [{
+				can: true,
+				ok: false,
+				why: "No"
+			}],
+			fits: [{
+				can: "No",
+				ok: false,
+				why: "No"
+			}]
+		},
+		{
+			id: "refused-is-not-done",
+			says: "What is not offered is not done either",
+			each: (s) => s.can === true || !s.ok || `It was refused (${s.can}), and then done`,
+			breaks: [{
+				can: "No",
+				ok: true
+			}]
+		},
+		{
+			id: "plain-words",
+			says: "What is said is for a person: no undefined, NaN or [object Object]",
+			each: (s) => !ODD.test(`${s.why ?? ""} ${s.said ?? ""}`) || `It says "${s.why ?? s.said}"`,
+			breaks: [{ said: "Set undefined to 3" }, {
+				ok: false,
+				why: "NaN is too much"
+			}],
+			fits: [{ said: "Nothing is undefinedly large" }]
+		},
+		{
+			id: "never-silent",
+			says: "A command that was done changes something, says something or gives something",
+			each: (s) => !s.ok || s.changed || s.goes || !!s.outside || !!s.said || s.gave !== void 0 || !same(s.before, s.after),
+			breaks: [{ ok: true }],
+			fits: [{ said: "It is so already" }, { goes: true }]
+		},
+		{
+			id: "going-makes-nothing",
+			says: "To go somewhere, choose or look changes nothing that was made",
+			each: (s) => !s.goes || same(made(s, s.before), made(s, s.after)),
+			breaks: [{
+				goes: true,
+				before: { doc: 1 },
+				after: { doc: 2 }
+			}],
+			fits: [{
+				goes: true,
+				passing: ["view"],
+				before: { view: 1 },
+				after: { view: 2 }
+			}]
+		}
+	]);
+	// ui/lib/command-graph/live.js
+	/** @typedef {import('./index.js').LiveCommand} Command */
+	/** @typedef {import('./index.js').LiveEntry} Entry */
+	/** @typedef {import('./index.js').LiveOptions} Options */
+	/** @typedef {import('./index.js').LiveMore & { ok: boolean, why?: string | undefined, said?: string | undefined }} Ran */
+	/** @typedef {import('./index.js').LiveRan} Given */
+	/** @typedef {import('./index.js').LiveHow} How */
+	/** @typedef {import('./index.js').Fault} Fault */
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').Asked} Asked */
+	/** @typedef {import('./index.js').Foretold} Foretold */
+	/** @typedef {import('./index.js').HelpSource} HelpSource */
+	/** @typedef {Readonly<Record<string, Json>>} Slices */
+	const HAS = [
+		"doc",
+		"label",
+		"pressed",
+		"input",
+		"keys",
+		"page",
+		"shadows",
+		"touch",
+		"roles",
+		"can",
+		"acts",
+		"asks",
+		"outside",
+		"words",
+		"examples",
+		"needs",
+		"next",
+		"spares",
+		"goes",
+		"own"
+	];
+	const NAME = /^[a-zA-Z0-9._-]+$/;
+	const EVERYWHERE = "";
+	/** @param {unknown} v @returns {v is PromiseLike<unknown>} */
+	const waits = (v) => !!v && (typeof v === "object" || typeof v === "function") && typeof Reflect.get(v, "then") === "function";
+	/** @param {Slices} a @param {Slices} b @param {import('./index.js').FieldDiff[]} out */
+	const differ = (a, b, out) => {
+		for (const part of Object.keys({
+			...a,
+			...b
+		})) leaf(part, a[part], b[part], "", out);
+		return out;
+	};
+	/** @param {string} part @param {Json | undefined} a @param {Json | undefined} b @param {string} at @param {import('./index.js').FieldDiff[]} out */
+	function leaf(part, a, b, at, out) {
+		if (same(a, b)) return;
+		if (!named(a) || !named(b)) {
+			out.push({
+				part,
+				path: at || "/",
+				before: a,
+				after: b
+			});
+			return;
+		}
+		for (const k of Object.keys({
+			...a,
+			...b
+		})) leaf(part, a[k], b[k], `${at}/${k.replace(/~/g, "~0").replace(/\//g, "~1")}`, out);
+	}
+	/** @param {Options} o */
+	function createLive(o) {
+		const join = o.join ?? ":", holds = Object.entries(o.holds), passing = holds.filter(([, h]) => h.passing).map(([n]) => n), most = o.log ?? 400;
+		/** @type {Map<string, Entry>} */ const commands = /* @__PURE__ */ new Map();
+		/** @type {Set<(q: Asked, more: object) => void>} */ const ears = /* @__PURE__ */ new Set();
+		/** what is said while a command runs, for each that has not ended @type {Set<string[]>} */ const hearing = /* @__PURE__ */ new Set();
+		/** @type {{ at: number, command: string, args: unknown, how: How }[]} */ const log = [];
+		/** @type {Map<string, number>} */ const times = /* @__PURE__ */ new Map();
+		/** @type {Fault[]} */ const faults = [];
+		/** @type {{ command: string, args: unknown, rule: string, why: string }[]} */ const broken = [];
+		/** the keys of each page @type {Map<string, Map<string, Entry[]>> | null} */ let keys = null;
+		/** how deep: in a command that another runs, and in what is only tried */
+		let deep = 0, trying = 0, shut = false;
+		/** what an only tried command asked of the world outside the app's stores, and was not given @type {string[]} */ let reached = [];
+		const now = o.now ?? Date.now;
+		const blame = (f) => {
+			faults.push(Object.freeze(f));
+			if (faults.length > 500) faults.shift();
+			o.fault?.(f);
+		};
+		const read = () => Object.fromEntries(holds.map(([n, h]) => [n, h.get()]));
+		/** what was made, and not where one is, by what it is and not by what is in it */
+		const mark = () => holds.filter(([, h]) => !h.passing).map(([, h]) => h.mark ? h.mark() : h.get());
+		const moved = (a) => mark().some((v, i) => v !== a[i]);
+		/** @param {string} owner @param {Record<string, Command>} more @param {{ again?: boolean }} [how] again: each takes the place of one that is there */
+		function add(owner, more, { again = false } = {}) {
+			/** @type {Fault[]} */ const bad = [], made = [];
+			for (const [name, command] of Object.entries(more)) {
+				const id = owner ? owner + join + name : name, at = `${owner || "the app"} commands.${name}`;
+				if (!NAME.test(name)) bad.push(fault("command.name", at, `"${name}" has letters a command name cannot have`, "letters, digits, dots, dashes or underscores", `'do'`));
+				if (commands.has(id) && !again) bad.push(fault("command.twice", at, `${id} is there already`, "one command of each name", "another name"));
+				if (typeof command?.acts !== "function") bad.push(fault("command.acts", at, "it has no acts()", "what is done, as a function", "acts: (ctx, args) => …"));
+				for (const k of Object.keys(command ?? {})) if (!HAS.includes(k)) bad.push(fault("command.option", at, `"${k}" is not something a command has`, HAS.join(", "), near(k, HAS) || "leave it out"));
+				made.push({
+					id,
+					owner,
+					name,
+					command,
+					page: command?.page ?? EVERYWHERE,
+					keys: [command?.keys ?? []].flat()
+				});
+			}
+			if (bad.length) throw new FaultError(bad);
+			for (const e of made) commands.set(e.id, e);
+			keys = null;
+			return made;
+		}
+		const registry = Object.freeze({ commands });
+		/** what is wrong with what it was given, or '' @param {Entry} e @param {unknown} args @param {How} how */
+		function ill(e, args, how) {
+			const mine = o.wrong?.(e, args, how);
+			if (mine !== void 0) return mine;
+			if (!named(args)) return "Give what it takes by name";
+			return wrong(e.command.input ?? { type: "object" }, args);
+		}
+		/** @param {Entry} e @param {unknown} ctx @param {unknown} args @returns {true | string} */
+		function may(e, ctx, args) {
+			/** @type {unknown} */ let can;
+			try {
+				can = e.command.can ? e.command.can(ctx, args) : true;
+			} catch (x) {
+				blame(fault("command.throws", e.id, `can() threw "${told(x)}"`, "true, or why not", "return true or a sentence", x));
+				return `${e.id} cannot tell whether it can be done: ${told(x)}`;
+			}
+			if (can === true || typeof can === "string" && can) return can;
+			blame(fault("command.can", e.id, `can() gave ${JSON.stringify(can) ?? "nothing"}`, "true, or why not, in words", `|| 'say here why not'`));
+			return `${e.id} cannot be done now`;
+		}
+		const none = (id) => {
+			const n = near(id, commands.keys());
+			return `There is no command ${id}.${n ? ` Did you mean ${n}?` : ""}`;
+		};
+		/** true, or why not. Nothing is run @param {string} id @param {unknown} [args] @param {How} [how] @returns {true | string} */
+		function can(id, args = {}, how = {}) {
+			const e = commands.get(id);
+			if (shut) return "This is closed";
+			if (!e) return none(id);
+			const only = {
+				...how,
+				asking: true
+			};
+			return around(e, args, only, () => o.refuse?.(e, args, only) || ill(e, args, only) || may(e, o.context(e.owner), args));
+		}
+		/** @template T @param {Entry} e @param {unknown} args @param {How} how @param {() => T} f @returns {T} */
+		const around = (e, args, how, f) => o.around ? o.around(f, how, e, args) : f();
+		/** @param {string} id @param {unknown} [given] @param {How} [how] @returns {Given} */
+		function run(id, given = {}, how = {}) {
+			if (shut) return {
+				ok: false,
+				why: "This is closed",
+				changed: false
+			};
+			const e = commands.get(id), args = o.read ? o.read(given) : given;
+			const silent = !!how.quiet || !!(e && o.quiet?.(e, how)), top = !deep && !trying && !silent;
+			if (!e) return tell(top, id, args, {
+				ok: false,
+				why: none(id),
+				changed: false
+			}, {});
+			/** @type {string[]} */ const said = [];
+			const was = mark(), more = top && ears.size ? o.note?.(e, args, how) ?? {} : {};
+			const rules = top && o.rules && (o.check ?? false) ? {
+				before: read(),
+				can: can(id, args, how)
+			} : null;
+			hearing.add(said);
+			if (!silent) ++deep;
+			/** @type {Ran} */ let r;
+			try {
+				r = around(e, args, how, () => go(e, args, how));
+			} finally {
+				if (!silent) --deep;
+				if (trying) hearing.delete(said);
+			}
+			/** @param {Ran} x @returns {Given} */
+			const end = (x) => {
+				hearing.delete(said);
+				const words = said.join(". ");
+				const { waits: _, ...rest } = x;
+				/** @type {Ran} */ const all = {
+					...rest,
+					changed: x.changed || moved(was),
+					...x.ok ? words && { said: words } : { why: x.why || words || "Nothing came of it" }
+				};
+				if (rules) weigh(e, args, all, rules);
+				return x.asked ? all : tell(top, id, args, all, more);
+			};
+			if (!r.waits) return end(r);
+			return {
+				ok: true,
+				changed: moved(was),
+				waits: r.waits.then(end)
+			};
+		}
+		/** @param {Entry} e @param {unknown} args @param {How} how @returns {Ran} */
+		function go(e, args, how) {
+			const no = o.refuse?.(e, args, how) || ill(e, args, how);
+			if (no) return {
+				ok: false,
+				why: no,
+				changed: false
+			};
+			const ctx = o.context(e.owner), can = may(e, ctx, args);
+			if (can !== true) {
+				o.refused?.(e, args, can, how);
+				return {
+					ok: false,
+					why: can,
+					changed: false
+				};
+			}
+			const q = e.command.asks?.(ctx, args, how);
+			if (q) {
+				if (trying) return {
+					ok: true,
+					asked: true,
+					changed: false
+				};
+				if (!o.ask) return {
+					ok: false,
+					why: `${e.id} asks first, and there is nobody here to answer`,
+					changed: false
+				};
+				o.ask(q, (a = args, h = {}) => run(e.id, a, {
+					...how,
+					...h
+				}));
+				return {
+					ok: true,
+					asked: true,
+					changed: false
+				};
+			}
+			const begun = () => {
+				if (trying || how.quiet) return;
+				times.set(e.id, (times.get(e.id) ?? 0) + 1);
+				log.push({
+					at: now(),
+					command: e.id,
+					args,
+					how
+				});
+				if (log.length > most) log.shift();
+				o.began?.(e, args, how);
+			};
+			if (!how.expect) begun();
+			const was = mark(), only = trying > 0;
+			/** @param {unknown} x @returns {Ran} */
+			const fell = (x) => {
+				blame(fault("command.throws", e.id, `acts() threw "${told(x)}"`, "an act that is done, or refused in can()", "ask in can() what must be so", x));
+				return {
+					ok: false,
+					why: o.fell?.(x, e, args, moved(was)) || `${e.id} could not be done: ${told(x)}`,
+					changed: moved(was),
+					cause: x
+				};
+			};
+			/** what it gave: a list is what is to change in the app's own document @param {unknown} gave @param {boolean} [late] @returns {Ran} */
+			const done = (gave, late = false) => {
+				if (only && late) return {
+					ok: false,
+					why: "It was only tried",
+					changed: false
+				};
+				if (how.expect && !late) {
+					if (!list(gave) || !how.expect(gave)) return {
+						ok: false,
+						unlike: true,
+						why: `${e.id} would do something else`,
+						changed: false
+					};
+					begun();
+				}
+				if (gave === false) return {
+					ok: false,
+					why: "",
+					changed: moved(was),
+					gave
+				};
+				const no = list(gave) && o.write ? o.write(gave, {
+					entry: e,
+					args,
+					how,
+					ctx,
+					late
+				}) : "";
+				return no !== "" ? {
+					ok: false,
+					why: no || "",
+					changed: moved(was)
+				} : {
+					ok: true,
+					changed: moved(was),
+					...gave === void 0 || gave === null ? {} : { gave }
+				};
+			};
+			try {
+				const gave = e.command.acts(ctx, args, how);
+				if (!waits(gave)) return done(gave);
+				return {
+					ok: true,
+					changed: moved(was),
+					waits: Promise.resolve(gave).then((x) => done(x, true)).catch(fell)
+				};
+			} catch (x) {
+				return fell(x);
+			}
+		}
+		/** @param {boolean} top @param {string} id @param {unknown} args @param {Ran} r @param {object} more @returns {Given} */
+		function tell(top, id, args, r, more) {
+			if (top) {
+				const q = Object.freeze({
+					command: id,
+					args,
+					ok: r.ok,
+					changed: r.changed,
+					...r.ok ? r.said && { said: r.said } : { why: r.why ?? "" },
+					...id === o.undo && { back: true }
+				});
+				for (const f of [...ears]) try {
+					f(q, o.noted?.(more) ?? more);
+				} catch (x) {
+					blame(fault("listener.throws", "heard", told(x), "a listener that does not throw", "catch it there", x));
+				}
+			}
+			return r;
+		}
+		/** @param {Entry} e @param {unknown} args @param {Ran} r @param {{ before: Slices, can: true | string }} was */
+		function weigh(e, args, r, was) {
+			if (r.asked || r.unlike) return;
+			const step = {
+				command: e.id,
+				args,
+				can: was.can,
+				ok: r.ok,
+				why: r.why,
+				said: r.said,
+				gave: r.gave,
+				changed: r.changed,
+				goes: !!e.command.goes,
+				outside: e.command.outside ?? "",
+				passing,
+				before: was.before,
+				after: read()
+			};
+			for (const { id, why } of judge(o.rules ?? [], step)) {
+				broken.push({
+					command: e.id,
+					args,
+					rule: id,
+					why
+				});
+				blame(fault("rule.broken", e.id, `${id}: ${why}`, o.rules?.find((q) => q.id === id)?.says ?? "", "look at what the command did"));
+			}
+		}
+		/** @template T @param {Slices | null} at @param {() => T} f @returns {T} */
+		function aside(at, f) {
+			const all = () => {
+				++trying;
+				try {
+					if (at) for (const [n, h] of holds) {
+						const v = at[n];
+						if (v !== void 0 && v !== h.get()) h.put(v);
+					}
+					return f();
+				} finally {
+					--trying;
+				}
+			};
+			if (o.aside) return o.aside(all);
+			const was = read();
+			try {
+				return all();
+			} finally {
+				for (const [n, h] of holds) {
+					const v = was[n];
+					if (v !== void 0) h.put(v);
+				}
+			}
+		}
+		/** @param {Slices} was @param {string} why @returns {Foretold} */
+		const denied = (was, why) => ({
+			ok: false,
+			why,
+			slices: was,
+			changes: [],
+			calls: [],
+			later: [],
+			canUndo: false,
+			enabled: [],
+			disabled: []
+		});
+		/** @param {Slices | null} at @param {string} id @param {unknown} args @returns {Foretold} */
+		function preview(at, id, args) {
+			const e = commands.get(id), was = at ?? read();
+			if (!e) return denied(was, none(id));
+			if (e.command.outside) return denied(was, `${id} cannot be only tried: ${e.command.outside}`);
+			return aside(at, () => {
+				const before = read(), up = reached;
+				reached = [];
+				const r = run(id, args, { confirmed: true }), out = [...new Set(reached)], far = out.filter((w) => !o.light?.(w));
+				reached = up;
+				const mute = (found) => blame(fault("command.outside", id, `it ${found}, and does not say so`, "a command that says what it reaches", `outside: 'why it cannot be only tried'`));
+				if (far.length) mute(`reaches ${far.join(", ")}`);
+				if (r.waits) {
+					mute("waits for something");
+					r.waits.then(null, () => {});
+					return denied(was, `${id} cannot be only tried: it waits for something`);
+				}
+				if (!r.ok || r.asked) return denied(was, r.why || `${id} asks first`);
+				const after = read();
+				return {
+					ok: true,
+					...r.said && { said: r.said },
+					...out.length && { reached: out },
+					slices: after,
+					changes: differ(before, after, []),
+					calls: [[id, args]],
+					later: [],
+					canUndo: o.history?.canUndo ?? false,
+					enabled: [],
+					disabled: []
+				};
+			});
+		}
+		/** the app as it would answer in another state @param {Slices} at @returns {HelpSource} */
+		const from = (at) => ({
+			registry,
+			parts: api.parts,
+			slices: at,
+			can: (id, args) => aside(at, () => can(id, args)),
+			context: (owner) => aside(at, () => o.context(owner)),
+			preview: (id, args = {}) => preview(at, id, args),
+			aside: (id, args = {}) => {
+				const p = preview(at, id, args);
+				return p.ok ? from(p.slices) : null;
+			}
+		});
+		const keysOf = () => {
+			if (keys) return keys;
+			/** @type {Map<string, Map<string, Entry[]>>} */ const all = /* @__PURE__ */ new Map();
+			for (const e of ordered()) for (const k of e.keys) {
+				const page = all.get(e.page) ?? /* @__PURE__ */ new Map();
+				all.set(e.page, page);
+				page.set(k, [...page.get(k) ?? [], e]);
+			}
+			return keys = all;
+		};
+		const ordered = () => {
+			const l = [...commands.values()];
+			return o.rank ? l.map((e, i) => [
+				o.rank?.(e.id) ?? 0,
+				i,
+				e
+			]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]) : l;
+		};
+		/** the command that a key runs now, or null @param {string} key @param {string} [page] @param {(e: Entry) => boolean} [fits] @returns {Entry | null} */
+		const forKey = (key, page = EVERYWHERE, fits = (e) => can(e.id, {}) === true) => {
+			for (const p of /* @__PURE__ */ new Set([page, EVERYWHERE])) for (const e of keysOf().get(p)?.get(key) ?? []) if (fits(e)) return e;
+			return null;
+		};
+		/** Keys that mean two things on one page, or take the key of an everywhere one unsaid @returns {Fault[]} */
+		function clashes() {
+			/** @type {Fault[]} */ const out = [];
+			for (const [page, its] of keysOf()) for (const [key, l] of its) {
+				const first = l[0];
+				for (const e of l.slice(1)) out.push(fault("key.twice", e.id, `${key} is the key of ${first.id} too`, "one command for a key on a page", "another key"));
+				if (page !== EVERYWHERE) {
+					for (const e of l) for (const g of keysOf().get(EVERYWHERE)?.get(key) ?? []) if (!e.command.shadows?.includes(g.id)) out.push(fault("key.shadow", e.id, `${key} is the key of ${g.id} everywhere`, "another key, or to say that it is meant so", `shadows: ['${g.id}']`));
+				}
+			}
+			return out;
+		}
+		/** All that is wrong with the commands as they are written. It reads each one whole, so it is for a test @returns {Fault[]} */
+		function lint() {
+			/** @type {Fault[]} */ const out = [], all = ordered();
+			const bad = (code, e, found, want, repair) => {
+				out.push(fault(code, e.id, found, want, repair));
+			};
+			for (const e of all) {
+				const c = e.command;
+				if (typeof c.doc !== "string" || !c.doc.trim()) bad("command.doc", e, "it does not say what it does", "a sentence", `doc: 'Says that …'`);
+				if (c.label !== void 0 && (typeof c.label !== "string" || !c.label.trim())) bad("command.label", e, "its label is empty", "one or two words", `label: 'Export'`);
+				for (const x of c.examples ?? []) {
+					const why = typeof x?.say !== "string" || !x.say ? "an example does not say what it is for" : ill(e, x.args ?? {}, { asking: true });
+					if (why) bad("command.examples", e, why, "an input that the command takes, and what it is for", `examples: [{ say: '…', args: {} }]`);
+				}
+				for (const id of c.spares ?? []) if (!commands.has(id)) bad("command.spares", e, `there is no command ${id}`, "the name of a command", near(id, commands.keys()) || "leave it out");
+			}
+			return [...out, ...clashes()];
+		}
+		const api = {
+			...o.history && { history: o.history },
+			registry,
+			add,
+			ordered,
+			run,
+			can,
+			lint,
+			clashes,
+			forKey,
+			log,
+			times,
+			faults,
+			broken,
+			blame,
+			from,
+			/** what a command would do, done aside @param {string} id @param {unknown} [args] */ preview: (id, args = {}) => preview(null, id, args),
+			/** @param {string} id @param {unknown} [args] */ aside: (id, args = {}) => from(read()).aside?.(id, args) ?? null,
+			/** @template T @param {() => T} f */ apart: (f) => aside(null, f),
+			/** whether it is on, or null for what is not on or off @param {string} id @param {unknown} [args] @returns {boolean | null} */
+			pressed(id, args = {}) {
+				const e = commands.get(id);
+				if (!e?.command.pressed) return null;
+				try {
+					return !!e.command.pressed(o.context(e.owner), args);
+				} catch (x) {
+					blame(fault("command.throws", id, `pressed() threw "${told(x)}"`, "true or false", "return a boolean", x));
+					return false;
+				}
+			},
+			/** The app's doors to the world (a sound, a file, a network, a dialog) ask this first. True: it is only tried, do nothing @param {string} what */
+			reaches(what) {
+				if (!trying) return false;
+				reached.push(what);
+				return true;
+			},
+			/** words said while a command runs are its answer. Nobody runs one now: false @param {string} text */
+			said(text) {
+				for (const l of hearing) l.push(text);
+				return hearing.size > 0;
+			},
+			/** @param {(q: Asked, more: object) => void} f */
+			heard(f) {
+				ears.add(f);
+				return () => {
+					ears.delete(f);
+				};
+			},
+			/** @param {string} owner */ context: (owner) => o.context(owner),
+			get slices() {
+				return read();
+			},
+			get parts() {
+				return o.parts?.() ?? [];
+			},
+			/** is something only being tried */ get trying() {
+				return trying > 0;
+			},
+			get running() {
+				return deep > 0;
+			},
+			close() {
+				shut = true;
+				ears.clear();
+			}
+		};
+		return api;
+	}
+	/** a store that is one frozen JSON value @template T @param {T} first */
+	function store(first) {
+		let v = frozen(plain(first));
+		return {
+			get: () => v,
+			put: (x) => {
+				v = frozen(plain(x));
+			}
+		};
+	}
 	// ui/lib/command-graph/rehearse.js
 	/** What a guest can ask for, from the public words and inputs alone.
 	* @param {import('./index.js').CommandList} graph */
@@ -5073,7 +5814,7 @@ window.S88CommandGraph = (function(exports) {
 	/** The commands of an engine as acts @param {Pick<import('./index.js').Engine, 'registry' | 'can' | 'run'>} engine @param {{ words?: (name: string) => readonly string[], only?: (id: string) => boolean }} [o] @returns {Act[]} */
 	const acts = (engine, o = {}) => [...new Map([...engine.registry.commands.values()].map((q) => [q.id, q])).values()].filter((q) => q.command.touch !== "inner" && (o.only?.(q.id) ?? true)).map((q) => ({
 		name: q.id,
-		make: (rnd) => made(q.command.input, rnd, (n) => {
+		make: (rnd) => made$1(q.command.input, rnd, (n) => {
 			const l = o.words?.(n) || ["a", "b"];
 			return l[Math.floor(rnd() * l.length)] ?? "";
 		}),
@@ -5100,6 +5841,7 @@ window.S88CommandGraph = (function(exports) {
 	exports.createEngine = createEngine;
 	exports.createHand = createHand;
 	exports.createHelp = createHelp;
+	exports.createLive = createLive;
 	exports.createPreview = createPreview;
 	exports.detour = detour;
 	exports.drift = drift;
@@ -5110,8 +5852,11 @@ window.S88CommandGraph = (function(exports) {
 	exports.fuzz = fuzz;
 	exports.goalPaths = goalPaths;
 	exports.habits = habits;
+	exports.idle = idle;
+	exports.judge = judge;
 	exports.keyName = keyName;
 	exports.keyOf = keyOf;
+	exports.manners = manners;
 	exports.matchGoals = matchGoals;
 	exports.measure = measure;
 	exports.mentions = mentions;
@@ -5129,6 +5874,8 @@ window.S88CommandGraph = (function(exports) {
 	exports.selectCommands = selectCommands;
 	exports.sheet = sheet;
 	exports.smells = smells;
+	exports.stepOf = stepOf;
+	exports.store = store;
 	exports.stroll = stroll;
 	exports.structure = structure;
 	exports.sweep = sweep;

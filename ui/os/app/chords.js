@@ -425,9 +425,9 @@ C.defs('global', [
     run: (c, a) => { if (a.value >= D.TUNINGS.length) return []; const t = tuningOf(a.value); Host.say('The song is in ' + D.TUNINGS[a.value].name + (t && t.keyed ? ' on ' + M.NOTE_NAMES[c.s.key || 0] : '')); return [O.set(['tuning'], t)]; } },
   { id: 'tuning.set', args: { t: 'obj?', where: 'str' }, label: 'A TUNING', noIcon: 'internal', when: (c, a) => a.where !== 'track' || !!c.tr, tip: (c, a) => a.t ? 'Set a tuning' : a.where === 'track' ? 'This track in the song\'s tuning' : 'The song in equal temperament', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song', t: {name:'X',scale:[700,1200],root:60} }),
     run: (c, a) => [O.set(a.where === 'track' ? ['tracks', c.t, 'tuning'] : ['tuning'], a.t || null)] },
-  { id: 'tuning.export', args: { where: 'str' }, label: 'EXPORT SCALA', short: 'SCL', icon: 'export', tip: 'The tuning as a Scala file', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
+  { id: 'tuning.export', outside: 'it hands over a file', args: { where: 'str' }, label: 'EXPORT SCALA', short: 'SCL', icon: 'export', tip: 'The tuning as a Scala file', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
     run: (c, a) => { const t = (a.where === 'track' && c.tr.tuning) || c.s.tuning; Host.download(String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.scl', new TextEncoder().encode(A.scalaText(t)), 'text/plain'); } },
-  { id: 'tuning.import', screen: 'It asks for a file', args: { where: 'str' }, label: 'IMPORT SCALA', short: 'SCL', icon: 'import', tip: 'A Scala file: a scale, or a keyboard map over the tuning there', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
+  { id: 'tuning.import', outside: 'it reads a file', screen: 'It asks for a file', args: { where: 'str' }, label: 'IMPORT SCALA', short: 'SCL', icon: 'import', tip: 'A Scala file: a scale, or a keyboard map over the tuning there', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
     run: (c, a) => { A.importTuning(a.where); } },
   // the page's two views: SEQUENCE (the circle of fifths, the sequence drawn on it, and the table of its chords) and
   // VOICES (each chord's notes, dragged to voice it, and how the voices move)
@@ -693,7 +693,7 @@ C.defs('global', [
     run: (c, a) => { const g = /** @type {NonNullable<ReturnType<typeof setNamed>>} */ (setNamed(c.s, a.set)), q = g.seqs[a.i], id = newProgId(c.s); U.chords.p = PS(c.s).length; U.chords.sel = -1;
       /** @type {Op[]} */ const ops = [O.insert(['progs'], PS(c.s).length, { id, name: (g.factory && !(/** @type {ChordLibSeq} */ (A.chordLib(c.s)[q.lib]) || {}).genre ? q.name.split(':')[0] : q.name).slice(0, 24), chords: O.clone(q.chords) })];
       if (a.scene != null && c.s.scenes[a.scene]) ops.push(O.set(['scenes', a.scene, 'prog'], id)); return ops; } },
-  { id: 'prog.set.keep', args: { p: 'int', set: 'str?' }, label: 'KEEP IN A SET', icon: 'save', when: progHas, whyNot: progWhy,
+  { id: 'prog.set.keep', outside: 'it keeps something on this computer', args: { p: 'int', set: 'str?' }, label: 'KEEP IN A SET', icon: 'save', when: progHas, whyNot: progWhy,
     tip: (c, a) => 'Keep this sequence in ' + (a.set || 'a set of yours') + ', for any song', gen: (c, r) => ({ p: rnd(r, PS(c.s).length), set: 'SET ' + rnd(r, 3) }),
     run: (c, a) => { const pr = PS(c.s)[a.p];
       if (a.set == null) { Host.prompt({ title: 'KEEP IN A SET', text: 'The set to keep it in:', value: lastSet, max: 24, upper: true }, (/** @type {string} */ v) => { if (String(v).trim()) C.exec('prog.set.keep', { p: a.p, set: String(v).trim() }); }); return; }

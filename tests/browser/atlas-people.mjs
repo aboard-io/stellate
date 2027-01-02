@@ -7,10 +7,10 @@ import { BRIDGE, plain } from '../../tools/atlas/plain.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { startServer } from '../../tools/atlas/server.mjs';
-import { indexTree } from '../../tools/atlas/spaces/tree.mjs';
 
 const shots = process.env['SHOTS'];
 /** @typedef {import('./site.mjs').Page} Page */
+/** (one made by hand has only what this service asks for) @typedef {import('../../tools/atlas/index.mjs').Index} Index */
 /** @type {string[]} */ const errors = [];
 const limit = setTimeout(() => {
   console.error('Atlas people browser test timed out');
@@ -34,11 +34,9 @@ async function page(/** @type {number} */ width, /** @type {string} */ token) {
   await p.addScriptTag({ content: plain(BRIDGE) });
   await p.evaluate(token => {
     window.beats = new Set();
-    const { setInterval: begin, clearInterval: end } = window;
-    Object.assign(window, {
-      setInterval(/** @type {(...a: unknown[]) => void} */ f, /** @type {number} */ ms, /** @type {unknown[]} */ ...a) { const n = Number(begin(f, ms, ...a)); if (ms === 30000) beats.add(n); return n; },
-      clearInterval(/** @type {number} */ n) { beats.delete(Number(n)); end(n); }
-    });
+    const w = /** @type {import('./page.js').Timers} */ (/** @type {object} */ (window)), begin = w.setInterval, end = window.clearInterval;
+    w.setInterval = (f, ms, ...a) => { const n = begin(f, ms, ...a); if (ms === 30000) beats.add(n); return n; };
+    window.clearInterval = n => { beats.delete(Number(n)); end(n); };
     window.place = 'f:sample.js';
     const source = window.source = S88AtlasSourceHttp.create({ base: '/atlas', mode: 'server', token });
     window.people = S88AtlasPeople.create({
@@ -81,8 +79,7 @@ async function check(/** @type {Page} */ p, /** @type {string} */ ground, /** @t
     }
     function light(/** @type {string} */ color) {
       const rgb = (color.match(/\d+/g) || []).slice(0, 3).map(v => Number(v) / 255);
-      const [r,g,b] = rgb.map(v => v < .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
-      if (r === undefined || g === undefined || b === undefined) throw Error('no color: ' + color);
+      const [r,g,b] = /** @type {[number, number, number]} */ (rgb.map(v => v < .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4));
       return .2126 * r + .7152 * g + .0722 * b;
     }
     function contrast(/** @type {number} */ a, /** @type {number} */ b) {
@@ -93,18 +90,13 @@ async function check(/** @type {Page} */ p, /** @type {string} */ ground, /** @t
     const nodes = document.querySelectorAll('.people-panel *, .people-button, .people-button b');
     for (const node of nodes) {
       if (!node.getClientRects().length) continue;
-      let parent = node;
-      while (getComputedStyle(parent).backgroundColor === 'rgba(0, 0, 0, 0)') {
-        if (!parent.parentElement) throw Error('it is on no ground');
-        parent = parent.parentElement;
-      }
+      let parent = /** @type {Element} */ (node);
+      while (getComputedStyle(parent).backgroundColor === 'rgba(0, 0, 0, 0)') parent = /** @type {Element} */ (parent.parentNode);
       const bg = light(getComputedStyle(parent).backgroundColor);
       words = Math.min(words, contrast(light(getComputedStyle(node).color), bg));
     }
-    const tx = panel.querySelector('.tx'), field = panel.querySelector('to-text');
-    if (!tx || !field) throw Error('there is nowhere to write');
-    const style = getComputedStyle(tx);
-    return { words, edge: contrast(light(getComputedStyle(field).borderColor), light(getComputedStyle(panel).backgroundColor)),
+    const style = getComputedStyle(/** @type {Element} */ (panel.querySelector('.tx')));
+    return { words, edge: contrast(light(getComputedStyle(/** @type {Element} */ (panel.querySelector('to-text'))).borderColor), light(getComputedStyle(panel).backgroundColor)),
       type: parseFloat(style.fontSize), width: panel.offsetWidth,
       overflow: panel.scrollWidth > panel.clientWidth };
   }, { ground, scale });
@@ -118,11 +110,12 @@ async function check(/** @type {Page} */ p, /** @type {string} */ ground, /** @t
 }
 
 async function run() {
-  const index = indexTree({ title: 'system', likes: [], things: [{ id: 'f:sample.js', name: 'f:sample.js', kind: 'code', size: 1, words: true }],
-    read: () => ({ text: 'const size = 2;', end: 'js' }) });
-  server = await startServer({ index, watch: false, memory: true, port: 0 });
+  const nodes = new Map(['system', 'f:sample.js'].map(id => [id, { id, name: id, size: 1, ...(id === 'f:sample.js' ? { hasContent: true } : {}) }]));
+  const index = { root: process.cwd(), nodes, rootId: 'system', likes: () => [], rev: '1',
+    readContent: async () => ({ type: 'text', lines: ['const size = 2;'], total: 1 }) };
+  server = await startServer({ index: /** @type {Index} */ (/** @type {object} */ (index)), watch: false, memory: true, port: 0 });
   stage = 'browser';
-  /** @type {import('./site.mjs').Playwright} */ const { chromium } = createRequire(import.meta.url)('playwright');
+  const { chromium } = /** @type {import('./site.mjs').Playwright} */ (createRequire(import.meta.url)('playwright'));
   browser = await chromium.launch({ timeout: 10000 });
   stage = 'test';
   const live = server.live;
@@ -238,7 +231,7 @@ async function run() {
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: input }) });
   assert.equal(response.status, 200);
   const exported = await promisify(execFile)(process.execPath, [file, 'export', '--json'], args);
-  /** @type {{ notes: { thread: { text: string }[], original: string, current: string }[] }} */ const { notes: [note] } = JSON.parse(exported.stdout);
+  const [note] = /** @type {{ notes: { thread: { text: string }[], original: string, current: string }[] }} */ (JSON.parse(exported.stdout)).notes;
   assert.equal(note?.thread.at(-1)?.text, 'From model');
   assert.equal(note?.original, 'const size = 1;');
   assert.equal(note?.current, 'const size = 2;');
@@ -277,11 +270,11 @@ async function run() {
 try {
   await run();
 } catch (e) {
-  if (!(e instanceof Error)) throw e;
-  if (stage === 'port' && 'code' in e && (e.code === 'EPERM' || e.code === 'EACCES') ||
-      stage === 'browser' && /launch|denied|sandbox|EPERM|EACCES|not find module/i.test(e.message)) {
-    console.log('SKIPPED ' + stage + ': ' + e.message.split('\n')[0]);
-  } else throw e;
+  const err = /** @type {NodeJS.ErrnoException} */ (e);
+  if (stage === 'port' && ['EPERM', 'EACCES'].includes(err.code || '') ||
+      stage === 'browser' && /launch|denied|sandbox|EPERM|EACCES|not find module/i.test(err.message)) {
+    console.log('SKIPPED ' + stage + ': ' + err.message.split('\n')[0]);
+  } else throw err;
 } finally {
   await browser?.close();
   await server?.close();

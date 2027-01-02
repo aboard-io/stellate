@@ -349,6 +349,8 @@ interface DocNews { played?: boolean; look?: boolean; others?: Op[] }
 /** ui/os/doc/store.js: window.S88Doc */
 interface S88DocApi {
   checkpoint(): () => void;
+  /** work done to the song only to see what comes of it: all is put back, and nobody is told */ apart<T>(work: () => T): T;
+  /** another song stands here, as it is, while something is done apart */ stand(song: Song): void;
   refuseEdit?: () => boolean;
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
   rules: ((was: Song | null, is: Song, ops?: Op[], o?: { source?: string }) => Op[] | { no: string } | null)[]; onVideoNotice?: (message:string)=>void; onRefused: ((why: string) => void) | null;
@@ -602,30 +604,13 @@ interface S88PieceApi {
 }
 declare var S88Piece: S88PieceApi;
 declare var S88PieceChords: Pick<S88PieceApi, 'findChords' | 'withChords'>;
-/** the command-graph package as a plain script (tools/atlas-vendor.mjs) */
-interface S88HelpEntry {
-  id: string;
-  owner: string;
-  name: string;
-  keys: readonly string[];
-  command: {
-    readonly doc: string;
-    readonly label: string;
-    readonly input: { type: string; properties: Record<string, object>; required?: string[] };
-    words?: string[] | undefined;
-    examples?: { say: string; args: CommandArgs }[] | undefined;
-    next?: CommandSpec['next'];
-    spares?: string[] | undefined;
-    goes: boolean;
-    needs: (ctx: CommandCtx, args: CommandArgs) => unknown[];
-  };
-}
+/** the command-graph package as a plain script (tools/atlas-vendor.mjs), with the commands' engine as its help reads it */
 interface S88HelpSource {
-  readonly registry: { readonly commands: { get(id: string): S88HelpEntry | undefined; values(): S88HelpEntry[] } };
+  readonly registry: { readonly commands: { get(id: string): import('../lib/command-graph/index.js').LiveEntry | undefined; values(): Iterable<import('../lib/command-graph/index.js').LiveEntry> } };
   can(command: string, args?: CommandArgs): true | string;
-  context(): CommandCtx;
+  context(owner: string): unknown;
   heard(f: (q: CommandAsked) => void): () => void;
-  readonly parts: { name: string; hints: (ctx: CommandCtx) => CommandHint[] }[];
+  readonly parts: readonly { readonly name: string; readonly hints?: unknown }[];
 }
 declare var S88CommandGraph: Omit<typeof import('../lib/command-graph/index.js'), 'createHand' | 'createHelp'> & {
   createHand(o?: { heard?(f: (q: CommandAsked) => void): unknown; goes?(command: string): boolean; log?: number }): CommandHand;

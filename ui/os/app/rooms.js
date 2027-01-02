@@ -1269,7 +1269,7 @@ function lessonNeighbor(/** @type {number} */ dir) {
 }
 const toLesson = async (/** @type {string} */ uid) => { if (!uid) return; if (Host.enterLesson) Host.enterLesson(uid); else await open(uid.slice(7), false, ''); };
 C.defs('studios', [
-  { id: 'studio.open', args: { name: 'str', genre: 'str?' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
+  { id: 'studio.open', outside: 'it opens a room', args: { name: 'str', genre: 'str?' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
     tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t && t.about ? t.about : 'Open a studio'; },
     when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'acid' }),
     run: async (c, a) => { await open(String(a.name),false,String(a.genre || "")); return null; } },

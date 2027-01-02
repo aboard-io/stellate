@@ -288,7 +288,7 @@ C.defs('notes', [
   { id: 'words.set', whyNot: c => c.drum ? 'Drums sing no words. Choose a track with notes' : 'Choose notes of this pattern, by their numbers, and a syllable for each', args: { idxs: 'list', syl: 'list' }, label: 'WRITE THE WORDS', icon: 'pencil', when: (c, a) => !c.drum && Array.isArray(a.idxs) && a.idxs.length > 0 && a.idxs.every(i => !!c.pat.notes[i]) && Array.isArray(a.syl),
     tip: 'Put the syllables typed onto the notes, one a note', gen: (c, r) => c.pat.notes.length ? { idxs: c.pat.notes.map((_, i) => i).filter(() => r() < 0.7).concat([0]), syl: ['la', 'lu-', 'ly', '-', '_', 'oh'].slice(rnd(r, 3)).map(w => ({ w })) } : null,
     run: (c, a) => W.write(c, a.idxs, a.syl) },
-  { id: 'words.section', args: { k: 'int', silent: 'bool?', syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'WORDS OF A SECTION', icon: 'pVoice',
+  { id: 'words.section', outside: 'the sound engine finds the syllables', args: { k: 'int', silent: 'bool?', syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'WORDS OF A SECTION', icon: 'pVoice',
     tip: 'The words of a section, from its first note on. Sections with the same notes sing the same words',
     when: (c, a) => !c.drum && (W.sections(c.s, c.t)[a.k]?.notes || 0) > 0,
     whyNot: (c, a) => c.drum ? 'Drum hits sing no words' : c.s.sections[a.k] ? 'This track has no notes in that section' : 'There is no such section',
@@ -299,7 +299,7 @@ C.defs('notes', [
       return lay(c, x.p, !text ? [] : a.syl?.length ? a.syl : W.split(text, W.lang(c.tr)), a.silent ?? x.silent);
     } },
   // syl: the syllables of each line of the text, where the caller has them from the engine
-  { id: 'words.tune', args: { k: 'int', seed: 'int?', syl: 'list?', text: 'str?' }, writes: ['tracks', 'scenes', 'sections'], label: 'A TUNE FOR THE WORDS', short: 'TUNE', icon: 'random', requires: ['!drum'],
+  { id: 'words.tune', outside: 'the sound engine finds the syllables', args: { k: 'int', seed: 'int?', syl: 'list?', text: 'str?' }, writes: ['tracks', 'scenes', 'sections'], label: 'A TUNE FOR THE WORDS', short: 'TUNE', icon: 'random', requires: ['!drum'],
     tip: 'Words for a section without notes, and a plain tune in the key to sing them on. Again gives another tune',
     when: (c, a) => !c.drum && !!c.s.sections[a.k] && tuneless(c, a.k) && !!(a.text?.trim() || W.tuned(c, a.k)) && ((E.sceneOf(c.s, a.k)?.pats[c.t] ?? -1) >= 0 || c.tr.patterns.length < E.PATTERNS_MAX),
     whyNot: (c, a) => c.drum ? 'Drum hits sing no words' : !c.s.sections[a.k] ? 'There is no such section' : !tuneless(c, a.k) ? 'This section has a tune already'
@@ -331,7 +331,7 @@ C.defs('notes', [
     next: (c, a) => [{ command: 'words.shift', args: { i: a.i, by: a.by < 0 ? 1 : -1 }, why: 'Back to how it was held' }, { command: 'words.shift', args: { i: a.i, by: a.by < 0 ? -1 : 1 }, why: 'One note more of the same' }],
     run: (c, a) => slid(c, a.i, a.by < 0 ? -1 : 1) || [] },
   // syl: the syllables of each verse, where the caller has them from the engine
-  { id: 'words.flow', args: { syl: 'list?', text: 'str' }, writes: ['tracks', 'scenes', 'sections'], label: 'A WHOLE LYRIC', icon: 'pVoice', requires: ['!drum'],
+  { id: 'words.flow', outside: 'the sound engine finds the syllables', args: { syl: 'list?', text: 'str' }, writes: ['tracks', 'scenes', 'sections'], label: 'A WHOLE LYRIC', icon: 'pVoice', requires: ['!drum'],
     tip: 'A whole lyric, a verse a section, each from its first note on. An empty line goes between verses. No text takes the words away',
     when: c => !c.drum && inOrder(c.s, c.t).length > 0, whyNot: c => c.drum ? 'Drum hits sing no words' : 'This track has no notes in the song',
     gen: (c, r) => ({ text: ['la lu- ly oh', 'river run\nriver stay', ''][rnd(r, 3)] }),

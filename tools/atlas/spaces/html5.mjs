@@ -337,8 +337,7 @@ export function extractSection(pageHtml, fragment, options = {}) {
   let startLevel = 6;
   if (fragment) {
     for (let i = 0; i < blocks.length; ++i) {
-      const b = blocks[i];
-      if (!b) continue;
+      const b = /** @type {El} */ (blocks[i]);
       const h = /^h([1-6])$/.exec(b.tag);
       const idMatch = b.at['id'] === fragment || (h && all(b, q => q.at['id'] === fragment).length > 0);
       if (idMatch) {
@@ -353,8 +352,7 @@ export function extractSection(pageHtml, fragment, options = {}) {
   if (start >= 0) {
     let end = blocks.length;
     for (let i = start + 1; i < blocks.length; ++i) {
-      const b = blocks[i];
-      if (!b) continue;
+      const b = /** @type {El} */ (blocks[i]);
       const h = /^h([1-6])$/.exec(b.tag);
       if (h && Number(h[1]) <= startLevel) { end = i; break; }
     }

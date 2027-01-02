@@ -253,7 +253,7 @@ C.defs('sound', [
     gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128) }),
     run: (c, a) => { const o = voi(c), P = opPath(c), x = Math.round(a.x), y = Math.round(a.y); const ops = []; if (o.pos !== x) ops.push(O.set(P.concat('pos'), x)); if ((o.posY || 0) !== y) ops.push(O.set(P.concat('posY'), y)); if (!o.vsq) ops.push(O.set(P.concat('vsq'), 100)); return ops; } },
   ...VFIELDS.map(ownDef),
-  { id: 'voice.keep', args: {}, label: 'SAVE THIS VOICE…', short: 'SAVE', icon: 'save', requires: ['voice.op'], needs: needsV, tip: 'Keep this voice\'s values as a voice preset of your own',
+  { id: 'voice.keep', outside: 'it keeps something on this computer', args: {}, label: 'SAVE THIS VOICE…', short: 'SAVE', icon: 'save', requires: ['voice.op'], needs: needsV, tip: 'Keep this voice\'s values as a voice preset of your own',
     prompt: { title: 'SAVE A VOICE', text: 'A name for this voice:', value: c => (D.VOICE_TYPES[voi(c).voiceType | 0] || 'VOICE') + ' ' + 'MINE', max: 14 }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
     run: (c, a) => { const o = voi(c), from = D.VOICE_TYPES[o.voiceType != null ? o.voiceType : 1] || 'TENOR';
       return L.saveUser('voices', a.value, { name: a.value, cat: 'USER', type: o.voiceType != null ? o.voiceType : 1, about: 'Your voice, made from ' + from, voice: A.clone(voiceOf(o)) }).then(() => { Host.say('Saved the voice ' + a.value); return null; }); } },

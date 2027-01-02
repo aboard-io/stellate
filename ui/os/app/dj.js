@@ -225,7 +225,7 @@ C.defs('global', [ // (global: the DJ page runs them, and so does the DJ trainin
   { id: 'dj.song', args: { deck: 'int', file: 'str', name: 'str?' }, label: 'LOAD A SONG', short: 'SONG', icon: 'open', tip: (c, a) => 'Load the song ' + String(a.name || a.file || '').replace(/\.json$/, '') + ' on deck ' + AB(a),
     when: (c, a) => isDeck(a) && /^[\w-]+\.json$/.test(String(a.file || '')), whyNot: (c, a) => isDeck(a) ? 'Name a song of the library: river.json' : 'Deck A or B', gen: (c, r) => ({ deck: Math.floor(r() * 2), file: 'river.json' }),
     run: (c, a) => { load(a.deck, '', 1, String(a.file), String(a.name || '')); } },
-  { id: 'dj.kept', args: { deck: 'int', name: 'str' }, label: 'LOAD YOUR SONG', short: 'YOURS', icon: 'open', tip: (c, a) => 'Load ' + a.name + ', a song you kept, on deck ' + AB(a), when: (c, a) => isDeck(a) && !!a.name, whyNot: (c, a) => isDeck(a) ? 'Name a song you kept' : 'Deck A or B', gen: (c, r) => ({ deck: Math.floor(r() * 2), name: 'NONE' }),
+  { id: 'dj.kept', outside: 'it reads a file', args: { deck: 'int', name: 'str' }, label: 'LOAD YOUR SONG', short: 'YOURS', icon: 'open', tip: (c, a) => 'Load ' + a.name + ', a song you kept, on deck ' + AB(a), when: (c, a) => isDeck(a) && !!a.name, whyNot: (c, a) => isDeck(a) ? 'Name a song you kept' : 'Deck A or B', gen: (c, r) => ({ deck: Math.floor(r() * 2), name: 'NONE' }),
     run: (c, a) => { load(a.deck, '', 1, 'kept:' + a.name, String(a.name)); } },
   { id: 'dj.play', args: { deck: 'int' }, label: (c, a) => D.decks[a.deck] && D.decks[a.deck].playing ? 'STOP' : 'PLAY', icon: 'play', on: (c, a) => !!D.decks[a.deck] && D.decks[a.deck].playing,
     tip: (c, a) => 'Play or stop deck ' + AB(a), when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),

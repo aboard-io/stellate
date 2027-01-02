@@ -174,7 +174,7 @@ C.defs('design', [
     run: (c, a) => {
       return prepare(c,/** @type {StudioTool} */ (toolAt(a))).ops;
     } },
-  { id: 'design.studioPiece', args: { card: 'int', k: 'int' }, label: (c, a) => { const p = pieceAt(a); return p ? p.name : 'A STUDIO\'S PIECE'; }, icon: 'shText', when: (c, a) => !!pieceAt(a),
+  { id: 'design.studioPiece', outside: 'it waits for a song to be made', args: { card: 'int', k: 'int' }, label: (c, a) => { const p = pieceAt(a); return p ? p.name : 'A STUDIO\'S PIECE'; }, icon: 'shText', when: (c, a) => !!pieceAt(a),
     tip: (c, a) => { const p = pieceAt(a); return p ? p.about : 'Studio piece'; },
     gen: (c, r) => { const card = rnd(r, STUDIOS.length); return { card, k: rnd(r, STUDIOS[card].pieces.length) }; },
     run: (c, a) => { const p = /** @type {NonNullable<ReturnType<typeof pieceAt>>} */ (pieceAt(a));

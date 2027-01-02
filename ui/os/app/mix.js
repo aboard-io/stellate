@@ -880,7 +880,7 @@ const askMix = async (/** @type {boolean} */ inserts) => {
 const trackNames = (/** @type {Song} */ s) => s.tracks.map(t => t.name).join('\n');
 C.defs('mix', [
   // (eq: the EQ alone, from the notes, without listening. inserts false: no effect is put on a track)
-  { id: 'mix.smart', args: { eq: 'bool?', inserts: 'bool?' }, whyNot: 'SMART MIX is working', label: (c, a) => a.eq ? 'EQ EVERY TRACK' : 'SMART MIX', short: 'SMART MIX', icon: 'smartmix', when: () => !U.mix.busy, tip: (c, a) => a.eq ? 'Set each track\'s EQ from what it plays' : 'Listen to the song, then set each track\'s level, EQ and dynamics', gen: () => ({}),
+  { id: 'mix.smart', outside: 'the sound engine listens to the whole song first', args: { eq: 'bool?', inserts: 'bool?' }, whyNot: 'SMART MIX is working', label: (c, a) => a.eq ? 'EQ EVERY TRACK' : 'SMART MIX', short: 'SMART MIX', icon: 'smartmix', when: () => !U.mix.busy, tip: (c, a) => a.eq ? 'Set each track\'s EQ from what it plays' : 'Listen to the song, then set each track\'s level, EQ and dynamics', gen: () => ({}),
     run: (c, a) => { U.mix.busy = 1; if (!a.eq) Host.say('Listening…');
       const was = trackNames(M.song), ask = a.eq ? askEq() : askMix(a.inserts !== false);
       return ask.catch(() => null).then(r => {

@@ -13,11 +13,13 @@ import * as help from '../help.js';
 import * as insight from '../insight.js';
 import * as invariants from '../invariants.js';
 import * as keys from '../keys.js';
+import * as live from '../live.js';
 import * as map from '../map.js';
 import * as measured from '../measure.js';
 import * as paths from '../paths.js';
 import * as registry from '../registry.js';
 import * as rehearsal from '../rehearse.js';
+import * as ruled from '../rules.js';
 import * as swept from '../sweep.js';
 import * as testing from '../testing.js';
 import * as tours from '../tour.js';
@@ -35,6 +37,7 @@ export const same = {
   sweep: swept.sweep,
   createCommandMap: map.createCommandMap, roleAllowed: map.roleAllowed, selectCommands: map.selectCommands,
   createHand: hand.createHand, createHelp: help.createHelp, vouch: help.vouch,
+  createLive: live.createLive, store: live.store, idle: ruled.idle, judge: ruled.judge, manners: ruled.manners, stepOf: ruled.stepOf,
   clashes: keys.clashes, keyName: keys.keyName, keyOf: keys.keyOf,
   part: registry.part, compare: rehearsal.compare, rehearse: rehearsal.rehearse, sheet: rehearsal.sheet,
   agree: testing.agree, mentions: testing.mentions, planted: testing.planted, ratchet: testing.ratchet, residue: testing.residue, smells: testing.smells, verdict: testing.verdict,

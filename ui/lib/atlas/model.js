@@ -296,18 +296,15 @@ function create(o) {
   function resize(/** @type {{ w: number, h: number }} */ n) {
     const was = size, w = Math.max(1, n.w), h = Math.max(1, n.h);
     if (w === was.w && h === was.h) return;
-    // (the page has closed it up, under another view: nobody sees it, and it stays as it was for when somebody does)
-    if (ready && (w <= 1 || h <= 1)) return;
     // (a flight is not lost by it: it is over at once, where it was going)
     const to = way ? way.to : v, homeward = ready && !L && Math.abs(to.z / home().z - 1) < 1e-3;
     size = { w, h };
     upend();
     if (!ready) return;
     floor = least();
-    if (L) return;
-    if (homeward) { way = null; v = home(); return; }
-    if (was.w <= 1) return;
+    if (L || was.w <= 1) return;
     way = null;
+    if (homeward) { v = home(); return; }
     const z = to.z * w / was.w;
     const p = A.zoomTo(A.camera(to, space, unit()), z, was.w / 2, was.h / 2);
     v = { z, x: p.x + (was.w - w) / (2 * z), y: p.y + (was.h - h) / (2 * z) };

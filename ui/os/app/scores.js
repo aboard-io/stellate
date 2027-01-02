@@ -336,7 +336,7 @@ function put(id, song) {
 const PAGE = 100;
 C.defs('files', [
   {
-    id: 'scores.list',
+    id: 'scores.list', outside: 'it waits for the library',
     args: { composer: 'str?', kind: 'str?', text: 'str?', from: 'int?' },
     label: () => msg('scores-list-label'),
     icon: 'studyNotes',

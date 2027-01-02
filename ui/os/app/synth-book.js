@@ -31,7 +31,7 @@ const plain = { get on() { try { return localStorage.getItem(KEPT) === '1'; } ca
   set on(/** @type {boolean} */ v) { plain.was = v; try { localStorage.setItem(KEPT, v ? '1' : '0'); } catch { /* kept till reload */ } } };
 Desk.sketchOff = () => plain.on;
 C.defs('synthbook', [
-  { id: 'synthbook.page', args: { value: 'str', stay: 'bool?' }, label: 'OPEN A PAGE', icon: 'jump', writes: [],
+  { id: 'synthbook.page', outside: 'it waits for a book to come', args: { value: 'str', stay: 'bool?' }, label: 'OPEN A PAGE', icon: 'jump', writes: [],
     tip: 'Open a page of the Synth Book: rooms/plate, its name, or the sound or effect it is of. stay: open it here and turn no page', gen: () => ({ value: 'rooms/plate', stay: true }),
     run: async (/** @type {any} */ _c, /** @type {any} */ a) => {
       const p = await pageOf(a.value); if (!p) { Host.say('The Synth Book has no page of ' + a.value); return false; }
@@ -59,7 +59,7 @@ C.defs('synthbook', [
       } catch (e) { Host.say(String(/** @type {any} */ (e).message || e)); return false; } } },
   { id: 'synthbook.sketch', args: { value: 'bool?' }, label: 'HAND-SKETCHED', icon: 'pencil', writes: [], toggles: true, on: () => !plain.on, tip: 'Draw the Synth Book by hand, or in clean lines and plain type. It is remembered',
     gen: () => ({ value: true }), run: (/** @type {any} */ _c, /** @type {any} */ a) => { plain.on = !(a.value ?? plain.on); Desk.told('sketch'); return null; } },
-  { id: 'synthbook.record', args: { value: 'str', stay: 'bool?' }, label: 'OPEN A RECORD', icon: 'jump', writes: [],
+  { id: 'synthbook.record', outside: 'it waits for a book to come', args: { value: 'str', stay: 'bool?' }, label: 'OPEN A RECORD', icon: 'jump', writes: [],
     tip: 'Open the Synth Book at the record of a sound: its name, or a sound of the library. stay: open it here and turn no page',
     gen: () => ({ value: 'clarinet', stay: true }),
     run: async (/** @type {any} */ _c, /** @type {any} */ a) => {

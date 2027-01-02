@@ -77,7 +77,7 @@ C.defs('global', [
           if (q.notes.length) ops.push(O.set(T1.concat('notes'), move(q.notes)));
           (q.subs || []).forEach((/** @type {Sub} */ sb, /** @type {number} */ j) => ops.push(O.set(T1.concat('subs', j, 'vars'), sb.vars.map(v => ({ ...v, notes: move(v.notes) }))))); })); }
       return ops; } },
-  { id: 'tuning.kbm', args: { where: 'str?' }, label: 'EXPORT KEYBOARD MAP', short: 'KBM', icon: 'export', tip: 'Save the note each key plays and the reference pitch in a Scala keyboard map', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
+  { id: 'tuning.kbm', outside: 'it hands over a file', args: { where: 'str?' }, label: 'EXPORT KEYBOARD MAP', short: 'KBM', icon: 'export', tip: 'Save the note each key plays and the reference pitch in a Scala keyboard map', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
     run: (c, a) => { const tr = a.where === 'track' ? c.tr : null, t = tr && tr.tuning || c.s.tuning; Host.download(String(t && t.name || 'equal').toLowerCase().replace(/[^a-z0-9_-]+/g, '-') + '.kbm', new TextEncoder().encode(A.keyMapText(c.s, tr)), 'text/plain'); } },
   { id: 'song.ref', args: { n: 'int?', hz: 'num?' }, writes: ['ref'], label: 'TUNE FROM', icon: 'scale', short: 'PITCH',
     tip: 'Set the song’s reference pitch. Pitched instruments follow it. Drums and recorded audio stay the same.', words: ['concert pitch', 'reference', 'a 440', 'a 432', 'a 415', 'root tuning', 'master tune', 'tune to'],

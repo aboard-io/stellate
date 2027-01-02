@@ -58,7 +58,7 @@ Choose the part with the fewest ties. For each:
 7. **Delete the old way** in the same commit. Two writers of one state is the fault this whole job is meant to end.
 8. Set the rows to `map`, run the sync test, commit.
 
-An app that must keep its own store can still have a Map: give `createCommandMap` an adapter with `registry`, `can`, `run` and `on`. Then `explore` and the rest see only the parts you give them, so keep the rules in the parts.
+An app that must keep its own stores (a large document, a sound engine) uses `createLive`: the same Map, run over the stores that are there. A command `acts` and gives no new state. Say `outside` on each one that reaches what cannot be put back. `explore` cannot visit such an app, so write its rules as data (`rules`, with a `breaks` for each) and run them on every step of a walk (`check: true`). Do not build a second registry beside it with an adapter: two lists of commands drift apart.
 
 ### 4. Say everything that help needs
 

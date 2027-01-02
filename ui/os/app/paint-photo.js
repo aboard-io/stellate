@@ -274,7 +274,7 @@ C.defs('vid', [
     tip:'Open this photograph for retouching. Keep puts it in the current frame.',
     when:(_,a)=>!!PP.disk?.has(String(a.id)),whyNot:'Open the photo disk first',
     run:(_,a)=>{const entry=PP.disk?.get(String(a.id)),img=entry?.read();if(entry && img) PP.hold(entry.name,img);} },
-  { id: 'paint.photo.import', args: {}, label: 'IMPORT A PHOTO', short: 'IMPORT', icon: 'import', tip: 'A PNG or JPEG from a file, shown as the picture will have it', writes: [], gen: () => ({}),
+  { id: 'paint.photo.import', outside: 'it reads a file', args: {}, label: 'IMPORT A PHOTO', short: 'IMPORT', icon: 'import', tip: 'A PNG or JPEG from a file, shown as the picture will have it', writes: [], gen: () => ({}),
     run: () => { if(PP.pickFile) PP.pickFile();else PP.importFile(); } },
   { id: 'paint.photo.take', needs: c => has(c) ? null : ['paint.clear', {}], args: {}, label: 'RETOUCH THIS FRAME', short: 'THIS FRAME', icon: 'pickup', tip: 'The frame shown taken up as the photo, to retouch and keep again', writes: [],
     when: has, whyNot: 'The slot is empty: nothing to retouch', gen: c => has(c) ? {} : null,

@@ -495,7 +495,7 @@ A.courseMap = () => {
 /** @returns {[string, CommandArgs] | null} */
 const toMend = () => !CO || CO.name !== 'counterpoint' || CO.at > 2 ? ['course.open', { name: 'counterpoint' }] : CO.at < 2 ? ['course.skip', {}] : !U.course.checked ? ['course.check', {}] : null;
 C.defs('global', [
-  { id: 'course.open', args: { name: 'str' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'A COURSE', icon: 'mCOURSE', tip: (c, a) => 'Start the course ' + UP(a) + ': a card a phase, an example, a task, a check',
+  { id: 'course.open', outside: 'it waits for a book to come', args: { name: 'str' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'A COURSE', icon: 'mCOURSE', tip: (c, a) => 'Start the course ' + UP(a) + ': a card a phase, an example, a task, a check',
     when: (c, a) => COURSES.includes(String(a.name)), whyNot: (c, a) => 'No course called ' + UP(a), gen: () => ({ name: 'counterpoint' }),
     run: async (c, a) => { await begin(String(a.name), 0); return null; } },
   { id: 'course.resume', args: { name: 'str' }, label: 'RESUME', icon: 'play', tip: (c, a) => { const k = leftAt(String(a.name)); return 'Go back to where you left ' + UP(a) + (k >= 0 ? ': phase ' + (k + 1) : ''); },

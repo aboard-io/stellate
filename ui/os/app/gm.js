@@ -106,7 +106,7 @@ async function applyBuiltToTrack(c, inst, title) {
   return A.sayOnEdit(ops, title);
 }
 C.defs('sound', [
-  { id: 'sound.builtGm', args: { value: 'int' }, label: 'UNIVERSAL GM', short: 'UGM', icon: 'T_BUILT', requires: ['track', '!drum'],
+  { id: 'sound.builtGm', outside: 'it waits for the library', args: { value: 'int' }, label: 'UNIVERSAL GM', short: 'UGM', icon: 'T_BUILT', requires: ['track', '!drum'],
     when: (c, a) => c.tr.mode !== 4 && (a.value == null || (a.value >= 0 && a.value <= DRUMS)),
     whyNot: () => 'Choose a synth track and program 0..128',
     tip: 'Play a General MIDI sound or the drum kit',
@@ -120,7 +120,7 @@ C.defs('sound', [
       const ops = [O.replaceSound(['tracks', c.t, 'patch'], pa), ...(c.tr.host ? [O.set(['tracks', c.t, 'host'], null)] : [])];
       return A.sayOnEdit(ops, c.tr.name + ': ' + T.nameOf(p));
     } },
-  { id: 'sound.builtHybrid', args: { name: 'str' }, label: 'SURREAL HYBRID', short: 'HYB', icon: 'T_BUILT', requires: ['track', '!drum'],
+  { id: 'sound.builtHybrid', outside: 'it waits for the library', args: { name: 'str' }, label: 'SURREAL HYBRID', short: 'HYB', icon: 'T_BUILT', requires: ['track', '!drum'],
     when: (c, a) => c.tr.mode !== 4 && (!a.name || BUILT_HYBRIDS.some(h => h.id === a.name)),
     whyNot: () => 'Choose a synth track and one of the seven surreal hybrid instruments',
     tip: 'Load a surreal electro-acoustic BUILT v2 hybrid instrument on operator A',

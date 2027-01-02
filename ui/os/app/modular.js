@@ -33,7 +33,7 @@ C.about({
   'rack.remove.name': { tip: 'Its name in the rack' }, 'rack.read.name': { tip: 'A module' },
 });
 C.defs('modular', [
-  { id: 'op.modular', args: { k: 'int', name: 'str' }, label: (c, a) => { const r = A.modularRacks().find(x => x.id === a.name); return r ? r.title : 'MODULAR'; }, icon: 'T_OSC',
+  { id: 'op.modular', outside: 'it waits for the library', args: { k: 'int', name: 'str' }, label: (c, a) => { const r = A.modularRacks().find(x => x.id === a.name); return r ? r.title : 'MODULAR'; }, icon: 'T_OSC',
     tip: (c, a) => { const r = A.modularRacks().find(x => x.id === a.name); return 'Make operator ' + 'ABCD'[a.k | 0] + (r ? ' the modular synth ' + r.title : ' a modular synth'); },
     when: (c, a) => !!c.tr && Number.isInteger(a.k) && a.k >= 0 && a.k < 4 && A.modularRacks().some(r => r.id === a.name),
     whyNot: (c, a) => !c.tr ? 'No track' : 'No rack called ' + String(a.name || ''), gen: () => ({ k: 0, name: 'east' }),
@@ -209,7 +209,7 @@ C.defs('modular', [
     next: c => mend(c), run: c => { const h = /** @type {RackHere} */ (rackHere(c)), w = whySilent(h.g); const o = w ? null : RK().hear(h.g, { secs: 2 }); Host.say(o ? msg(o.moves > MOVES ? 'rack-why-moves' : 'rack-why-still') : sayWhy(w, h.g)); const m = mend(c)[0]; return /** @type {any} */ (w ? { module: w.module, part: w.part, ...(m && !m.ask ? { mend: [m.command, m.args] } : {}) } : { sounds: true }); } },
   // a module of the library (racks.json says which there are), or one written here (its SRC). SPOT: { row, x } in a case; else ROW, before BEFORE
   // EFFECT instead: an effect by its name, "HALL", as a module (os/core/rack-fx.js)
-  { id: 'rack.module', ...RACK, args: { name: 'str?', def: 'obj?', effect: 'str?', from: 'str?', to: 'str?', instead: 'str?', row: 'int?', before: 'str?', spot: 'obj?', ...CORNER }, label: (c, a) => 'ADD ' + String(a.name || a.effect || (a.def || {}).title || 'A MODULE').toUpperCase(), icon: 'plus', tip: 'Add a module to the rack. It waits to be patched, or goes into the cord at TO, or in the place of another',
+  { id: 'rack.module', outside: 'it waits for the library', ...RACK, args: { name: 'str?', def: 'obj?', effect: 'str?', from: 'str?', to: 'str?', instead: 'str?', row: 'int?', before: 'str?', spot: 'obj?', ...CORNER }, label: (c, a) => 'ADD ' + String(a.name || a.effect || (a.def || {}).title || 'A MODULE').toUpperCase(), icon: 'plus', tip: 'Add a module to the rack. It waits to be patched, or goes into the cord at TO, or in the place of another',
     words: ['module', 'insert', 'replace', 'swap'], examples: [{ say: 'a filter before the VCA', args: { name: 'LADDER', to: 'VCA IN 1' } }, { say: 'another filter in its place', args: { name: 'DIODE FILTER', instead: 'LADDER' } }],
     whyNot: (c, a) => !rackHere(c) ? 'The track plays no rack' : a.name ? `There is no module called ${a.name}` : 'Say which module, by its name',
     when: (c, a) => !!rackHere(c) && (!!a.name && !!titled(c, a.name) || !!a.effect || !!a.def && (!!WH().get(a.def.whole) || !!a.def.lib && !!a.def.fn)), gen: c => rackHere(c) ? { def: { lib: 'east', fn: 'oscillator', title: 'OSCILLATOR', args: ((A.splModules || []).find((/** @type {ModuleDef} */ m) => m.lib === 'east' && m.fn === 'oscillator') || { args: [] }).args } } : null,

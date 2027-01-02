@@ -554,11 +554,11 @@ A.noteDefs([
       return A.selectAfterEdit(c,[O.set(['tracks',c.t,'patterns',c.p],p)],[]);
      } },
   { id: 'pattern.clear', args: {}, label: 'INIT PATTERN', icon: 'init', tip: 'Clear every note and lane', gen: () => ({}), run: c => { Host.say('Cleared ' + c.pat.name); return A.selectAfterEdit(c,E.clearPattern(c.s,c.t,c.p),[]); } },
-  { id: 'groove.save', args: {}, label: 'SAVE AS GROOVE…', icon: 'save', tip: 'Keep this pattern as a groove preset', prompt: { title: 'SAVE GROOVE', text: 'A name for this groove:', value: c => c.pat.name }, gen: (c, r) => ({ value: 'G' + rnd(r, 99) }),
+  { id: 'groove.save', outside: 'it keeps something on this computer', args: {}, label: 'SAVE AS GROOVE…', icon: 'save', tip: 'Keep this pattern as a groove preset', prompt: { title: 'SAVE GROOVE', text: 'A name for this groove:', value: c => c.pat.name }, gen: (c, r) => ({ value: 'G' + rnd(r, 99) }),
     run: (c, a) => L.saveUser('grooves', a.value, { name: a.value, mode: c.tr.mode, pattern: A.clone(c.pat) }).then(() => { Host.say('Saved groove ' + a.value); }) },
   // into THE LIBRARY (spec 50): this pattern, kept with the track's kind (a drum track's among the drum patterns, the
   // others among the themes), never under a factory pattern's name
-  { id: 'library.keep', args: {}, label: 'KEEP IN THE LIBRARY…', icon: 'save', tip: 'Keep this pattern in THE LIBRARY, with the factory\'s drum patterns and themes', prompt: { title: 'KEEP IN THE LIBRARY', text: 'A name for this pattern:', value: c => c.pat.name }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
+  { id: 'library.keep', outside: 'it keeps something on this computer', args: {}, label: 'KEEP IN THE LIBRARY…', icon: 'save', tip: 'Keep this pattern in THE LIBRARY, with the factory\'s drum patterns and themes', prompt: { title: 'KEEP IN THE LIBRARY', text: 'A name for this pattern:', value: c => c.pat.name }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
     when: c => c.tr.mode !== 4 && c.pat.notes.length > 0, whyNot: 'A pattern with notes, on a track that is not AUDIO',
     run: (c, a) => { const name = String(a.value || '').toUpperCase().trim().slice(0, 32);
       if (!name || A.patternLibrary().some(r => r.src !== 'USER' && r.name === name)) { Host.say(name ? name + ' is a factory pattern\'s name' : 'It needs a name'); return; }
@@ -842,7 +842,7 @@ A.noteDefs([
     gen: (c, r) => { const d = D.manglesFor(c.tr.mode); return d.length ? { type: d[rnd(r, d.length)].type } : null; },
     run: (c, a) => { const l = mlist(c, a); Host.say('Added ' + a.type + (onOp(a) ? ' to operator ' + 'ABCD'[a.op] : ' to ' + c.pat.name)); const m = D.newMangle(a.type, !onOp(a) && c.tr.mode === 3);
       return onOp(a) ? [Array.isArray(A.soundOp(c, a.op).mangles) ? O.insert(ML(c, a), l.length, m) : O.set(ML(c, a), [m])] : E.addMangle(c.s, c.t, c.p, m); } },
-  { id: 'mangle.saveSet', whyNot: 'This pattern has no mangles to keep. Add one first', needs: mNeeds(1), args: {}, label: 'SAVE MANGLE SET…', icon: 'save', when: (c, a) => A.mangleChain(c, a).length > 0, tip: 'Keep this chain of mangles as a set of your own',
+  { id: 'mangle.saveSet', outside: 'it keeps something on this computer', whyNot: 'This pattern has no mangles to keep. Add one first', needs: mNeeds(1), args: {}, label: 'SAVE MANGLE SET…', icon: 'save', when: (c, a) => A.mangleChain(c, a).length > 0, tip: 'Keep this chain of mangles as a set of your own',
     prompt: { title: 'SAVE MANGLE SET', text: 'A name for this set:', value: (c, a) => A.mangleChain(c, a).map(m => m.type).join(' ').slice(0, 14), max: 14 }, gen: (c, r) => ({ value: 'SET ' + rnd(r, 99) }),
     run: (c, a) => { const chain = A.mangleChain(c, a), mode = a.op != null ? 0 : c.tr.mode;
       return L.saveUser('mangles', a.value, { name: a.value, cat: 'USER', tracks: ({ 0: 'POLY', 1: 'MONO', 2: 'MONO', 3: 'DRUMS' })[mode] || 'ALL', mangles: A.clone(chain) }).then(() => { Host.say('Saved the mangle set ' + a.value); return null; }); } },

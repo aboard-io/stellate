@@ -1,13 +1,10 @@
-/** How two tasks are tied: finish to start, start to start, finish to finish, start to finish. */
 export type DepKind = 'FS' | 'SS' | 'FF' | 'SF';
 
-/** A task and how long it takes. */
 export interface CpmTask {
   id: string;
   duration: number;
 }
 
-/** One task waits for another, by `kind`, with `lag` between them. */
 export interface CpmDep {
   from: string;
   to: string;
@@ -15,7 +12,6 @@ export interface CpmDep {
   lag?: number;
 }
 
-/** A task with its earliest and latest times. */
 export interface ScheduledTask {
   id: string;
   duration: number;
@@ -28,7 +24,6 @@ export interface ScheduledTask {
   critical: boolean;
 }
 
-/** The schedule, or why there is none. */
 export type CpmResult =
   | {
       ok: true;
