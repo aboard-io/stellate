@@ -64,7 +64,7 @@ struct Pair {
     void rest() { *this = Pair(); }
     void run(const Set& to, int n, float* L, float* R) {
         if (fresh) was = to; fresh = false; const float by = 1 / float(n); Set d; const float* a = &was.g; const float* b = &to.g; float* q = &d.g; for (int i = 0; i < 10; ++i) q[i] = (b[i] - a[i]) * by;
-        Set c = was; two x1 = both(s1[0], s1[1]), y1 = both(s2[0], s2[1]), u1 = both(t1[0], t1[1]), w1 = both(t2[0], t2[1]); const bool twice = was.n0 < .9999f || to.n0 < .9999f;
+        Set c = was; two x1 = both(s1[0], s1[1]), y1 = both(s2[0], s2[1]), u1 = both(t1[0], t1[1]), w1 = both(t2[0], t2[1]); const bool twice = was.n0 < .9999f || to.n0 < .9999f || was.n1 != 0 || to.n1 != 0 || was.n2 != 0 || to.n2 != 0; if (!twice) u1 = w1 = both(0, 0);
         for (int i = 0; i < n; ++i) {
             c.g += d.g; c.k += d.k; c.m0 += d.m0; c.m1 += d.m1; c.m2 += d.m2; c.in += d.in; const float a1 = 1 / (1 + c.g * (c.g + c.k)), a2 = c.g * a1, a3 = c.g * a2; two x = c.in * both(L[i], R[i]);
             { const two v3 = x - y1, v1 = a1 * x1 + a2 * v3, v2 = y1 + a2 * x1 + a3 * v3; x1 = 2.f * v1 - x1; y1 = 2.f * v2 - y1; x = c.m0 * x + c.m1 * v1 + c.m2 * v2; }
@@ -86,7 +86,7 @@ struct Osc {
         kind = q.kind; base = std::min(q.step, .23); told = Stack::Told(); gl = float(q.l); gr = float(q.r);
         if (kind == Classic) {
             const double w = std::clamp(q.width, .04, .96), a = 1 - .3 * q.wave; if (fresh) { was = float(w); s.ph[1] = s.ph[0] + turns(w); }
-            told.n = 4; for (int i = 0; i < 4; ++i) told.step[i] = uint32_t(base * WHOLE); told.step[1] = uint32_t(int64_t((base + (w - was) / n) * WHOLE)); was = float(w); from[0] = 0; from[1] = turns(w); from[2] = from[3] = 0;
+            told.n = 4; for (int i = 0; i < 4; ++i) told.step[i] = uint32_t(base * WHOLE); const double st = std::clamp(base + (w - was) / n, 1e-6, .23); told.step[1] = uint32_t(st * WHOLE); was += float((st - base) * n); /* (an edge never goes back: a width that moves faster than the wave does gets there a little later) */ from[0] = 0; from[1] = turns(was); from[2] = from[3] = 0;
             told.l[0] = float(a * q.l); told.r[0] = float(a * q.r); told.l[1] = float(-a * q.wave * q.l); told.r[1] = float(-a * q.wave * q.r);
         } else if (kind == Swarm) {
             const int saws = std::clamp(q.saws, 1, 9); const double wide = q.width * q.width * .95 / 12, side = .15 + .85 * q.wave; double e = 1; for (int i = 1; i < saws; ++i) e += side * side; const double g = (1 - .25 * q.wave) * 1.12 / std::sqrt(.35 + .65 * e);
@@ -148,13 +148,13 @@ struct Fever final : Unit {
     Voice v[VOICES]; float in_[maxIn] = {}, e[maxIn] = {}; bool fresh = true, held = false, seen = false; uint32_t last[4] = {}; int newest = 60; float force_ = .8f; long long births = 0; double lastOct = 8, pulled = 0, quiet = 0, duck = 1; int chosen[9] = {}; double mixed[2][7] = {};
     int order[32] = {}, held_ = 0; float hard[128] = {}; int latch[32] = {}, latched = 0; bool releasing = false; // (the keys in the order they came; the same, for an arpeggio that holds on)
     int from[ROUTES] = {}, to_[ROUTES] = {}; double by[ROUTES] = {};
-    ClockJacks clock; Tick tick; int step_ = -1, walk = 0; double wait = 0, stepLong = 6000, turnFree[3] = {}; bool running = false; uint32_t rng = 9; int arpKey = -1; double stepForce = 1;
+    ClockJacks clock; Tick tick; int step_ = -1, walk = 0; double wait = 0, stepLong = 6000, turnFree[3] = {}; bool running = false, single = false; uint32_t rng = 9; int arpKey = -1; double stepForce = 1;
     analog::Half downL, downR; float L[BLOCK] = {}, R[BLOCK] = {}; int at = 0, ready = 0; double tempo = 0;
     Bucket choL, choR; double cho[3] = {}, choTurn = 0, phTurn = 0, wet[4] = {}; float apL[6] = {}, apR[6] = {}, backL = 0, backR = 0; Echo echo; Hall hall; bool wetWas[4] = {}; double loudest = 0, size_ = 0; bool looked = false; float keep[Hall::N] = {}, out_ = 0; double quick = 1;
 
     void reset() override {
         for (Voice& q : v) q = Voice(); for (int i = 0; i < VOICES; ++i) v[i].seed = dice_(uint32_t(i + 1), 77); fresh = true; held = seen = false; for (uint32_t& q : last) q = 0; newest = 60; force_ = .8f; births = 0; lastOct = 8; pulled = quiet = 0; duck = 1; played = false; for (auto& q : mixed) for (double& x : q) x = 0; held_ = latched = 0; releasing = false; for (float& x : hard) x = .8f;
-        for (int i = 0; i < ROUTES; ++i) { from[i] = to_[i] = 0; by[i] = 0; } clock.rest(); tick = Tick(); step_ = -1; walk = 0; wait = 0; stepLong = 6000; for (double& x : turnFree) x = 0; running = false; rng = 9; arpKey = -1; stepForce = 1; downL.reset(); downR.reset(); at = ready = 0;
+        for (int i = 0; i < ROUTES; ++i) { from[i] = to_[i] = 0; by[i] = 0; } clock.rest(); tick = Tick(); step_ = -1; walk = 0; wait = 0; stepLong = 6000; for (double& x : turnFree) x = 0; running = single = false; rng = 9; arpKey = -1; stepForce = 1; downL.reset(); downR.reset(); at = ready = 0;
         choL = Bucket(); choR = Bucket(); for (double& x : cho) x = 0; choTurn = phTurn = 0; for (double& x : wet) x = 0; for (float& x : apL) x = 0; for (float& x : apR) x = 0; backL = backR = 0; echo.rest(); hall.rest(); for (bool& x : wetWas) x = false; loudest = size_ = 0; out_ = 0; for (float& x : e) x = 0; for (int& x : chosen) x = 0; tempo = 0;
     }
     int third() const { return chosen[2] == 3 ? chosen[1] : chosen[2] == 2 ? int(Spectral) : int(Classic); } // (a sine is the first wave of the first table)
@@ -192,7 +192,8 @@ struct Fever final : Unit {
         }
         if (b.held && (d[0] | d[1] | d[2] | d[3]) == 0) { d[newest >> 5 & 3] |= 1u << (newest & 31); if (!(last[newest >> 5] >> (newest & 31) & 1)) hard[newest] = b.vel; }
         const bool was = held; held = (d[0] | d[1] | d[2] | d[3]) != 0; const int play = pick(in_, Play, 2); const bool arp = pick(in_, Arp, 6) > 0, mono = play > 0, slur = play == 2;
-        if (arp != running) { for (Voice& q : v) if (q.gate) letGo(q); running = arp; arpKey = -1; step_ = -1; latched = 0; if (!arp) for (int i = 0; i < 128; ++i) if (last[i >> 5] >> (i & 31) & 1 && d[i >> 5] >> (i & 31) & 1) again[i] = true; }
+        if (mono && !single) for (int i = 1; i < VOICES; ++i) if (v[i].gate) letGo(v[i]); single = mono; // (one voice from now on: the others have no key to end them)
+        if (arp != running) { for (Voice& q : v) if (q.gate) letGo(q); running = arp; clock.rest(); seen = false; arpKey = -1; step_ = -1; latched = 0; if (!arp) for (int i = 0; i < 128; ++i) if (last[i >> 5] >> (i & 31) & 1 && d[i >> 5] >> (i & 31) & 1) again[i] = true; }
         bool came = false; for (int i = 0; i < 128; ++i) { const bool now = d[i >> 5] >> (i & 31) & 1, then = last[i >> 5] >> (i & 31) & 1; if (now && (!then || again[i])) { if (!heard) hard[i] = force_; add(i); came = true; if (!arp) strike(i, hard[i], 1, -1, mono, slur); } else if (then && !now) { drop(i); if (!arp) { if (!mono) { for (Voice& q : v) if (q.key == i && q.gate) letGo(q); } else if (held_ == 0) letGo(v[0]); else if (v[0].key == i) strike(order[held_ - 1], v[0].vel, 1, -1, true, true); } } }
         for (int i = 0; i < 4; ++i) last[i] = d[i];
         if (!arp) return;

@@ -1711,7 +1711,7 @@
           if (f >= 0) { // (from the post, how far to the next one's height: a straight line less the post's own, and then bent to the track's curve)
             const lin = bTake(); emit('BPICK', lin, at, k0 + 6, 7 + 16); emit('BPICK', b, at, k0 + 6, 7); emit('BSUB', lin, lin, b);
             if (wants[1]) { const dn = bTake(), v = kNew(), no = bTake(); emit('KMOV', v, k0 + 1); emit('BMULK', dn, lin, v); emit('BSET', no, 0, 0, 0); emit('BGT', dn, no, dn); give(no); out(1, { a: dn }); }
-            emit('BFLOOR', f, at); emit('BSUB', f, at, f); emit('BMUL', lin, lin, f); emit('BMULI', f, f, 0, -2); emit('BADDI', f, f, 0, 3); emit('BMUL', lin, lin, f); emit('BADD', b, b, lin); give(lin); give(f);
+            emit('BFLOOR', f, at); emit('BSUB', f, at, f); emit('BMUL', lin, lin, f); emit('BMUL', lin, lin, f); emit('BMULI', f, f, 0, -2); emit('BADDI', f, f, 0, 3); emit('BMUL', lin, lin, f); emit('BADD', b, b, lin); give(lin); give(f);
           }
           if (wants[2]) { const k = kNew(); emit('KMULI', k, k0 + 1, 0, 4800); out(2, { c: k }); }
           if (wants[3]) out(3, { a: at }); else give(at);

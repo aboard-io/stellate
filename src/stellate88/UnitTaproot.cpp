@@ -44,7 +44,7 @@ struct Taproot : MonoUnit {
         const double span = 12 * choice(in, Range, 5); for (int i = 0; i < 2; ++i) seq[i] = run ? in[(i ? SB1 : SA1) + step[i]] * span : 0;
         for (int i = 0; i < 4; ++i) { const int o = i / 2; divTo[i] = std::clamp(1 + choice(in, Root1 + i, 15) + (into[o] >= 1 && span > 0 ? int(std::lround(-seq[o] / span * 8)) : 0), 1, 16); if (first || began) div[i] = divTo[i]; } // (from silence it is what it is set to; while it sounds, when its turn is over)
         freq2 = in[Freq2]; const double off[2] = { tuned(into[0] != 1 ? seq[0] : 0), tuned(freq2 + (into[1] != 1 ? seq[1] : 0)) }; for (int i = 0; i < 2; ++i) semis[i] = off[i] / 12;
-        cut = s88m::log2(double(in[Cut])); eA = 8 * in[EnvAmt]; keys = in[Keys]; k.set(4.6 * in[Res], first); filt.set(in[Fa], in[Fd], sr / 4); loud.set(in[La], in[Ld], sr); vol.set(in[Volume], first);
+        cut = s88m::log2(std::max(1., double(in[Cut]))); eA = 8 * in[EnvAmt]; keys = in[Keys]; k.set(4.6 * in[Res], first); filt.set(in[Fa], in[Fd], sr / 4); loud.set(in[La], in[Ld], sr); vol.set(in[Volume], first);
         inK = analog::step(.00103, sr); outK = analog::step(.01735, sr); if (!ladder.sane()) half.reset(); if (!far.sane()) half2.reset(); if (first) { move(true); first = false; }
     }
     double semis[2] = {}; bool held = false; double shut = 1, inK = .02, outK = .0012;

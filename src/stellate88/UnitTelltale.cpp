@@ -17,7 +17,7 @@ struct Telltale : MonoUnit {
     struct Step { float p = 0; int how = Rest; bool operator==(const Step& o) const { return p == o.p && how == o.how; } };
     struct Said { double p = 0; int how = Rest; };
 
-    Vco v; Divider sub; TransistorLadder ladder; Contour env; Slow lfo; ClockJacks clock; Tick ticked, round_; Slew saw, sq, low, nz, k, hi, vol, wd, dr, loud, hard;
+    Vco v; Divider sub; TransistorLadder ladder; Contour env; Slow lfo; ClockJacks clock; Tick ticked, round_; Slew saw, sq, low, nz, k, hi, vol, wd, dr, opens, hard;
     Step written[N], tale[N]; int count = 0, telling = -1; uint32_t seed = 0; uint16_t scale = 0; int key = 0, root_ = 0; float retell = -1;
     Said said[N]; int last = 0, step = -1; double age = 0, inc = 0, to = 0, base = 9, baseTo = 9, cut = 9, eA = 0, eP = 0, kf = 0, lp = 0, lw = 0, lc = 0, seq = 0, seqTo = 0, lfoStep = 0, shut = 1, inK = .05, outK = .001, vel = 1, gateLong = .5; bool fresh = false, held = false, waits = false, open = false, turning = true, square = false; double echoP = 0, echoG = 0, gateNow = 0, sus = 1; int echo = 0;
 
@@ -67,7 +67,7 @@ struct Telltale : MonoUnit {
             const int was = step; step = waits ? 0 : (step + by) % n; if (!waits && step <= was) { round_.go(sr); }
             // (which telling this is: with the song, by the song's own clock, so that it is the same each time it is played; with a cord, by counting)
             if (step == 0) { if (!corded) round = int(((at / n) % TELLINGS + TELLINGS) % TELLINGS); else if (!waits) round = (round + 1) % TELLINGS; }
-            waits = false; if (step == 0 || telling < 0) tell(in, n, c);
+            waits = false; tell(in, n, c); // (at every step: a tab that is moved is heard the next time it is reached)
             const Step& s = tale[step]; const bool tied = said[last].how == Tie; last = (last + 1) % N; said[last] = { s.p / 12., s.how };
             if (s.how != Rest) { seqTo = s.p / 12.; if (!(tied && gateNow > 0) || s.how == Hard) strike(s.how == Hard); }
             age = 0; ticked.go(sr); hops = s.how == Twice ? 1 : s.how == Thrice ? 2 : 0; hop = clock.apart / (hops + 1); next_ = hop;
@@ -75,10 +75,10 @@ struct Telltale : MonoUnit {
         if (!run) { seqTo = 0; }
         fresh = false; if (seq != seqTo && !(in[Glide] > 0)) seq = seqTo; seqK = in[Glide] > 0 ? pitchK : 1;
         const auto L = [](double q) { return .8 * q * q; }; const double wv = in[Wave]; saw.set(L(std::min(1., 2 - 2 * wv)) , first); sq.set(L(std::min(1., 2 * wv)), first); low.set(.9 * L(in[Sub]), first); nz.set(1.1 * L(in[Noise]), first); wd.set(.5 - .46 * in[Width], first); dr.set(s88m::exp2(2.6 * in[Drive]), first); hi.set(on(in, High), first); k.set(4.55 * in[Res], first); vol.set(in[Volume], first);
-        lfoStep = in[LfoRate] / sr * 4; square = on(in, LfoShape); lp = in[LfoPitch] * in[LfoPitch] * 1.0; lw = .44 * in[LfoWidth]; lc = 3 * in[LfoCut]; cut = s88m::log2(double(in[Cut])) + in[Keys] * (pitchTo - C4 + 1); eA = 7 * in[Env]; eP = 2 * in[EnvPitch] * std::fabs(in[EnvPitch]); acc = in[AccentBy]; always = on(in, Open);
+        lfoStep = in[LfoRate] / sr * 4; square = on(in, LfoShape); lp = in[LfoPitch] * in[LfoPitch] * 1.0; lw = .44 * in[LfoWidth]; lc = 3 * in[LfoCut]; cut = s88m::log2(std::max(1., double(in[Cut]))) + in[Keys] * (pitchTo - C4 + 1); eA = 7 * in[Env]; eP = 2 * in[EnvPitch] * std::fabs(in[EnvPitch]); acc = in[AccentBy]; opens.set(on(in, Open), first);
         sus = in[S]; env.set(in[A], in[D] / 4.6, in[R] / 4.6, sus * sus, sr); inK = analog::step(.0008, sr); outK = analog::step(.018, sr); if (!ladder.sane()) half.reset(); if (first) { move(true); first = false; }
     }
-    int hops = 0; double hop = 0, next_ = 0, seqK = 1, acc = 0, hardTo = 0; bool always = false;
+    int hops = 0; double hop = 0, next_ = 0, seqK = 1, acc = 0, hardTo = 0;
     void strike(bool accent) { env.at = Contour::Up; hardTo = accent ? 1 : 0; }
     void move(bool now) {
         slide(); seq += (seqTo - seq) * seqK; lfo.run(lfoStep); const double w = square ? lfo.square() : lfo.tri(); wob += (w - wob) * .2; lcNow += (lc - lcNow) * (now ? 1 : .015); lpNow += (lp - lpNow) * (now ? 1 : .015); const double e = env.v;
@@ -94,7 +94,7 @@ struct Telltale : MonoUnit {
         if (gateNow < .5 && env.at != Contour::Up) env.at = Contour::Rest; const double ev = env.run();
         if (tick == 0) move(false); tick = (tick + 1) & 3; inc += (to - inc) * .4; base += (baseTo - base) * .4;
         const double w = white_(), a = saw.run(.01), b = sq.run(.01), s = low.run(), n = nz.run() * w, kk = k.run(), h = hi.run(), D_ = dr.run(), width = std::clamp(wd.run() + lw * wob, .04, .96), g = gOf(std::min(14.4, base)); double y[2];
-        shut += ((held ? 1 : 0) - shut) * (held ? inK : outK); hard.to = hardTo; const double ac = hard.run(.01), e = loud.run(always ? .004 : 1) * shut * (1 + .7 * acc * ac); loud.to = always ? 1 : ev;
+        shut += ((held ? 1 : 0) - shut) * (held ? inK : outK); hard.to = hardTo; const double ac = hard.run(.01), op = opens.run(.004), e = (ev + op * (1 - ev)) * shut * (1 + .7 * acc * ac); 
         v.saw = a; v.pulse = b;
         for (int i = 0; i < 2; ++i) {
             const double m = v.run(inc, width), u = s > 1e-5 ? s * sub.run(v.wrapped, v.at, 2, 1) : (void(sub.run(v.wrapped, v.at, 2, 1)), 0.), x_ = D_ * (m + u + n) + 1e-5 * w, lo = ladder.run(x_, g, kk);

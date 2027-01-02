@@ -132,7 +132,8 @@ struct RingFilter {
 
 // ---- STRUCK METAL (docs/RACK-MACHINES.md, TRIPHAMMER's anvil): eight ways a thing of iron rings, each a pair of numbers turned by its angle
 // every sample and a little smaller each time. KIND goes from a bar free at both ends, by a bell, to a flat plate. The blow is a push as
-// long as the face is soft: a hard one reaches the high ones, a soft one only leans on the low
+// long as the face is soft: a hard one reaches the high ones, a soft one only leans on the low.
+// It weighs the same however long it is, so that a full blow rings at about 1 and is not flattened by what holds the sum down
 struct Struck {
     static constexpr int N = 8;
     double c[N] = {}, s[N] = {}, x[N] = {}, y[N] = {}, much[N] = {}; double push = 0, left = 0, long_ = 1, warm = 0, warmK = 1, was[3] = { -1, -1, -1 }; Dice dice;
@@ -152,10 +153,10 @@ struct Struck {
     }
     void hit(double how, double hard, double sr) { long_ = std::max(4., sr * .0042 * s88m::exp2(-4.2 * std::clamp(hard, 0., 1.))); left = long_; push = how; warmK = 1 - s88m::exp(-2.2 / long_); }
     double run() {
-        double in = 0; if (left > 0) { const double t = left / long_; in = push * (4 * t * (1 - t) + .22 * dice.draw() * t) * (16 / (long_ + 10)); left -= 1; }
+        double in = 0; if (left > 0) { const double t = left / long_; in = push * (4 * t * (1 - t) + .22 * dice.draw() * t) * (.75 / (long_ + 1)); left -= 1; }
         warm += (in - warm) * warmK; double out = 0;
         for (int i = 0; i < N; ++i) { const double a = x[i] + in, b = y[i]; x[i] = a * c[i] - b * s[i]; y[i] = a * s[i] + b * c[i]; out += much[i] * y[i]; }
-        return out + .9 * warm;
+        return out + .6 * warm * long_;
     }
     double loud() const { double e = 0; for (int i = 0; i < N; ++i) e += std::fabs(x[i]) + std::fabs(y[i]); return e; }
     void calm() { for (int i = 0; i < N; ++i) { if (!(std::fabs(x[i]) < 1e5 && std::fabs(y[i]) < 1e5)) { reset(); return; } if (std::fabs(x[i]) + std::fabs(y[i]) < 1e-15) x[i] = y[i] = 0; } }

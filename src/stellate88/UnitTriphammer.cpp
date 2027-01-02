@@ -36,7 +36,7 @@ struct Triphammer : MonoUnit {
         av.set(1.5 * in[Anvil] * in[Anvil], first); if (av.to > 0 || av.v > 1e-5) iron.set(std::min(.3 * sr, std::max(1., c.hz) * s88m::exp2((double(in[Tune]) + in[Bend] + in[Size]) / 12 + stepPitch)), in[Metal], in[Ring] * (held ? 1 : .3), sr);
         w1 = choice(in, Wave1, 1); w2 = choice(in, Wave2, 1); sq1.set(w1, first); sq2.set(w2, first); f1 = in[Freq1] / 12; f2 = in[Freq2] / 12; e1 = 5 * in[Env1]; e2 = 5 * in[Env2]; sync = on(in, Sync);
         const auto L = [](double q) { return .75 * q * q; }; v1.set(L(in[Vol1]), first); v2.set(L(in[Vol2]), first); no.set(1.2 * L(in[Noise]), first); fm.set(5 * in[Fm] * in[Fm], first); nm.set(4 * in[NoiseMod] * in[NoiseMod], first); hi.set(on(in, High), first); vol.set(in[Volume], first);
-        cut = s88m::log2(double(in[Cut])) + in[Follow] * (pitchTo - C4 + 1); k.set(4.5 * in[Res], first); eF = 7 * in[FilterEnv]; bp.set(.0006, in[PitchDecay], sr / 4); bf.set(.0008, in[FilterDecay], sr / 4); bl.set(on(in, Slowly) ? .03 : .0012, in[Decay], sr);
+        cut = s88m::log2(std::max(1., double(in[Cut]))) + in[Follow] * (pitchTo - C4 + 1); k.set(4.5 * in[Res], first); eF = 7 * in[FilterEnv]; bp.set(.0006, in[PitchDecay], sr / 4); bf.set(.0008, in[FilterDecay], sr / 4); bl.set(on(in, Slowly) ? .03 : .0012, in[Decay], sr);
         inK = step(.000406, sr); outK = step(.02603, sr); if (!ladder.sane()) half.reset(); if (first) { move(true); first = false; }
     }
     void strike(const float* in, double how, bool first_) { if (first_) bp.hit(1); bf.hit((1 - in[ForceMod] + in[ForceMod] * how) * (first_ ? 1 : .6)); bl.hit(how); /* (both run on: started again they clicked over a tail that still rang) */ iron.hit(how, .25 + .7 * how, sr); struck.go(sr); seenForce = how; }

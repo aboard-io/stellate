@@ -111,6 +111,7 @@ test('TOUCH: a clock walks its rows, its keys pick a stage; THE RIDE rolls by we
   for (const [semi, want] of pairs([[0, 0], [1, 3], [2, 7], [4, 5], [16, 0], [-15, 3]])) near(at(await read(T + 'set("touch.keys", "v", 1)', 'q.rowa', { secs: 0.02, hz: 261.6255653 * 2 ** (semi / 12) }), 0.015) * 12, want, 1e-3, 'the pad of ' + semi);
   const W = 'let c = theride(r, "RIDE")\nlet k = keyboard(r, "KEYS")\npatch(k.strike, c.start)\n';
   const g = await read(W + 'track("ride", [1, 0.2, 0.7, 0.1, 0.5, 0, 0.6, 0.3])\nset("ride.car", "drag", 0.02)\nset("ride.car", "chain", 2)', 'c.post', { secs: 4 }), gaps = rises(g); assert(gaps.length > 8, 'it goes round: ' + gaps.length); const d = gaps.slice(1).map((v, k) => v - nth(gaps, k)); assert(top(d) > 1.5 * low(d), 'quick in the dips and slow over the tops: ' + d.map(v => v.toFixed(2)));
+  const h = await read(W + 'track("ride", [1, 0.2, 0.7, 0.1, 0.5, 0, 0.6, 0.3])\nset("ride.car", "chain", 2)', 'c.height', { secs: 3 }); assert(top(h) <= 1 + 1e-9 && low(h) >= -1e-9, 'it stays between its highest post and its lowest: ' + low(h) + ' to ' + top(h));
   const s = await read(W + 'track("ride", [0.6, 0, 1, 1, 1, 1, 1, 1])\nset("ride.car", "drag", 0.6)\nset("ride.car", "chain", 0)', 'c.height', { secs: 12 }); assert(top(s.slice(SR * 11)) < 0.1, 'with not enough behind it, it comes to rest in the dip: ' + top(s.slice(SR * 11)));
 });
 test('the logic: COMPARE, DIVIDE, LOGIC, PEAK TROUGH, SWITCHES, NEAREST NOTE, PROCESSOR', async () => {
