@@ -159,7 +159,7 @@ C.defs('global', [
       return st === 'STOPPED' ? 'Loop ' + n + ' from its start' : st === 'PLAYING' ? 'Loop ' + n + ', the scene playing, from the next bar'
         : st === 'RECORDING' ? 'Recording into ' + n + ' as it loops' : 'Looping ' + n + '. Launch another scene to loop it from the next bar'; },
     run: () => { if (own() && chart().state === 'STOPPED') return ownPlay(); A.transport('LOOP'); } },
-  { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
+  { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); if (a.U.live) a.live.over(); } },
   { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
     next: c => (M.transport.rec ? [] : [...(A.takes?.of(c.t, c.p) || []).map((_, i) => ({ command: 'take.use', args: { i }, why: 'Keep this time round alone' })), { command: 'sel.all', args: {}, why: 'Then Quantise puts them on the grid' }]),
     tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => {

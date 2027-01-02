@@ -45,6 +45,7 @@ function lay(q) {
 }
 /** one thing at a time: it is an office */
 async function during(what, run) {
+  Desk.wake(); // (now, while the hand is down: what is made is heard)
   desk.busy = what;
   desk.error = '';
   turn();

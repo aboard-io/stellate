@@ -172,9 +172,11 @@ C.defs('notice', [
     when: (c, a) => !hearError(c, a), whyNot: hearError, gen: () => null,
     run(c, a) {
       wall.heard = a.what ?? wall.heard;
-      turn();
-      if (sounding()) Desk.change(layers());
-      else Desk.play('notice', layers());
+      turn(); Desk.wake(); // (now, while the hand is down: a browser lets a sound begin then)
+      const on = wall.on, play = () => { if (wall.on !== on) return; if (sounding()) Desk.change(layers()); else Desk.play('notice', layers()); };
+      if (wall.wet && !working) return play();
+      // (the shadow is on its way: it is heard when it has come)
+      return cast().then(play, play);
     } },
   { id: 'notice.stop', args: {}, gen: () => null, ...say('stop'), when: () => !!sounding(), whyNot: 'Nothing is playing here', run() { Desk.stop(); } },
   { id: 'notice.print', args: { t: 'int?', from: 'int?', to: 'int?' }, ...say('print'),

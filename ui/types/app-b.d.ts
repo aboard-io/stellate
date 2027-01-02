@@ -790,7 +790,6 @@ interface S88AppApi {
     fresh(): boolean;
     recent(t:number): { notes:unknown[]; bpm?:number; first?:number; length?:number } | null;
     guess(notes:{ms:number; v:number}[]): { bpm:number; first:number };
-    learn(on:boolean): void;
     pad(): number | 'learn' | null;
   };
   printedLane(lane:{ target?:{ track?:number } }): boolean;

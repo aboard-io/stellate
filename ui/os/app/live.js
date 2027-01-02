@@ -3,6 +3,7 @@
 //   live.scene i     a part, whole. Pressed again while it waits, it comes without what was taken away by hand
 //   live.clip t i    one track's clip of a part. Pressed while it plays, it goes away; pressed while it waits, it does not come after
 //                    all. With nothing playing, it plays alone
+//   live.record on   what is played from here on is kept, bar by bar; off: it stops, and the bars become the arrangement (arrange.take)
 //   live.end         everything stops at the bar, and its echoes ring for one bar more. Pressed again while it waits: it goes on. A clip
 //                    pressed while it waits stays, and only the others go: a drop
 //
@@ -20,6 +21,9 @@ const BAR = 16, EARLY = 0.25; // (in steps. EARLY: what is heard is a little beh
 /** @typedef {{ scene: number, part: number, away: number[], pats: number[], at: number[], due: number, was: any, engine: number[], muted: Record<number, number>, asked: Record<number, number>, end: boolean, ran?: boolean }} Live */
 
 const now = () => /** @type {Live | null} */ (/** @type {any} */ (U).live);
+/** what is being kept: the bars so far, each the pattern every track played, and the bar that it began at @type {{ bars: number[][], from: number | null } | null} */
+let kept = null;
+C.engine.hold('live set kept', { get: () => kept && { from: kept.from, bars: kept.bars.slice() }, put: (/** @type {typeof kept} */ v) => { kept = v; }, passing: true });
 /** a clock of its own while a set is played: the bar comes on any page, and on one that is not seen @type {any} */
 let clock = 0;
 const put = (/** @type {Live | null} */ l) => {
@@ -45,20 +49,30 @@ function clear() {
   for (const t of Object.keys(l.asked)) M.motionStop(param(+t));
   mute(l.muted);
 }
+/** the song has stopped: so has the set, and what was kept of it is the arrangement */
+function over() { clear(); if (kept) C.exec('live.record', { on: false }); }
 /** a set begins over what plays now: the part, less what is muted @returns {Live} */
 function begin() {
   const s = M.song, i = A.playingScene(), engine = s.tracks.map((_, t) => own(i, t));
   return { scene: i, part: i, away: [], pats: engine.map((p, t) => (s.tracks[t].mute ? -1 : p)), at: s.tracks.map(() => i), due: 0, was: null, engine, muted: {}, asked: {}, end: false };
 }
+/** what is heard in this bar is kept, and in any bar that went by unseen @param {number} bar */
+function keep(bar) {
+  if (!kept || !A.playing()) return;
+  const n = Math.floor(bar), now = sounds(bar); kept.from ??= n;
+  const at = n - kept.from; if (at < 0 || at >= 4096) return;
+  while (kept.bars.length <= at) kept.bars.push(now);
+  kept.bars[at] = now;
+}
 /** what has come by now @param {number} [bar] @returns {boolean} did anything? */
 function tick(bar = barNow()) {
   const l = now(); if (!l) return false;
-  if (!A.playing()) { if (!l.ran) return false; clear(); return true; } // (the engine takes a moment to start: a set that has not been heard is not over)
-  l.ran = true;
+  if (!A.playing()) { if (!l.ran) return false; over(); return true; } // (the engine takes a moment to start: a set that has not been heard is not over)
+  l.ran = true; keep(bar);
   const come = !!l.was && bar >= l.due;
   if (come) { const asked = l.asked; put({ ...l, was: null, asked: {} }); mute(asked); }
   const q = /** @type {Live} */ (now());
-  if (q.end && !q.was && bar >= q.due + 1) { A.transport('STOP'); clear(); return true; }
+  if (q.end && !q.was && bar >= q.due + 1) { A.transport('STOP'); over(); return true; }
   // (a mute pressed beside the grid, meanwhile)
   const pats = q.pats.map((p, t) => (t in q.asked ? p : M.song.tracks[t]?.mute ? -1 : p < 0 ? q.engine[t] ?? -1 : p));
   if (!O.equal(pats, q.pats)) { put({ ...q, pats, scene: -1 }); return true; }
@@ -123,11 +137,10 @@ function state(t, i) {
   const is = (/** @type {any} */ q) => q.pats[t] === p && q.at[t] === i;
   return !l.was ? (is(l) ? 'on' : '') : is(l.was) ? (is(l) ? 'on' : 'off') : is(l) ? 'next' : '';
 }
-// (front: the clips are what somebody sees. The page says so)
 /** when a thing comes, for who asked by a script: the bars counted from 1 @param {string} what */
 const told = what => { const l = now(); return l?.was ? `${what} at bar ${l.due + 1}` : what; };
 const nice = (/** @type {string} */ s) => window.S88Settings.nice(s);
-A.live = { front: false, now, list, tick, clear, sounds, state, own };
+A.live = { recording: () => (kept ? kept.bars.length : null), now, list, tick, clear, over, sounds, state, own };
 
 /** the reply of a command, and it is on the controller's own screen when that plays the clips: the eyes are there @param {string} text */
 const reply = text => {
@@ -141,13 +154,24 @@ C.defs('global', [
   { id: 'live.clip', args: { t: 'int', i: 'int' }, label: 'PLAY A CLIP', icon: 'play', words: ['launch', 'layer', 'bring in', 'take away'], tip: 'One track of a part comes at the next bar. Again: it goes. With nothing playing, it plays alone',
     when: (c, a) => !!c.s.tracks[a.t]?.patterns[own(a.i, a.t)], whyNot: (c, a) => (!c.s.tracks[a.t] ? `The song has ${c.s.tracks.length} tracks` : !c.s.scenes[a.i] ? `The song has ${c.s.scenes.length} parts` : 'The track rests in this part'),
     gen: (c, r) => { const t = Math.floor(r() * c.s.tracks.length), l = c.s.scenes.flatMap((_, i) => (own(i, t) >= 0 ? [i] : [])); return l.length ? { t, i: l[Math.floor(r() * l.length)] } : null; }, run: (c, a) => { clip(a.t, a.i); const l = /** @type {Live} */ (now()), how = state(a.t, a.i), who = nice(c.s.tracks[a.t].name); return reply(l.was && !how ? who + ' stays out' : l.was && how === 'on' ? who + ' stays in' : told(who + (how === 'off' ? ' out' : ' in'))); } },
+  { id: 'live.record', args: { on: 'bool?' }, label: () => (kept ? 'STOP AND KEEP IT' : 'RECORD A REMIX'), short: 'RECORD', icon: 'rec', words: ['remix', 'capture', 'keep what I play'], writes: ['scenes', 'sections', 'automation'],
+    tip: 'Keep what is played from here on, bar by bar. Again: it stops, and what was played is the arrangement',
+    on: () => !!kept, when: c => !!kept || list().length > 0, whyNot: 'The song has no parts to play', gen: () => ({}),
+    run: (c, a) => {
+      if ((a.on ?? !kept) === !!kept) return C.SAME;
+      if (!kept) { kept = { bars: [], from: null }; if (!A.playing() || !now()) C.exec('live.scene', { i: A.playing() ? A.playingScene() : list()[0] }); return reply('It is kept from here on'); }
+      const bars = kept.bars; kept = null;
+      while (bars.at(-1)?.every(p => p < 0)) bars.pop(); // (the silence at the end)
+      if (A.playing()) C.exec('transport.stop'); clear();
+      if (bars.length < 2) return reply('Nothing was recorded');
+      C.exec('arrange.take', { bars }); return reply('What you played is the arrangement now'); } },
   { id: 'live.end', args: {}, label: 'END', icon: 'stop', words: ['finish', 'stop at the bar', 'last bar'], tip: 'Everything stops at the next bar, and the echoes ring out. Again: it goes on. A clip pressed before the bar stays, and the rest goes',
     when: () => A.playing(), whyNot: 'Start the song first', on: () => !!now()?.end, gen: () => ({}), run: () => { const was = !!now()?.end; end(); return reply(was ? (now() ? 'It goes on' : 'Stopped') : told('The end')); } },
 ]);
 
 // ======================================================================= what the set could do now
 C.hints('live', c => {
-  const l = now(), parts = list(); if (!parts.length || !l && !A.live.front && U.controls.mode !== 'clips') return [];
+  const l = now(), parts = list(); if (!parts.length || !l && !U.controls.clips && U.controls.mode !== 'clips') return [];
   const name = (/** @type {number} */ t) => nice(c.s.tracks[t].name), part = (/** @type {number} */ i) => nice(c.s.scenes[i].name), first = (/** @type {number} */ i) => c.s.tracks.findIndex((_, t) => own(i, t) >= 0);
   if (!A.playing() || !l) { const i = parts[0], t = first(i); return t < 0 ? [] : [{ command: 'live.clip', args: { t, i }, why: `Begin with the ${name(t)} alone.` }, { command: 'live.scene', args: { i }, why: `Or with all of ${part(i)}.` }]; }
   const last = l.end && l.was ? l.was.pats.findLastIndex((/** @type {number} */ p) => p >= 0) : -1;

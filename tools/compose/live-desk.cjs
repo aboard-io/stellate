@@ -14,8 +14,8 @@ async function liveDesk() {
   first ||= O.clone(S()); A.setSong({ ...O.clone(first), id: M.newId() }, first.name, { label: 'OPEN' });
   H.T.playing = false; H.calls.length = 0;
   let now = 0, from = 0, calls = 0; // (now: in bars. from: when Play was pressed)
-  const U = { rec: null, t: 0 }, bars = 240 / S().bpm, hand = C.hand;
-  A.U.live = null; A.live.front = true;
+  const U = { t: 0 }, bars = 240 / S().bpm, hand = C.hand;
+  A.U.live = null; C.front({ clips: true });
   for (const x of hand.things) hand.put(x, { box: () => ({ x: 0, y: 0, w: 0, h: 0 }) })();
   const sync = () => { const posSteps = H.T.playing ? (now - from) * 16 : 0; M.transport = { playing: H.T.playing, posSteps, mode: 'PATTERN' }; M.heardSteps = () => posSteps; };
   sync();
@@ -52,7 +52,7 @@ async function liveDesk() {
       if (eng.on && Math.abs(now - bar) < 1e-9) eng.next.forEach((p, t) => { if (p != null) { eng.pats[t] = p; eng.next[t] = null; } });
       for (const q of eng.later.filter(q => q.at <= now + 1e-9)) eng.mute[q.t] = q.mute;
       eng.later = eng.later.filter(q => q.at > now + 1e-9);
-      sync(); if (eng.on) { Live.keep(barNow()); Live.tick(); } tell();
+      sync(); if (eng.on) A.live.tick(); tell();
     }
   };
   let told = null;
@@ -90,9 +90,10 @@ async function liveDesk() {
     clip(t, i) { hand.reach('clips', { t, i }); return did(hand.press('clips', { t, i })); }, part(i) { hand.reach('clips', { i }); return did(hand.press('clips', { i })); },
     mute: t => press('mute ' + (t + 1), 150, CELL.y + (t + 1) * CELL.h, () => run('track.mute', { t })),
     /** Space: it plays, or it stops (ui/daw.js play) */
-    space: () => did(hand.saw({ hand: 'key', on: 'keyboard', by: 'space' }, () => { if (playing()) { d.keep(); run('transport.stop'); Live.clear(); } else Live.launch(Live.list()[0]); })),
-    record: () => press('Record a remix', 220, 80, () => { if (U.rec) { d.keep(); run('transport.stop'); Live.clear(); } else Live.record(); }),
-    keep() { const l = U.rec && Live.take(); if (l) { d.kept = l; run('arrange.take', { bars: l }); } },
+    space: () => did(hand.saw({ hand: 'key', on: 'keyboard', by: 'space' }, () => { if (playing()) run('transport.stop'); else Live.launch(Live.list()[0]); })),
+    record: () => press('Record a remix', 220, 80, Live.record),
+    /** the arrangement, bar by bar: what was kept */
+    get kept() { return S().sections.flatMap(x => Array(x.bars).fill(S().scenes.find(q => q.id === x.scene).pats)); },
     /** it is let go round until so many bars have been played of what is heard now, or of what waits for the next bar, and the hand is ready a little before the bar */
     until(n0, early = 0.9) { pass(Math.max(0, 1e-3)); const wait = eng.on && (eng.later.length || eng.next.some(p => p != null)), to = (wait ? Math.floor(barNow() + 1e-6) + 1 : heard.at(-1).from) + n0; if (to - early > barNow()) pass(to - early - barNow()); },
     /** the hand waits for the start of a bar, once so many have been played: there are several things to do before the next */

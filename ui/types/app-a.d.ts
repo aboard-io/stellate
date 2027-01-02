@@ -290,7 +290,7 @@ interface S88AppApi {
   /** notes that keep their rhythm and take a line's pitches (ui/os/app/notes.js) */
   shaped<R>(notes: Note[], line: [number, number][], put: (step: number, n: number) => R, only?: number[]): [number, R][];
   /** a set played by hand: what plays and what comes at the next bar (ui/os/app/live.js) */
-  live: { front: boolean; now(): Record<string, unknown> | null; list(): number[]; tick(bar?: number): boolean; clear(): void; sounds(bar?: number): number[]; state(t: number, i: number): string; own(i: number, t: number): number };
+  live: { recording(): number | null; over(): void; now(): Record<string, unknown> | null; list(): number[]; tick(bar?: number): boolean; clear(): void; sounds(bar?: number): number[]; state(t: number, i: number): string; own(i: number, t: number): number };
   /** a written piece, for the page that shows it (ui/os/app/score.js) */
   score: { about(s: Song, a: CommandArgs, other?: string): Record<string, unknown>; line(notes: Note[], x: Record<string, unknown>): string; write(s: Song, a: CommandArgs): Op[];
     /** the chord and style under each bar, or null */ base(s: Song, heardAt?: number): { styles: string[]; bars: { name: string; style: string }[]; near(b: number): { name: string; all: boolean }[] } | null };

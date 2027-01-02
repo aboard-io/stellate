@@ -33,14 +33,14 @@ function stop() {
   cancelAnimationFrame(p.frame);
   p.observer.disconnect();
   p.from.stop();
-  root.S88App.sheets.leave('copier');
+  root.S88C.exec('sheets.close', { desk: 'copier' });
   root.S88Plain.closeMenu();
 }
 
 async function mount(el, host) {
   if (page && el.contains(page.box)) return;
   stop();
-  const restoring = root.S88App.sheets.enter('copier');
+  const restoring = root.S88C.exec('sheets.open', { desk: 'copier' });
   const { S88: M, S88C: C, S88App: A, S88Plain: P, S88ThirdCopyArt: Art } = root;
   const { amount, source, button, write } = root.S88SheetsPanel, { h } = P;
   const X = A.copier, { desk, store } = X;
@@ -73,7 +73,7 @@ async function mount(el, host) {
   };
   function toggle() {
     if (X.heard()?.id === desk.on) run('copier.stop');
-    else { A.sheets.wake(); run('copier.hear'); }
+    else run('copier.hear');
   }
   // Take the sheet by an edge and turn it. A tap plays it.
   let hold = null;
@@ -105,7 +105,6 @@ async function mount(el, host) {
   const count = h('b', { class: 'tc-count' }), line = h('span', { class: 'tc-line' }), from = h('small');
   const display = h('div', { class: 'tc-lcd', 'aria-hidden': 'true' }, count, h('span', null, line, from));
   const copy = h('button', { class: 'tc-go', type: 'button', 'data-k': 'copy', title: msg('copier-copy-help'), async onclick() {
-    A.sheets.wake();
     if (await run('copier.copy') !== null) return;
     if (page) { run('copier.hear'); say(describe(now())); }
   } }, h('i', { html: '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 3l9 9-9 9-9-9z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>' }), h('span', null, msg('copier-copy')));
@@ -117,7 +116,6 @@ async function mount(el, host) {
     return e;
   }));
   const lamp = button('lamp', msg('copier-lamp'), async () => {
-    A.sheets.wake();
     if (await run('copier.lamp') === null && page) { run('copier.hear'); say(describe(now())); }
   }, { title: msg('copier-lamp-help') });
   const play = button('play', '', toggle);

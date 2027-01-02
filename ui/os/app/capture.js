@@ -407,7 +407,7 @@ A.takes = {
 };
 /** whether anything was played that could be kept. Asked at every frame, so it only looks for a note */
 const fresh = () => memory.some(list => list && list.length > 0);
-A.capture = { midi, recent, latest, fresh, guess, learn:on => { pad = on ? 'learn' : null; }, pad:() => pad };
+A.capture = { midi, recent, latest, fresh, guess, pad:() => pad };
 D.listeners.push((why,ops) => {
   // (what comes while it records, or from the engine a moment after, is the recording)
   if (rec && (why === 'engine' || M.transport.rec) && why !== 'load') rec.left = M.song;
@@ -440,7 +440,15 @@ D.listeners.push((why,ops) => {
 C.defs('song', [
   { id:'song.tapTempo', args:{}, label:'Tap tempo', keys:['f8'], scope:'global', icon:'tempo', writes:['bpm','tempo'],
     gen:() => ({}),
-    tip:'Tap once on each beat. Two taps set the tempo.', run:tap }
+    tip:'Tap once on each beat. Two taps set the tempo.', run:tap },
+  { id:'song.tapPad', args:{}, label:'Tap with a pad', scope:'global', icon:'tempo', gen:() => null, on:() => pad != null,
+    tip:'The next pad that you strike on your controller taps the tempo from then on. Again: none does.',
+    async run() {
+      if (pad != null) { pad = null; return; }
+      pad = 'learn';
+      // (the controllers are asked for, when they are not connected yet)
+      if (!A.U.zones.midi && C.when('midi.web') && (await C.exec('midi.web'), !A.U.zones.midi)) pad = null;
+    } }
 ]);
 C.defs('track', [
   { id:'track.capture', args:{ t:'int?', tempo:'str?', bar:'int?' },

@@ -63,7 +63,7 @@ const JOBS = [
     step('the drums and the bass go');
     away(d, DRUMS, CHORUS); away(d, BASS, CHORUS); d.until(2);
     step('the end: no, two bars more, then the end');
-    if (d.Live.end) { d.press('End', 420, 80, d.Live.end); d.press('End', 420, 80, d.Live.end); d.until(2); d.press('End', 420, 80, d.Live.end); d.pass(3); if (d.playing()) d.record(); else d.keep(); } else d.record();
+    if (d.Live.end) { d.press('End', 420, 80, d.Live.end); d.press('End', 420, 80, d.Live.end); d.until(2); d.press('End', 420, 80, d.Live.end); d.pass(3); if (d.playing()) d.record(); } else d.record();
     d.tail();
     const last = d.heard.filter(q => q.pats && q.pats.some(p => p >= 0)).at(-1), rung = d.heard.find(q => q.from >= last.to - 0.01 && q.pats), kept = d.kept || [];
     return [Math.abs(last.to - Math.round(last.to)) < 0.05 ? '' : `it was cut off inside a bar, at ${last.to.toFixed(2)}`, rung && rung.to - rung.from > 0.4 ? '' : 'its echoes were cut off', d.playing() ? 'it still runs' : '',

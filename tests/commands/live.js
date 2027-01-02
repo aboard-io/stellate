@@ -37,6 +37,20 @@ module.exports = (H, assert) => {
     C.exec('live.clip', { t: ts[0], i }); assert(M.song.tracks[ts[0]].mute, 'not at once'); at(2); assert.deepStrictEqual(plays(), ts); assert(!M.song.tracks[ts[0]].mute);
     A.live.clear(); assert(M.song.tracks[ts[0]].mute); C.exec('track.mute', { t: ts[0] });
   });
+  T['live: what is played is kept bar by bar, and becomes the arrangement when it stops'] = () => timed(at => {
+    const { i, ts } = part(), next = part(i + 1), before = M.song.sections;
+    assert(A.live.recording() === null); assert(C.exec('live.record') !== false); assert.strictEqual(A.live.recording(), 0);
+    C.exec('live.scene', { i }); H.T.playing = true; at(0.1); at(1.5); C.exec('live.scene', { i: next.i }); at(2); at(3.5);
+    assert.strictEqual(A.live.recording(), 4); C.exec('live.record', { on: false });
+    assert.strictEqual(A.live.recording(), null); assert.notStrictEqual(M.song.sections, before);
+    const bars = M.song.sections.flatMap(x => Array(x.bars).fill(M.song.scenes.find(q => q.id === x.scene).pats));
+    assert.strictEqual(bars.length, 4); for (const t of ts) assert.strictEqual(bars[1][t], A.live.own(i, t)); for (const t of next.ts) assert.strictEqual(bars[3][t], A.live.own(next.i, t));
+    Doc.undo(); assert.deepStrictEqual(M.song.sections, before);
+  });
+  T['live: one bar is no take, and the arrangement is as it was'] = () => timed(at => {
+    const before = JSON.stringify(M.song.sections); C.exec('live.record'); H.T.playing = true; at(0.1); C.exec('transport.stop');
+    assert.strictEqual(A.live.recording(), null); assert.strictEqual(JSON.stringify(M.song.sections), before);
+  });
   T['live: the end waits for the bar, can be taken back, and rings for a bar'] = () => timed(at => {
     const { i, ts } = part(); assert(!C.can('live.end')); C.exec('live.scene', { i }); H.T.playing = true;
     at(1.5); C.exec('live.end'); C.exec('live.end'); at(2); assert.deepStrictEqual(plays(), ts);

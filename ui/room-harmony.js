@@ -73,6 +73,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   };
 
   // ================================================================= what is done with all of them
+  /** the chords that go round stop, if any do */ const unloop = () => { if (A.chordLoop.on()) W.S88C.exec('prog.loopStop'); };
   const looping = () => A.chordLoop.on() && A.chordLoop.p() === c.p;
   const loop = () => { if (g.playing()) g.play(); act('prog.loop', { p: c.p }); g.paint(); };
   /** every chord turned so that the bass goes by the smallest steps, and what that changed */
@@ -88,7 +89,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
     menu(e.currentTarget, sets.flatMap(x => [{ head: g.nice(x.name) }, ...x.seqs.slice(0, 24).map(q => ({ label: g.nice(q.name),
       go: () => { Object.assign(F.chosen, { p: c.p, sel: 0 }); act('prog.chords', { p: c.p, chords: O.clone(q.chords) }); F.hear(F.of(), 0); } }))]), { label: msg('harmony-known-progressions') }); };
   const parts = () => { const n = {}; return S().sections.map((_, k) => { const t = g.secName(k); n[t] = (n[t] || 0) + 1; return [k, t + (n[t] > 1 ? ' ' + n[t] : '')]; }); };
-  const partIn = () => select(msg('harmony-part'), 'h-part', parts(), g.U.k, v => { g.U.k = +v; window.S88C.front({ section: +v }); A.chordLoop.stop(); Object.assign(F.chosen, { p: F.of().p, sel: 0 }); g.paint(); });
+  const partIn = () => select(msg('harmony-part'), 'h-part', parts(), g.U.k, v => { g.U.k = +v; window.S88C.front({ section: +v }); unloop(); Object.assign(F.chosen, { p: F.of().p, sel: 0 }); g.paint(); });
   const keyIn = () => select(msg('harmony-key'), 'h-key', M.NOTE_NAMES.map((t, j) => [j, t]), S().key || 0, v => act('song.modulate', { key: +v, scale: S().scale }));
   const scaleIn = () => button('h-scale', W.S88ScalePick.name(), e => g.keyMenu(e.currentTarget), { 'aria-label': msg('app-scale') + ': ' + W.S88ScalePick.name(), 'aria-haspopup': 'dialog' });
   /** a mark by the part's name: how many parts play these chords, and a way for this one to have its own */
@@ -372,7 +373,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   };
   const sizes = new ResizeObserver(() => { if (el.isConnected && !P.dragging && (Math.abs(el.clientWidth - wide) > 1 || Math.abs(el.clientHeight - tall) > 1)) requestAnimationFrame(() => el.isConnected && paint()); });
   sizes.observe(el);
-  const close = () => { quiet(); sizes.disconnect(); A.chordLoop.stop(); };
+  const close = () => { quiet(); sizes.disconnect(); unloop(); };
   /** the chord that sounds now is lit on its beats. (in the dock nobody says when the editor goes: it sees that it is gone) */
   const beat = () => {
     const j = A.playingChord(c.p); if (j === lit) return;

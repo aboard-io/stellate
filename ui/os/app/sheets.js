@@ -303,5 +303,12 @@ function leave(name) {
   idle();
 }
 
-A.sheets = { enter, leave, settings, knob, take, save, piece, seconds, loud, total, played, somewhere, beside, work, wake, play, change, stop, at };
+A.sheets = { settings, knob, take, save, piece, seconds, loud, total, played, somewhere, beside, work, wake, play, change, stop, at };
+const DESKS = ['notice', 'copier'];
+root.S88C.defs('sheets', [
+  { id: 'sheets.open', args: { desk: 'str' }, label: 'OPEN THE SHEETS', noIcon: 'a page does it', tip: 'The sheets of this desk are brought back from where they were put aside', outside: 'reads what this tab put aside',
+    when: (_c, a) => DESKS.includes(a.desk), whyNot: 'A desk is notice or copier', gen: () => null, run: (_c, a) => enter(a.desk) },
+  { id: 'sheets.close', args: { desk: 'str' }, label: 'CLEAR THE DESK', noIcon: 'a page does it', tip: 'What plays here stops. After half a minute the sheets are put aside, and the room they took is free', outside: 'keeps the sheets in this tab',
+    when: (_c, a) => DESKS.includes(a.desk), whyNot: 'A desk is notice or copier', gen: () => null, run: (_c, a) => { leave(a.desk); } },
+]);
 })();

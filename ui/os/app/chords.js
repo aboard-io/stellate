@@ -588,6 +588,7 @@ C.defs('global', [
 const withArgs = (f, more) => (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const x = f(c, r); return x ? Object.assign(x, more(r)) : null; };
 const sign = (/** @type {number} */ d) => (d < 0 ? -1 : 1);
 C.defs('global', [
+  { id: 'prog.loopStop', args: {}, label: 'STOP THE LOOP', icon: 'stop', tip: 'The chords that go round stop', when: () => A.chordLoop.on(), whyNot: 'No sequence goes round', gen: () => null, run: () => { A.chordLoop.stop(); } },
   { id: 'prog.loop', args: { p: 'int' }, label: 'LOOP', icon: 'loop', on: (c, a) => A.chordLoop.p() === a.p, when: progHas, whyNot: progWhy,
     tip: (c, a) => A.chordLoop.p() === a.p ? 'Stop the loop' : 'Hear the sequence round and round on keys. The song is not changed',
     gen: progArgs, run: (c, a) => { if (A.chordLoop.p() === a.p) { A.chordLoop.stop(); Host.say('LOOP OFF'); return; }

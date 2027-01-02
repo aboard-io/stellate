@@ -27,11 +27,8 @@ function keep(g, el) {
 }
 /** the next pad that is struck is the one that taps the tempo, or there is none from now on */
 async function tapPad() {
-  if (A.capture.pad() != null) return A.capture.learn(false);
-  if (!A.U.zones.midi && C.when('midi.web')) await C.exec('midi.web');
-  if (!A.U.zones.midi) return;
-  A.capture.learn(true);
-  window.S88Host.say(msg('tap-next'));
+  await C.exec('song.tapPad');
+  if (A.capture.pad() === 'learn') window.S88Host.say(msg('tap-next'));
 }
 /** @typedef {{ t: number; what: string; to: string; tap: string; tail: string; sends: boolean; from: number; end: number; bus: number; seconds: number; format: string; k: number; back?: { tab: string; bus: number | null; shut: boolean; t: number } }} BounceDraft */
 /** @typedef {{ U: { k: number; t: number; tab: string; bus: number | null; shut: boolean; bouncing?: BounceDraft }; TR: { midiInto(t: number): number }; secStart(k: number): number; secBars(sec: Section): number; say(msg: string): void; paint(): void; act(id: string, args: CommandArgs): unknown }} DawPerfG */

@@ -30,13 +30,13 @@ module.exports = (H,assert) => {
       assert.deepEqual(M.song.tracks[1].clips,[clip]);
       D.undo(); assert.equal(M.song.bpm,120);
       D.undo(); assert.equal(M.song.bpm,90);
-      A.capture.learn(true);
+      C.exec('song.tapPad');
       for (const ms of [0,100,400]) {
         H.wait(ms);
         assert(A.capture.midi(144,55,110,t));
         assert(A.capture.midi(128,55,0,t));
       }
-      A.capture.learn(false);
+      C.exec('song.tapPad');
       assert.equal(M.song.bpm,150);
       assert.equal(A.capture.recent(t),null);
     },

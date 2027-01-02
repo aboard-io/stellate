@@ -284,7 +284,7 @@ interface UiState {
     tap: { i: number; t: number; x: number; y: number; gone: number } | null;
   };
   /** a control surface: what it has, where it is, what the hands hold (ui/os/core/control-surface.js) */
-  controls: { knobs: number; pads: number; steps: number; path: string; page: number; shows: string; row: number; bar: number; mode: string;
+  controls: { clips?: boolean; knobs: number; pads: number; steps: number; path: string; page: number; shows: string; row: number; bar: number; mode: string;
     held: number[]; down: { k: number; n: number }[]; grip: number; said: string; spoke: number };
   arrange: { at: number; stopBar?: number | null };
   table: {

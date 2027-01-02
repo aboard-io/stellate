@@ -18,14 +18,14 @@ function stop() {
   cancelAnimationFrame(p.frame);
   p.observer.disconnect();
   p.from.stop();
-  root.S88App.sheets.leave('notice');
+  root.S88C.exec('sheets.close', { desk: 'notice' });
   root.S88Plain.closeMenu();
 }
 
 async function mount(el, host) {
   if (page && el.contains(page.box)) return;
   stop();
-  const restoring = root.S88App.sheets.enter('notice');
+  const restoring = root.S88C.exec('sheets.open', { desk: 'notice' });
   const { S88: M, S88C: C, S88App: A, S88Plain: P, S88AdvanceNoticeArt: Art } = root;
   const { amount, source, button, write } = root.S88SheetsPanel, { h } = P;
   const X = A.notice, { wall, store } = X;
@@ -53,7 +53,6 @@ async function mount(el, host) {
     if (!e.isPrimary || e.button || !scene) return;
     e.preventDefault();
     yard.focus({ preventScroll: true });
-    A.sheets.wake();
     hold = { id: e.pointerId, x: e.clientX, was: early(), key: 'drag' + ++drags };
     yard.setPointerCapture(e.pointerId);
     dirty = true;
@@ -68,7 +67,7 @@ async function mount(el, host) {
     hold = null;
     dirty = true;
     // (let go of, it is heard: that is what it was dragged for)
-    if (e.type === 'pointerup' && !X.sounding() && wall.on) X.cast().then(() => { if (page && !X.sounding()) run('notice.hear'); });
+    if (e.type === 'pointerup' && !X.sounding() && wall.on) run('notice.hear');
   }
   for (const n of ['pointerup', 'pointercancel']) yard.addEventListener(n, release);
   yard.addEventListener('keydown', e => {
@@ -82,10 +81,10 @@ async function mount(el, host) {
   // ------------------------------------------------------------ the buttons
   const play = button('play', '', () => {
     if (X.sounding()) run('notice.stop');
-    else { A.sheets.wake(); run('notice.hear'); }
+    else run('notice.hear');
   });
   const heard = h('div', { class: 'an-heard', role: 'group', 'aria-label': msg('notice-hear') }, HEARD.map(what => {
-    const e = button('hear-' + what, msg(HEARD_IDS[what] || 'notice-both'), () => { A.sheets.wake(); run('notice.hear', { what }); });
+    const e = button('hear-' + what, msg(HEARD_IDS[what] || 'notice-both'), () => run('notice.hear', { what }));
     e.show = () => e.setAttribute('aria-pressed', String(wall.heard === what));
     return e;
   }));

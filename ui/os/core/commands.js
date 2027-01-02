@@ -336,7 +336,7 @@ C.ctx = () => {
 };
 // ======================================================================= what is in front (docs/GRAPH.md)
 // Many commands act on what is in front: the track, its pattern, the pad, the operator, the section, the notes chosen. A surface
-// says what that is on its own screen (C.front({track, pattern, pad, op, section, notes, clip, strip, slot, cell, stop}): only what it gives is changed), or
+// says what that is on its own screen (C.front({track, pattern, pad, op, section, notes, clip, strip, slot, cell, stop, clips}): only what it gives is changed), or
 // for one command alone (C.exec's o.at: put back after). With nothing given it tells what is in front now.
 /** @param {FrontPlace} [to] @param {boolean} [select] whether the engine is told of the track @returns {FrontState} */
 const front = (to, select = true) => {
@@ -364,6 +364,7 @@ const front = (to, select = true) => {
     if (to.strip !== undefined) U.mix.sel = to.strip;
     if (to.slot != null) U.mix.slot = Math.max(0, to.slot | 0);
     if (to.stop !== undefined) U.arrange.stopBar = to.stop;
+    if (to.clips !== undefined) U.controls.clips = to.clips; // (the clips of a set played by hand are what somebody sees)
   }
   const t = Math.min(U.track, last(s.tracks)), p = A.patternIndex(t), tr = s.tracks[t];
   const clipIdx = tr?.mode === 4 && U.audio && U.audio.clip >= 0 && tr.clips?.[U.audio.clip] ? U.audio.clip | 0 : null;
