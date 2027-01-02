@@ -294,4 +294,87 @@ for(const [name,from,to,bars,cues,levels] of plans){
   assert.equal(JSON.stringify(M.song),original);
   console.log('Uneven groups, two-bar rhythm, free time, three to sixteen bars, changing clocks mid-take and undo');
 }
+// Compare the actual attacks in playback order, including scene repeats.
+// A minuet bar lasts 12 steps and the 2+2+3 groove lasts 14. Their
+// eight-bar excerpts should meet again at 672 steps, across three pages.
+{
+  let step=0;
+  const session=win.S88App.playgroundField(()=>step),map=session.map;
+  /** @param {string} key @param {StageJson} [args] */
+  async function press(key,args){
+    const r=await map.run(key,args);
+    assert(r.ok,r.ok?'':r.why);
+  }
+  /** @param {string} key */
+  const read=key=>sure(map.read().find(p=>p.key===key)?.meta,key);
+  /** @param {number} i */
+  function performed(i){
+    const track=sure(M.song.tracks[i],'track');
+    let start=0;
+    return M.song.sections.flatMap(section=>{
+      const scene=sure(M.song.scenes.find(s=>s.id===section.scene),'scene');
+      const pattern=sure(track.patterns[sure(scene.pats[i],'pattern index')],'pattern');
+      assert(pattern.len<=256);
+      const size=section.bars*16;
+      const notes=Array.from({length:Math.ceil(size/pattern.len)},(_,j)=>pattern.notes
+        .filter(n=>j*pattern.len+n.s<size).map(n=>({...n,s:n.s+j*pattern.len+start}))).flat();
+      start+=size;
+      return notes;
+    });
+  }
+  /** @param {StageNote[]} line @param {number} start @param {number} size */
+  const slice=(line,start,size)=>line.filter(n=>n.s>=start&&n.s<start+size).map(n=>({...n,s:n.s-start}));
+  /** @param {number} player @param {number} size */
+  function repeats(player,size){
+    const line=performed(player),first=slice(line,0,size);
+    assert(first.length);
+    for(let i=1;i<=8;i++)assert.deepEqual(slice(line,i*size,size),first,'return '+i+' of '+size);
+  }
+  await press('everyone',{genre:'BULGARIAN'});
+  await press('place-3',{genre:'MINUET'});
+  await press('dialogue',{on:false});
+  assert.deepEqual(win.S88Schema.validate(M.song),[]);
+  assert.equal(read('place-0').timing?.barSteps,14);
+  assert.equal(read('place-3').timing?.barSteps,12);
+  assert.equal(read('dialogue').width,12);
+  assert.equal(read('dialogue').bars,42);
+  assert.equal(read('dialogue').turns?.length,56);
+  assert.deepEqual(M.song.tracks[3]?.patterns.map(p=>p.len),[256,256,160]);
+  repeats(0,112);
+  repeats(3,96);
+  // Pick up inside both native bars. Cross a pattern boundary, then
+  // the common return, and verify the entire recorded performance.
+  const live=M.song.tracks.map((_,i)=>performed(i));
+  const start=16*16,length=30*16;
+  step=start;
+  assert.equal(read('place-0').timing?.barStep,4);
+  assert.equal(read('place-0').timing?.cycleStep,32);
+  assert.equal(read('place-3').timing?.cycleStep,64);
+  assert.equal(read('dialogue').current,21);
+  assert.equal(read('dialogue').step,4);
+  await press('record');
+  step+=length;await press('finish');
+  step=0;await press('listen');
+  assert.deepEqual(win.S88Schema.validate(M.song),[]);
+  for(const [i,line] of live.entries())assert.deepEqual(performed(i),slice(line,start,length));
+  step=42*16-start;
+  assert.equal(read('place-0').timing?.cycleStep,0);
+  assert.equal(read('place-3').timing?.cycleStep,0);
+  assert.equal(read('dialogue').current,0);
+  assert.equal(read('dialogue').step,0);
+  await press('stop');
+  step=0;
+  await press('everyone',{genre:'ZODIAK'});
+  assert.equal(read('place-1').timing?.cycleSteps,52);
+  repeats(1,52);
+  await press('everyone',{genre:'AMBIENT'});
+  assert.equal(read('place-3').timing?.cycleSteps,148);
+  repeats(3,148);
+  await press('everyone',{genre:'SPY THEME'});
+  assert.equal(read('place-0').timing?.barSteps,20);
+  repeats(0,sure(read('place-0').timing,'5/4').cycleSteps);
+  session.close();
+  assert.equal(JSON.stringify(M.song),original);
+  console.log('3/4 over 7/8 · 42-bar return, mid-cycle replay, independent 13- and 37-beat loops and 5/4');
+}
 assert.deepEqual(win.S88C.argErrors,[]);

@@ -43,7 +43,7 @@ type FieldBand={seats:FieldSeat[];dialogue:boolean};
 type FieldFrame=FieldBand & {bar:number};
 type FieldPoint=StudioDot & {cluster:number;tag:string;bpm:number};
 type FieldSpan=FieldBand & {offset?:number;start:number;bars:number};
-type FieldTiming={meter:string;steps:number;starts:number[];free:boolean;basis:string;bars:number;turns:[number,number]|null;
+type FieldTiming={meter:string;steps:number;transport:number;loopSteps:number;starts:number[];free:boolean;basis:string;bars:number;turns:[number,number]|null;
   rhythm:string;rhythmSteps:number;rhythmBars:number;drumBars:number;groups:number[];ends:boolean};
 type FieldPart={timing:FieldTiming;track:number;role:FieldRole;source:string;name:string;patch:Patch;kit?:Patch[]|null;rows:BandNote[][];steps:number;key:number;level:number;pan:number;sourceTempo:number};
 interface FieldSession {

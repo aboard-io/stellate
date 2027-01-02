@@ -25,7 +25,7 @@ interface StagePatch {
 }
 interface StageSong {
   bpm: number; meter?: { num: number; den: number }; key?: number;
-  tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { transition?:{mode:string;mix:number}; scene: string; pc?: number[]; vowel?: string[] }[];
+  tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { bars:number; transition?:{mode:string;mix:number}; scene: string; pc?: number[]; vowel?: string[] }[];
   automation?: {points:{val:number}[]}[];
   band: { members: number[]; form?:object[]; genre?: string; performed?:{command:string}[]; transformApplied?:boolean };
   // (compared whole, never read)
@@ -125,8 +125,8 @@ interface GenreStage {
     field?:ReturnType<GenreStage['S88App']['playgroundField']>;
     playgroundField(clock:()=>number):{
       find(query:string,lens?:string):{name:string;cluster:number;x:number;y:number}[];
-      map: {read(): (StageMapItem & {meta?:{on?:boolean;timing?:{meter:string;basis:string;bars:number;turns:number[]|null;rhythm:string;rhythmSteps:number;rhythmBars:number;groups:number[];starts:number[];drumBars:number;stretch:number};
-        turns?:{basis:string;bars:number;position:number;pulse:number;lead:number;answer:number;step:number;echo:number[]}[];current?:number;role?:string;source?:string;tone?:string;instrument?:string;picture?:string;production?:{year:number;labs:string[];tape?:number};pin?:boolean;blend?:{from:string;to:string;amount:number}}})[];
+      map: {read(): (StageMapItem & {meta?:{on?:boolean;timing?:{meter:string;barSteps:number;barStep:number;cycleSteps:number;cycleStep:number;loopSteps:number;basis:string;bars:number;turns:number[]|null;rhythm:string;rhythmSteps:number;rhythmBars:number;groups:number[];starts:number[];drumBars:number;stretch:number};
+        width?:number;bars?:number;step?:number;turns?:{basis:string;bars:number;position:number;pulse:number;lead:number;answer:number;step:number;echo:number[]}[];current?:number;role?:string;source?:string;tone?:string;instrument?:string;picture?:string;production?:{year:number;labs:string[];tape?:number};pin?:boolean;blend?:{from:string;to:string;amount:number}}})[];
         run(key:string,values?:StageJson,how?:{confirmed?:boolean;group?:string}):StageRan|Promise<StageRan>};
       tick():void; close():void; status():{playing:boolean;length:number;recording:boolean;queued:number};
     };

@@ -169,7 +169,12 @@ async function mount(box,host,back){
   footer.insertBefore(dialogue,readout.nextSibling);
   /** @type {{lead:number;answer:number;step:number;bars:number;position:number;basis:string}[]} */
   let turns=[];
-  let visible=-2,detail='',speaker=-1,lastBar=-1;
+  let width=16,bars=8,visible=-2,detail='',speaker=-1,lastTurn=-1;
+  /** @param {StudioJson} meta */
+  function meter(meta){
+    const t=/** @type {StudioJson|undefined} */ (meta.timing);
+    return t&&!t.free?t.meter:'';
+  }
   function refresh(){
     const state=live.status(),items=live.map.read();
     if(active>=live.view().length)active=0;
@@ -193,7 +198,7 @@ async function mount(box,host,back){
       if(src)art.append(h('img',{src,alt:'',draggable:'false',onerror:fallback}));
       else fallback();
       const b=h('button',{type:'button',class:'pf-role','aria-pressed':String(i===active),
-        'data-muted':String(s.mute),title:[sound,genre].join(' · '),onclick:()=>select(i)},
+        'data-muted':String(s.mute),title:[sound,genre,meter(data)].filter(Boolean).join(' · '),onclick:()=>select(i)},
         h('b',{},label(s.role)+(s.copy?' 2':'')+(s.pin?' ◈':'')+(s.linked?' ↔':'')+(s.mute?' · '+msg('pg-off'):'')),
         art,h('strong',{},sound),h('small',{},genre));
       b.style.setProperty('--ink',ink(i));b.dataset.role=String(i);
@@ -230,8 +235,9 @@ async function mount(box,host,back){
     dialogue.setAttribute('aria-pressed',String(state.dialogue));
     const chart=/** @type {StudioJson} */ (exchange?.meta||{});
     turns=/** @type {typeof turns} */ (chart.turns||[]);
-    speaker=lastBar=-1;
-    detail=[meta.instrument,meta.tuning||meta.scale,msg('pg-pulse',{bpm:Number(meta.bpm)})].filter(Boolean).join('  ·  ');
+    width=Number(chart.width)||16;bars=Number(chart.bars)||8;
+    speaker=lastTurn=-1;
+    detail=[meta.instrument,meter(meta),meta.tuning||meta.scale,msg('pg-pulse',{bpm:Number(meta.bpm)})].filter(Boolean).join('  ·  ');
     const p=pairFor();
     strip.hidden=!p||!!state.message||!!current?.pin||pairing||drawing||lasso;
     hint.hidden=!strip.hidden;
@@ -481,17 +487,18 @@ async function mount(box,host,back){
     const s=live.status();
     const key=[s.review,s.dialogue,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>(v.transfer?JSON.stringify([v.transfer.mode,v.transfer.amount,v.transfer.from,v.transfer.to]):v.blend?describe(v.blend):v.genre)+v.mute+v.pin+v.linked)].join('/');
     if(stamp!==key){stamp=key;refresh();}
-    const turn=turns[s.measure%turns.length];
+    const at=s.measure%bars*16+s.step,turnIndex=Math.floor(at/width);
+    const turn=turns[turnIndex];
     const reply=s.playing&&turn&&turn.answer>=0?turn:null;
-    if(lastBar!==s.measure){
-      lastBar=s.measure;
+    if(lastTurn!==turnIndex){
+      lastTurn=turnIndex;
       const lead=reply&&live.view()[reply.lead],answer=reply&&live.view()[reply.answer];
       const phrase=turn?.bars?msg('pg-phrase-position',{n:turn.position+1,total:turn.bars}):
         turn?.basis==='free'?msg('pg-free-time'):'';
       const exchange=lead&&answer?msg('pg-answers',{lead:label(lead.role),answer:label(answer.role)}):'';
       readout.textContent=[exchange,phrase,detail].filter(Boolean).join('  ·  ');
     }
-    const next=reply?(s.step<reply.step?reply.lead:reply.answer):-1;
+    const next=reply?(at%width<reply.step?reply.lead:reply.answer):-1;
     if(speaker!==next){
       speaker=next;
       for(const el of rack.querySelectorAll('[data-role]'))el.toggleAttribute('data-speaking',el.getAttribute('data-role')===String(next));

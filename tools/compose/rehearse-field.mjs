@@ -322,3 +322,21 @@ assert((reel.clips?.length||0)>8);
 transfer.close();win.S88Doc.undo();
 assert.equal(JSON.stringify(M.song),original);
 console.log('Minuet into Lo-fi · translated notes, sampled audio, two densities, Keep and Undo');
+
+// A sample uses a sliding window of absolute clips. An independent
+// 13-beat bass lasts longer than that window before the band realigns.
+step=0;
+const long=win.S88App.playgroundField(()=>step);
+assert((await long.map.run('everyone',{genre:'ZODIAK'})).ok);
+assert((await long.map.run('pin-1')).ok);
+assert((await long.map.run('sample',pair)).ok);
+const firstWindow=M.song;
+step=58*16;long.tick();
+assert.notEqual(M.song,firstWindow);
+const refreshed=M.song;
+step++;long.tick();
+assert.equal(M.song,refreshed,'refresh the reel once, not on every tick');
+assert.deepEqual(win.S88Schema.validate(M.song),[]);
+long.close();
+assert.equal(JSON.stringify(M.song),original);
+console.log('Sample clips refresh once while an independent bass loop keeps playing');
