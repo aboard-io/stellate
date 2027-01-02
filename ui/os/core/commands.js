@@ -506,8 +506,8 @@ const wrote = (c, args, ops, o, ctx, late) => {
   const ok = Doc.dispatch(ops, o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : late ? { label } : { label, merge });
   const why = ok || Doc.errors.length === n ? '' : String(Doc.errors.at(-1) || '').replace(/^.*? refused: /, 'The song does not take it: ');
   if (!engine.trying) refusal = ok ? null : { id, args, song: M.song, why };
-  // (who asked for what comes late has gone on, and the last thing said was that it is being read)
-  if (!ok && late && window.S88L10n) Host.say(window.S88L10n.t('daw-that-can-t-be-done-here'));
+  // (who asked for what comes late has gone on, and the last thing said was that it is being read. A rule of the song says its own no)
+  if (why && late && window.S88L10n) Host.say(window.S88L10n.t('daw-that-can-t-be-done-here'));
   return ok ? '' : why || false;
 };
 C.whyNot = (id, args) => { const c = spec(id); if (!c) return ''; if (C.when(id, args)) return refusal && refusal.id === id && refusal.song === M.song && O.equal(refusal.args, O.ours(args || {})) ? refusal.why : ''; if (!c.whyNot) return ''; try { return call(c.whyNot, C.ctx(), args, '') || ''; } catch (e) { return ''; } };

@@ -58,7 +58,7 @@ async function load(c,a) {
   F.collecting(true);
   try {
     const given=await window.S88L.allHanded(a,['sfz','sf2','zip']), first=given[0];
-    if (!first) return false;
+    if (!first) return null;
     const files=await (opened.get(first) || F.files(given,true));
     if (a.file || a.files) opened.set(first,Promise.resolve(files));
     const maps=files.filter(f=>/\.(sfz|sf2)$/i.test(f.name)).sort((x,y)=>x.path.split('/').length-y.path.split('/').length);

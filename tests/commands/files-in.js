@@ -49,7 +49,8 @@ module.exports = (H, assert) => {
     Object.assign(F, { add: async (f, name) => { if (!/mp4/.test(f.name)) throw Error('no'); const card = { id: '0123456789abcdef', name: name.replace(/\..*/, ''), secs: 4 }; kept.set('own:' + card.id, { card, secs: 4, blob: f }); return { ...card, ref: 'own:' + card.id }; },
       film: ref => kept.get(ref) || { secs: 1 }, blobOf: async ref => kept.get(ref)?.blob, mine: async () => [...kept.values()].map(x => x.card), remove: async ref => { kept.delete(ref); } });
     try {
-      const got = await C.exec('film.bring', { files: [{ data: b64(wav(4)), name: 'Sea.mp4' }, { data: 'AAAA', name: 'x.doc' }] }); assert.deepStrictEqual(got.films.map(x => x.ref), ['own:0123456789abcdef']); assert.strictEqual(song(), was); assert.strictEqual(await C.exec('film.bring', {}), false);
+      const got = await C.exec('film.bring', { files: [{ data: b64(wav(4)), name: 'Sea.mp4' }, { data: 'AAAA', name: 'x.doc' }] }); assert.deepStrictEqual(got.films.map(x => x.ref), ['own:0123456789abcdef']); assert.strictEqual(song(), was);
+      const heard = said.length; assert.strictEqual(await C.exec('film.bring', {}) ?? null, null, 'none chosen: nothing is done, and nothing said'); assert.strictEqual(said.length, heard);
       const ref = got.films[0].ref, i = 1, beats = M.song.sections[0].bars * (M.song.sections[0].repeat || 1) * 4;
       C.exec('film.put', { i, thing: { kind: 'CLIP', clip: ref, name: 'Sea', at: 2, len: 2, loop: 'ONCE', from: 1 } }); const id = window.S88App.film.shotAt(M.song, i).objects.at(-1).id, n = M.song.tracks.length;
       assert.strictEqual(C.exec('film.sound', { i, id: 'nobody' }), false); await C.exec('film.sound', { i, id });

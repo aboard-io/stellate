@@ -138,7 +138,8 @@ async function bring(_c, a) {
   const films = [];
   /** @type {string[]} */
   const unkept = [], failed = [];
-  for (const f of await window.S88L.allHanded(a, MOVIES)) try {
+  const given = await window.S88L.allHanded(a, MOVIES); if (!given.length) return null;
+  for (const f of given) try {
     Host.say(msg('video-room-reading', { name: f.name })); const card = await window.S88Footage.add(f, f.name); films.push(copy(card)); if (card.session) unkept.push(card.name);
   } catch { failed.push(f.name); }
   if (unkept.length) Host.say(msg('video-room-not-kept', { count: unkept.length, name: unkept[0] }));
