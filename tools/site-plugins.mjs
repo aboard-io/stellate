@@ -24,7 +24,7 @@ export const plugins = catalog.plugins.map(({id,name,category})=>{
 });
 
 /** @typedef {{bytes:number,sha256:string}} Asset */
-/** @typedef {{version:string,date:string,minimum:string,notarized:boolean,bundlePrefix:string,
+/** @typedef {{version:string,date:string,minimum:string,notarized:boolean,bundlePrefix:string,source:{url:string},
  * plugins:{id:string,name:string,presetCount:number,formats:Record<string,{bundle:string,folder:string,bytes:number}>}[],files:Record<string,Asset>}} Manifest */
 /** @param {string} folder @param {string} out */
 export function stage(folder,out) {
@@ -51,10 +51,9 @@ export function stage(folder,out) {
     return meta;
   }
   const disk = put('Stellate plug-ins.dmg','.dmg');
-  put('Stellate plug-ins source.zip','-source.zip');
   put('installer/Licenses.txt','-licenses.txt');
   fs.writeFileSync(path.join(out,base+'.dmg.sha256'),disk.sha256+'  '+path.basename(base)+'.dmg\n');
-  return {base,bytes:disk.bytes,date:m.date,version:m.version,notarized:m.notarized};
+  return {base,source:m.source.url,bytes:disk.bytes,date:m.date,version:m.version,notarized:m.notarized};
 }
 
 const esc = (/** @type {string} */ s)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -70,7 +69,7 @@ export function render(html,release) {
 <img loading="lazy" decoding="async" src="${p.image}" width="192" height="120" alt="">
 <div><h3>${esc(p.name)}</h3><p>${message(p.id)}</p><small>${message('count',{count:p.count})}</small></div></li>`);
   const repo = 'https://github.com/aboard-io/stellate';
-  const source = release ? release.base+'-source.zip' : repo+'/tree/next/plugins';
+  const source = release ? release.source : repo+'/tree/next/plugins';
   const licenses = release ? release.base+'-licenses.txt' : repo+'/blob/next/credits.json';
   const section = `<section class="wrap section" id="plugins" aria-labelledby="plugin-title">
 <h2 id="plugin-title">Plug-ins<span>.</span></h2>

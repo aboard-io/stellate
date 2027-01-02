@@ -42,7 +42,7 @@ test('one installer, three suite bundles and one self-contained app for the coll
       parts[id] = {id,kb:10,file:id+'.pkg'};
     }
     const xml = distribution(list,'1','Test',parts);
-    const page = downloadPage({disk:{file:'test.dmg',bytes:500},version:'1',plugins:list});
+    const page = downloadPage({disk:{file:'test.dmg',bytes:500},version:'1',source:'https://example.org/tree/abc',plugins:list});
     assert.equal(page.match(/<h3>/g)?.length,list.length);
     assert.equal(page.match(/ download>/g)?.length,1);
     assert.match(page,/one installer and one remover/);

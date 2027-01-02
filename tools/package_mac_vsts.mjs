@@ -4,7 +4,7 @@
 // It is all made in a new folder beside --out, which takes --out's place only when it is done, and only if --out is not there, is empty,
 // or is what this script left there before with nothing added or changed (MARK, its files and their checksums). Anything else is left alone, and it stops.
 // Into --out:
-//   Stellate plug-ins.dmg    the one to give away: the installer, the remover and the source, in a window of their own
+//   Stellate plug-ins.dmg    the one to give away: the installer, the remover and a link to the source, in a window of their own
 //   installer/               Stellate plug-ins.pkg by itself
 //   pages/                   the installer's pages and pictures, to look at in a browser
 //   index.html               a page to download them from, with its pictures
@@ -36,7 +36,7 @@ export const FORMATS = [
   { id: 'au', name: 'Audio Unit', built: 'AU', ext: 'component', to: 'Library/Audio/Plug-Ins/Components', on: true, about: 'For music programs that load Audio Units.' },
   { id: 'app', name: 'App', built: 'Standalone', ext: 'app', to: 'Applications/Stellate', on: false, about: 'Runs on its own, without a music program. Choose an audio input for effects or a MIDI keyboard for instruments.' },
 ];
-const SOURCE = 'Stellate plug-ins source.zip', MARK = '.made-by-package-mac-vsts.json';
+const SOURCE = 'Source code.webloc', REPO = 'https://github.com/aboard-io/stellate', MARK = '.made-by-package-mac-vsts.json';
 
 /** The notices of everything of other people's that is inside. */
 export function notices() {
@@ -202,39 +202,22 @@ ${refs.join('\n')}
 `;
 }
 
-// Include the working sources for rehearsal. Release signing requires a clean commit.
-/** @param {string} file @param {string} work @param {boolean} signed */
-function source(file, work, signed) {
+/** Where the sources of this build are: a link to its own commit, so that the download carries none of them. Release signing requires a
+ *  clean commit, which is the one that the link names
+ *  @param {boolean} signed */
+function source(signed) {
   const git = (/** @type {string[]} */ ...args) => run('git',['--no-optional-locks','-C',ROOT,...args]);
-  const commit = git('rev-parse','HEAD');
-  const changed = !!git('status','--porcelain');
+  const commit = git('rev-parse','HEAD'), changed = !!git('status','--porcelain');
   if (changed && signed) throw Error('Commit the sources before signing');
-  const top = path.join(work,'Stellate plug-ins source');
-  const files = git('ls-files','-z').split('\0').filter(Boolean);
-  // Local rehearsals can have new source files. Never archive ignored build
-  // products, local settings, credentials or unrelated untracked files.
-  if (changed) files.push(...git('ls-files','-zo','--exclude-standard','--',
-    'plugins/installer/*.mjs','plugins/installer/*.json','tools/site-*.mjs',
-    'site/media/plugins/*.webp','site/find-*.html','tests/site-*.test.mjs').split('\0').filter(Boolean));
-  for (const name of files) {
-    const src = path.join(ROOT,name), dest = path.join(top,'stellate',name);
-    if (!fs.existsSync(src)) continue;
-    fs.mkdirSync(path.dirname(dest),{recursive:true});
-    if (!fs.lstatSync(src).isFile()) throw Error('Expected a source file: '+name);
-    fs.copyFileSync(src,dest);
-  }
-  fs.writeFileSync(path.join(top,'Read me.txt'),`Stellate plug-ins, ${commit}${changed?' with local changes':''}.
-
-    cd stellate
-    npm ci
-    JOBS=4 tools/build-plugins.sh
-
-See docs/TARGETS.md for build requirements and tests.
-`);
-  run('ditto',['-c','-k','--norsrc','--keepParent',top,file]);
-  fs.rmSync(top,{recursive:true});
-  return {commit,changed};
+  return {commit,changed,url:sourceUrl(commit)};
 }
+/** @param {string} commit */
+export const sourceUrl = commit => `${REPO}/tree/${commit}`;
+/** a link that the Finder opens in the browser @param {string} url */
+export const webloc = url => `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>URL</key><string>${url}</string></dict></plist>
+`;
 
 export async function pack({ build = 'build/native', out = 'dist/plugins', only = '', rehearse = false, sig = signer({ rehearse }) } = {}) {
   build = path.resolve(ROOT, build); out = path.resolve(ROOT, out);
@@ -260,8 +243,7 @@ export async function pack({ build = 'build/native', out = 'dist/plugins', only 
   const product = (file, plugs, title, res) => { const xml = path.join(work, 'distribution.xml'); fs.writeFileSync(xml, distribution(plugs, version, title, made));
     run('xmllint', ['--noout', xml]); sig.product(['--distribution', xml, '--package-path', path.join(work, 'parts'), '--resources', res, '--identifier', `${FAMILY}.installer`, '--version', version], file); };
   try {
-    const src = path.join(out,SOURCE);
-    const from = source(src,work,sig.real);
+    const from = source(sig.real);
     const bank = path.join(build,'plugin_data/suite/Stellate.data');
     const digest = sha(bank), bytes = fs.readFileSync(bank), start = bytes.indexOf(10)+1;
     const {ids,index} = JSON.parse(bytes.subarray(0,start).toString());
@@ -342,20 +324,20 @@ export async function pack({ build = 'build/native', out = 'dist/plugins', only 
     for (const s of ['light', 'dark']) { const two = path.join(PARTS, `art/steps-${s}.png`), a = path.join(work, 'one.png'), b = path.join(work, 'two.png'); run('sips', ['-Z', '206', two, '--out', a]); fs.copyFileSync(two, b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', path.join(res, `steps-${s}.tiff`)]); }
     const whole = path.join(installer, NAME + '.pkg'); product(whole, list, NAME, res); sig.notarize(whole); sig.assess(whole);
     fs.cpSync(res, path.join(out, 'pages/all'), { recursive: true }); fs.copyFileSync(path.join(work, 'distribution.xml'), path.join(out, 'pages/all/distribution.xml'));
-    const dmg = path.join(out, NAME + '.dmg'); disk(dmg, whole, src, work, sig, rehearse, list); sig.notarize(dmg); sig.assess(dmg);
+    const dmg = path.join(out, NAME + '.dmg'); disk(dmg, whole, from.url, work, sig, rehearse, list); sig.notarize(dmg); sig.assess(dmg);
     fs.mkdirSync(path.join(out, 'icons')); for (const p of list) fs.copyFileSync(
       path.join(ROOT,'site/media/plugins',p.id+'.webp'),path.join(out,'icons',p.id+'.webp'));
     fs.copyFileSync(path.join(PARTS, 'art/top.png'), path.join(out, 'top.png'));
-    fs.writeFileSync(path.join(out, 'index.html'), downloadPage({ version, disk: { file: path.basename(dmg), bytes: fs.statSync(dmg).size }, source: { file: SOURCE, bytes: fs.statSync(src).size }, plugins: entries }));
-    const files = Object.fromEntries([dmg, whole, src, path.join(installer,'Licenses.txt')].map(f => [path.relative(out, f), { bytes: fs.statSync(f).size, sha256: sha(f) }]));
+    fs.writeFileSync(path.join(out, 'index.html'), downloadPage({ version, disk: { file: path.basename(dmg), bytes: fs.statSync(dmg).size }, source: from.url, plugins: entries }));
+    const files = Object.fromEntries([dmg, whole, path.join(installer,'Licenses.txt')].map(f => [path.relative(out, f), { bytes: fs.statSync(f).size, sha256: sha(f) }]));
     fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ version, vendor: catalog.vendor, bundlePrefix: catalog.bundlePrefix, date: new Date().toISOString().slice(0,10), minimum, notarized: sig.real && sig.notary && !rehearse, signed: sig.word, source: from, files, plugins: entries }, null, 1) + '\n');
     for (const [f, x] of Object.entries(files)) console.log(f, mb(x.bytes)); settle(out, place); return { version, files: Object.keys(files) };
   } finally { fs.rmSync(work, { recursive: true, force: true }); if (out !== place) fs.rmSync(out, { recursive: true, force: true }); } // (the new folder is still here only if something went wrong)
 }
 
-/** @param {boolean} source @returns {Record<string,[number,number]>} */
-export function diskPositions(source) {
-  const names = [`Install ${NAME}.pkg`, `Remove ${NAME}.command`, ...(source ? [SOURCE] : []), 'Licenses.txt'];
+/** @returns {Record<string,[number,number]>} */
+export function diskPositions() {
+  const names = [`Install ${NAME}.pkg`, `Remove ${NAME}.command`, SOURCE, 'Licenses.txt'];
   return Object.fromEntries(names.map((name,i) => [name, [Math.round((i+.5)*680/names.length), 330]]));
 }
 
@@ -374,27 +356,27 @@ export function remover(list) {
     code.slice(code.indexOf('\n',end),main)+'\n'+intro+code.slice(main);
 }
 
-/** The disk image: the installer, the remover and the source under a picture of what is inside. */
-/** @param {string} file @param {string} pkg @param {string} src @param {string} work
+/** The disk image: the installer, the remover and the link to the source under a picture of what is inside. */
+/** @param {string} file @param {string} pkg @param {string} url @param {string} work
  * @param {ReturnType<typeof signer>} sig @param {boolean} rehearse @param {PluginEntry[]} list */
-function disk(file, pkg, src, work, sig, rehearse, list) {
+function disk(file, pkg, url, work, sig, rehearse, list) {
   const rw = path.join(work, 'rw.dmg'), mount = path.join(work, NAME), art = path.join(PARTS, 'art'), first = `Install ${NAME}.pkg`, second = `Remove ${NAME}.command`; if (fs.existsSync(mount)) throw new Error(mount + ' is there already: eject it first');
   // Rehearse without mounting a volume or invoking Finder services.
   if (rehearse) fs.mkdirSync(mount);
   else {
-    run('hdiutil', ['create', '-size', Math.ceil((fs.statSync(pkg).size + fs.statSync(src).size) / 1e6 * 1.05 + 30) + 'm', '-fs', 'HFS+', '-volname', NAME, rw]); run('hdiutil', ['attach', rw, '-mountpoint',mount,'-nobrowse', '-noautoopen']);
+    run('hdiutil', ['create', '-size', Math.ceil(fs.statSync(pkg).size / 1e6 * 1.05 + 30) + 'm', '-fs', 'HFS+', '-volname', NAME, rw]); run('hdiutil', ['attach', rw, '-mountpoint',mount,'-nobrowse', '-noautoopen']);
   }
   try {
     fs.copyFileSync(path.join(path.dirname(pkg),'Licenses.txt'),path.join(mount,'Licenses.txt'));
     fs.copyFileSync(pkg,path.join(mount,first));
-    fs.copyFileSync(src,path.join(mount,SOURCE));
+    fs.writeFileSync(path.join(mount,SOURCE),webloc(url));
     const remove=path.join(mount,second);
     fs.writeFileSync(remove,remover(list),{mode:0o755});
     if (sig.hard) sig.sign(remove);
     if (!rehearse) {
       const back = path.join(mount, '.background'); fs.mkdirSync(back); const pic = path.join(back, 'disk.tiff'), a = path.join(work, 'd1.png'), b = path.join(work, 'd2.png'); fs.copyFileSync(path.join(art, 'disk.png'), a); fs.copyFileSync(path.join(art, 'disk@2x.png'), b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', pic]);
       setIcon(path.join(mount, first), path.join(art, 'package.png')); setIcon(mount, path.join(art, 'package.png'));
-      fs.writeFileSync(path.join(mount, '.DS_Store'), dsStore({ size: [680, 440], icon: 96, text: 13, at: diskPositions(true), alias: aliasTo(pic, mount, NAME), bookmark: bookmarkTo(pic) }));
+      fs.writeFileSync(path.join(mount, '.DS_Store'), dsStore({ size: [680, 440], icon: 96, text: 13, at: diskPositions(), alias: aliasTo(pic, mount, NAME), bookmark: bookmarkTo(pic) }));
     }
   } finally { if (!rehearse) run('hdiutil', ['detach', mount]); }
   if (rehearse) run('hdiutil',['makehybrid','-hfs','-hfs-volume-name',NAME,'-o',rw,mount]);
