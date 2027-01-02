@@ -167,7 +167,7 @@ async function mount(box,host,back){
   const dialogue=button('dialogue',()=>run('dialogue'));
   dialogue.title=msg('pg-dialogue-help');
   footer.insertBefore(dialogue,readout.nextSibling);
-  /** @type {{lead:number;answer:number;step:number}[]} */
+  /** @type {{lead:number;answer:number;step:number;bars:number;position:number;basis:string}[]} */
   let turns=[];
   let visible=-2,detail='',speaker=-1,lastBar=-1;
   function refresh(){
@@ -481,12 +481,15 @@ async function mount(box,host,back){
     const s=live.status();
     const key=[s.review,s.dialogue,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>(v.transfer?JSON.stringify([v.transfer.mode,v.transfer.amount,v.transfer.from,v.transfer.to]):v.blend?describe(v.blend):v.genre)+v.mute+v.pin+v.linked)].join('/');
     if(stamp!==key){stamp=key;refresh();}
-    const turn=turns[s.measure];
+    const turn=turns[s.measure%turns.length];
     const reply=s.playing&&turn&&turn.answer>=0?turn:null;
     if(lastBar!==s.measure){
       lastBar=s.measure;
       const lead=reply&&live.view()[reply.lead],answer=reply&&live.view()[reply.answer];
-      readout.textContent=lead&&answer?msg('pg-answers',{lead:label(lead.role),answer:label(answer.role)})+'  ·  '+detail:detail;
+      const phrase=turn?.bars?msg('pg-phrase-position',{n:turn.position+1,total:turn.bars}):
+        turn?.basis==='free'?msg('pg-free-time'):'';
+      const exchange=lead&&answer?msg('pg-answers',{lead:label(lead.role),answer:label(answer.role)}):'';
+      readout.textContent=[exchange,phrase,detail].filter(Boolean).join('  ·  ');
     }
     const next=reply?(s.step<reply.step?reply.lead:reply.answer):-1;
     if(speaker!==next){

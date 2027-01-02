@@ -4739,6 +4739,8 @@ gs-open-playing = Open playing section
 pg-dialogue = Call and response
 pg-dialogue-help = In a genre mix, let players take turns at phrase endings. Switch off to hear the original parts together.
 pg-answers = { $lead } → { $answer }
+pg-phrase-position = Phrase { $n }/{ $total }
+pg-free-time = Free phrasing
 `,
 `inst-wave-cube = { $group } wave cube
 inst-gm-program = GM { $number }: { $name }

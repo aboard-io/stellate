@@ -5,7 +5,7 @@
 const {S88:M,S88App:A,S88C:C}=W,msg=W.S88L10n.t;
 /** @type {FieldRole[]} */
 const roles=['drums','bass','harmony','melody','voice','production'];
-const cycle=8,limit=64;
+const excerpt=8,patternLimit=16,limit=64;
 class TakeFull extends Error {}
 class ChannelsFull extends TakeFull {}
 /** @param {FieldRole} r */
@@ -46,21 +46,79 @@ const describe=({from,to,amount})=>from+' '+(100-amount)+'% · '+to+' '+amount+'
 // the whole journey. Compare only with this player's own active bars.
 // Keep the opening unless a majority of it has under a third of the
 // usual hits. Prefer the first established phrase over the busiest fill.
-/** @param {BandNote[][]} bars @param {boolean} drum */
-function opening(bars,drum){
+/** @param {BandNote[][]} bars @param {boolean} drum @param {number} period */
+function opening(bars,drum,period){
+  const size=windowSize(period);
   const active=bars.filter(b=>b?.some(n=>n.v>0));
-  const first=active.slice(0,cycle);
-  if(!drum||active.length<=cycle)return first;
+  const first=active.slice(0,size);
+  if(!drum||active.length<=size)return first;
   const hits=(/** @type {BandNote[]} */ b)=>b.filter(n=>n.v>0).length;
   const counts=active.map(hits).sort((a,b)=>a-b);
   const typical=counts[Math.floor((counts.length-1)/2)]??0;
-  if(first.filter(b=>hits(b)*3<typical).length<=cycle/2)return first;
-  // Stay on four-bar boundaries in the original score, including rests.
-  for(let i=0;i+cycle<=bars.length;i+=4){
-    const phrase=bars.slice(i,i+cycle);
-    if(phrase.filter(b=>b&&hits(b)*2>=typical).length>=cycle-1)return phrase;
+  if(first.filter(b=>hits(b)*3<typical).length<=size/2)return first;
+  // Stay on drum cycle boundaries in the original score, including rests.
+  for(let i=0;i+size<=bars.length;i+=period){
+    const phrase=bars.slice(i,i+size);
+    if(phrase.filter(b=>b&&hits(b)*2>=typical).length>=size-1)return phrase;
   }
   return first;
+}
+
+// One live pattern holds 256 steps. Fit complete phrases first, retaining
+// at least the usual preview when possible. This is a buffer, not a meter.
+/** @param {number} period */
+function windowSize(period){
+  if(!period||period>patternLimit)return excerpt;
+  return Math.min(Math.ceil(excerpt/period),Math.floor(patternLimit/period))*period;
+}
+// A source bar has its own subdivisions. Only the shared performance grid
+// uses sixteen steps. Keep the bell, drum pattern and sentence separate.
+/** @param {number} a @param {number} b @returns {number} */
+function gcd(a,b){return b?gcd(b,a%b):a;}
+/** Require at least two occurrences with contrasting bars. Never infer a
+ * long sentence just because a player repeats one ostinato.
+ * @param {BandNote[][]} rows */
+function recurrence(rows){
+  const masks=rows.map(row=>new Set(row.filter(n=>n.v>0).map(n=>n.s)));
+  for(let lag=2;lag*2<=masks.length;lag++){
+    let same=0,total=0,contrast=0;
+    for(let i=lag;i<masks.length;i++){
+      const a=masks[i],b=masks[i-lag],prev=masks[i-1];
+      if(!a||!b||!prev)continue;
+      for(const s of new Set([...a,...b])){total++;if(a.has(s)&&b.has(s))same++;}
+      for(const s of new Set([...a,...prev]))if(a.has(s)!==prev.has(s))contrast++;
+    }
+    if(total&&same>=.8*total&&contrast>2*(total-same))return lag;
+    // Ornamentation may obscure a repeated phrase except for its
+    // sparse, identical closing bar. Require all expected returns.
+    const end=masks[lag-1];
+    if(end?.size&&end.size*masks.length<.75*masks.reduce((n,m)=>n+m.size,0)&&
+       masks.every((m,i)=>(m.size===end.size&&[...m].every(s=>end.has(s)))===((i+1)%lag===0)))return lag;
+  }
+  return 0;
+}
+/** @param {BandGenre|null} g @param {BandPulse} pulse @param {BandNote[][]} rows @param {number} chair */
+function timing(g,pulse,rows,chair){
+  const {steps,starts}=pulse,shelfCycle=g?.cycle,free=!!g?.free||!!shelfCycle?.meter?.unmetered;
+  const drumBars=(g?.then?.length||0)+1;
+  const loop=Math.round((g?.loops?.[chair]||0)*(pulse.id==='128'?3:4));
+  const rhythmSteps=free?0:loop||shelfCycle?.steps||steps*(chair===0?drumBars:1);
+  const rhythmBars=rhythmSteps?rhythmSteps/gcd(steps,rhythmSteps):0;
+  const turns=free?null:g?.turns??null;
+  const harmony=g?.cycles[0]||[];
+  const repeat=recurrence(rows);
+  let bars=0,basis='open';
+  if(free)basis='free';
+  else if(turns){bars=turns[0]+turns[1];basis='turns';}
+  else if(loop||shelfCycle?.meter&&rhythmSteps>steps){bars=rhythmBars;basis=loop?'loop':'cycle';}
+  else if(g?.sent==='AABB'){bars=2;basis='pairs';}
+  else if(repeat){bars=repeat;basis='attacks';}
+  else if(new Set(harmony).size>1){bars=harmony.length;basis='harmony';}
+  // In an uneven meter an answer can begin on a group, not necessarily
+  // halfway through the bar. Keep the native offsets for map readers.
+  return {meter:pulse.name,steps,starts:free?[]:starts,free,basis,bars,turns,
+    rhythm:g?.theory?.rhythm||'',rhythmSteps,rhythmBars,drumBars,
+    groups:shelfCycle?.meter?.groups||[],ends:!!shelfCycle?.meter?.turned};
 }
 
 function conductor(){
@@ -77,15 +135,24 @@ function conductor(){
     scores.set(genre,song);
     return song;
   }
+  /** @type {WeakMap<BandBuiltSong,BandGenre|null>} */
+  const recipes=new WeakMap();
   /** @type {Map<string,FieldPart>} */
   const parts=new Map();
   /** @param {Pick<FieldSeat,'genre'|'role'|'copy'>} seat @returns {FieldPart} */
   function part({genre,role,copy}){
     const key=role+'/'+genre+(copy?'/2':''),cached=parts.get(key);if(cached)return cached;
     const song=score(genre),drum=role==='drums',singer=role==='voice';
+    if(!recipes.has(song)){
+      const recipe=B.genre(genre);
+      recipes.set(song,recipe?B.rollGenre(recipe,song.band.seed,song.band.takes):null);
+    }
+    const g=recipes.get(song)??null,pulse=B.pulse(song.band.meter||'44');
     const chair=drum?0:role==='bass'?1:role==='harmony'?2:3;
     // A lead can itself be a singer. Find the actual instrumentalist among
     // the additional players before borrowing another player's contour.
+    const base=timing(g,pulse,[],chair);
+    const period=drum?base.drumBars:base.bars||1;
     const ranked=song.tracks.map((tr,i)=>{
       const vocal=B.singsWords(tr.patch?.name||'')||tr.role==='VOICE';
       // If the band's lead sings, play their line instrumentally rather
@@ -100,11 +167,21 @@ function conductor(){
     /** @type {BandNote[][]} */
     let rows=[];
     for(const candidate of ranked){
-      const bars=opening(B.flatten(song,candidate.i,true),drum);
+      const source=B.flatten(song,candidate.i,true);
+      const bars=opening(source,drum,period);
       if(!bars.length)continue;
-      pick=candidate;rows=bars;break;
+      // Do not pull the next call forward over the group's resting bars.
+      // Retain a playable fallback for a solo or a disabled exchange.
+      if(base.turns&&chair===3){
+        const start=source.findIndex(row=>row===bars[0]);
+        rows=bars.map((fallback,j)=>{
+          const written=source[start+j];
+          return written?.some(n=>n.v>0)?written:fallback;
+        });
+      }else rows=bars;
+      pick=candidate;break;
     }
-    const steps=B.pulse(song.band.meter||'44').steps;
+    const steps=pulse.steps;
     let tr=pick?.tr,patch=tr?.patch,kit=tr?.kit;
     if(singer){
       // One sung vowel. Keep the source's own vocal rhythm and inflections.
@@ -118,12 +195,12 @@ function conductor(){
       kit=presets.kits.find(p=>p.name==='Room kit, model')?.kit;
       patch=kit?.[0];
       const from=song.tracks.findIndex(t=>t.patterns.some(p=>p.notes.length));
-      if(from>=0)rows=B.flatten(song,from,true).filter(b=>b?.length).slice(0,cycle)
+      if(from>=0)rows=B.flatten(song,from,true).filter(b=>b?.length).slice(0,windowSize(period))
         .map(b=>b.map(n=>({...n,n:n.s===0?0:n.v>85?1:3})));
     }
     if(!patch||!rows.length)throw Error(msg('pg-no-part',{name:genre}));
     const level=drum?95:role==='bass'?80:singer?36:role==='melody'?60:29;
-    const part={track:pick?.i??-1,role,source:genre,name:drum?tr?.sound?.replace(/^KIT:/,'')||tr?.name||'Kit':patch.name||label(role),patch,
+    const part={timing:timing(g,pulse,rows,chair),track:pick?.i??-1,role,source:genre,name:drum?tr?.sound?.replace(/^KIT:/,'')||tr?.name||'Kit':patch.name||label(role),patch,
       kit:kit||null,rows,steps,key:song.key,sourceTempo:song.bpm,
       level:Math.round(.91*level+.09*(tr?.level||level)),pan:role==='melody'?-14:role==='harmony'?19:0};
     if(parts.size>=96)parts.delete(String(parts.keys().next().value));
@@ -289,11 +366,16 @@ function conductor(){
     const bpm=clamp(mix(left.bpm,right.bpm,t),40,240),swing=mix(left.swing,right.swing,t);
     return {key,scale,steps,bpm,swing,rhythm,melody,lead,desk};
   }
+  // Avoid stretching a long source phrase past the end of the live
+  // pattern. A group must still get its answer before the loop restarts.
+  /** @param {FieldPart} part @param {number} bpm */
+  const stretchOf=(part,bpm)=>(part.role==='voice'||part.role==='melody')&&
+    bpm>part.sourceTempo*1.48&&part.timing.bars*2<=patternLimit?2:1;
   /** @param {FieldPart} part @param {ReturnType<typeof context>} ctx @param {number} bar */
   function notes(part,ctx,bar){
     const {role,source,rows,steps,key}=part;
     const drums=role==='drums',voice=role==='voice',solo=role==='melody'||voice;
-    const stretch=solo&&ctx.bpm>part.sourceTempo*1.48?2:1;
+    const stretch=stretchOf(part,ctx.bpm);
     const row=rows[Math.floor(bar/stretch)%rows.length]||[];
     const ratio=16*stretch/steps;
     const used=new Set();
@@ -401,6 +483,30 @@ function conductor(){
     }
     return line;
   }
+  // The phrase follows the player, even when the destination tempo
+  // makes one borrowed bar last two. Keep the groove's own clock.
+  /** @param {FieldSeat} seat @param {ReturnType<typeof context>} ctx */
+  function clockOf(seat,ctx){
+    const p=part(seat);
+    return {...p.timing,stretch:stretchOf(p,ctx.bpm)};
+  }
+  /** @param {FieldSeat[]} seats @param {ReturnType<typeof context>} ctx */
+  function period(seats,ctx){
+    if(seats.some(s=>s.transfer))return excerpt;
+    const singer=seats.find(s=>s.role==='voice'&&!s.mute);
+    const melody=seats.find(s=>s.role==='melody'),kit=seats.find(s=>s.role==='drums');
+    if(!melody||!kit)return excerpt;
+    const lead=clockOf(singer||melody,ctx),beat=clockOf(kit,ctx);
+    // Keep the sentence intact first. Include independent cycles when
+    // their common return fits in one live pattern.
+    let period=1;
+    for(const bars of [lead.bars*lead.stretch,beat.rhythmBars,beat.drumBars,lead.rhythmBars*lead.stretch]){
+      if(!bars)continue;
+      const together=period/gcd(period,bars)*bars;
+      if(together<=patternLimit)period=together;
+    }
+    return windowSize(period);
+  }
   // Arrange one bar vertically, after blending and tuning. Only borrow time:
   // every pitch, drum pad, voicing and syllable belongs to its own player.
   /** @param {FieldSeat[]} seats @param {ReturnType<typeof context>} ctx @param {number} bar @param {boolean} dialogue */
@@ -417,38 +523,60 @@ function conductor(){
     const order=['voice','melody','harmony','bass'];
     const pitched=active.filter(p=>p.role!=='drums').sort((a,b)=>
       order.indexOf(a.role)-order.indexOf(b.role)||b.starts.length-a.starts.length);
-    // Let a second pitched player open the cadence and give the tune
-    // the last word. Only switch if both halves have material to play.
     const [first,second]=pitched;
-    if(dialogue&&bar%4===3&&first&&second&&second.role!=='bass'&&
-       second.starts.some(s=>s<6)&&first.starts.some(s=>s>=8&&s<=13)){
+    const turn={pulse:pulse?.i??-1,lead:first?.i??-1,answer:-1,step:-1,echo:/** @type {number[]} */ ([]),
+      basis:'open',bars:0,position:0};
+    const seat=first&&seats[first.i];
+    if(!seat||!first||first.role==='bass')return {players,turn};
+    const time=clockOf(seat,ctx);
+    turn.basis=time.basis;
+    turn.bars=time.bars*time.stretch;
+    turn.position=turn.bars?bar%turn.bars:0;
+    if(!dialogue||!second)return {players,turn};
+    if(time.turns){
+      // A written group answer owns whole bars. Keep the lead audible
+      // when there's nobody above the bass to take the response.
+      if(turn.position>=time.turns[0]*time.stretch&&second.role!=='bass'){
+        turn.answer=second.i;turn.step=second.starts[0]??0;
+        first.line=[];
+      }
+      return {players,turn};
+    }
+    const closing=turn.bars>0&&turn.position===turn.bars-1;
+    const middle=turn.bars>2&&turn.position+1===Math.ceil(turn.bars/2);
+    if(turn.bars>1&&!turn.position)return {players,turn};
+    const starts=time.starts.map(s=>Math.round(s*16/time.steps));
+    const landing=starts.filter(s=>s>0).reduce((x,y)=>Math.abs(y-8)<Math.abs(x-8)?y:x,starts[1]??8);
+    // Let the accompaniment pose the question at a phrase ending.
+    const held=first.line.some(n=>n.s>=landing&&(n.l||1)>=4);
+    if(closing&&held&&second.role!=='bass'&&second.starts.some(s=>s<landing)){
       pitched[0]=second;pitched[1]=first;
     }
-    const lead=pitched[0];
-    const turn={pulse:pulse?.i??-1,lead:first?.i??-1,answer:-1,step:-1,echo:/** @type {number[]} */ ([])};
-    if(!dialogue||!lead||lead.role==='bass')return {players,turn};
+    const lead=pitched[0];if(!lead)return {players,turn};
 
     // Look for a real entrance near a breath or accent. Prefer an upper
     // voice. The bass can answer too, without losing the groove underneath.
     const partners=pitched.slice(1).flatMap(p=>{
-      if(bar%4===0)return [];
       const doubles=p.starts.filter(s=>p.line.some(a=>a.s===s&&lead.line.some(b=>b.s===s&&!pc(a.n-b.n)))).length;
       const parallel=doubles>=2&&doubles*3>=2*Math.max(p.starts.length,lead.starts.length);
       // Leave the opening statement intact. Trade on phrase endings;
       // separate parallel lines earlier if they shadow one another.
-      if(!(bar%2)&&(!parallel||p.role==='bass'))return [];
-      return p.starts.filter(s=>s>=6&&s<=13).map(step=>{
+      if(turn.bars&&!closing&&!middle&&(!parallel||p.role==='bass'))return [];
+      return p.starts.filter(s=>s>=Math.max(1,landing-2)&&s<15).map(step=>{
         const before=lead.line.filter(n=>n.s<step);
         if(!before.length||!lead.line.some(n=>n.s+(n.l||1)>step))return null;
         const attacks=p.starts.filter(s=>s>=step).length;
         if(p.role==='bass'&&attacks<2)return null;
         const end=Math.max(...before.map(n=>n.s+(n.l||1)));
         const gap=step-end;
+        // No reliable period? Only enter at an audible breath. In free
+        // time never impose a recurring cutoff on a sustained phrase.
+        if(!turn.bars&&gap<2)return null;
         // Prefer a landing on the other genre's strongest local beat.
         const accent=Math.max(0,...(pulse?.line||[]).filter(n=>n.s===step).map(n=>n.v??90));
         const strength=Math.max(...p.line.filter(n=>n.s===step).map(n=>n.v??90));
         const score=(p.role==='bass'?-8:0)+Math.min(3,attacks)+(strength+accent)/64+
-          (gap>=0?2:0)-Math.abs(gap)*.4-Math.abs(step-8)*.45;
+          (gap>=0?2:0)-Math.abs(gap)*.4-Math.abs(step-landing)*.45+(starts.includes(step) ? .5 : 0);
         return {p,step,score};
       });
     });
@@ -464,7 +592,7 @@ function conductor(){
     // When the reply has room, repeat the call's opening rhythm on
     // its own pitches. Move whole attacks together, including chord
     // tones. Leave cadences, bass patterns and later ornaments intact.
-    if(p.role!=='bass'&&bar%4===1){
+    if(p.role!=='bass'&&!held&&(middle||closing)){
       const call=lead.starts.filter(s=>s<step);
       const reply=p.starts.filter(s=>s>=step);
       const count=Math.min(3,call.length,reply.length);
@@ -482,7 +610,7 @@ function conductor(){
     for(const n of p.line)if(n.s>=step)n.v=clamp(Math.round((n.v??90)*(n.s===step?1.32:1.17)),1,127);
     return {players,turn};
   }
-  // Live playback and map inspection share the same eight-bar score.
+  // Live playback and map inspection share the same score.
   // Cache only the current band. A take can revisit a bar at any phase.
   let last='';
   /** @type {ReturnType<typeof arrange>[]} */
@@ -496,7 +624,7 @@ function conductor(){
       const sources=new Set(seats.filter(s=>s.role!=='production').flatMap(({genre,blend})=>
         blend&&blend.amount>0&&blend.amount<100?[blend.from,blend.to]:[genre]));
       const trade=dialogue&&sources.size>1&&!seats.some(s=>s.transfer);
-      chart=Array.from({length:cycle},(_,bar)=>arrange(seats,ctx,bar,trade));
+      chart=Array.from({length:period(seats,ctx)},(_,bar)=>arrange(seats,ctx,bar,trade));
       last=key;
     }
     return chart;
@@ -706,7 +834,7 @@ function conductor(){
           const kit=seats.find(s=>s.role==='drums');
           const clips=tr.clips??=[];
           if(!seat.mute)for(let j=0;j<(loop?limit:bars);j++){
-            const b=(start+j)%cycle;
+            const b=(start+j)%chart.length;
             clips.push(...slices(reel,seat.transfer?.amount||0,kit?phrase(kit,c,b):[],b,((span.offset??elapsed)+j)*16,shift));
           }
           continue;
@@ -714,7 +842,7 @@ function conductor(){
         const backing=seat.role==='bass'&&!seat.copy&&!seat.pin?seats.find(s=>s.transfer&&!s.mute)?.transfer?.audio:null;
         const pattern=M.newPattern((seat.blend?describe(seat.blend):seat.genre).slice(0,24),bars*16);
         if(!seat.mute)for(let j=0;j<bars;j++){
-          for(const source of chart[(start+j)%cycle]?.players[i]?.line||[]){
+          for(const source of chart[(start+j)%chart.length]?.players[i]?.line||[]){
             const note={...source};
             const root=backing?.cues[(start+j)%4]?.root;
             if(root!=null)note.n+=pc(root-note.n+6)-6;
@@ -755,7 +883,7 @@ function conductor(){
     for(const scene of song.scenes)while(scene.pats.length<song.tracks.length)scene.pats.push(-1);
     return song;
   }
-  return {build,ensemble,print,part:player,context,production,productionPair,producer};
+  return {build,ensemble,period,clockOf,print,part:player,context,production,productionPair,producer};
 }
 
 /** @param {()=>number} [clock] @returns {FieldSession} */
@@ -808,12 +936,13 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   }
   const view=()=>review?viewing().seats:seats;
   const stepInBar=()=>playing()?Math.max(0,Math.floor(clock()))%16:0;
-  const measure=()=>((playing()?bar():0)+(review?phase:0))%cycle;
+  const measure=()=>(playing()?bar():0)+(review?phase:0);
   /** @param {FieldSeat[]} next @param {FieldFrame[]} [take] @param {boolean} [trade] */
   function play(next,take=frames,trade=dialogue){
     // Tonic and swing subdivision are song-wide. Hold both while
     // recording so the live groove matches the saved song.
     const opening=writing&&take[0]?band.context(take[0].seats):null;
+    const cycle=band.period(next,band.context(next));
     windowBar=playing()?Math.floor(bar()/cycle)*cycle:0;
     const song=band.build([{start:0,bars:cycle,seats:next,dialogue:trade,offset:windowBar}],true,opening?.key);
     if(opening)song.swingDiv=opening.rhythm.swingDiv||16;
@@ -831,10 +960,13 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       return bars>0?[{start:phase+f.bar,bars,seats:f.seats,dialogue:f.dialogue}]:[];
     });
     if(budget)return band.build(spans,false,undefined,budget);
-    // Work in short, independently editable patterns even if no one moved.
-    return band.build(spans.flatMap(s=>Array.from({length:Math.ceil(s.bars/4)},(_,i)=>({
-      start:s.start+i*4,bars:Math.min(4,s.bars-i*4),seats:s.seats,dialogue:s.dialogue
-    }))));
+    // Split for editing on a return of the live pattern, keeping its phase.
+    return band.build(spans.flatMap(s=>{
+      const size=band.period(s.seats,band.context(s.seats));
+      return Array.from({length:Math.ceil(s.bars/size)},(_,i)=>({
+        ...s,start:s.start+i*size,bars:Math.min(size,s.bars-i*size)
+      }));
+    }));
   }
   /** @param {FieldSeat[]} next @param {boolean} [remember] @param {boolean} [sound] @param {boolean} [everyone] @param {boolean} [trade] */
   function commit(next,remember=true,sound=true,everyone=false,trade=dialogue){
@@ -927,7 +1059,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       length=clamp(Math.ceil(clock()/16-start),0,limit);
       if(length>=limit){writing=false;path=null;message=msg('pg-full');}
     }
-    if(!review&&bar()>=windowBar+limit-cycle&&seats.some(s=>s.transfer?.audio))play(seats);
+    if(!review&&bar()>=windowBar+limit-excerpt&&seats.some(s=>s.transfer?.audio))play(seats);
     if(path&&bar()>=path.at){
       const {i,names}=path,name=names.shift();
       if(name&&!seats[i]?.pin){
@@ -976,7 +1108,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
     if(action==='record'){
       const running=playing();
       if(!running)play(seats);
-      start=running?Math.ceil(clock()/16):0;phase=start%cycle;
+      start=running?Math.ceil(clock()/16):0;phase=start;
       frames=[{bar:0,dialogue,seats:structuredClone(seats)}];length=0;writing=true;return;
     }
     path=null;
@@ -1024,7 +1156,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
     const {seats,dialogue}=viewing(),ctx=band.context(seats);
     const turns=band.ensemble(seats,ctx,dialogue).map(b=>({...b.turn}));
     out.push({key:'dialogue',command:'playground.dialogue',group:'playground',label:msg('pg-dialogue'),
-      meta:{on:dialogue,turns,current:measure(),step:stepInBar()}});
+      meta:{on:dialogue,turns,current:measure()%turns.length,step:stepInBar()}});
     /** @param {string} id @param {number} i @param {string} text */
     const command=(id,i,text)=>out.push({key:i<0?id:id+'-'+i,command:'playground.'+id,bind:i<0?{}:{i},group:'playground',label:text});
     for(let j=0;j<=seats.length;j++){
@@ -1034,6 +1166,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       const part=s&&s.role!=='production'?band.part(s):null;
       const desk=s?.role==='production'?band.production(s):null;
       const meta={...s,source:s?.genre||'',group:p?.group??-1,tradition:p?.tradition||'',tone:p?.tone||'',
+        ...(part&&s?{timing:band.clockOf(s,ctx)}:{}),
         ...(desk?{production:{year:desk.year,labs:desk.labs,tape:desk.master.tape,glue:desk.master.glue}}:{}),
         picture:part?picture(part):s?.role==='production'?'kit/shelf/studio-mix.webp':'',
         instrument:part?.name||[...(desk?.finish||[]),...(ctx.desk.buses||[]).map(b=>b.name)].join(' · '),
