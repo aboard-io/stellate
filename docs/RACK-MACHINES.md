@@ -68,7 +68,8 @@ playing is in the engine already (`INTERP_NONE`, `Vintage.h`). Three things are 
 - *The sliders are one thing at a time*: level, tune, decay or start, for all eight pads together, as they were.
 - *The filters are the outputs'.* One and two share a filter that opens with the hit, three and four and five and six have a fixed
   one each, seven and eight have none. So a snare moved to another pad sounds of that pad.
-- *SPREAD* puts the recording in hand on all eight pads of its row, from two half tones up to ten down. It takes its room once.
+- *SPREAD* puts the recording in hand on the other row, a step of the song's scale a pad: four down, itself, three up. It takes its
+  room once.
 
 **Sounds.** Nine crates of sixteen, ten seconds a crate, in the sample library under CRATE. All go through the machine's own converter,
 and `tools/make_crates.mjs` is the recipe for every one.

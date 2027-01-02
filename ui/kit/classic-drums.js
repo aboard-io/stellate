@@ -54,6 +54,8 @@ const voiceName = (m, k, tr) => {
   return root.S88L10n.fromSource('panel-' + name.toLowerCase().replace(/\W+/g, '-'), name).toUpperCase();
 };
 const mapBox = { x: 410, y: 71, w: 770, h: 264, left: 118, top: 38, col: 40 };
+/** the map's title line, and the height of a voice's row under it: a machine of more than 14 voices has a lower title and smaller letters, so that their names stand apart */
+const mapRows = o => { const many = o.order.length > 14, top = many ? 27 : mapBox.top, row = (mapBox.h - top - 2) / o.order.length; return { top, row, title: many ? 17 : 19, type: many ? 13 : 17.5 }; };
 function layout(o, machine) {
   const keys = [];
   const add = (id, x, y, w, text, attr, tip, cap = '#ede7d7', h = 46) =>
@@ -168,22 +170,22 @@ const rowWords = () => [[keyWord('steps'), 50, 384], [keyWord('pattern'), 50, 45
 function drawMap(canvas, o, step) {
   const b = mapBox, state = stateOf(o), { tr, p, pat } = pattern(o);
   const rows = read(pat, M().padsOf(tr)), from = state.page * PER;
-  const row = (b.h - b.top - 2) / o.order.length, g = canvas.getContext('2d');
+  const { top, row, title, type } = mapRows(o), g = canvas.getContext('2d');
   const rect = (color, x, y, w, h) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
   g.setTransform(2, 0, 0, 2, 0, 0);
   rect('#102129', 0, 0, b.w, b.h);
   g.textBaseline = 'middle';
-  g.font = 'bold 19px sans-serif';
+  g.font = `bold ${title}px sans-serif`;
   const header = [voiceName(o.machine, state.voice, tr), keyWord('pattern') + ' ' + bankName(p >> 4) + (p%16+1),
     keyWord('bank') + ' ' + bankName(state.bank), keyWord('len') + ' ' + pat.len,
     keyWord('page') + ' ' + (state.page+1) + '/' + Math.ceil(pat.len / PER)];
   header.forEach((t, i) => {
     g.fillStyle = i ? '#edf5e6' : '#ffc063';
-    g.fillText(t, 9 + i*153, 19, 144);
+    g.fillText(t, 9 + i*153, top / 2, 144);
   });
-  g.font = 'bold 17.5px sans-serif';
+  g.font = `bold ${type}px sans-serif`;
   o.order.forEach((k, r) => {
-    const y = b.top + row*r, on = k === state.voice;
+    const y = top + row*r, on = k === state.voice;
     if (on) rect('#365260', 0, y, b.w, row);
     g.fillStyle = on ? '#ffcc78' : '#e2edeb';
     g.fillText(voiceName(o.machine, k, tr), 9, y + row/2, b.left - 16);
@@ -225,8 +227,8 @@ function bind(el, o) {
   const cell = ev => {
     const r = map.getBoundingClientRect(), b = mapBox;
     const x = (ev.clientX-r.left)*b.w/r.width - b.left;
-    const y = (ev.clientY-r.top)*b.h/r.height - b.top;
-    const c = Math.floor(x/b.col), v = Math.floor(y*o.order.length/(b.h-b.top-2));
+    const { top, row } = mapRows(o), y = (ev.clientY-r.top)*b.h/r.height - top;
+    const c = Math.floor(x/b.col), v = Math.floor(y/row);
     if (v < 0 || v >= o.order.length) return null;
     return { k: o.order[v], s: c >= 0 && c < PER ? state.page*PER+c : -1 };
   };
