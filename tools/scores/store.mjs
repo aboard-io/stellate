@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Read-only HTTP API for the converted PDMX score library (tools/feedback/serve.mjs).
+// Read-only HTTP API for the converted PDMX score library (tools/serve-folder.mjs).
 // Active only when STELLATE_SCORES (or options.db) names a SQLite database; without it, does nothing.
 // Set STELLATE_SCORES_PUBLIC=1 to hide all ineligible (living=1) scores from summary, shelves and open.
 // Queries execute on a read-only worker thread so SQLite and gzip never block the HTTP event loop.
@@ -255,7 +255,7 @@ function startQueryWorker(dbFile, publicOnly) {
   };
 }
 
-/** HTTP handler for tools/feedback/serve.mjs. Active only when STELLATE_SCORES or o.db is set.
+/** HTTP handler for tools/serve-folder.mjs. Active only when STELLATE_SCORES or o.db is set.
  * @param {{ db?: string, publicOnly?: boolean }} [o] */
 export function scoreKeeper(o = {}) {
   const file = o.db ?? process.env.STELLATE_SCORES ?? '';

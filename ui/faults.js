@@ -10,7 +10,7 @@
 //   S88Faults.warn(what, e)    it goes on without something
 //   S88Faults.run(f, ...a)     one part of what is drawn each frame: a fault in it does not stop the others
 //   S88Faults.did(id)          a command was run     S88Faults.command(e, id, args)   it threw
-//   S88Faults.list, text()     the last ones, for a comment (ui/feedback.js) and for faults.copy
+//   S88Faults.list, text()     the last ones, for faults.copy
 // Defines S88Faults. (root.S88Faults || console).warn(what, e) works in either.
 (function (root) {
 'use strict';

@@ -13,6 +13,8 @@ declare namespace NodeJS {
     on(event: 'end' | 'close', listener: () => void): this;
     on(event: 'error', listener: (err: Error) => void): this;
     pipe<T>(dest: T): T;
+    resume(): this;
+    destroy(error?: Error): this;
     [Symbol.asyncIterator](): AsyncIterableIterator<Buffer>;
   }
   interface WritableStream {
@@ -101,14 +103,15 @@ declare module 'node:fs' {
   export function realpathSync(p: PathLike): string;
   export function existsSync(p: PathLike): boolean;
   export function statSync(p: PathLike): Stats;
+  export function statSync(p: PathLike, opts: { throwIfNoEntry: false }): Stats | undefined;
   export function lstatSync(p: PathLike): Stats;
   export function readFileSync(p: PathLike | number, encoding: 'utf8' | 'utf-8'): string;
   export function readFileSync(p: PathLike | number): Buffer;
   export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string | {mode?:number;flag?:string}): void;
-  export function mkdirSync(p: PathLike, opts?: { recursive?: boolean }): string | undefined;
+  export function mkdirSync(p: PathLike, opts?: { recursive?: boolean; mode?: number }): string | undefined;
   export function mkdtempSync(prefix: string): string;
   export function rmSync(p: PathLike, opts?: { recursive?: boolean; force?: boolean }): void;
-  export function appendFileSync(p: PathLike, data: string | Uint8Array): void;
+  export function appendFileSync(p: PathLike, data: string | Uint8Array, opts?: { mode?: number }): void;
   export function cpSync(src: PathLike, dest: PathLike, options: {recursive:boolean}): void;
   export function renameSync(src: PathLike, dest: PathLike): void;
   export function unlinkSync(p: PathLike): void;
@@ -116,7 +119,7 @@ declare module 'node:fs' {
   export function symlinkSync(target: PathLike, path: PathLike, type?: string): void;
   export function readdirSync(p: PathLike, opts: { withFileTypes: true; recursive?: boolean }): Dirent[];
   export function readdirSync(p: PathLike, opts?: { withFileTypes?: false; recursive?: boolean }): string[];
-  export function createReadStream(p: PathLike): NodeJS.ReadableStream;
+  export function createReadStream(p: PathLike, opts?: { start?: number; end?: number }): NodeJS.ReadableStream;
   const fsDefault: {
     realpathSync: typeof realpathSync;
     existsSync: typeof existsSync;
@@ -181,6 +184,7 @@ declare module 'node:path' {
 declare module 'node:os' {
   export function availableParallelism(): number;
   export function tmpdir(): string;
+  export function homedir(): string;
   export function cpus(): readonly { model: string; speed: number }[];
   export function userInfo(): { uid: number; gid: number };
   const osDefault: { userInfo: typeof userInfo; tmpdir: typeof tmpdir; cpus: typeof cpus };
@@ -252,6 +256,7 @@ declare module 'node:child_process' {
 }
 
 declare module 'node:zlib' {
+  export function createGzip(options?: { level?: number }): NodeJS.ReadableStream & NodeJS.WritableStream;
   export function crc32(data: Uint8Array, value?: number): number;
   export function deflateRawSync(buf: Uint8Array | string): Buffer;
   export function inflateRawSync(buf: Uint8Array): Buffer;
@@ -280,6 +285,7 @@ declare module 'node:http' {
   export interface IncomingMessage extends NodeJS.ReadableStream {
     readonly url?: string;
     readonly method?: string;
+    readonly statusCode?: number;
     readonly headers: Record<string, string | string[] | undefined>;
   }
   export type OutgoingHttpHeader = number | string | string[];
@@ -288,6 +294,9 @@ declare module 'node:http' {
   export class ServerResponse { constructor(req: IncomingMessage); }
   export interface ServerResponse {
     statusCode: number;
+    readonly headersSent: boolean;
+    on(event: 'close', listener: () => void): this;
+    destroy(error?: Error): this;
     setHeader(name: string, value: string | number | readonly string[]): void;
     writeHead(statusCode: number, headers?: OutgoingHttpHeaders | OutgoingHttpHeader[]): this;
     writeHead(statusCode: number, statusMessage?: string, headers?: OutgoingHttpHeaders | OutgoingHttpHeader[]): this;
@@ -302,6 +311,7 @@ declare module 'node:http' {
   }
   export interface Server {
     listen(port?: number, host?: string, cb?: () => void): this;
+    listen(options: { port?: number; host?: string; backlog?: number }, cb?: () => void): this;
     address(): { port: number; address: string; family: string } | string | null;
     close(cb?: () => void): this;
     closeAllConnections(): void;
@@ -312,7 +322,9 @@ declare module 'node:http' {
     on(event: 'error', listener: (error: Error) => void): this;
     on(event: 'close', listener: () => void): this;
   }
+  export function createServer(options: { keepAliveTimeout?: number }, handler?: (req: IncomingMessage, res: ServerResponse) => void): Server;
   export function createServer(handler?: (req: IncomingMessage, res: ServerResponse) => void): Server;
+  export function get(options: { host?: string; port?: number; path?: string; agent?: false }, cb?: (res: IncomingMessage) => void): ClientRequest;
   export function get(url: string | URL, cb?: (res: IncomingMessage) => void): ClientRequest;
   export function request(url: string | URL | { hostname?: string; host?: string; port?: number; path?: string; method?: string; headers?: Record<string, string | number | readonly string[]> }, cb?: (res: IncomingMessage) => void): ClientRequest;
 }

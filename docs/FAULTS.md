@@ -19,7 +19,7 @@ When something breaks, the console has one block that says where. It is the same
 
 The same fault again is not printed. It is counted, and the count is said after 5 seconds, then after 10, 20 and so on: `STELLATE  again, 240 times: …`. After 60 kinds of fault the rest are only counted.
 
-`faults.copy` and `faults.list` give the last ten as text, and a comment takes them with it. They stay in the tab when the page is loaded again. Nothing is sent by itself.
+`faults.copy` and `faults.list` give the last ten as text. They stay in the tab when the page is loaded again. Nothing is sent by itself.
 
 ## Audio glitches
 
@@ -44,9 +44,9 @@ block times for the reporting interval.
   the surrounding second differences. A lone hard edit or drum over a quiet
   tone can qualify. A busy mix or repeating edges can hide a real click.
 
-A comment includes the table. Only a server that keeps comments also gets new
+Only a server of this repository that keeps the log (`tools/audio-log/store.mjs`) gets new
 reports automatically, at most once in ten seconds, without song data. Run
-`node tools/feedback/glitches.mjs` to group `glitches.jsonl` and the last 5 MB
+`node tools/audio-log/glitches.mjs` to group `glitches.jsonl` and the last 5 MB
 file beside it. Run `node tests/glitches.test.mjs` to check the detector and log.
 
 ## In the code

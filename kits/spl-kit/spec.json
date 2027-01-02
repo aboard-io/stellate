@@ -5476,26 +5476,6 @@
     ],
     "faults.copy": [],
     "faults.list": [],
-    "feedback.add": [
-      "text",
-      "on"
-    ],
-    "feedback.choose": [],
-    "feedback.close": [
-      "id"
-    ],
-    "feedback.edit": [
-      "id",
-      "text"
-    ],
-    "feedback.list": [],
-    "feedback.notes": [],
-    "feedback.remove": [
-      "id"
-    ],
-    "feedback.reopen": [
-      "id"
-    ],
     "file.rename": [
       "value"
     ],

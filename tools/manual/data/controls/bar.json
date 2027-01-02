@@ -78,11 +78,6 @@
    "name": "View",
    "range": "Song, Map",
    "about": "Changes between the song, with its editor under it, and the map of the studio."
-  },
-  {
-   "name": "Feedback",
-   "range": "ON, OFF",
-   "about": "Lets you point at a part of the page and [write what you think of it](feedback.md)."
   }
  ]
 }

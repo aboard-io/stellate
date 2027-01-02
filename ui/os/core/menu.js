@@ -64,7 +64,7 @@ const HOMES = {
   'Studios > Labs > Weather': 'weather', 'Studios > Labs > Copier': 'copier', 'Studios > Labs > Shadow': 'notice',
   'Browser > Kept': 'library', 'Browser > Wave cubes': 'cube', 'Browser > Path': 'paths', 'Browser > Scripts': 'spl', 'Browser > Scripts > Recorded': 'macro', 'Browser > Scripts > Kit': 'sdk',
   'Settings > Keyboards > Zone': 'zone', 'Settings > Keyboards > MIDI': 'midi', 'Settings > Inputs and outputs': 'io', 'Settings > Machine': 'machine memory', 'Settings > Limits': 'limits', 'Settings > Language': 'app',
-  'Settings > Controls': 'controls', 'Settings > Pointer': 'pointer', 'Settings > Page': 'page', 'Settings > Page > Go': 'go', 'Settings > Page > Menus': 'menu list dialog view.menu', 'Settings > Page > View': 'view text icon', 'Settings > Help': 'help', 'Settings > Help > Feedback': 'feedback faults glitches',
+  'Settings > Controls': 'controls', 'Settings > Pointer': 'pointer', 'Settings > Page': 'page', 'Settings > Page > Go': 'go', 'Settings > Page > Menus': 'menu list dialog view.menu', 'Settings > Page > View': 'view text icon', 'Settings > Help': 'help', 'Settings > Help > Faults': 'faults glitches',
 };
 /** a command that is elsewhere than its family @type {Record<string, string>} */
 const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 'scene.newProg': 'Arrange > Chords', 'scene.prog': 'Arrange > Chords', 'audio.input': 'Settings > Keyboards', 'machine.dac': 'Settings > Machine' };

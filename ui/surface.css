@@ -285,7 +285,6 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
   .s88-start .start-head {display:grid; grid-template-columns:1fr auto; gap:6px 0; padding-bottom:6px}
   .s88-start .start-head div {display:contents}
   .s88-start .start-head div > button:last-of-type {grid-column:2;grid-row:2;max-width:42vw}
-  .s88-start .start-head .fb {grid-column:2;grid-row:1;justify-self:end}
   .s88-start .start-head div > button:first-of-type {grid-column:1;grid-row:2;justify-self:start;padding:0;text-align:start}
   .start-switch {margin-top:12px}
 }

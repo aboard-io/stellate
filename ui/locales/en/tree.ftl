@@ -753,7 +753,7 @@ tree-as-the-dictionary-has-it = As the dictionary has it
 # Mix > Stage
 tree-aspect = Aspect
 
-# Track > Clip
+# Song > Rhythm > Part > Kit
 tree-at = At
 
 # Track > Sound > Layer > Morph
@@ -1296,6 +1296,9 @@ tree-cakes = Cakes
 # Settings > Inputs and outputs > Hw insert
 tree-calibrated = Calibrated
 
+# Studios > Playground > Players
+tree-call-and-response = Call and response
+
 # Studios > Labs > Frogs
 tree-calm = Calm
 
@@ -1388,9 +1391,6 @@ tree-change = Change
 
 # Studios > Labs > New school
 tree-change-a-cable = Change a cable
-
-# Settings > Help > Feedback
-tree-change-a-comment = Change a comment
 
 # Studios > Learn > Melody
 tree-change-a-note = Change a note
@@ -1605,9 +1605,6 @@ tree-clock-source = Clock source
 # Settings > Page > Go
 tree-close = Close
 
-# Settings > Help > Feedback
-tree-close-a-comment = Close a comment
-
 # Room > Set up
 tree-cloth = Cloth
 
@@ -1649,18 +1646,6 @@ tree-comb = Comb +
 
 # Studios > Learn > Voices
 tree-come-in = Come in
-
-# Settings > Help > Feedback
-tree-comment = Comment
-
-# Settings > Help > Feedback
-tree-comment-on-a-thing = Comment on a thing
-
-# Settings > Help > Feedback
-tree-comments = Comments
-
-# Settings > Help > Feedback
-tree-comments-as-data = Comments as data
 
 # Studios > Play > Subway
 tree-commit-route = Commit route
@@ -1758,7 +1743,7 @@ tree-copy-1-4-to-5-8 = Copy 1-4 to 5-8
 # Track > Clip > Notes
 tree-copy-abc = Copy abc
 
-# Settings > Help > Feedback
+# Settings > Help > Faults
 tree-copy-audio-glitches = Copy audio glitches
 
 # Song > Piece
@@ -1773,7 +1758,7 @@ tree-copy-clips = Copy clips
 # Track > Sound > Rack > As a cube
 tree-copy-corner = Copy corner
 
-# Settings > Help > Feedback
+# Settings > Help > Faults
 tree-copy-faults = Copy faults
 
 # Browser > Scripts > Kit
@@ -2003,9 +1988,6 @@ tree-delaylab = Delaylab
 
 # Studios > Design
 tree-delete = Delete
-
-# Settings > Help > Feedback
-tree-delete-a-comment = Delete a comment
 
 # Track > Sound > Presets
 tree-delete-a-preset = Delete a preset
@@ -2649,6 +2631,9 @@ tree-exp = Exp
 # Song > Line
 tree-explain-one-line-song = Explain one-line song
 
+# Studios > Genre > Score
+tree-explore-a-lab = Explore a lab
+
 # Studios > Genre > Rules
 tree-explore-genres = Explore genres
 
@@ -2728,6 +2713,9 @@ tree-family = Family
 tree-far = Far
 
 # Settings > Help
+tree-faults = Faults
+
+# Track > Sound > Layer
 tree-feedback = Feedback
 
 # Studios > Labs > Drones > Wires
@@ -6282,7 +6270,7 @@ tree-kind-was = Kind was
 # Studios > Design
 tree-kinds = Kinds
 
-# Browser > Scripts
+# Song > Rhythm > Part
 tree-kit = Kit
 
 # Room > Players
@@ -6942,6 +6930,9 @@ tree-major = Major
 # Browser > Wave cubes
 tree-make = Make
 
+# Studios > Playground > Record
+tree-make-a-take = Make a take
+
 # Track > Clip > Chosen notes > Change
 tree-make-chords = Make chords
 
@@ -6963,7 +6954,7 @@ tree-make-section-own = Make section own
 # Track > Sound > From a recording
 tree-make-the-model = Make the model
 
-# Studios > Genre
+# Studios > Genre > Score
 tree-make-the-song = Make the song
 
 # Mix > Compressor
@@ -8178,9 +8169,6 @@ tree-op-d-vowel = Op d vowel
 # Arrange > Scene
 tree-open = Open
 
-# Settings > Help > Feedback
-tree-open-a-comment-again = Open a comment again
-
 # Song > File
 tree-open-a-disk = Open a disk
 
@@ -8943,7 +8931,7 @@ tree-param-id = Param id
 # Track > Sticky > Program > Cell
 tree-params = Params
 
-# Track > Audio clip > Takes
+# Song > Rhythm
 tree-part = Part
 
 # Video > Film > Cut
@@ -9086,6 +9074,9 @@ tree-perc = Perc
 
 # Choice for tracks.#.patch.instrument.id
 tree-percussion-organ = percussion-organ
+
+# Studios > Genre > Score
+tree-perform-a-genre-command = Perform a genre command
 
 # Studios > Genre > Ideas
 tree-performance-mode = Performance mode
@@ -10269,6 +10260,9 @@ tree-sample = Sample
 # Choice for Lfo.shape
 tree-sample-and-hold = Sample & hold
 
+# Studios > Playground > Genres
+tree-sample-into = Sample into
+
 # Song
 tree-sample-loops = Sample loops
 
@@ -10701,7 +10695,7 @@ tree-show-a-layer = Show a layer
 # Settings > Page > On a track
 tree-show-a-row = Show a row
 
-# Settings > Help > Feedback
+# Settings > Help > Faults
 tree-show-faults = Show faults
 
 # Studios > Learn > Lesson
@@ -12042,11 +12036,20 @@ tree-trails = Trails
 # Track > Clip > From
 tree-transform = Transform
 
+# Studios > Genre > Score
+tree-transform-the-melody = Transform the melody
+
 # Browser
 tree-transforms = Transforms
 
 # Arrange > Section
 tree-transition = Transition
+
+# Studios > Genre > Score
+tree-transition-out = Transition out
+
+# Studios > Playground > Genres
+tree-translate-into = Translate into
 
 # Song
 tree-transport = Transport
@@ -12797,6 +12800,9 @@ tree-wrap = Wrap
 
 # Studios > Genre > Band
 tree-write = Write
+
+# Studios > Genre > Score
+tree-write-a-performed-note = Write a performed note
 
 # Studios > Learn > World music
 tree-write-a-scale = Write a scale

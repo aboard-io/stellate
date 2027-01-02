@@ -188,7 +188,7 @@ function show() {
   dialog = h('dialog',{class:'s88-start','aria-label':msg('start-learn-or-compose'),onkeydown:e=>e.stopPropagation(),
     oncancel:e=>{e.preventDefault();go();}},
     h('div',{class:'start-inner'},
-      h('header',{class:'start-head'},h('b',{tabindex:'-1',autofocus:true},msg('app-title')),h('div',null,button(msg('start-open-the-example'),'example'),button(root.S88Daw.hasDraft || root.S88Doc.canUndo() ? msg('start-back-to', { name: g.nice(root.S88.song.name) }) : msg('start-open-the-editor')), root.S88Feedback.buttons())),
+      h('header',{class:'start-head'},h('b',{tabindex:'-1',autofocus:true},msg('app-title')),h('div',null,button(msg('start-open-the-example'),'example'),button(root.S88Daw.hasDraft || root.S88Doc.canUndo() ? msg('start-back-to', { name: g.nice(root.S88.song.name) }) : msg('start-open-the-editor')))),
       h('nav',{class:'start-switch','aria-label':msg('start-choose-a-path')},[['Learn',msg('start-learn')],['Compose',msg('start-compose')]].map(([path,label]) =>
         h('button',{type:'button','data-path':path,onclick:()=>switchTo(path)},label,path==='Compose' && h('small',null,msg('start-count-genres', { count }))))),
       h('main',null,

@@ -679,7 +679,7 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
   if (lent) document.body.append(lent);
   (home || lent || document.body).append(box);
   placeRoot();
-  const away = (/** @type {Event} */ ev) => { const t = ev.target; if (isElem(t) && !box.contains(t) && !t.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)
+  const away = (/** @type {Event} */ ev) => { const t = ev.target; if (isElem(t) && !box.contains(t)) { dismissed.add(ev); closeMenu(); } };
   // (what it was asked from may have been drawn again meanwhile)
   const back = () => { if (o.returnFocus) { o.returnFocus(); return; } const b = at.isConnected === false ? at.dataset?.k && document.querySelector(`[data-k="${CSS.escape(at.dataset.k)}"]`) : at; if (isHtml(b)) b.focus({ preventScroll: true }); };
   const key = (/** @type {KeyboardEvent} */ ev) => {

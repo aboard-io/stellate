@@ -13,8 +13,11 @@ Table: Commands on this page
 | --- | --- |
 | [`playground.again`](#playground-again) | Deals six other sounds for the mixer. |
 | [`playground.blend`](#playground-blend) | Puts a player between two genres. |
+| [`playground.capture`](#playground-capture) | Hear the full arrangement from the beginning. This replaces your Playground take. |
 | [`playground.clone`](#playground-clone) | Adds a second player of the same role. |
 | [`playground.close`](#playground-close) | Leaves Playground. |
+| [`playground.dialogue`](#playground-dialogue) | In a genre mix, let players take turns at phrase endings. Switch off to hear the original parts together. |
+| [`playground.ensemble`](#playground-ensemble) | Choose how two players listen to each other. Leave either player on Auto to follow the music. |
 | [`playground.finish`](#playground-finish) | Ends the recording. |
 | [`playground.group`](#playground-group) | Links some players so that they move together. |
 | [`playground.join`](#playground-join) | Links a player, so that it moves with the others that are linked. |
@@ -28,7 +31,9 @@ Table: Commands on this page
 | [`playground.record`](#playground-record) | Records every move, up to 64 bars on the map. |
 | [`playground.remove`](#playground-remove) | Takes away a second player. |
 | [`playground.route`](#playground-route) | Takes a player through several genres, one a bar. |
+| [`playground.sample`](#playground-sample) | Print the tune and harmony together. Pick a new groove to cut the recording against its drums. |
 | [`playground.stop`](#playground-stop) | Stops, and your song comes back. |
+| [`playground.translate`](#playground-translate) | Keep the tune. Pick a different band to play it with their own accents and phrasing. |
 | [`playground.tug`](#playground-tug) | Moves a sound of the mixer and plays it. |
 | [`playground.undo`](#playground-undo) | Takes back the last move made in Playground. |
 
@@ -87,6 +92,16 @@ and 23 more changes
 
 See also: [`playground.place`](cmd-playground.md#playground-place), [`playground.route`](cmd-playground.md#playground-route).
 
+## playground.capture
+
+```text
+playground.capture
+```
+
+Hear the full arrangement from the beginning. This replaces your Playground take.
+
+See also: [`playground.again`](cmd-playground.md#playground-again), [`playground.blend`](cmd-playground.md#playground-blend), [`playground.clone`](cmd-playground.md#playground-clone), [`playground.close`](cmd-playground.md#playground-close).
+
 ## playground.clone
 
 ```text
@@ -132,6 +147,44 @@ playground.close
 The song does not change.
 
 See also: [`playground.open`](cmd-playground.md#playground-open), [`playground.keep`](cmd-playground.md#playground-keep).
+
+## playground.dialogue
+
+```text
+playground.dialogue [on=TRUE]
+```
+
+In a genre mix, let players take turns at phrase endings. Switch off to hear the original parts together.
+
+Table: Arguments of playground.dialogue
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  | On or off. |
+
+See also: [`playground.clone`](cmd-playground.md#playground-clone), [`playground.close`](cmd-playground.md#playground-close), [`playground.ensemble`](cmd-playground.md#playground-ensemble), [`playground.finish`](cmd-playground.md#playground-finish).
+
+## playground.ensemble
+
+```text
+playground.ensemble [mode=TEXT] [leader=WHOLE] [partner=WHOLE] [amount=WHOLE] [form=TRUE] [shared=TRUE] [meet=TRUE]
+```
+
+Choose how two players listen to each other. Leave either player on Auto to follow the music.
+
+Table: Arguments of playground.ensemble
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mode` | string | No |  |  | Relationship name, off or auto. |
+| `leader` | whole number | No |  |  | First musician, or -1 for automatic. |
+| `partner` | whole number | No |  |  | Responding musician, or -1 for automatic. |
+| `amount` | whole number | No |  |  | How strongly the musicians interact. |
+| `form` | true or false | No |  |  | Develop the source sections over roughly three minutes. |
+| `shared` | true or false | No |  |  | Fit accompaniment to common intervals within 22 cents. |
+| `meet` | true or false | No |  |  | Time path changes to common downbeats. |
+
+See also: [`playground.close`](cmd-playground.md#playground-close), [`playground.dialogue`](cmd-playground.md#playground-dialogue), [`playground.finish`](cmd-playground.md#playground-finish), [`playground.group`](cmd-playground.md#playground-group).
 
 ## playground.finish
 
@@ -468,6 +521,24 @@ and 23 more changes
 
 See also: [`playground.place`](cmd-playground.md#playground-place), [`playground.record`](cmd-playground.md#playground-record).
 
+## playground.sample
+
+```text
+playground.sample from=TEXT to=TEXT amount=WHOLE
+```
+
+Print the tune and harmony together. Pick a new groove to cut the recording against its drums.
+
+Table: Arguments of playground.sample
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  |  |
+| `to` | string | Yes |  |  |  |
+| `amount` | whole number | Yes |  |  |  |
+
+See also: [`playground.remove`](cmd-playground.md#playground-remove), [`playground.route`](cmd-playground.md#playground-route), [`playground.stop`](cmd-playground.md#playground-stop), [`playground.translate`](cmd-playground.md#playground-translate).
+
 ## playground.stop
 
 ```text
@@ -491,6 +562,24 @@ and 23 more changes
 ```
 
 See also: [`playground.play`](cmd-playground.md#playground-play).
+
+## playground.translate
+
+```text
+playground.translate from=TEXT to=TEXT amount=WHOLE
+```
+
+Keep the tune. Pick a different band to play it with their own accents and phrasing.
+
+Table: Arguments of playground.translate
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  |  |
+| `to` | string | Yes |  |  |  |
+| `amount` | whole number | Yes |  |  |  |
+
+See also: [`playground.sample`](cmd-playground.md#playground-sample), [`playground.stop`](cmd-playground.md#playground-stop), [`playground.tug`](cmd-playground.md#playground-tug), [`playground.undo`](cmd-playground.md#playground-undo).
 
 ## playground.tug
 

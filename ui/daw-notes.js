@@ -433,10 +433,6 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // ---- pressing
   const where = ev => { const r = cv.getBoundingClientRect(), z = cv.offsetWidth / r.width || 1, X = (ev.clientX - r.left) * z, Y = (ev.clientY - r.top) * z; return { // (a page may show it larger or smaller)
       X, Y, s: clamp(X / sw(), 0, grid - 0.001), n: rows[clamp(Math.floor(Y / RH), 0, rows.length - 1)] }; };
-  cv.feedbackAt = (px, py) => { // (what a comment is about: ui/feedback-names.js)
-    const r = cv.getBoundingClientRect(), w = where({ clientX: r.left + px, clientY: r.top + py }), name = drum ? names[w.n] : noteTxt(w.n, tr);
-    return hit(w) >= 0 ? msg('feedback-a-note', { name }) : name;
-  };
   const hit = w => sung ? sung.hit(view, w) : space.hit(w);
   // ---- one press, from down to up, is one edit (ui/kit/hold.js): with a second finger it has never been
   /** what a press does while it is held, and what lies where (ui/daw-note-space.js) */

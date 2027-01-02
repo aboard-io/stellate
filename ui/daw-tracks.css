@@ -5,7 +5,7 @@
 /* ---- the bar */
 #daw .bar { height: 100%; box-sizing: border-box; padding: 0 12px; display: grid; grid-template-columns: minmax(90px, 1fr) max-content max-content; align-items: center; gap: 12px; background: var(--ground); border-bottom: 1px solid var(--line) }
 .bar > div { display: flex; align-items: center; gap: 3px; min-width: 0 }
-.bar > div:last-child { justify-content: flex-end } .bar > div:last-child > * + :is(.pl-seg, .fb) { margin-inline-start: 6px }
+.bar > div:last-child { justify-content: flex-end } .bar > div:last-child > * + .pl-seg { margin-inline-start: 6px }
 .pl .bar .pl-q { padding: 0 !important; width: 30px; min-height: var(--pl-button) }
 @media (max-width: 1349px), (pointer: coarse) { .bar .pl-seg .pl-sign { display: none } }
 @media (pointer: coarse) { .pl .bar .pl-q { min-height: 45px } }
@@ -47,11 +47,6 @@
 #daw .bar.small { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 3px; padding: 0 3px 0 0 }
 .pl .bar.small .pl-q, .pl .bar.small .song { width: var(--tap); min-height: var(--tap); padding: 0 !important; justify-content: center }
 .pl .bar.small .pl-q, .pl .bar.small .song { flex: none }
-/* (Record and Loop are a pair, and stand as one. What a finger can press is as wide as before: it reaches out to the other side) */
-.pl .bar.small :is([data-k=record], [data-k=loop]) { position: relative; width: calc(var(--tap) - 10px); min-width: 0 }
-.bar.small [data-k=record] { margin-inline-start: 10px } .bar.small [data-k=loop] { margin-inline-end: 10px }
-.bar.small :is([data-k=record], [data-k=loop])::after { content: ''; position: absolute; inset: 0 }
-.bar.small [data-k=record]::after { inset-inline-start: -10px } .bar.small [data-k=loop]::after { inset-inline-end: -10px }
 .bar.small .pl-seg { flex: none; padding: 0 }
 .pl .bar.small .pl-seg button { min-height: var(--tap); min-width: var(--tap); padding: 0 6px; font-size: 14px }
 .bar.small > div { gap: 0 }
@@ -65,10 +60,9 @@
 
 /* Leave space for a single, stable bar.beat.subdivision readout. */
 @media (max-width: 425px) {
-  #daw .bar.small { gap: 0; padding: 0 }
-  #daw .bar.small .fb { margin-inline-start: 0 }
+  #daw .bar.small { gap: 0; padding: 0; padding-inline-end: 3px }
   #daw .bar.small [data-k=view] { width: var(--tap); min-width: var(--tap); padding: 0 !important }
-  #daw .bar.small .lcd { margin: 0 }
+  #daw .bar.small .lcd { margin: 0; margin-inline-start: 6px }
   #daw .bar.small .lcd .pos { font-size: 12px; padding: 0 !important }
 }
 /* the narrowest phones: the bar that plays is on the ruler */

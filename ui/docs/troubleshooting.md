@@ -224,9 +224,7 @@ Table: Limits that stop a control
 
 A fault is a mistake of the program's own. The text of a fault says which part of the program broke, which commands you last used and which browser you use.
 
-To send it with a comment, click **Feedback** and write what you did. The comment takes up to ten recent faults with it.
-
-To send it yourself:
+To send it:
 
 1. Open the [Script room](spl-tools.md#the-script-room).
 2. Type `faults.copy` in the line for commands and press Enter.

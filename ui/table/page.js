@@ -65,7 +65,8 @@ function mount(el, host) {
   const { S88: M, S88C: C, S88App: A, S88Plain: P, S88Tabletop: T } = root;
   const { h } = P;
 
-  const canvas = /** @type {HTMLCanvasElement & { feedbackAt?: (x: number, y: number) => string }} */ (h('canvas', { class: 'rh-canvas tt-room', tabindex: 0, role: 'application', 'aria-label': msg('tabletop-room') }));
+  const canvas = document.createElement('canvas');
+  canvas.className = 'rh-canvas tt-room'; canvas.tabIndex = 0; canvas.setAttribute('role', 'application'); canvas.setAttribute('aria-label', msg('tabletop-room'));
   const long = h('div', { class: 'rh-say-float', hidden: true, 'aria-hidden': 'true' });
   const line = h('p', { class: 'rh-status', role: 'status' });
   /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -1110,7 +1111,6 @@ function mount(el, host) {
     else hud?.closeRing();
   };
 
-  canvas.feedbackAt = (x, y) => { const got = room && table() ? room.pick(x, y, 10) : null; return got ? called(parts.named(got.id)) : ''; };
   // A second finger may land outside the canvas, for example on the tray.
   root.addEventListener?.('pointerdown', clearHoldAdd, true);
   root.addEventListener?.('blur', cancelNavigation);

@@ -114,7 +114,7 @@ async function screen() {
   const finder = { shut: true, open() {}, close() {}, put() {} };
   host.S88Surface = { page: { g, leave: () => g.leave(), enter: (/** @type {string} */ id) => g.enter(id), visit() {} }, get room() { return room; }, finder, app: { shell: { name: 'classic' } }, whole: true };
   A.nav ||= { song() {}, view() {}, library() {} };
-  set('S88Faults', { warn() {}, error(/** @type {string} */ t, /** @type {unknown} */ e) { throw e || Error(t); }, command(/** @type {unknown} */ e) { throw e; }, did() {} }); host.S88Keymaps ||= { match: () => '', announce() {} }; host.S88Feedback = { told() {}, buttons: () => [] };
+  set('S88Faults', { warn() {}, error(/** @type {string} */ t, /** @type {unknown} */ e) { throw e || Error(t); }, command(/** @type {unknown} */ e) { throw e; }, did() {} }); host.S88Keymaps ||= { match: () => '', announce() {} };
   host.S88Daw = { hasDraft: false, plug() {}, get ui() { return g.U; }, g };
   delete host.S88Plain; for (const f of ['music-labels', 'kit/icons', 'kit/plain', 'kit/controls', 'rooms', 'home']) need(f);
   const { SCREEN } = a; void SCREEN;

@@ -130,7 +130,6 @@ export const screens = {
   "engineering.md": /^$/,
   "envelopes.md": screen("envelope-.*", "app-done", "daw-sweep", "moving-envelope", "rack-more"),
   "exporting.md": screen("export-.*", "song-menu-.*", "dock-mixer"),
-  "feedback.md": screen("feedback-.*", "app-close", "fitted-lab-tube-low", "labs-feedback-label"),
   "filterlab.md": screen("dock-.*", "labs-.*", "fxface-live", "tree-filterlab", "video-room-add-an-effect"),
   "filters.md": screen("envelope-.*", "filter-.*", "app-add", "app-done", "daw-bright", "daw-edge", "dock-fx", "folder-labs", "moving-what-moves-what", "rack-more", "tree-filterlab"),
   "freqlab.md": screen("labs-.*", "fxface-listen"),

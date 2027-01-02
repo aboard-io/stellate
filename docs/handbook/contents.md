@@ -172,7 +172,6 @@ Start with the action a person needs to take. Give it a name and a keyboard path
 - [Choose a display](../DISPLAYS.md)
 - [Draw a view](../DRAWING.md)
 - [Choose an icon with a familiar meaning](../icons/METAPHORS.md)
-- [Collect feedback on the page](../FEEDBACK.md)
 - [Translate controls and handbook pages](../LANGUAGES.md)
 - [Write and check a playable chapter](../MANUAL-STANDARD.md)
 - [Test on a phone](../IPHONE.md)

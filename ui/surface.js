@@ -1650,7 +1650,6 @@ async function start() {
     offMap();
     return finder.like(what, at && (() => toWorld('#' + ofLibrary('in', at))));
   };
-  W.S88SurfaceFeedback(g);
   top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: viewNow, go: name => exec('go.shell', { name }) });
   g.movers = W.S88ModBar(g);
   dock = W.S88DawDock(g, dockPage);
