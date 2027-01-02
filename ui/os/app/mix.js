@@ -685,7 +685,7 @@ C.defs('mix', [
     whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), drum pad, or loop' : 'No insert in that slot',
     words: ['wet', 'dry', 'blend', 'amount', 'parallel', 'mix'],
     tip: 'Blend the original sound with the effect (0 dry, 100 wet)', get: (c,a) => ins(c,a)?.mix ?? 100, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, run: (c, a) => editSlot(a, x => Object.assign(x, { mix: clamp(a.value, 0, 100) })) },
-  { id: 'insert.lab', args: { t: 'int?', slot: 'int', pad: 'int?', g: 'int?', loss: 'int?', type: 'str', p: 'list', mix: 'num?', on: 'int?', labClock: 'list?', rows: 'list?', ir: 'str?', recall: 'int?' },
+  { id: 'insert.lab', args: { t: 'int?', slot: 'int', pad: 'int?', g: 'int?', loss: 'int?', type: 'str', p: 'list', mix: 'num?', on: 'bool?', labClock: 'list?', rows: 'list?', ir: 'str?', recall: 'int?' },
     label: () => /** @type {any} */ (window).S88L10n.t('labs-preset'), icon: 'save', tip: () => /** @type {any} */ (window).S88L10n.t('labs-recall'), writes: ['tracks', 'buses', 'mix', 'loss'],
     when: (c, a) => {
       const x = ins(c, a), spec = x && M.LABS[x.type];
@@ -702,7 +702,7 @@ C.defs('mix', [
       if(a.ir!=null && (x?.type!=='VERBLAB' || a.ir.length>64)) return false;
       if(a.labClock && (a.labClock.length!==4 || !a.labClock.every((/** @type {number} */ v)=>Number.isInteger(v) && v>=0 && v<16384 && (v&7)<=4 && ((v>>3)&7)<=4))) return false;
       return !!spec && a.type === x.type && Array.isArray(a.p) && a.p.length === spec.fields.length &&
-        a.p.every((/** @type {number} */ v) => Number.isFinite(v) && v >= 0 && v <= 100) && labFits(c.s, x, a.p, a.on);
+        a.p.every((/** @type {number} */ v) => Number.isFinite(v) && v >= 0 && v <= 100) && labFits(c.s, x, a.p, a.on == null ? undefined : +a.on);
     },
     whyNot: labWhy,
     gen: (c, r) => {
@@ -717,7 +717,7 @@ C.defs('mix', [
       ...(a.ir!=null ? {ir:a.ir} : {}),
       ...(a.labClock ? {labClock:a.labClock.slice()} : {}),
       ...(a.recall!==0 ? {labRecall:((x.labRecall||0)+1)&0x7fffffff} : {}),
-      mix: clamp(a.mix ?? x.mix, 0, 100), on: a.on == null ? x.on : +!!a.on })) },
+      mix: clamp(a.mix ?? x.mix, 0, 100), on: a.on == null ? x.on : +a.on })) },
   { id: 'insert.param',
     whyNot: (c, a) => M.LABS[ins(c, a)?.type || ''] ? labWhy() : /** @type {any} */ (window).S88L10n.t(ins(c, a) ? 'macro-setting' : 'macro-insert'),
     place: ['tracks.$t.inserts.$slot.p.$k', 'buses.$g.inserts.$slot.p.$k', 'tracks.$t.kit.$pad.strip.inserts.$slot.p.$k', 'loss.$loss.inserts.$slot.p.$k'], args: { k: 'int', slot: 'int?', t: 'int?', value: 'num', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT SETTING', noIcon: 'a slider', when: (c, a) => {

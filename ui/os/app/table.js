@@ -228,7 +228,7 @@ const directionIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ 
 C.def({ id: 'cube.addRow', args: { k: 'int', axis: 'str', row: 'str' }, label: 'Add a row', icon: 'cube16',
   tip: 'Blend towards another row along Y or Z. Keep the original waves in the song.',
   when: (c, a) => !directionIssue(c, a), whyNot: directionIssue,
-  needs: () => isTableOp(A.patch()?.ops?.[0]) ? null : ['op.shape', { k: 0, table: 'SAW' }],
+  needs: (c, a) => isTableOp(A.patch()?.ops?.[a?.k ?? 0]) ? null : A.ofKind(c, a?.k ?? 0, 'TABLE'),
   gen: (c, r) => ({ k: 0, axis: r() < 0.5 ? 'Y' : 'Z', row: 'SQUARE' }),
   run: (c, a) => {
     const op = A.patch().ops?.[a.k]; if (!op) return [];

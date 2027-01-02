@@ -362,7 +362,7 @@ C.defs('global', [
       Host.say(`${s.name}: ${count(n, 'bar')} of ${m.num}/${m.den} in ${M.NOTE_NAMES[s.key]} ${s.scale.toLowerCase()}, for two hands`);
       return [O.replaceSound([], window.S88Schema.readSong(s))];
     } },
-  { id: 'score.hear', args: { bars: 'str?', over: 'bool?' }, label: (c, a) => { const b = near(c.s, a.bars); return b ? `${a.over ? 'LOOP' : 'PLAY'} ${b[0] === b[1] ? 'BAR ' + b[0] : `BARS ${b[0]}-${b[1]}`}` : 'PLAY ONCE'; }, icon: 'play', keys: ['alt+space'], goes: true,
+  { id: 'score.hear', args: { bars: 'str|int?', over: 'bool?' }, label: (c, a) => { const b = near(c.s, a.bars); return b ? `${a.over ? 'LOOP' : 'PLAY'} ${b[0] === b[1] ? 'BAR ' + b[0] : `BARS ${b[0]}-${b[1]}`}` : 'PLAY ONCE'; }, icon: 'play', keys: ['alt+space'], goes: true,
     tip: 'Play the chosen bars once, or over and over. Leave the bars blank for the two you last worked on.', words: ['listen', 'play', 'check', 'phrase', 'again'], examples: [{ say: 'the first four bars', args: { bars: '1-4' } }, { say: 'two bars over and over', args: { bars: '3-4', over: true } }],
     when: (c, a) => !!near(c.s, a.bars) && (!a.over || !!A.barLoop), whyNot: (c, a) => a.over && !A.barLoop ? 'This page has no loop of bars' : a.bars ? 'Choose bars within the piece, for example 3 or 1-4.' : 'Write some notes or choose the bars to play.', gen: () => ({}),
     run: (c, a) => {

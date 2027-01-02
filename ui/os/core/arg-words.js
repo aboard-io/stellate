@@ -80,6 +80,9 @@ const OWN = {
   'room.tape.k': 'thing', 'room.tape.flick.vx': 'speedX', 'room.tape.flick.vy': 'speedY', 'room.tape.pull.cm': 'length',
   'room.air.speaker.k': 'speaker', 'room.air.mic.k': 'mic', 'room.mic.k': 'mic', 'drone.v': 'voice', 'drone.k': 'effect', 'newSchool.k': 'cable', 'newSchool.i': 'slot',
   'stoats.p': 'pattern', 'hand.p': 'pattern', 'builder.plays.track': 'plays', 'room.learn.track': 'from',
+  // (a word that is another kind of thing elsewhere: each of these has one of its own)
+  'pointer.on': 'control', 'feedback.add.on': 'about', 'builder.on': 'onto', 'proof.rest.on': 'reason', 'aud.loop.kind': 'plays', 'room.use.notes': 'withNotes',
+  'visualLab.mark.x': 'across', 'visualLab.mark.y': 'down', 'arrange.take.bars': 'played', 'design.genre.feel.on': 'grid', 'score.write.notes': 'text',
   'rack.stage.k': 'stage', 'rack.module.def': 'module', 'op.modular.k': 'operator', 'cube.k': 'operator',
 };
 for (const id of ['headKind', 'headAt', 'headLevel', 'headPan', 'headState', 'headSet', 'clean']) OWN['room.tape.' + id + '.k'] = 'head';

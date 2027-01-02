@@ -5,12 +5,12 @@ module.exports = (H, assert) => {
   T['automation: opening the lanes adds none; the button does, and undo takes it back'] = async () => {
     H.reset && await H.reset(); H.frames(1);
     const n = () => (M.song.automation || []).length, was = n();
-    C.exec('auto.show', { on: 1 }); C.exec('go.arrange'); H.frames(3);
+    C.exec('auto.show', { on: true }); C.exec('go.arrange'); H.frames(3);
     assert.strictEqual(n(), was, 'shown: nothing written');
     C.exec('auto.add', { track: 1, param: 'cutoff' }); H.frames(1); assert.strictEqual(n(), was + 1);
     C.exec('auto.add', { track: 1, param: 'cutoff' }); assert.strictEqual(n(), was + 1, 'the same knob again: the lane it has');
     Doc.undo(); assert.strictEqual(n(), was, 'one undo');
-    C.exec('auto.show', { on: 0 });
+    C.exec('auto.show', { on: false });
   };
   T['storyboard: a progression of one chord is filled out to four whole ones'] = async () => {
     await H.reset(); const O = window.S88Ops; const one = O.clone(M.song.progs[0]); one.chords.length = 1;

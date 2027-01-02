@@ -288,7 +288,7 @@ function moduleFace(p,w,s,action) {
     function apply(item,run) {
       if(insert()?.type!==type || bank[current()]===item) return;
       run('insert.lab',{...args,type,p:item.p,mix:item.mix,labClock:clocks(item),
-        ...(item.on!=null && {on:item.on}), ...(kind==='space' && {ir:item.ir||''}),
+        ...(item.on!=null && {on:!!item.on}), ...(kind==='space' && {ir:item.ir||''}),
         ...(kind==='beat' && {rows:item.rows||[]})});
     }
     /** @param {TableRunFn} run @param {number} d */

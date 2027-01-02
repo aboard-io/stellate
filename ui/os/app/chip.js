@@ -74,7 +74,6 @@ const resized = (/** @type {{ v: number[], loop: number, rel: number, mode: numb
 C.need('chip.on', hasChip, 'a chip on the sound');
 /** the three cube registers from places, looping from the first @param {CommandCtx} c @param {number[][]} pl */
 const putTicks = (c, pl) => { U.chip.mac = 5; return CUBE.map((q, a) => O.set(CP(c, MACS[q]), mac(pl.map(p => clamp(Math.round(p[a]), 0, 127)), 0, -1, 0))); };
-let wanders = 0;
 /** a chip program on this sound: the chip, and each operator it plays as the chip's own wave @param {CommandCtx} c @param {unknown} name @returns {Op[]} */
 const startOps = (c, name) => {
   const p = STARTS.find(x => x.name === name); if (!p) return [];
@@ -174,7 +173,7 @@ C.defs('chip', [
   { id: 'chip.wander', args: { seed: 'int?' }, label: 'WANDER THE CUBE', short: 'WANDER', icon: 'random', when: c => hasChip(c), needs, whyNot: () => 'Add a chip first',
     tip: 'Sixteen ticks walked out and back on CUBE, CUBE Y and CUBE Z, new each press',
     gen: (c, r) => hasChip(c) ? { seed: rnd(r, 9999) } : null,
-    run: (c, a) => { let s = (a.seed != null ? a.seed | 0 : ++wanders * 7919) % 2147483646 + 1; const r = () => { s = (s * 16807) % 2147483647; return (s & 0xffff) / 65536; };
+    run: (c, a) => { let s = (a.seed != null ? a.seed | 0 : Math.floor(C.dice() * 2147483646)) % 2147483646 + 1; const r = () => { s = (s * 16807) % 2147483647; return (s & 0xffff) / 65536; };
       const m = CUBE.map(q => macOf(c, q).v), n0 = cubeLen(c), from = m.map(v => v.length ? +v[Math.min(n0, v.length) - 1] || 0 : 64);
       const pl = [from.slice()]; for (let k = 1; k < 12; ++k) pl.push(pl[k - 1].map(v => clamp(v + (r() - 0.5) * 40, 0, 127)));
       for (let k = 1; k <= 4; ++k) pl.push(pl[11].map((v, i) => v + (from[i] - v) * k / 5)); // (and back toward where it began, so the loop closes)

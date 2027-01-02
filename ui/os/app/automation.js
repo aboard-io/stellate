@@ -272,13 +272,13 @@ AA.auto = {
 };
 
 C.defs('arrange', [
-  { id: 'auto.show', args: { on: 'int?' }, label: 'AUTOMATION', icon: 'pMod',
+  { id: 'auto.show', args: { on: 'bool?' }, label: 'AUTOMATION', icon: 'pMod',
     on: () => A.lanesSeen ? A.lanesSeen.any() : !!state.showArrange,
     tip: 'Show or hide every automation lane under its track',
     gen: () => ({}),
     run: (c, a) => {
       const now = A.lanesSeen ? A.lanesSeen.any() : state.showArrange;
-      state.showArrange = a.on != null ? !!a.on : !now;
+      state.showArrange = a.on ?? !now;
       if (!C.engine.reaches('the page of tracks')) A.lanesSeen?.all(state.showArrange); // (the page that shows them: ui/daw-tracks.js)
     } },
   { id: 'auto.add', args: { track: 'int?', g: 'int?', pad: 'int?', param: 'str?', module: 'str?', label: 'str?', lo: 'num?', hi: 'num?', name: 'str?', points: 'list?' }, label: '+ AUTO LANE', icon: 'plus',
@@ -315,12 +315,12 @@ C.defs('arrange', [
   { id: 'auto.mode', args: { id: 'str', mode: 'str?' }, label: 'MODE', icon: 'pMod', tip: 'Switch automation mode between OVERRIDE and OFFSET',
     when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { mode: a.mode === 'offset' || a.mode === 'override' ? a.mode : (l.mode === 'override' ? 'offset' : 'override') })) },
-  { id: 'auto.rec', args: { on: 'int?' }, label: 'REC AUTO', icon: 'rec',
+  { id: 'auto.rec', args: { on: 'bool?' }, label: 'REC AUTO', icon: 'rec',
     on: () => !!state.rec,
     tip: 'Record knob and XY pad moves onto automation lanes as you play',
     gen: () => ({}),
     run: (c, a) => {
-      state.rec = a.on != null ? !!a.on : !state.rec;
+      state.rec = a.on ?? !state.rec;
       Host.say(state.rec ? 'AUTOMATION RECORD ARMED: PLAY AND SWEEP ANY KNOB OR XY PAD' : 'AUTOMATION RECORD OFF');
     } },
   { id: 'auto.point', args: { id: 'str', bar: 'num', val: 'num', curve: 'str?', index: 'int?' }, label: 'SET POINT', icon: 'pencil', tip: 'Add or move a breakpoint on this automation curve',

@@ -39,7 +39,7 @@ end
 
 # the swing the whole band plays, 50 even to 75, on eighths (8) or sixteenths (16)
 def feel(swing, on)
-  design.genre.feel swing=swing on=on
+  design.genre.feel swing=swing grid=on
 end
 
 # Mix a built-in insert with the part's sweep or swell. Member 0..3, mix in percent.

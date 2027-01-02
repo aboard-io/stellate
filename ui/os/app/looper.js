@@ -362,8 +362,8 @@ C.defs('looper', [
     gen: () => ({}), run: () => { M.looper.learn = !M.looper.learn; M.loopLearn(M.looper.learn); } },
   { id: 'loop.bar', writes: [], args: { value: 'int' }, label: 'KEEP AT', noIcon: 'a number', tip: 'The bar KEEP puts the loop on', get: () => U.looper.bar, range: { min: 1, max: 999, step: 1, def: 1 },
     gen: (c, r) => ({ value: 1 + rnd(r, 16) }), run: (c, a) => { U.looper.bar = Math.max(1, Math.min(999, a.value | 0)); } },
-  { id: 'loop.keep', args: { k: 'int?' }, label: 'KEEP LOOP', short: 'KEEP', icon: 'check', needs: c => (c.tr.mode === 4 ? null : ['track.mode', { v: 3 }]),
-    when: (c, a) => c.tr.mode === 4 && has(a) && L(a).state !== 'REC', whyNot: 'Choose an AUDIO track first', tip: (c) => 'Put the loop on ' + c.tr.name + ' as a clip, saved with the song', gen: gk,
+  { id: 'loop.keep', args: { k: 'int?' }, label: 'KEEP LOOP', short: 'KEEP', icon: 'check', needs: c => (c.tr.mode === 4 ? null : ['track.add', { mode: 4 }]),
+    when: (c, a) => c.tr.mode === 4 && has(a) && L(a).state !== 'REC', whyNot: (c, a) => c.tr.mode !== 4 ? 'Choose an AUDIO track first' : has(a) ? 'Stop recording it first' : 'Record a loop first', tip: (c) => 'Put the loop on ' + c.tr.name + ' as a clip, saved with the song', gen: gk,
     run: (c, a) => Promise.resolve(M.loopKeep(K(a), c.t, (U.looper.bar | 0) - 1)).then(id => { Host.say(id >= 0 ? msg('deck-kept',{name:c.tr.name}) : msg('deck-failed')); return null; }) },
 ]);
 })();

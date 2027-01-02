@@ -519,11 +519,11 @@ AA.playState = {
 
 // ======================================================================= S88C commands
 C.defs('studios', [
-  { id: 'play.run', args: { on: 'int?' }, label: () => (PS.run ? 'STOP' : 'PLAY'), icon: () => (PS.run ? 'stop' : 'play'),
+  { id: 'play.run', args: { on: 'bool?' }, label: () => (PS.run ? 'STOP' : 'PLAY'), icon: () => (PS.run ? 'stop' : 'play'),
     on: () => PS.run,
     tip: 'Start or stop this studio playing by itself, without the song', gen: () => ({}),
     run: (c, a) => {
-      PS.run = a.on != null ? !!a.on : !PS.run;
+      PS.run = a.on ?? !PS.run;
       if (PS.run) {
         if (A.playing()) A.transport('STOP'); // (the song is not what this plays)
         try { if (M.start) M.start(); } catch (e) { /* the audio starts at the first note */ }

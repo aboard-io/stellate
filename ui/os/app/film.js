@@ -61,6 +61,8 @@ const swapped = (o, thing) => {
   for (const k of keep) if (o[k] !== undefined) n[k] = copy(o[k]);
   n.patch = copy(o.patch || []); return n;
 };
+/** what gives a film of its own a second scene; one that follows the music has the song's parts @param {CommandCtx} c @returns {[string, CommandArgs] | null} */
+const second = c => linked(c.s) ? null : ['film.add', { i: 0 }];
 /** @type {(c: CommandCtx, a: CommandArgs) => boolean} */ const has = (c, a) => a.i >= 0 && a.i < count(c.s, a);
 /** @type {(c: CommandCtx, a: CommandArgs) => boolean} */ const hasThing = (c, a) => has(c, a) && placeOf(shotAt(c.s, a), a.id) >= 0;
 const WHY = 'The film has no such scene', MUSIC = 'This film follows the music: change the section instead';
@@ -129,9 +131,9 @@ C.defs('vid', [
     } },
   { ...base, id: 'film.duplicate', writes: ['film'], label: 'COPY SCENE', icon: 'dup', when: (c, a) => !linked(c.s) && has(c, a) && count(c.s, a) < MOST, whyNot: alone, tip: 'The same scene again, after this one',
     run: (c, a) => { const l = copy(filmOf(c.s, a).scenes), x = l[a.i], n = named([...l, { ...copy(x), id: '', name: window.S88Names.copyName({ scenes: l }, x.name), objects: things(x).map((/** @type {any} */ o) => ({ ...o, id: '' })) }]).pop(); l.splice(a.i + 1, 0, n); return strip(c, a, l); } },
-  { ...base, id: 'film.remove', writes: ['film'], label: 'REMOVE SCENE', icon: 'trash', when: (c, a) => !linked(c.s) && has(c, a) && count(c.s, a) > 1, whyNot: (c, a) => !linked(c.s) && has(c, a) ? 'A film keeps one scene at least' : alone(c, a), needs: () => ['film.add', { i: 0 }], tip: 'Take a scene out of the film',
+  { ...base, id: 'film.remove', writes: ['film'], label: 'REMOVE SCENE', icon: 'trash', when: (c, a) => !linked(c.s) && has(c, a) && count(c.s, a) > 1, whyNot: (c, a) => !linked(c.s) && has(c, a) ? 'A film keeps one scene at least' : alone(c, a), needs: second, tip: 'Take a scene out of the film',
     run: (c, a) => strip(c, a, copy(filmOf(c.s, a).scenes).filter((/** @type {any} */ _, /** @type {number} */ i) => i !== a.i)) },
-  { ...base, id: 'film.move', args: { ...base.args, to: 'int' }, writes: ['film'], label: 'MOVE SCENE', icon: 'hand', when: (c, a) => !linked(c.s) && has(c, a) && a.to >= 0 && a.to < count(c.s, a) && a.to !== a.i, whyNot: alone, needs: () => ['film.add', { i: 0 }], tip: 'Move a scene along the film', gen: () => ({ i: 0, to: 1 }),
+  { ...base, id: 'film.move', args: { ...base.args, to: 'int' }, writes: ['film'], label: 'MOVE SCENE', icon: 'hand', when: (c, a) => !linked(c.s) && has(c, a) && a.to >= 0 && a.to < count(c.s, a) && a.to !== a.i, whyNot: alone, needs: second, tip: 'Move a scene along the film', gen: () => ({ i: 0, to: 1 }),
     run: (c, a) => { const l = copy(filmOf(c.s, a).scenes), [x] = l.splice(a.i, 1); l.splice(a.to, 0, x); return strip(c, a, l); } },
   { ...base, id: 'film.set', args: { ...base.args, set: 'obj' }, writes: ['film', 'scenes', 'sections.*.picture'], label: 'EDIT SCENE', icon: 'pencil', when: (c, a) => has(c, a) && only(a.set, SCENE) && !(linked(c.s) && 'bars' in a.set), whyNot: (c, a) => !has(c, a) ? WHY : linked(c.s) && a.set && 'bars' in a.set ? MUSIC : 'A scene has ' + SCENE.join(', '), tip: 'A scene\'s name, its background (bg), its colour in the lists and how many bars it lasts. film.spread colours the pictures of every scene', gen: (c, r) => linked(c.s) ? { i: 0, set: { bg: '#141006' } } : { i: 0, set: { bars: 1 + Math.floor(r() * 8) } },
     run: (c, a) => {

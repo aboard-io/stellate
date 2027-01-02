@@ -124,6 +124,9 @@ const boxError = (c, a) => !BOX[a.kind] ? msg('chalk-no-such') : c.s.tracks.leng
 let whyNot = '';
 const tick = r => ({ k: 0, m: [Math.floor(r() * 64) * 32, 4800 + Math.floor(r() * 24) * 100, 90, Math.floor(r() * 8 + 66) * 32, 6000, 100] });
 const needsInk = c => (K.drawn(c.s).length ? null : ['chalk.draw', { t: 0, strokes: [{ k: 0, m: [0, 50, 90] }] }]);
+/** a stroke that goes along, and is no tap: what can be sliced @param {any} q */
+const isLine = q => { const m = q.m || [], x = m.filter((/** @type {number} */ _, /** @type {number} */ i) => i % 3 === 0); return !q.sid && x.length > 1 && Math.max(...x) - Math.min(...x) >= 0.05; };
+const needsLine = (c, a) => (inkOf(c.s.tracks[tOf(c, a || {})]).strokes || []).some(isLine) ? null : ['chalk.draw', { t: tOf(c, a || {}), strokes: [{ k: 0, m: [0, 50, 90, 4, 250, 90] }] }];
 /** how far each mark is seen from where the hand put it: the rubber rubs what is seen */
 function seen(s, t) {
   const drum = s.tracks[t].mode === 3;
@@ -512,10 +515,10 @@ C.defs('chalk', [
       const selected=a.list && new Set(a.list);
       return edit(c.s,tOf(c,a),strokesOf(c,a).map((q,i)=>selected && !selected.has(i)?q:{...q,q:a.value}));
     } },
-  { id: 'chalk.slice', args: { list: 'list?', cut: 'list?', grid: 'num?', triplets: 'bool?', to: 'str?', t: 'int?' }, writes: WRITES, icon: 'noteCut', needs: needsInk,
+  { id: 'chalk.slice', args: { list: 'list?', cut: 'list?', grid: 'num?', triplets: 'bool?', to: 'str?', t: 'int?' }, writes: WRITES, icon: 'noteCut', needs: needsLine,
     label: () => msg('chalk-slice'), tip: () => msg('chalk-slice-tip'),
-    when: (c, a) => !picked(c, a) && (a.grid == null || (Number.isFinite(a.grid) && a.grid > 0 && a.grid <= 16)),
-    whyNot: (c, a) => picked(c, a) || msg('chalk-bad'),
+    when: (c, a) => !picked(c, a) && !needsLine(c, a) && (a.grid == null || (Number.isFinite(a.grid) && a.grid > 0 && a.grid <= 16)),
+    whyNot: (c, a) => picked(c, a) || (needsLine(c, a) ? msg('chalk-none-line') : msg('chalk-bad')),
     gen: () => ({}),
     run(c, a) {
       const t = tOf(c, a), ink = {...inkOf(c.s.tracks[t]),strokes:strokesOf(c,a)}, readAll = K.board(c.s,t).list;
@@ -549,10 +552,10 @@ C.defs('chalk', [
       if (over) { window.S88Host.say(whyNot = over); return false; }
       return edit(c.s,t,out,lines);
     } },
-  { id: 'chalk.unslice', args: { id: 'int?', list: 'list?', t: 'int?' }, writes: WRITES, icon: 'undo', needs: needsInk,
+  { id: 'chalk.unslice', args: { id: 'int?', list: 'list?', t: 'int?' }, writes: WRITES, icon: 'undo', needs: (c, a) => needsLine(c, a) || ['chalk.slice', { t: tOf(c, a || {}) }],
     label: () => msg('chalk-unslice'), tip: () => msg('chalk-unslice-tip'),
     when: (c, a) => !onTrack(c, a) && (inkOf(c.s.tracks[tOf(c, a)]).lines || []).length > 0,
-    whyNot: (c, a) => onTrack(c, a) || msg('chalk-none'),
+    whyNot: (c, a) => onTrack(c, a) || msg((inkOf(c.s.tracks[tOf(c, a)]).strokes || []).length ? 'chalk-none-cut' : 'chalk-none'),
     gen: () => null,
     run(c, a) {
       const t = tOf(c, a), ink = inkOf(c.s.tracks[t]), lines = (ink.lines || []).slice();

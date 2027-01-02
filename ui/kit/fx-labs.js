@@ -1349,7 +1349,7 @@ function board({ctx,sheet,control,shown,status}) {
       if (extra.labClock || args.recall) args.labClock=clocksOf(extra);
       if (extra.ir != null) args.ir=extra.ir;
       if (extra.mix != null) args.mix = extra.mix;
-      if (extra.on != null) args.on = extra.on;
+      if (extra.on != null) args.on = !!extra.on;
       if (host.run('insert.lab', args) === false) return status(msg('full'));
     }
     if(extra.recall!==0 && !taps && count>4 && !p[9+selected*stride]) {
