@@ -1369,7 +1369,7 @@ C.defs('studios', [
     when: () => canMove() && U.room.step > 0,
     whyNot: () => 'At the first step', gen: () => ({}),
     run: async () => { await goStep(U.room.step - 1); return null; } },
-  { id: 'lesson.step', args: { k: 'int' }, label: (c, a) => 'STEP ' + ((a.k | 0) + 1), icon: 'right', tip: (c, a) => { const s = spec && spec.lesson[a.k | 0]; return s ? s.goal : 'A step'; },
+  { id: 'lesson.step', args: { k: 'int' }, label: (c, a) => 'STEP ' + ((a.k | 0) + 1), icon: 'right', tip: (c, a) => { const s = spec && spec.lesson[a.k | 0]; return s ? s.goal : 'Do this step of the lesson for me'; },
     when: (c, a) => !!spec && Number.isInteger(a.k) && a.k >= 0 && a.k < spec.lesson.length && canMove(),
     whyNot: () => 'No such step', gen: () => ({ k: 0 }),
     run: async (c, a) => { U.room.finished = 0; U.room.praise = ''; await goStep(a.k | 0); return null; } },

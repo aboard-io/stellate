@@ -498,7 +498,7 @@ C.defs('global', [
       if (picture) return A.refreshPicture(picture);
       return A.runPanel(source).then(() => {});
     } },
-  { id:'spl.scope', args:{only:'bool',k:'int?'}, label:'WHERE TO APPLY', noIcon:'a choice of sections',
+  { id:'spl.scope', whyNot: 'Choose a part of the script first', args:{only:'bool',k:'int?'}, label:'WHERE TO APPLY', noIcon:'a choice of sections',
     tip:'Apply the preview to one section or to all uses of the pattern', gen:()=>({only:false}),
     when:(c,a)=>{
       const view=A.scriptPanel();

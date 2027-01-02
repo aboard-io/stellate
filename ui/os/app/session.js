@@ -91,8 +91,7 @@ const sectionAt = (s, k) => {
 
 C.defs('session', [
   { id: 'session.open', args: { open: 'bool?' }, writes: [], icon,
-    label: () => msg('session-open'), tip: () => msg('session-open-tip'),
-    when: () => true, gen: () => ({ open: true }),
+    label: () => msg('session-open'), tip: () => msg('session-open-tip'), gen: () => ({ open: true }),
     run(_c, a) {
       A.roomUi ||= {};
       A.roomUi.session = a.open == null ? !A.roomUi.session : !!a.open;
@@ -139,7 +138,7 @@ C.defs('session', [
       return ops;
     } },
 
-  { id: 'session.record', args: { t: 'int?', name: 'str?', bars: 'int?' }, writes: ['tracks', 'scenes', 'sections'], icon: 'rec',
+  { id: 'session.record', args: { t: 'int?', name: 'str?', bars: 'int?' }, writes: ['tracks', 'scenes', 'sections', 'automation'], icon: 'rec',
     label: () => msg('session-record'), tip: () => msg('session-record-tip'),
     when: (c, a) => {
       const t = a.t ?? c.t;

@@ -89,13 +89,13 @@ function change(s,id,a) {
   }
   return [O.set(['optics'],{sways:[],...s.optics,raster:next})];
 }
-/** @type {Record<string,[string,Record<string,string>]>} */
+/** @type {Record<string,[string,Record<string,string>,string]>} */
 const actions={
- cable:['Connect picture',{slot:'int?',port:'str?',from:'str'}],
- power:['Glitch on',{on:'bool'}],flashes:['Allow rapid flashes',{on:'bool'}],
- set:['Turn glitch control',{key:'str',value:'num'}],
- preset:['Glitch preset',{name:'str'}],
- move:['Move glitch control',{key:'str',by:'str?',track:'int?',deep:'num?',lfo:'int?'}]
+ cable:['Connect picture',{slot:'int?',port:'str?',from:'str'},'Choose what picture goes into an input of the picture rack'],
+ power:['Glitch on',{on:'bool'},'Turn the glitch over the picture on or off'],flashes:['Allow rapid flashes',{on:'bool'},'Let the picture flash fast. It can harm people who have photosensitive epilepsy'],
+ set:['Turn glitch control',{key:'str',value:'num'},'Turn one knob of the glitch, 0 to 100'],
+ preset:['Glitch preset',{name:'str'},'Set every knob of the glitch at once'],
+ move:['Move glitch control',{key:'str',by:'str?',track:'int?',deep:'num?',lfo:'int?'},'Have a track or an LFO turn a knob of the glitch']
 };
 const keys=Object.keys(defaults);
 /** @param {string} id @returns {NonNullable<CommandSpec['gen']>} */
@@ -106,9 +106,9 @@ const genFor=id=>(c,r)=>{
  if(id==='preset') return {name:presets[Math.floor(r()*presets.length)]?.[0]};
  return {key:keys[Math.floor(r()*keys.length)],by:'METER',track:Math.floor(r()*c.s.tracks.length),deep:Math.floor(r()*101)};
 };
-C.defs('optics',Object.entries(actions).map(([id,[label,args]])=>({
+C.defs('optics',Object.entries(actions).map(([id,[label,args,tip]])=>({
  id:'optics.'+id,args,writes:id==='cable'?['optics','tracks']:['optics'],icon:'pVid',
- label:()=>label,tip:()=>label,when:(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a)=>!!change(c.s,id,a),
+ label:()=>label,tip:()=>tip,when:(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a)=>!!change(c.s,id,a),
  whyNot:()=> 'Check the source and control.',gen:genFor(id),run:(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a)=>change(c.s,id,a)
 })));
 // A preset can reuse a camera slot. Its cables and motion belong to the old camera.

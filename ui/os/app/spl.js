@@ -1644,7 +1644,7 @@ C.defs('global', [
     when:c=>{const p=c.s.micro?.[U.design.prog];return !!p && (p.tool==='VOICE' ? !!p.wave : !!p.code?.length);},
     whyNot:'Open a voice or an effect design on DESIGN',gen:(c,r)=>({note:36+Math.floor(r()*36)}),run:(c,a)=>{hearDesign(a.note);} },
   { id:'design.hearOn',args:{},label:'HEAR AS I TURN',icon:'speaker',on:()=>!!U.design.hear,
-    tip:'Play the design again each time a knob turns or a cable moves',when:()=>true,whyNot:'',gen:()=>({}),
+    tip:'Play the design again each time a knob turns or a cable moves',whyNot:'',gen:()=>({}),
     run:()=>{U.design.hear=U.design.hear?0:1; if (U.design.hear && C.can('design.hear',{})) hearDesign();} },
   { id:'design.preview',args:{k:'int?',value:'int?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},
     label:'TEST EFFECT',icon:'speaker',tip:'Try this effect before applying it. Knobs edit the SPL draft.',
@@ -1732,7 +1732,7 @@ C.defs('global', [
     } },
   { id: 'spl.example', outside: 'it opens a room', args: {}, label: 'EXAMPLE', icon: 'studyCode', tip: 'Example script', gen: () => ({}),
     run: () => A.splOpen('examples/first').then(o => { if (!o.ok) Host.say('Could not load examples/first'); return null; }) },
-  { id: 'spl.insert', args: { id: 'str', include:'list?' }, label: (c, a) => a.id ? String(a.id) : 'INSERT', icon: 'plus', when: (c, a) => host.has(String(a.id)),
+  { id: 'spl.insert', whyNot: (_c, a) => 'There is no command called ' + a.id, args: { id: 'str', include:'list?' }, label: (c, a) => a.id ? String(a.id) : 'INSERT', icon: 'plus', when: (c, a) => host.has(String(a.id)),
     tip: (c, a) => 'Insert ' + (a.id || 'a command'), gen: () => ({ id: 'song.bpm' }),
     run: (c, a) => {
       const line=A.splTemplate(a.id,a.include);

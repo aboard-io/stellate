@@ -152,9 +152,12 @@ const genFor=id=>(c,r)=>{
   if (id==='preset') return {slot:t.slot,name:score().pictures[Math.floor(r()*score().pictures.length)][1]};
   return {slot:t.slot,name:'Walk patch'};
 };
+/** @type {Record<string, string>} */
+const TIPS = { set: 'Turn one knob of the video synth or the monitor', patch: 'Run a cable from one socket of the video synth to another', move: 'Have a track, a lane or a slow wave turn a knob of it',
+  source: 'Choose which picture goes in: a photo, the film of the song, the sound, the notes', preset: 'Set every knob and cable of it at once', keep: 'Keep how it is set now, to call back later' };
 C.defs('videosynth',Object.entries(actions).map(([id,args])=>({
   id:'videosynth.'+id, args:{slot:'int',...args}, writes:['tracks'], icon:'pVid',
-  label:()=>score().words[id],tip:()=>score().words[id],
+  label:()=>score().words[id],tip:()=>TIPS[id],
   when:(c,a)=>!!change(c.s,id,a),
   whyNot:(c,a)=>score().words[find(c.s,a.slot)?'invalid':'missing'],
   gen:genFor(id),

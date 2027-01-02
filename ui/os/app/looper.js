@@ -307,7 +307,7 @@ C.defs('looper', [
       return [route(c.s,a.k,{[a.key]:r?.[/** @type {keyof LossRoute} */(a.key)]?0:1})];
     }},
 
-  { id: 'loop.pick', args: { k: 'int' }, label: (c, a) => 'LOOP ' + ((a.k | 0) + 1), short: (c, a) => String((a.k | 0) + 1), noIcon: 'a number on it', on: (c, a) => (M.looper.sel | 0) === (a.k | 0),
+  { id: 'loop.pick', whyNot: () => 'The looper has loops 1 to ' + N, args: { k: 'int' }, label: (c, a) => 'LOOP ' + ((a.k | 0) + 1), short: (c, a) => String((a.k | 0) + 1), noIcon: 'a number on it', on: (c, a) => (M.looper.sel | 0) === (a.k | 0),
     when: (c, a) => a.k >= 0 && a.k < N, tip: 'The loop the footswitch works', gen: gk, run: (c, a) => { M.looper.sel = a.k | 0; M.loopSelect(a.k | 0); } },
   { id: 'loop.cycle', outside: 'it is in the looper of the sound engine', args: {}, label: 'FOOTSWITCH', short: 'SWITCH', icon: 'loop', keys: ['f2'],
     tip: () => { const s = A.loopOf(M.looper.sel | 0).state; return s === 'EMPTY' ? 'Record the selected loop' : s === 'PLAY' ? 'Overdub the selected loop' : 'Play the selected loop'; },

@@ -91,15 +91,15 @@ C.defs('global', [
     whyNot: (c, a) => 'A shape is one of ' + Object.keys(A.MSEG_SHAPES).join(', '), tip: 'Draw the envelope as one of the ready shapes', gen: (c, r) => ({ where: 'menv', k: 0, shape: Object.keys(A.MSEG_SHAPES)[rnd(r, Object.keys(A.MSEG_SHAPES).length)] }),
     run: (c, a) => { const e = /** @type {any} */ (O.clone(envOf(c, a) || {})), base = Object.assign({ a: 4, d: 300, s: a.where === 'menv' ? 0 : 80, r: 250 }, e); for (const k of ['pts', 'sus', 'ls', 'le', 'loop', 'inv', 'beats']) delete base[k];
       return swept(a, [O.set(envPath(c, a), a.shape ? Object.assign(base, O.clone(touched(c, a, A.MSEG_SHAPES[a.shape]))) : base)]); } },
-  { id: 'env.mseg', args: { where: 'str', k: 'int' }, label: 'MSEG', short: 'MSEG', noIcon: 'its label', when: (c, a) => where3(a) && !!envOf(c, a), on: isMseg,
+  { id: 'env.mseg', whyNot: 'Choose an envelope of this sound', args: { where: 'str', k: 'int' }, label: 'MSEG', short: 'MSEG', noIcon: 'its label', when: (c, a) => where3(a) && !!envOf(c, a), on: isMseg,
     tip: (c, a) => isMseg(c, a) ? 'Back to A D S R' : 'Draw the envelope as points: curves, a loop', gen: genEnv,
     run: (c, a) => editEnv(c, a, e => ptsOf(e).length ? { pts: undefined, sus: undefined, ls: undefined, le: undefined, loop: undefined, inv: undefined, beats: undefined }
       : { pts: [[Math.round(e.a || 0), 100, 0], [Math.round(e.d || 0), Math.round(e.s == null ? 80 : e.s), 0]], sus: 1 }) },
-  { id: 'env.point', args: { where: 'str', k: 'int', i: 'int', key: 'str' }, label: 'A POINT', noIcon: 'a field', when: (c, a) => where3(a) && !!PF[a.key] && a.i >= 0 && a.i < ptsOf(envOf(c, a)).length,
+  { id: 'env.point', whyNot: (c, a) => where3(a) ? 'The envelope has no such point' : 'Choose an envelope of this sound', args: { where: 'str', k: 'int', i: 'int', key: 'str' }, label: 'A POINT', noIcon: 'a field', when: (c, a) => where3(a) && !!PF[a.key] && a.i >= 0 && a.i < ptsOf(envOf(c, a)).length,
     needs: () => ['env.mseg', { where: 'menv', k: 0 }], tip: (c, a) => (PF[a.key] || PF.t)[4],
     value: { path: (c, a) => envPath(c, a).concat('pts', a.i | 0, ['t', 'l', 'c'].indexOf(a.key)), min: (c, a) => (PF[a.key] || PF.t)[1], max: (c, a) => (PF[a.key] || PF.t)[2], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (PF[a.key] || PF.t)[3] },
     gen: (c, r) => { const g = genEnv(c, r), n = ptsOf(envOf(c, g)).length, key = 'tlc'[rnd(r, 3)]; return n ? Object.assign(g, { i: rnd(r, n), key, value: PF[key][1] + rnd(r, Math.min(2000, PF[key][2] - PF[key][1] + 1)) }) : null; } },
-  { id: 'env.pick', args: { where: 'str', k: 'int', i: 'int' }, label: 'PICK A POINT', short: 'POINT', noIcon: 'a field', when: (c, a) => where3(a) && a.i >= 0 && a.i < ptsOf(envOf(c, a)).length,
+  { id: 'env.pick', whyNot: (c, a) => where3(a) ? 'The envelope has no such point' : 'Choose an envelope of this sound', args: { where: 'str', k: 'int', i: 'int' }, label: 'PICK A POINT', short: 'POINT', noIcon: 'a field', when: (c, a) => where3(a) && a.i >= 0 && a.i < ptsOf(envOf(c, a)).length,
     on: (c, a) => pickOf(a, ptsOf(envOf(c, a)).length) === a.i, tip: (c, a) => 'Point ' + ((a.i | 0) + 1) + ': edit its time, level and curve',
     gen: (c, r) => { const g = genEnv(c, r), n = ptsOf(envOf(c, g)).length; return n ? Object.assign(g, { i: rnd(r, n) }) : null; }, run: (c, a) => { picked[keyOf(a)] = a.i | 0; } },
   { id: 'env.add', args: { where: 'str', k: 'int' }, label: 'ADD A POINT', short: 'ADD', icon: 'plus', when: (c, a) => where3(a) && isMseg(c, a) && ptsOf(envOf(c, a)).length < M.MSEG_MAX,
@@ -164,7 +164,7 @@ C.defs('global', [
     run: c => [...prepPlace(c), O.set(['tracks', c.t, 'place', 'air'], A.placeOf(c.tr).air ? 0 : 1)] },
   { id: 'place.reset', args: {}, label: 'CENTRE', short: 'CENTRE', icon: 'init', requires: ['track'], when: c => !!c.tr.place, tip: 'Back ahead, at two metres, PLACE off', gen: () => ({}),
     run: c => [O.set(['tracks', c.t, 'place'], undefined)] },
-  { id: 'machine.led', place: 'machine.led', toggles: true, args: {}, label: 'LED FILTER', short: 'LED', noIcon: 'its label', when: c => !!c.s, on: c => !!((c.s.machine || {}).led),
+  { id: 'machine.led', place: 'machine.led', toggles: true, args: {}, label: 'LED FILTER', short: 'LED', noIcon: 'its label', on: c => !!((c.s.machine || {}).led),
     tip: 'A fixed 3.3 kHz low-pass on the output, as an old computer\'s', gen: () => ({}),
     run: c => [c.s.machine ? O.set(['machine', 'led'], (c.s.machine || {}).led ? 0 : 1) : O.set(['machine'], { led: 1 })] },
 ]);

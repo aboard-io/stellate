@@ -530,7 +530,7 @@ function normClefObj(/** @type {any} */ v, /** @type {number} */ staff = 1) {
 
 // ======================================================================= Commands (scope: 'notation')
 const WRITES_NOTES = ['tracks.*.patterns', 'tracks.*.cur', 'tracks.*.chalk', 'sections', 'scenes', 'progs', 'score'];
-const WRITES_STRUCT = WRITES_NOTES;
+const WRITES_STRUCT = [...WRITES_NOTES, 'automation'];
 const WRITES_ATTR = [...WRITES_STRUCT, 'tracks.*.patch', 'tracks.*.playsInto', 'meter', 'key', 'scale', 'bpm', 'tempo'];
 
 C.defs('notation', [

@@ -409,7 +409,7 @@ C.defs('arrange', [
       return ops;
     } },
   // FORM: a section's place on the form's path is its scene; moved to another scene's place, it plays that scene
-  { id: 'section.scene', args: { k: 'int', i: 'int', add: 'bool?' }, writes: ['sections'], label: (c, a) => a.add ? 'A SECTION OF THIS SCENE' : 'PLAY THIS SCENE HERE', icon: 'scene',
+  { id: 'section.scene', args: { k: 'int', i: 'int', add: 'bool?' }, writes: ['sections', 'automation'], label: (c, a) => a.add ? 'A SECTION OF THIS SCENE' : 'PLAY THIS SCENE HERE', icon: 'scene',
     when: (c, a) => !!c.s.scenes[a.i] && (a.add ? a.k >= 0 && a.k <= c.s.sections.length && c.s.sections.length < 512 : hasSec(c, a)), whyNot: (c, a) => a.add ? 'The song holds 512 parts at most' : 'A section and a scene',
     tip: (c, a) => a.add ? 'A section of ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + ' here, as long as it is elsewhere' : 'Section ' + (a.k + 1) + ' plays ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + ' instead',
     gen: (c, r) => c.s.scenes.length && c.s.sections.length ? { k: rnd(r, c.s.sections.length), i: rnd(r, c.s.scenes.length), add: r() < 0.3 } : null,
@@ -418,7 +418,7 @@ C.defs('arrange', [
       return c.s.sections[a.k].scene === sc.id ? [] : [O.set(['sections', a.k, 'scene'], sc.id)]; } },
   // the scene map (the FORM's scenes, fixed places): a tap on a scene goes there; with TAKE recording, the scenes gone to
   // and the bars between are the take, and the take ends as the song's form (its sections), one undo step
-  { id: 'form.go', args: { i: 'int' }, label: 'GO TO THE SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => 'Go to ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + (TAKE.on ? ', the next place of the take' : ''),
+  { id: 'form.go', whyNot: c => 'The song has parts 1 to ' + c.s.scenes.length, args: { i: 'int' }, label: 'GO TO THE SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => 'Go to ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + (TAKE.on ? ', the next place of the take' : ''),
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null,
     run: (c, a) => { if (TAKE.on) TAKE.list.push({ i: a.i, bar: A.playing() ? Math.ceil(M.heardSteps() / 16) : null }); A.transport({ type: 'LAUNCH_SCENE', i: a.i }); Host.say('Scene ' + c.s.scenes[a.i].name); } },
   { id: 'form.take', args: {}, writes: ['sections'], label: 'TAKE', short: 'TAKE', icon: 'rec', on: () => TAKE.on, tip: () => TAKE.on ? 'Stop: the scenes gone to, in order, become the song\'s sections' : 'Record a take: the scenes you go to on the map, in order, become the song\'s form',
@@ -431,7 +431,7 @@ C.defs('arrange', [
       while (go.length < 8) { const from = at[go[go.length - 1]], near = at.map((q, i) => ({ i, d: Math.hypot(q[0] - from[0], q[1] - from[1], q[2] - from[2]) })).filter(q => q.i !== go[go.length - 1]).sort((p, q) => p.d - q.d);
         go.push(near[Math.min(near.length - 1, Math.floor(r() * Math.min(3, near.length)))].i); }
       U.arrange.at = 0; return A.formTake(c.s, go.map(i => ({ i, bar: null }))); } },
-  { id: 'section.select', args: { k: 'int', show:'bool?' }, label: 'A SECTION', icon: 'scene', requires: ['arrange.section'], tip: (c, a) => { const n=E.sceneSections(c.s,a.k).length; return sceneName(c.s,a.k)+(n>1?' (used in '+n+' sections)':''); }, gen: secArgs, run: (c, a) => {
+  { id: 'section.select', args: { k: 'int', show:'bool?' }, label: 'A SECTION', icon: 'scene', requires: ['arrange.section'], tip: (c, a) => { const n=E.sceneSections(c.s,a.k).length; return a.k==null?'Choose the section to work on':'Work on '+sceneName(c.s,a.k)+(n>1?' (used in '+n+' sections)':''); }, gen: secArgs, run: (c, a) => {
       U.arrange.at=a.k;
       if (!a.show) return;
       // The next frame clamps against the new song, even on the first visit.
@@ -476,7 +476,7 @@ C.defs('arrange', [
     whyNot: c => E.sceneRoom(c.s) ? 'This part plays only here. Duplicate it first' : E.SCENES_FULL,
     tip: 'Choose patterns for this section alone. Use Copy Notes to change the notes too', gen: secArgs,
     run: (c,a) => E.unlinkSection(c.s,a.k) },
-  { id: 'section.own', args: { k: 'int', tracks: 'list?', patterns: 'list?', here: 'bool?', name: 'str?', bars: 'int?' }, label: (c, a) => a.here ? 'PATTERNS OF ITS OWN' : a.patterns ? 'NEW SECTION OF ITS OWN' : 'COPY SECTION AND NOTES', icon: 'dup', writes: ['sections', 'scenes', 'tracks.*.patterns'], gen: secArgs,
+  { id: 'section.own', args: { k: 'int', tracks: 'list?', patterns: 'list?', here: 'bool?', name: 'str?', bars: 'int?' }, label: (c, a) => a.here ? 'PATTERNS OF ITS OWN' : a.patterns ? 'NEW SECTION OF ITS OWN' : 'COPY SECTION AND NOTES', icon: 'dup', writes: ['sections', 'scenes', 'tracks.*.patterns', 'automation'], gen: secArgs,
     when: (c, a) => hasSec(c, a) && E.sceneRoom(c.s) && c.s.sections.length < 512 && ownTracks(c, a).every((/** @type {number} */ t) => !!c.s.tracks[t] && c.s.tracks[t].patterns.length < E.PATTERNS_MAX) && enough(c, a),
     whyNot: (c, a) => !hasSec(c, a) ? 'Choose a section' : !enough(c, a) ? 'Give a pattern for each of the tracks' : !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length >= 512 ? 'The song holds 512 parts at most' : 'A track holds 64 patterns at most',
     tip: 'A section after this one (here: this one itself) whose patterns are its own on the tracks given, so that a change stays in it: copies of this section\'s, or the patterns given, one for each track',
@@ -505,14 +505,14 @@ C.defs('arrange', [
   { id: 'section.launch', args: { k: 'int' }, label: 'PLAY FROM HERE', icon: 'play', requires: ['arrange.section'],
     tip: () => X.looping(A.chart()) ? 'Loop this scene from the next bar' : A.playing() ? 'Play the song from here at the next bar' : 'Play the song from here',
     gen: secArgs, run: (c, a) => { A.transport({ type: 'SECTION', k: a.k, i: E.sceneIndex(c.s, c.s.sections[a.k].scene) }); } },
-  { id: 'arrange.locate', args: { bar: 'int' }, label: 'PLAY FROM A BAR', icon: 'play', when: (c, a) => Number.isInteger(a.bar) && a.bar >= 0 && a.bar < Math.max(1, E.songBars(c.s)),
+  { id: 'arrange.locate', whyNot: c => 'The song has bars 1 to ' + Math.max(1, E.songBars(c.s)), args: { bar: 'int' }, label: 'PLAY FROM A BAR', icon: 'play', when: (c, a) => Number.isInteger(a.bar) && a.bar >= 0 && a.bar < Math.max(1, E.songBars(c.s)),
     tip: (c, a) => 'Play the song from bar ' + ((a.bar | 0) + 1), gen: (c, r) => ({ bar: rnd(r, Math.max(1, E.songBars(c.s))) }), run: (c, a) => { A.transport({ type: 'LOCATE', bar: a.bar }); } },
   { id: 'cell.set', args: { alone: 'bool?', k: 'int', p: 'int', t: 'int' }, label: 'A TRACK IN A SECTION', icon: 'pPattern', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && (a.p === -1 || !!c.s.tracks[a.t].patterns[a.p]) && (!a.alone || E.sceneRoom(c.s)), whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',
     tip: (c, a) => (a.p === -1 ? 'Rest' : 'Play ' + ((c.s.tracks[a.t] || {}).patterns || [])[a.p].name) + (a.alone ? ' in this section only' : ' in ' + sceneName(c.s, a.k) + ' and all its repeats'),
     gen: (c, r) => { const x = secArgs(c, r); if (!x) return null; const t = rnd(r, c.s.tracks.length); return Object.assign(x, { t, p: rnd(r, c.s.tracks[t].patterns.length + 1) - 1, alone: r() < 0.3 }); },
     run: (c, a) => E.setCell(c.s, a.k, a.t, a.p, !!a.alone) },
   // ---- the clips of a track wherever they are on the bars, in bars from 0 (ui/os/doc/cells.js): at is a bar the clip plays in
-  ...CLIPS.map(({ id, args, label, icon, tip, can, make, ask }) => ({ id, args: { t: 'int', at: 'num', ...args }, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'progs', 'curScene'],
+  ...CLIPS.map(({ id, args, label, icon, tip, can, make, ask }) => ({ id, args: { t: 'int', at: 'num', ...args }, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'progs', 'curScene', 'automation'],
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] ? can(c.s, a) : '') || 'Choose a clip first',
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = rnd(r, c.s.tracks.length), l = K.of(c.s, t); if (!l.length) return null; const x = l[rnd(r, l.length)], spb = K.steps(c.s.tracks[t]); return { t, at: x.from / spb, ...ask(r, x.from / spb, x.to / spb) }; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
@@ -553,7 +553,7 @@ C.defs('arrange', [
   { id: 'section.append', args: { i: 'int' }, whyNot: 'The song holds 512 parts at most', label: 'ADD TO THE SONG', icon: 'plus', when: (c, a) => !!c.s.scenes[a.i] && c.s.sections.length < 512, tip: (c, a) => 'Scene ' + ((c.s.scenes[a.i] || {}).name || '') + ' at the end of the song, for four bars',
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null, run: (c, a) => { U.arrange.at = c.s.sections.length; return E.addSection(c.s, c.s.sections.length, c.s.scenes[a.i].id, 4); } },
   // the song played by hand, kept: what each track played, bar by bar (its pattern, -1 at rest), becomes the arrangement
-  { id: 'arrange.take', args: { bars: 'list' }, writes: ['scenes', 'sections'], label: 'KEEP WHAT WAS PLAYED', short: 'KEEP', icon: 'rec', tip: 'Make the arrangement from the patterns each track played, bar by bar. A scene that plays them is used again; the rest are made',
+  { id: 'arrange.take', args: { bars: 'list' }, writes: ['scenes', 'sections', 'automation'], label: 'KEEP WHAT WAS PLAYED', short: 'KEEP', icon: 'rec', tip: 'Make the arrangement from the patterns each track played, bar by bar. A scene that plays them is used again; the rest are made',
     when: (c, a) => c.s.scenes.length > 0 && a.bars.length > 0 && a.bars.length <= 4096 && a.bars.every((/** @type {unknown} */ b) => Array.isArray(b)), whyNot: 'Give a list of bars, each the pattern every track plays, -1 at rest',
     gen: (c, r) => ({ bars: Array.from({ length: 8 }, (_, i) => c.s.tracks.map(t => (i < 4 ? 0 : rnd(r, t.patterns.length + 1) - 1))) }),
     run: (c, a) => {
@@ -630,7 +630,7 @@ C.defs('arrange', [
     gen: (c, r) => { const x = secArgs(c, r), ds = c.s.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0); if (!x || !ds.length) return null; const t = ds[rnd(r, ds.length)]; return Object.assign(x, { t, pad: rnd(r, M.padsOf(c.s.tracks[t])), alone: r() < 0.2 }); },
     needs: c => c.s.tracks.some(t => t.mode === 3) ? null : ['track.add', { mode: 3 }],
     run: (c, a) => E.setCellPad(c.s, a.k, a.t, a.pad, !!a.alone) },
-  { id: 'section.pc', args: { k: 'int', t: 'int', v: 'int' }, label: (c, a) => a.v < 0 ? 'NO CHANGE' : 'SOUND ' + (a.v + 1), icon: 'pSound', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && a.v >= -1 && a.v <= (c.s.tracks[a.t].sounds || []).length,
+  { id: 'section.pc', whyNot: (c, a) => !hasSec(c, a) ? 'The arrangement has no such part' : !c.s.tracks[a.t] ? 'The song has tracks 1 to ' + c.s.tracks.length : 'This track has no such sound', args: { k: 'int', t: 'int', v: 'int' }, label: (c, a) => a.v < 0 ? 'NO CHANGE' : 'SOUND ' + (a.v + 1), icon: 'pSound', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && a.v >= -1 && a.v <= (c.s.tracks[a.t].sounds || []).length,
     on: (c, a) => hasSec(c, a) && ((c.s.sections[a.k].pc || [])[a.t] != null ? (c.s.sections[a.k].pc || [])[a.t] : -1) === a.v,
     tip: (c, a) => a.v < 0 ? 'No change here: the sound before plays on' : 'Switch to ' + soundName(c.s, a.t, a.v) + ' where this section starts',
     gen: (c, r) => { const x = secArgs(c, r); if (!x) return null; const t = rnd(r, c.s.tracks.length); return Object.assign(x, { t, v: rnd(r, (c.s.tracks[t].sounds || []).length + 2) - 1 }); },

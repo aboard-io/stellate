@@ -454,7 +454,7 @@
         return at >= w.at + LEAST - 1e-9 && at <= w.end - LEAST + 1e-9;
       },
       whyNot: why('Put the line inside it first'),
-      tip: 'Cut a thing in two at a beat of its scene. The two together show what the one did: film.thingSwap puts another picture in one of them',
+      tip: 'Cut a thing in two at a beat of its scene. The two together show what the one did, until you put another picture in one of them',
       gen: c => first(c, { at: 1 }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
@@ -762,10 +762,7 @@
         return `${o.id} has no effect in slot ${slotOf(c, a)}. ${l.length ? 'It has ' + l.map((/** @type {any} */ x, /** @type {number} */ i) => i + ' ' + x.type).join(', ') : 'Say which one to put there (type)'}`;
       },
       tip:
-        'Put an effect on a thing: type is ' +
-        FX.map(f => f.id).join(', ') +
-        ', or OFF to take it away. slot: which of its sixteen, 0 to 15, or none for the next free one. set: amount, a and b (0 to 100), its other knobs by name, seed, off, colour, and drive, what moves it: ' +
-        DRIVES.join(', ') + '. moves in set says what else moves each knob: {amount: {by: "LEVEL", deep: 50}}, by ' + ((/** @type {any} */ (window)).S88NewSchool?.WAYS || []).join(', '),
+        'Put an effect on a thing, or OFF to take it away. slot is which of its sixteen; set is its knobs by name, and moves what turns each of them: {amount: {by: "LEVEL", deep: 50}}',
       gen: (c, r) => first(c, { slot: 0, type: FX[Math.floor(r() * FX.length)].id }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {

@@ -472,7 +472,7 @@ C.defs('design', [
   { id: 'design.tool', args: { value: 'int' }, label: 'TOOL', noIcon: 'a choice', tip: (c, a) => a.value != null && TOOLS[a.value] ? D_(TOOLS[a.value]) : 'Design tool',
     get: () => U.design.tool, opts: () => TOOLS.map(t => ({ label: t.name, tip: D_(t) })), gen: (c, r) => ({ value: rnd(r, TOOLS.length) }),
     run: (c, a) => { U.design.tool = clamp(a.value | 0, 0, TOOLS.length - 1); if (!A.designProg(c.s)) { const h = A.designsHere(c.s); if (h.length) U.design.prog = h[0][0]; U.design.sel = ''; U.design.wire = null; } } }, // (a design of the tool's open, if it has any)
-  { id: 'design.prog', args: { value: 'int' }, label: 'DESIGN', noIcon: 'a choice', when: c => progs(c.s).length > 0, whyNot: () => 'No designs', tip: 'Design',
+  { id: 'design.prog', args: { value: 'int' }, label: 'DESIGN', noIcon: 'a choice', when: c => progs(c.s).length > 0, whyNot: () => 'No designs', tip: 'The design you are working on',
     get: () => U.design.prog, opts: c => progs(c.s).map(p => ({ label: p.name, tip: p.error ? 'Error' : A.designCost(p) + ' cycles' })),
     gen: (c, r) => progs(c.s).length ? { value: rnd(r, progs(c.s).length) } : null,
     run: (c, a) => { U.design.prog = clamp(a.value | 0, 0, progs(c.s).length - 1); U.design.tool = TOOL_AT[toolOfProg(progs(c.s)[U.design.prog])]; U.design.sel = ''; U.design.wire = null; } }, // (its tool with it)
@@ -517,7 +517,7 @@ C.defs('design', [
     when:(c,a)=>!patchIssue(c,a), whyNot:patchIssue,
     run:(c,a)=>addDesign(c,A.designEntry(MC.patch(a),a.name,a.about),a.name.toUpperCase()) },
   { id: 'design.new', args: { factory: 'int?' }, label: 'NEW DESIGN', icon: 'plus', when: c => progs(c.s).length < 64, whyNot: () => '64 designs at most',
-    tip: (c, a) => toolNow() === 'MANGLER' ? (a.factory === 1 ? 'New maker' : 'New changer') : a.factory != null && FACTORY[a.factory] ? 'New ' + FACTORY[a.factory].name : 'New design',
+    tip: (c, a) => toolNow() === 'MANGLER' ? (a.factory === 1 ? 'New maker' : 'New changer') : a.factory != null && FACTORY[a.factory] ? 'New ' + FACTORY[a.factory].name : 'Start an empty design',
     gen: (c, r) => toolNow() === 'MANGLER' ? { factory: rnd(r, 2) } : r() < 0.5 || toolNow() !== 'MUSIC EFFECT' ? {} : { factory: rnd(r, FACTORY.length) },
     run: (c, a) => {
       if (toolNow() === 'MANGLER') return addDesign(c, A.designEntry(mangleNew(a.factory === 1), 'X', undefined, 'MANGLER'), a.factory === 1 ? 'MAKER 1' : 'MANGLE 1');
@@ -548,7 +548,7 @@ C.defs('design', [
     run: (c, a) => {
       const e = effectEntry(a.prog, MC.verify(a.prog).cost);
       return addDesign(c, e, e.name); } },
-  { id: 'design.rename', whyNot: progNo, args: { about: 'str?' }, label: 'RENAME', icon: 'rename', when: okProg, tip: 'Rename', prompt: { title: 'RENAME', text: 'Name:', value: c => (A.designProg(c.s) || { name: '' }).name || 'DESIGN', max: 24 },
+  { id: 'design.rename', whyNot: progNo, args: { about: 'str?' }, label: 'RENAME', icon: 'rename', when: okProg, tip: 'Give the design another name', prompt: { title: 'RENAME', text: 'Name:', value: c => (A.designProg(c.s) || { name: '' }).name || 'DESIGN', max: 24 },
     gen: () => ({ value: 'FX ' + Math.floor(C.dice() * 100) }), run: (c, a) => [O.set(['micro', U.design.prog, 'name'], String(a.value).toUpperCase().slice(0, 24).trimEnd())].concat(a.about != null ? [O.set(['micro', U.design.prog, 'about'], String(a.about).toUpperCase().slice(0, 160))] : []) }, // (about: what it is, in a line; a script's, ui/spl/libraries/mangles.spl)
   { id: 'design.remove', whyNot: progNo, args: {}, label: 'DELETE', icon: 'trash', when: okProg, tip: 'Delete design', gen: () => ({}),
     run: c => {
@@ -575,27 +575,27 @@ C.defs('design', [
     run: (c, a) => editGraph(c, g => R88.addLook(g, a)) },
   // how much of a real rack's parts is in the sound (src/stellate88/Juice.h): 0 none .. 100
   { id: 'design.juice', args: { amount: 'num' }, label: 'JUICE', noIcon: 'script declaration', tip: 'Set how much the rack drives, drifts and gives', when: okPatch, whyNot: NO_PATCH, gen: (c, r) => ({ amount: rnd(r, 101) }), run: (c, a) => editGraph(c, (/** @type {any} */ g) => { g.juice = Math.max(0, Math.min(100, Number(a.amount) || 0)); }) },
-  { id: 'design.select', args: { id: 'str' }, label: 'NODE', icon: 'hand', when: (c, a) => !a.id || okNode(c, a), tip: 'Select node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id } : null; },
+  { id: 'design.select', whyNot: 'The design has no such part', args: { id: 'str' }, label: 'NODE', icon: 'hand', when: (c, a) => !a.id || okNode(c, a), tip: 'Select node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id } : null; },
     run: (c, a) => { U.design.sel = String(a.id || ''); } },
-  { id: 'design.move', args: { id: 'str', x: 'int', y: 'int' }, label: 'MOVE NODE', icon: 'hand', when: okNode, tip: 'Move node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id, x: rnd(r, 560), y: rnd(r, 360) } : null; },
+  { id: 'design.move', whyNot: 'The design has no such part', args: { id: 'str', x: 'int', y: 'int' }, label: 'MOVE NODE', icon: 'hand', when: okNode, tip: 'Put a part of the design somewhere else on the sheet', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id, x: rnd(r, 560), y: rnd(r, 360) } : null; },
     run: (c, a) => editGraph(c, g => { const n = nodeOf(g, a.id); if (n) { n.x = clamp(a.x | 0, 0, 2000); n.y = clamp(a.y | 0, 0, 2000); } }) },
   { id: 'design.block.save', args: {}, label: 'SAVE BLOCK…', icon: 'save', tip: 'Save as block',
     when: c => soundTool() && okPatch(c) && !!A.designProg(c.s) && !(/** @type {MicroProg} */ (A.designProg(c.s))).error, whyNot: () => soundTool() ? 'Fix the error first' : 'Sound designs only',
     prompt: { title: 'SAVE BLOCK', text: 'Name:', value: c => { const p = A.designProg(c.s); return p ? p.name : 'BLOCK'; } }, gen: (c, r) => ({ value: 'BLOCK ' + rnd(r, 99) }),
     run: (c, a) => { const p = /** @type {MicroProg} */ (A.designProg(c.s)), name = String(a.value || '').toUpperCase().trim().slice(0, 24); if (!name) return;
       return L.saveUser('blocks', name, { name, about: p.about || '', graph: A.clone(graphOf(c.s, U.design.prog)), defaults: (p.graph && p.graph.defaults) || null }).then(() => { Host.say('Kept the block ' + name); }); } },
-  { id: 'design.block.add', args: { name: 'str', x: 'int?', y: 'int?' }, label: (c, a) => a.name ? String(a.name) : 'ADD BLOCK', icon: 'plus', tip: (c, a) => 'Add ' + (a.name || 'block'),
+  { id: 'design.block.add', args: { name: 'str', x: 'int?', y: 'int?' }, label: (c, a) => a.name ? String(a.name) : 'ADD BLOCK', icon: 'plus', tip: (c, a) => a.name ? 'Add the block ' + a.name + ' to the design' : 'Add a block you saved to the design',
     when: (c, a) => soundTool() && okPatch(c) && !!blockNamed(a.name), whyNot: () => soundTool() ? 'No blocks' : 'Sound designs only',
     needs: () => myBlocks().length ? null : ['design.block.save', { value: 'MY BLOCK' }],
     gen: (c, r) => { const l = myBlocks(); return l.length ? { name: l[rnd(r, l.length)].name } : null; },
     run: (c, a) => { const b = /** @type {NonNullable<ReturnType<typeof blockNamed>>} */ (blockNamed(a.name)), d = b.defaults || [50, 50, 50, 50];
       return editGraph(c, g => { const id = newId(g, 'BLOCK'); g.nodes.push({ id, type: 'BLOCK', x: a.x != null ? a.x : 200, y: a.y != null ? a.y : 60 + (g.nodes.length % 7) * 30,
         p: { K1: (d[0] != null ? d[0] : 50) / 100, K2: (d[1] != null ? d[1] : 50) / 100, K3: (d[2] != null ? d[2] : 50) / 100, K4: (d[3] != null ? d[3] : 50) / 100 }, block: { name: b.name, graph: A.clone(b.graph) } }); U.design.sel = id; }); } },
-  { id: 'design.block.remove', args: { name: 'str' }, label: 'DELETE BLOCK', icon: 'trash', tip: (c, a) => 'Delete ' + (a.name || 'block'), when: (c, a) => !!blockNamed(a.name),
+  { id: 'design.block.remove', whyNot: (_c, a) => 'There is no block called ' + a.name, args: { name: 'str' }, label: 'DELETE BLOCK', icon: 'trash', tip: (c, a) => 'Delete ' + (a.name ? 'your saved block ' + a.name : 'a block you saved'), when: (c, a) => !!blockNamed(a.name),
     confirm: { title: 'DELETE BLOCK', text: (c, a) => 'Delete the block ' + a.name + '? The designs using it keep their copy.', ok: 'DELETE' },
     gen: (c, r) => { const l = myBlocks(); return l.length ? { name: l[rnd(r, l.length)].name } : null; },
     run: (c, a) => L.api('deletePreset', 'blocks', String(a.name)).then(() => L.refreshUser('blocks')).then(() => { Host.say('Deleted the block ' + a.name); }) },
-  { id: 'design.removeNode', args: { id: 'str' }, label: 'REMOVE NODE', icon: 'trash', when: (c, a) => okNode(c, a) && !/^(IN|OUT|MAKE)$/.test((nodeOf(patchOf(c), a.id) || { type: '' }).type), whyNot: () => 'IN and OUT stay', tip: 'Remove node',
+  { id: 'design.removeNode', args: { id: 'str' }, label: 'REMOVE NODE', icon: 'trash', when: (c, a) => okNode(c, a) && !/^(IN|OUT|MAKE)$/.test((nodeOf(patchOf(c), a.id) || { type: '' }).type), whyNot: () => 'IN and OUT stay', tip: 'Take a part out of the design, and its cables',
     gen: (c, r) => { const n = someNode(c, r, m => m.type !== 'IN' && m.type !== 'OUT' && m.type !== 'MAKE'); return n ? { id: n.id } : null; },
     run: (c, a) => editGraph(c, g => { R88.remove(g, a.id); if (c.U.design.sel === a.id) c.U.design.sel = ''; }) },
   // EXPR (roadmap 5): the formula a node stands for, written in SPL's expressions (S88Micro.formula)
@@ -608,20 +608,20 @@ C.defs('design', [
       if (ok.error && !c.voiceGraph) Host.say(ok.error.charAt(0) + ok.error.slice(1).toLowerCase());
       return editGraph(c, g => { const n = nodeOf(g, a.id); if (n) /** @type {any} */ (n).f = f; }); } },
   { id: 'design.param', whyNot: (c, a) => okNode(c, a) ? 'This part has no setting called ' + a.name : 'No part called ' + a.id + ' in this design', args: { id: 'str', name: 'str', value: 'num' }, label: 'SETTING', noIcon: 'a number', when: (c, a) => okNode(c, a) && !!(NT(c)[(nodeOf(patchOf(c), a.id) || { type: '' }).type] || { params: [] }).params.find(q => q[0] === a.name),
-    tip: (c, a) => a.id + ' ' + a.name,
+    tip: (c, a) => a.name ? 'Turn ' + a.name + ' of ' + a.id : 'Turn one setting of a part of the design',
     get: (c, a) => { const n = nodeOf(patchOf(c), a.id), q = n && NT(c)[n.type].params.find(x => x[0] === a.name); return n && n.p && n.p[a.name] != null ? n.p[a.name] : q ? q[1] : 0; },
     gen: (c, r) => { const n = someNode(c, r, m => NT(c)[m.type].params.length > 0); if (!n) return null; const qs = NT(c)[n.type].params, q = qs[rnd(r, qs.length)]; return { id: n.id, name: q[0], value: q[2] + r() * (q[3] - q[2]) }; },
     run: (c, a) => editGraph(c, g => R88.param(g, NT(c), a)) },
-  { id: 'design.wire', args: { from: 'str', out: 'int', to: 'str', in: 'int', add: 'int?', cord: 'int?', normal: 'int?' }, label: 'CABLE', icon: 'link', tip: 'Plug cable. add=1 leaves what is in the input there, and the two are added. cord=1 is a cable from a module to itself. normal=1 is heard until the output is patched anywhere else',
+  { id: 'design.wire', whyNot: 'Choose an output and a free input of two parts', args: { from: 'str', out: 'int', to: 'str', in: 'int', add: 'int?', cord: 'int?', normal: 'int?' }, label: 'CABLE', icon: 'link', tip: 'Plug cable. add=1 leaves what is in the input there, and the two are added. cord=1 is a cable from a module to itself. normal=1 is heard until the output is patched anywhere else',
     when: (c, a) => { const g = patchOf(c), f = nodeOf(g, a.from), t = nodeOf(g, a.to); return !!f && !!t && (a.from !== a.to || !!a.cord) && a.out >= 0 && a.out < NT(c)[f.type].outs.length && a.in >= 0 && a.in < NT(c)[t.type].ins.length; },
     gen: (c, r) => { const f = someNode(c, r, n => NT(c)[n.type].outs.length > 0), t = someNode(c, r, n => NT(c)[n.type].ins.length > 0); return f && t && f !== t ? { from: f.id, out: rnd(r, NT(c)[f.type].outs.length), to: t.id, in: rnd(r, NT(c)[t.type].ins.length) } : null; },
     run: (c, a) => editGraph(c, g => { R88.wire(g, NT(c), a); c.U.design.wire = null; }) },
-  { id: 'design.unwire', args: { to: 'str', in: 'int', from: 'str?', out: 'int?' }, label: 'UNPLUG', icon: 'del', when: (c, a) => { const g = patchOf(c), t = nodeOf(g, a.to); return !!t && !!g && g.wires.some(w => w.to === a.to && (w.in === a.in || w.in === (NT(c)[t.type].ins[a.in] || [])[0])); },
-    tip: 'Unplug', gen: (c, r) => { const g = patchOf(c); if (!g || !g.wires.length) return null; const w = g.wires[rnd(r, g.wires.length)], t = nodeOf(g, w.to); return t ? { to: w.to, in: typeof w.in === 'number' ? w.in : NT(c)[t.type].ins.findIndex(q => q[0] === w.in) } : null; },
+  { id: 'design.unwire', whyNot: 'There is no cable there', args: { to: 'str', in: 'int', from: 'str?', out: 'int?' }, label: 'UNPLUG', icon: 'del', when: (c, a) => { const g = patchOf(c), t = nodeOf(g, a.to); return !!t && !!g && g.wires.some(w => w.to === a.to && (w.in === a.in || w.in === (NT(c)[t.type].ins[a.in] || [])[0])); },
+    tip: 'Pull a cable out of an input', gen: (c, r) => { const g = patchOf(c); if (!g || !g.wires.length) return null; const w = g.wires[rnd(r, g.wires.length)], t = nodeOf(g, w.to); return t ? { to: w.to, in: typeof w.in === 'number' ? w.in : NT(c)[t.type].ins.findIndex(q => q[0] === w.in) } : null; },
     run: (c, a) => editGraph(c, g => R88.unwire(g, NT(c), a)) },
   // (THE RACKS' matrix switches, os/core/rack-matrix.js) sliders that join a module's jacks to lines, in place of cords
   { id: 'design.matrix', args: {}, label: 'MATRIX', noIcon: 'script declaration', tip: 'Give the rack its matrix lines', when: okPatch, whyNot: NO_PATCH, gen: () => ({}), run: c => editGraph(c, g => X88().start(g)) },
-  { id: 'design.side', args: { id: 'str', dir: 'str', port: 'int', side: 'str' }, label: 'SLIDER SIDE', noIcon: 'script declaration', tip: 'Where a jack has its slider: above, below or both', when: okNode,
+  { id: 'design.side', whyNot: 'The design has no such part', args: { id: 'str', dir: 'str', port: 'int', side: 'str' }, label: 'SLIDER SIDE', noIcon: 'script declaration', tip: 'Where a jack has its slider: above, below or both', when: okNode,
     gen: () => null, run: (c, a) => editGraph(c, g => { X88().side(g, a); }) },
   { id: 'design.slider', args: { id: 'str', dir: 'str', port: 'int', side: 'str', line: 'int' }, label: 'SLIDER', icon: 'link', tip: 'Move a slider to a line: 1 to 10, 0 off', when: (c, a) => okNode(c, a) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
     gen: () => null, run: (c, a) => editGraph(c, g => { X88().slider(g, a); }) },
@@ -632,12 +632,12 @@ C.defs('design', [
   { id: 'design.place', args: { mod: 'str', row: 'int?', x: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?', group: 'str?', plate: 'str?' }, label: 'PLACE', noIcon: 'script declaration', tip: 'Where a module stands in its case, and the depth and current it takes', when: okPatch, whyNot: NO_PATCH,
     gen: () => null, run: (c, a) => editGraph(c, g => { K88().place(g, a); }) },
   { id: 'design.own', args: { value: 'str' }, label: 'OWN MODULE', noIcon: 'script declaration', tip: 'Keep the script of a module of your own with the rack', when: c => okPatch(c) && !!patchOf(c)?.case, whyNot: 'This rack has no case', gen: () => null, run: (c, a) => editGraph(c, g => { K88().keep(g, a.value); }) },
-  { id: 'design.dial', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?', curve: 'str?', size: 'str?', cap: 'str?' }, label: 'DIAL', noIcon: 'script declaration', tip: 'The unit and reach a knob of a module shows, its size and its cap', when: okNode,
+  { id: 'design.dial', whyNot: 'The design has no such part', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?', curve: 'str?', size: 'str?', cap: 'str?' }, label: 'DIAL', noIcon: 'script declaration', tip: 'The unit and reach a knob of a module shows, its size and its cap', when: okNode,
     gen: () => null, run: (c, a) => editGraph(c, g => { K88().setDial(g, a); }) },
   // (A RACK AMONG THE MODELS, os/core/rack-net.js) a module that is one of the engine's models: its knobs and jacks are the unit's own
   { id: 'design.model', args: { unit: 'str', mod: 'str', id: 'str', patch: 'int?', config: 'obj?', x: 'int?', y: 'int?', face: 'str?', row: 'int?' }, label: 'MODEL', noIcon: 'script declaration', tip: 'A module that is a model: a bow, a string, a whole patch', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && knownModel(c, String(a.unit)), whyNot: c => !okPatch(c) ? NO_PATCH : toolNow() === 'VOICE' ? 'There is no such model' : 'A model goes in a voice', gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackNet.add(g, a); if (why) Host.say(why); }) },
-  { id: 'design.ride', args: { id: 'str', name: 'str?' }, label: 'RIDE', noIcon: 'script declaration', tip: 'Put a knob on the next of the twelve that lanes, LFOs and controllers move', when: okNode, gen: () => null,
+  { id: 'design.ride', whyNot: 'The design has no such part', args: { id: 'str', name: 'str?' }, label: 'RIDE', noIcon: 'script declaration', tip: 'Put a knob on the next of the twelve that lanes, LFOs and controllers move', when: okNode, gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackPasses.ride(g, a); if (why) Host.say(why); }) },
   // (A WHOLE INSTRUMENT, os/core/rack-whole.js) the parts made so far are one module from here on, with a face of its own
   { id: 'design.whole', args: { id: 'str', fx: 'list?' }, label: 'ONE INSTRUMENT', noIcon: 'script declaration', tip: 'Make this rack one module with a face and a few jacks. fx: the effects that are its own, on its way out and on nothing else', when: (c, a) => (a.fx || []).every((/** @type {any} */ t) => window.S88D.INSERTS.includes(String(t))) && okPatch(c) && toolNow() === 'VOICE' && !!window.S88Wholes.get(a.id), whyNot: c => okPatch(c) ? 'No such instrument, or this is no voice' : NO_PATCH, gen: () => null,
@@ -669,7 +669,7 @@ C.defs('design', [
   // (VOICE DESIGN) 0 selects the initial shape. 1 to 3 are printed into the table.
   { id: 'design.setting', needs: c => toolNow() === 'VOICE' && A.designProg(c.s) ? null : ['design.open', { tool: 5, value: 0 }], args: { k: 'int', value: 'int' }, label: (c, a) => ((A.designProg(c.s) || {}).knobs || VOICE_KNOBS)[clamp(a.k | 0, 0, 3)] || 'SETTING', noIcon: 'a number',
     when: (c, a) => okPatch(c) && (c.voiceGraph || toolNow() === 'VOICE') && a.k >= 0 && a.k <= 3, whyNot: c => okProg(c) ? 'Knobs 1 to 4' : 'No design',
-    tip: (c, a) => 'Knob ' + ((a.k | 0) + 1), range: { min: 0, max: 100 },
+    tip: (c, a) => 'Where knob ' + ((a.k | 0) + 1) + ' of the design starts', range: { min: 0, max: 100 },
     get: (c, a) => ((A.designProg(c.s) || {}).defaults || [0, 50, 50, 50])[clamp(a.k | 0, 0, 3)] | 0,
     gen: (c, r) => ({ k: 1 + rnd(r, 3), value: rnd(r, 101) }),
     run: (c, a) => editGraph(c, g => { const d = (g.defaults || [0, 50, 50, 50]).slice(0, 4); while (d.length < 4) d.push(50); d[clamp(a.k | 0, 0, 3)] = clamp(Math.round(+a.value || 0), 0, 100); g.defaults = d; }) },

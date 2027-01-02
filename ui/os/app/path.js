@@ -29,24 +29,24 @@ const PLACE = {
 const SYNCS = ['MS', '4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32', '1/4 T', '1/8 T', '1/16 T', '1/8 DOT'];
 const needPath = () => /** @type {[string, CommandArgs]} */ (['path.add', {}]);
 C.defs('path', [
-  { id: 'path.add', args: {}, label: 'ADD A PATH', short: 'PATH', icon: 'plus', when: c => !!c.tr && pathsOf(c).length < M.NUM_PATHS,
+  { id: 'path.add', whyNot: c => c.tr ? 'A track holds ' + M.NUM_PATHS + ' paths' : 'Select a track first', args: {}, label: 'ADD A PATH', short: 'PATH', icon: 'plus', when: c => !!c.tr && pathsOf(c).length < M.NUM_PATHS,
     tip: 'Add a path: a point that moves through a cube by itself', gen: () => ({}),
     run: c => { const n = pathsOf(c).length; Host.say('Path ' + (n + 1) + ': PATH ' + (n + 1) + ' X, Y and Z on MOD'); return [O.set(PPATH(c), pathsOf(c).concat([M.path()]))]; } },
-  { id: 'path.remove', args: { n: 'int' }, label: 'REMOVE THE PATH', short: 'REMOVE', icon: 'del', when: okPath, needs: needPath,
+  { id: 'path.remove', whyNot: 'Add a path first', args: { n: 'int' }, label: 'REMOVE THE PATH', short: 'REMOVE', icon: 'del', when: okPath, needs: needPath,
     tip: 'Take the path off the sound. Routes and oscillators it moved stand still', gen: (c, r) => pathsOf(c).length ? { n: rnd(r, pathsOf(c).length) } : null,
     run: (c, a) => {
       const ops = /** @type {Operator[]} */ (patchOf(c).ops || []), out = [O.set(PPATH(c), pathsOf(c).filter((_, i) => i !== a.n))];
       ops.forEach((o, k) => { const d = (o && o.drive || 0) | 0; if (d === a.n + 1) out.push(O.set(PP(c).concat('ops', k, 'drive'), 0)); else if (d > a.n + 1) out.push(O.set(PP(c).concat('ops', k, 'drive'), d - 1)); }); // (the paths after it move down)
       Host.say('Path ' + (a.n + 1) + ' is gone'); return out;
     } },
-  { id: 'path.place', args: { n: 'int', i: 'int', key: 'str' }, label: 'A PLACE ON THE PATH', noIcon: 'a field', when: (c, a) => okPath(c, a) && !!PLACE[a.key] && a.i >= 0 && a.i < placesOf(c, a.n).length, needs: needPath,
+  { id: 'path.place', whyNot: (c, a) => !okPath(c, a) ? 'Add a path first' : placesOf(c, a.n).length < 2 ? 'A path keeps one place at least' : 'The path has no such place', args: { n: 'int', i: 'int', key: 'str' }, label: 'A PLACE ON THE PATH', noIcon: 'a field', when: (c, a) => okPath(c, a) && !!PLACE[a.key] && a.i >= 0 && a.i < placesOf(c, a.n).length, needs: needPath,
     tip: (c, a) => (PLACE[a.key] || PLACE.x)[4],
     value: { path: (c, a) => PPATH(c, a.n, 'places', a.i, a.key), min: (c, a) => (PLACE[a.key] || PLACE.x)[1], max: (c, a) => (PLACE[a.key] || PLACE.x)[2], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (PLACE[a.key] || PLACE.x)[3],
       fmtOf: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.key === 'sync' ? (/** @type {number} */ v) => SYNCS[clamp(v | 0, 0, 12)] : a.key === 'time' ? C.fmt.ms : undefined,
       also: (c, a, v) => { const p = /** @type {SoundPath} */ (pathAt(c, a.n)); if (!p.lib) return []; const pl = placesOf(c, a.n).slice(); pl[a.i] = Object.assign({}, pl[a.i], { [a.key]: v }); return synced(c, a.n, Object.assign({}, p, { places: pl })); } },
     gen: (c, r) => { const n = pathsOf(c).length; if (!n) return null; const p = rnd(r, n), m = placesOf(c, p).length, keys = Object.keys(PLACE), key = keys[rnd(r, keys.length)], [, lo, hi] = PLACE[key];
       return m ? { n: p, i: rnd(r, m), key, value: lo + rnd(r, Math.min(128, hi - lo + 1)) } : null; } },
-  { id: 'path.addPlace', args: { n: 'int', x: 'num?', y: 'num?', z: 'num?', time: 'num?', at: 'int?' }, label: 'ADD A PLACE', short: '+', icon: 'plus', when: (c, a) => okPath(c, a) && placesOf(c, a.n).length < M.PATH_MAX, needs: needPath,
+  { id: 'path.addPlace', whyNot: (c, a) => okPath(c, a) ? 'A path holds ' + M.PATH_MAX + ' places' : 'Add a path first', args: { n: 'int', x: 'num?', y: 'num?', z: 'num?', time: 'num?', at: 'int?' }, label: 'ADD A PLACE', short: '+', icon: 'plus', when: (c, a) => okPath(c, a) && placesOf(c, a.n).length < M.PATH_MAX, needs: needPath,
     tip: 'Add a place to the path, at the end or at the number given', gen: (c, r) => pathsOf(c).length ? { n: rnd(r, pathsOf(c).length), x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128) } : null,
     run: (c, a) => { const p = /** @type {SoundPath} */ (pathAt(c, a.n)), pl = placesOf(c, a.n), at = a.at == null ? pl.length : clamp(a.at | 0, 0, pl.length);
       const prev = pl[Math.max(0, at - 1)] || M.place(), q = M.place({ x: prev.x, y: prev.y, z: prev.z, time: prev.time == null ? 400 : prev.time, smooth: prev.smooth || 0 });
@@ -55,19 +55,19 @@ C.defs('path', [
       const up = (/** @type {number | undefined} */ v) => v == null || v < 0 ? -1 : v >= at && at < pl.length ? v + 1 : v; // (the loop and release points stay on their places)
       const np = Object.assign({}, p, { places: pl.slice(0, at).concat([q], pl.slice(at)), loop: up(p.loop), rel: up(p.rel) });
       return [O.set(PPATH(c, a.n), np)].concat(synced(c, a.n, np)); } },
-  { id: 'path.removePlace', args: { n: 'int', i: 'int' }, label: 'DELETE THE PLACE', short: 'DEL', icon: 'del', when: (c, a) => okPath(c, a) && a.i >= 0 && a.i < placesOf(c, a.n).length && placesOf(c, a.n).length > 1, needs: needPath,
+  { id: 'path.removePlace', whyNot: (c, a) => !okPath(c, a) ? 'Add a path first' : placesOf(c, a.n).length < 2 ? 'A path keeps one place at least' : 'The path has no such place', args: { n: 'int', i: 'int' }, label: 'DELETE THE PLACE', short: 'DEL', icon: 'del', when: (c, a) => okPath(c, a) && a.i >= 0 && a.i < placesOf(c, a.n).length && placesOf(c, a.n).length > 1, needs: needPath,
     tip: 'Take a place off the path', gen: (c, r) => { const n = pathsOf(c).length; if (!n) return null; const p = rnd(r, n); return { n: p, i: rnd(r, Math.max(1, placesOf(c, p).length)) }; },
     run: (c, a) => { const p = /** @type {SoundPath} */ (pathAt(c, a.n)), pl = placesOf(c, a.n).filter((_, i) => i !== a.i);
       const fix = (/** @type {number | undefined} */ v) => v == null || v < 0 ? -1 : v === a.i ? -1 : v > a.i ? v - 1 : v;
       const np = Object.assign({}, p, { places: pl, loop: fix(p.loop), rel: fix(p.rel) }); return [O.set(PPATH(c, a.n), np)].concat(synced(c, a.n, np)); } },
-  { id: 'path.point', args: { n: 'int', key: 'str' }, label: (c, a) => a.key === 'rel' ? 'RELEASE POINT' : 'LOOP POINT', short: (c, a) => a.key === 'rel' ? 'REL' : 'LOOP', noIcon: 'a field',
+  { id: 'path.point', whyNot: (c, a) => okPath(c, a) ? 'Choose where it loops, or where it lets go' : 'Add a path first', args: { n: 'int', key: 'str' }, label: (c, a) => a.key === 'rel' ? 'RELEASE POINT' : 'LOOP POINT', short: (c, a) => a.key === 'rel' ? 'REL' : 'LOOP', noIcon: 'a field',
     when: (c, a) => okPath(c, a) && (a.key === 'loop' || a.key === 'rel'), needs: needPath,
     tip: (c, a) => a.key === 'rel' ? 'Where a held note waits (or loops back from). Let go, the path goes on' : 'Where the path goes back to when it comes round',
     value: { path: (c, a) => PPATH(c, a.n, a.key), min: -1, max: (c, a) => placesOf(c, a.n).length - 1, def: -1,
       map: (/** @type {number} */ v, /** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => clamp(Math.round(v), -1, placesOf(c, a.n).length - 1), fmt: (/** @type {number} */ v) => v < 0 ? 'OFF' : String(v + 1),
       also: (c, a, v) => { const p = /** @type {SoundPath} */ (pathAt(c, a.n)); return p.lib ? synced(c, a.n, Object.assign({}, p, { [a.key]: v })) : []; } },
     gen: (c, r) => { const n = pathsOf(c).length; if (!n) return null; const p = rnd(r, n); return { n: p, key: r() < 0.5 ? 'loop' : 'rel', value: rnd(r, placesOf(c, p).length + 1) - 1 }; } },
-  { id: 'path.set', args: { n: 'int', places: 'list', loop: 'int?', rel: 'int?' }, label: 'SET A PATH', noIcon: 'a script', when: (c, a) => Number.isInteger(a.n) && a.n >= 0 && a.n < M.NUM_PATHS && a.n <= pathsOf(c).length && Array.isArray(a.places),
+  { id: 'path.set', whyNot: () => 'A track holds ' + M.NUM_PATHS + ' paths, one after another', args: { n: 'int', places: 'list', loop: 'int?', rel: 'int?' }, label: 'SET A PATH', noIcon: 'a script', when: (c, a) => Number.isInteger(a.n) && a.n >= 0 && a.n < M.NUM_PATHS && a.n <= pathsOf(c).length && Array.isArray(a.places),
     tip: 'A whole path at once, from a script: its places, its loop and release points', gen: (c, r) => ({ n: Math.min(pathsOf(c).length, M.NUM_PATHS - 1), places: [{ x: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), time: 500 }], loop: -1 }),
     run: (c, a) => { const pl = /** @type {any[]} */ (a.places).slice(0, M.PATH_MAX).map(q => { const g = M.place(q && typeof q === 'object' ? q : {});
         return { x: clamp(+g.x || 0, 0, 127), y: clamp(+g.y || 0, 0, 127), z: clamp(+g.z || 0, 0, 127), time: clamp(+(g.time ?? 0) || 0, 0, 600000), sync: clamp((g.sync || 0) | 0, 0, 12), smooth: g.smooth ? 1 : 0 }; });
@@ -295,26 +295,26 @@ C.defs('paths', [
     tip: 'A new path in the library: drag it onto a cube, then click places in it', gen: (c, r) => ({ name: 'P' + rnd(r, 99) }),
     run: (c, a) => { const all = libOf(c.s), np = M.libPath({ name: freeName(c.s, a.name ? String(a.name) : 'PATH'), col: all.length % 8, places: [M.place({ x: 0, y: 0, z: 0, time: 1000, smooth: 1 }), M.place({ x: 127, y: 64, z: 64, time: 1000, smooth: 1 })] });
       Host.say(np.name + ': drag it onto a cube to lay it there'); return [O.set(['paths'], all.concat([np]))]; } },
-  { id: 'paths.name', args: { i: 'int', value: 'str' }, label: 'NAME THE PATH', short: 'NAME', icon: 'rename', when: okLib, needs: needLib, tip: 'The path\'s name, on every cube it is laid on',
+  { id: 'paths.name', whyNot: 'The library of paths has no such one', args: { i: 'int', value: 'str' }, label: 'NAME THE PATH', short: 'NAME', icon: 'rename', when: okLib, needs: needLib, tip: 'The path\'s name, on every cube it is laid on',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length), value: 'P' + rnd(r, 999) } : null, get: (c, a) => (libAt(c.s, a.i) || { name: '' }).name,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), v = String(a.value || '').toUpperCase().slice(0, 16).trim(); if (!v || v === lp.name || libIdx(c.s, v) >= 0) return [];
       const all = libOf(c.s).slice(); all[a.i] = Object.assign({}, lp, { name: v }); return [O.set(['paths'], all)].concat(copiesOf(c.s, lp.name).map(w => O.set(w.concat('lib'), v))); } },
-  { id: 'paths.colour', args: { i: 'int' }, label: 'PATH COLOUR', short: 'COLOUR', noIcon: 'a field', when: okLib, needs: needLib, tip: 'The path\'s colour in the library',
+  { id: 'paths.colour', whyNot: 'The library of paths has no such one', args: { i: 'int' }, label: 'PATH COLOUR', short: 'COLOUR', noIcon: 'a field', when: okLib, needs: needLib, tip: 'The path\'s colour in the library',
     value: { path: (c, a) => ['paths', a.i, 'col'], min: 0, max: 7, def: 0 }, gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length), value: rnd(r, 8) } : null },
-  { id: 'paths.copy', args: { i: 'int' }, label: 'DUPLICATE THE PATH', short: 'DUP', icon: 'dup', when: (c, a) => okLib(c, a) && libOf(c.s).length < M.LIB_PATHS, needs: needLib, tip: 'A copy of the path, to change on its own',
+  { id: 'paths.copy', whyNot: (c, a) => okLib(c, a) ? 'The library holds ' + M.LIB_PATHS + ' paths' : 'The library of paths has no such one', args: { i: 'int' }, label: 'DUPLICATE THE PATH', short: 'DUP', icon: 'dup', when: (c, a) => okLib(c, a) && libOf(c.s).length < M.LIB_PATHS, needs: needLib, tip: 'A copy of the path, to change on its own',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const all = libOf(c.s), lp = /** @type {LibPath} */ (libAt(c.s, a.i)); return [O.set(['paths'], all.concat([Object.assign({}, lp, { name: freeName(c.s, lp.name), col: (lp.col + 1) % 8 })]))]; } },
-  { id: 'paths.remove', args: { i: 'int' }, label: 'DELETE THE PATH', short: 'DEL', icon: 'trash', when: okLib, needs: needLib, tip: 'Take the path out of the library. Cubes it is laid on keep it',
+  { id: 'paths.remove', whyNot: 'The library of paths has no such one', args: { i: 'int' }, label: 'DELETE THE PATH', short: 'DEL', icon: 'trash', when: okLib, needs: needLib, tip: 'Take the path out of the library. Cubes it is laid on keep it',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)); Host.say(lp.name + ' is out of the library, and the sounds it was laid on keep it');
       return [O.set(['paths'], libOf(c.s).filter((_, i) => i !== a.i))].concat(copiesOf(c.s, lp.name).map(w => O.set(w.concat('lib'), ''))); } },
-  { id: 'paths.clock', args: { i: 'int', key: 'str' }, label: (c, a) => (CLOCK[a.key] || CLOCK.bars)[0], noIcon: 'a field', when: (c, a) => okLib(c, a) && !!CLOCK[a.key], needs: needLib,
+  { id: 'paths.clock', whyNot: (c, a) => okLib(c, a) ? 'A path has no such clock' : 'The library of paths has no such one', args: { i: 'int', key: 'str' }, label: (c, a) => (CLOCK[a.key] || CLOCK.bars)[0], noIcon: 'a field', when: (c, a) => okLib(c, a) && !!CLOCK[a.key], needs: needLib,
     tip: (c, a) => (CLOCK[a.key] || CLOCK.bars)[4],
     value: { path: (c, a) => ['paths', a.i, a.key], min: (c, a) => (CLOCK[a.key] || CLOCK.bars)[1], max: (c, a) => (CLOCK[a.key] || CLOCK.bars)[2], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (CLOCK[a.key] || CLOCK.bars)[3],
       step: 0.125, fmtOf: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.key === 'ratio' ? (/** @type {number} */ v) => 'x' + (+v).toFixed(3).replace(/\.?0+$/, '') : (/** @type {number} */ v) => +v ? (+v).toFixed(3).replace(/\.?0+$/, '') : 'AS DRAWN',
       also: (c, a, v) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)); return libPut(c.s, a.i, Object.assign({}, lp, { [a.key]: v })).slice(1); } },
     gen: (c, r) => { if (!libOf(c.s).length) return null; const key = ['bars', 'ratio'][rnd(r, 2)]; return { i: rnd(r, libOf(c.s).length), key, value: key === 'bars' ? rnd(r, 9) : [0.5, 1, 2][rnd(r, 3)] }; } },
-  { id: 'paths.free', args: { i: 'int' }, label: (c, a) => (libAt(c.s, a.i) || { free: 0 }).free ? 'FREE' : 'RESET', short: (c, a) => (libAt(c.s, a.i) || { free: 0 }).free ? 'FREE' : 'RESET', icon: 'loop', on: (c, a) => !!(libAt(c.s, a.i) || { free: 0 }).free, when: okLib, needs: needLib,
+  { id: 'paths.free', whyNot: 'The library of paths has no such one', args: { i: 'int' }, label: (c, a) => (libAt(c.s, a.i) || { free: 0 }).free ? 'FREE' : 'RESET', short: (c, a) => (libAt(c.s, a.i) || { free: 0 }).free ? 'FREE' : 'RESET', icon: 'loop', on: (c, a) => !!(libAt(c.s, a.i) || { free: 0 }).free, when: okLib, needs: needLib,
     tip: (c, a) => (libAt(c.s, a.i) || { free: 0 }).free ? 'Each note picks the path up where the last left it, click to restart it' : 'Each note starts the path from its first place, click to carry it on',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)); return libPut(c.s, a.i, Object.assign({}, lp, { free: lp.free ? 0 : 1 })); } },

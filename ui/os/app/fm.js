@@ -218,7 +218,7 @@ C.defs('fm', [
       def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const o = opOf(c, a.k | 0); return o && isFm(o) ? F.INIT[o.type][a.i | 0] : 0; } },
     gen: (c, r) => { const k = fmK(c); if (k < 0) return null; const o = /** @type {Operator} */ (opOf(c, k)); // (any but the name's, and FM4's kept pitch envelope)
       let i = rnd(r, o.type === 'FM6' ? 145 : 100); if (o.type === 'FM4' && i >= 77) i += 16; return { k, i, value: rnd(r, F.MAX[o.type][i] + 1) }; } },
-  { id: 'fm.name', args: { k: 'int' }, label: 'VOICE NAME', noIcon: 'text', when: kOk, needs: needFm, tip: 'Name the voice: ten characters, as the file holds it',
+  { id: 'fm.name', whyNot: 'Choose an FM6 operator', args: { k: 'int' }, label: 'VOICE NAME', noIcon: 'text', when: kOk, needs: needFm, tip: 'Name the voice: ten characters, as the file holds it',
     prompt: { title: 'THE VOICE\'S NAME', text: 'Ten characters:', value: c => { const k = fmK(c), o = k >= 0 ? opOf(c, k) : null; return o ? F.name(o.type, A.fmVoice(o)) : ''; }, max: 10, upper: true },
     gen: (c, r) => { const k = fmK(c); return k < 0 ? null : { k, value: 'VOICE ' + rnd(r, 99) }; },
     run: (c, a) => { const o = /** @type {Operator} */ (opOf(c, a.k | 0)), fm = F.setName(o.type, A.fmVoice(o), String(a.value || '')); return [O.set(PP(c).concat('ops', a.k, 'fm'), fm)]; } },
@@ -254,7 +254,7 @@ C.defs('fm', [
   { id: 'fm.slotMove', args: { i: 'int', d: 'int' }, label: (c, a) => a.d < 0 ? 'UP' : 'DOWN', icon: (c, a) => a.d < 0 ? 'up' : 'down', when: (c, a) => slotOk(c, a) && (a.d === -1 || a.d === 1) && (a.i | 0) + a.d >= 0 && (a.i | 0) + a.d < 32,
     whyNot: 'The slot is at the end of the bank', tip: (c, a) => a.d < 0 ? 'Move the slot up the bank' : 'Move the slot down the bank', gen: (c, r) => ({ i: 1 + rnd(r, 30), d: r() < 0.5 ? -1 : 1 }),
     run: (c, a) => { const b = A.fmBankNow(c), i = a.i | 0, j = i + a.d, v = b.voices; [v[i], v[j]] = [v[j], v[i]]; } },
-  { id: 'fm.slotName', args: { i: 'int' }, label: 'NAME', icon: 'rename', when: slotOk, tip: 'Rename the slot\'s voice: ten characters',
+  { id: 'fm.slotName', whyNot: 'The bank has slots 1 to 32', args: { i: 'int' }, label: 'NAME', icon: 'rename', when: slotOk, tip: 'Rename the slot\'s voice: ten characters',
     prompt: { title: 'THE VOICE\'S NAME', text: 'Ten characters:', value: (c, a) => { const b = A.fmBankNow(c); return F.name(b.kind, b.voices[a.i | 0] || []); }, max: 10, upper: true },
     gen: (c, r) => ({ i: rnd(r, 32), value: 'SLOT ' + rnd(r, 99) }), run: (c, a) => { const b = A.fmBankNow(c); F.setName(b.kind, b.voices[a.i | 0], String(a.value || '')); } },
   { id: 'fm.slotStore', args: { i: 'int' }, label: 'STORE', icon: 'save', when: (c, a) => { const k = fmK(c), o = k >= 0 ? opOf(c, k) : null; return slotOk(c, a) && !!o && o.type === A.fmBankNow(c).kind; },

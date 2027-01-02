@@ -213,13 +213,13 @@ window.S88Doc.listeners.push(()=>{
 const painting = () => !!U.paint;
 PT.beatLabels = ['FREE', '1 BEAT', ...Array.from({ length: 15 }, (_, k) => (k + 2) + ' BEATS')];
 C.defs('vid', [
-  { id: 'paint.exchange', args: {}, keys: ['x'], shadows: ['keys.octUp'], label: 'SWAP INKS', noIcon: 'two swatches',
+  { id: 'paint.exchange', whyNot: 'Open the picture first', args: {}, keys: ['x'], shadows: ['keys.octUp'], label: 'SWAP INKS', noIcon: 'two swatches',
     tip: 'Exchange the drawing and background colours', when: painting, gen: () => ({}),
     run: () => { const u = PT.ui(); [u.fg, u.bg] = [u.bg, u.fg]; } },
   { id:'paint.onion',gen:()=>({}),args:{},writes:[],label:'ONION SKIN',icon:'layers',
     tip:'Show a faint copy of the previous frame behind this one',on:()=>PT.ui().onion!==false,
     run:()=>{const u=PT.ui();u.onion=u.onion===false;} },
-  { id: 'paint.pickup', args: {}, keys: ['b'], label: 'PICK UP', icon: 'pickup', tip: 'Drag over a shape to use it as a brush',
+  { id: 'paint.pickup', whyNot: 'Open the picture first', args: {}, keys: ['b'], label: 'PICK UP', icon: 'pickup', tip: 'Drag over a shape to use it as a brush',
     when: painting, gen: () => ({}), run: () => { PT.ui().tool = 'BRUSH'; } },
   { id: 'paint.step', args: { d: 'int' }, keys: ['[', ']'], keyArgs: (c, key) => ({ d: key === '[' ? -1 : 1 }),
     label: (c, a) => a.d < 0 ? 'PREVIOUS FRAME' : 'NEXT FRAME', icon: (c, a) => a.d < 0 ? 'left' : 'right',
@@ -266,7 +266,7 @@ C.defs('vid', [
   { id: 'paint.clear', args: {}, label: 'CLEAR THE FRAME', short: 'CLEAR', icon: 'del', tip: 'The frame filled with the background colour',
     when: c => has(c) || PT.room(c.s), whyNot: 'The clip memory is full', gen: () => ({}),
     run: c => { const u = PT.ui(), px = new Uint8Array(PT.FRAME_BYTES).fill(u.bg & 255); PT.protect(PT.frameOf(c.s, u.slot, u.frame), px); return PT.putOps(c.s, u.slot, has(c) ? u.frame : 0, px); } },
-  { id: 'paint.tool', args: { key: 'str' }, label: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.name : 'A TOOL'; }, icon: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.icon : 'pencil'; },
+  { id: 'paint.tool', whyNot: (_c, a) => 'There is no tool called ' + a.key, args: { key: 'str' }, label: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.name : 'A TOOL'; }, icon: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.icon : 'pencil'; },
     tip: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.tip : 'Choose a tool'; }, on: (c, a) => PT.ui().tool === a.key,
     when: (c, a) => !!PT.toolOf(String(a.key)), gen: (c, r) => PT.tools.length ? { key: PT.tools[rnd(r, PT.tools.length)].key } : null,
     run: (c, a) => { PT.ui().tool = String(a.key); } },
@@ -287,7 +287,7 @@ C.defs('vid', [
     gen: (c, r) => ({ value: rnd(r, PT.BRUSHES.length) }), run: (c, a) => { PT.ui().brush = clamp(a.value | 0, -1, PT.BRUSHES.length - 1); } },
   { id: 'paint.mode', args: { value: 'int' }, label: 'DRAW MODE', noIcon: 'a choice', tip: 'The brush in the colour, in its own colours, or all of it',
     get: () => PT.ui().mode | 0, opts: () => PT.MODES.slice(), gen: (c, r) => ({ value: rnd(r, PT.MODES.length) }), run: (c, a) => { PT.ui().mode = clamp(a.value | 0, 0, PT.MODES.length - 1); } },
-  { id: 'paint.opt', needs: () => { const t = PT.toolOf(PT.ui().tool), w = PT.tools.find(q => (q.opts || []).length); return (t && (t.opts || []).length) || !w ? null : ['paint.tool', { key: w.key }]; }, args: { key: 'str', value: 'int' }, label: (c, a) => { const q = optSpec(a.key); return q ? q.label : 'A SETTING'; }, noIcon: 'a number or a choice',
+  { id: 'paint.opt', whyNot: (_c, a) => 'There is no setting called ' + a.key, needs: () => { const t = PT.toolOf(PT.ui().tool), w = PT.tools.find(q => (q.opts || []).length); return (t && (t.opts || []).length) || !w ? null : ['paint.tool', { key: w.key }]; }, args: { key: 'str', value: 'int' }, label: (c, a) => { const q = optSpec(a.key); return q ? q.label : 'A SETTING'; }, noIcon: 'a number or a choice',
     tip: (c, a) => { const q = optSpec(a.key); return q ? q.tip : 'A setting of the tool'; }, when: (c, a) => !!optSpec(a.key),
     get: (c, a) => PT.optsOf(PT.ui().tool)[String(a.key)] | 0, opts: (c, a) => { const q = optSpec(a.key); return q && q.list ? q.list.slice() : []; },
     gen: (c, r) => { const l = (PT.toolOf(PT.ui().tool) || { opts: [] }).opts || []; if (!l.length) return null; const q = l[rnd(r, l.length)]; return { key: q.key, value: q.list ? rnd(r, q.list.length) : (q.min || 0) + rnd(r, q.max - (q.min || 0) + 1) }; },

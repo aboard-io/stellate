@@ -190,7 +190,7 @@ const made = c => {
     get words() { return c.words; }, get examples() { return c.examples; }, get next() { return c.next; }, get spares() { return c.spares; },
     get goes() { return c.goes ?? GOES.test(c.id); }, get outside() { return c.outside; },
     ...(c.on && { pressed: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => c.on?.(ctx, args) }),
-    needs: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => { const n = c.needs?.(ctx, args); return !n ? [] : Array.isArray(n[0]) ? n : [n]; },
+    needs: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => { const n = c.needs?.(ctx, args); return /** @type {[string, CommandArgs][]} */ (!n ? [] : Array.isArray(n[0]) ? n : [n]); },
     can: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => able(c, ctx, args) || refusedFor(c, ctx, args),
     asks: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args, /** @type {ExecOpts} */ how) => question(c, ctx, args, how),
     acts: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args, /** @type {ExecOpts} */ how) => c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args, how) : null,
@@ -224,7 +224,8 @@ C.rules = []; C.strict = false;
 // Chance is this session's number and how many commands were run: what is tried falls as it will when it is done, and the same session run
 // again from the same number falls the same way
 C.session = typeof document === 'undefined' ? 1 : 1 + Math.floor(Math.random() * 2147483645);
-let acts = 0; /** @type {number | null} */ let thrown = null;
+let acts = 0;
+/** @type {number | null} */ let thrown = null;
 C.dice = M.dice = () => { thrown = ((thrown ?? (C.session + acts * 7919) % 2147483646 + 1) * 48271) % 2147483647; return thrown / 2147483647; };
 const engine = C.engine = G.createLive({
   join: '.', undo: 'edit.undo',
@@ -254,7 +255,7 @@ const engine = C.engine = G.createLive({
   ask: (q, go) => {
     const { kind, ...o } = /** @type {any} */ (q);
     if (kind === 'confirm') Host.confirm(o, () => result(go(undefined, { confirmed: true })));
-    else Host.prompt(o, (/** @type {string} */ value) => result(go(a => ({ .../** @type {CommandArgs} */ (a), value }))));
+    else Host.prompt(o, (/** @type {string} */ value) => result(go((/** @type {unknown} */ a) => ({ .../** @type {CommandArgs} */ (a), value }))));
   },
   // (the song playing itself is not something done)
   began: (e, args, how) => { ++acts; thrown = null; window.S88Faults?.did(e.id); for (const f of C.watchers) f(e.id, /** @type {CommandArgs} */ (args), /** @type {ExecOpts} */ (how)); },
@@ -273,7 +274,7 @@ const engine = C.engine = G.createLive({
   noted: more => { const { before, ...rest } = /** @type {{ before?: Op | undefined }} */ (more), step = latest(); return 'front' in rest ? { ...rest, step: step !== before ? step : undefined } : {}; },
   // what must be so after every command (tests/rules). With strict on, each that is asked for is held against them
   rules: C.rules, get check() { return C.strict; },
-  parts: () => [...hints].map(([name, h]) => ({ name, hints: h })),
+  parts: () => [...hints].map(([name, h]) => ({ name, hints: (/** @type {any} */ c) => h(c) })),
   history: { steps: () => Doc.history.length, get canUndo() { return C.when('edit.undo'); }, get canRedo() { return C.when('edit.redo'); }, undo() { C.exec('edit.undo'); }, redo() { C.exec('edit.redo'); } },
 });
 const latest = () => Doc.history.at(-1)?.ops.at(-1);

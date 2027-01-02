@@ -136,7 +136,7 @@ interface S88CApi {
   surface(options?: import('../lib/command-graph/index.js').CommandMapOptions & { at?: { track: number; pattern: number } } | { goal: CreativeGoal }): import('../lib/command-graph/index.js').CommandMap;
   /** how a value reads on every surface */
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
-  reached: Map<string, number>;
+  reached: ReadonlyMap<string, number>;
   readonly ran: { id: string; args: CommandArgs; at?: FrontPlace }[];
   /** the engine that every command is run by (command-graph's createLive): its registry is the only list of them */
   engine: import('../lib/command-graph/index.js').Live;

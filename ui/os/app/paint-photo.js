@@ -279,7 +279,7 @@ C.defs('vid', [
   { id: 'paint.photo.take', needs: c => has(c) ? null : ['paint.clear', {}], args: {}, label: 'RETOUCH THIS FRAME', short: 'THIS FRAME', icon: 'pickup', tip: 'The frame shown taken up as the photo, to retouch and keep again', writes: [],
     when: has, whyNot: 'The slot is empty: nothing to retouch', gen: c => has(c) ? {} : null,
     run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot)), px = PT.frameOf(c.s, u.slot, clamp(u.frame | 0, 0, cl.n - 1)); if (px) PP.hold(cl.name, { w: PT.W, h: PT.H, data: PH.rgbaOf(px, cl.pal) }); } },
-  { id: 'paint.photo.set', args: { key: 'str', value: 'int' }, label: (c, a) => (SET[String(a.key)] || { label: 'A SETTING' }).label, noIcon: 'a number or a choice', writes: [],
+  { id: 'paint.photo.set', whyNot: (_c, a) => 'There is no setting called ' + a.key, args: { key: 'str', value: 'int' }, label: (c, a) => (SET[String(a.key)] || { label: 'A SETTING' }).label, noIcon: 'a number or a choice', writes: [],
     tip: (c, a) => (SET[String(a.key)] || { tip: 'A setting of the photo' }).tip, when: (c, a) => String(a.key) in SET,
     get: (c, a) => /** @type {any} */ (PP.get())[String(a.key)] | 0, opts: (c, a) => { const q = SET[String(a.key)]; return q && q.list ? q.list.slice() : []; },
     gen: (c, r) => { const q = PP.SETTINGS[rnd(r, PP.SETTINGS.length)]; return { key: q.key, value: q.min + rnd(r, q.max - q.min + 1) }; },

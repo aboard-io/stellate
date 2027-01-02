@@ -373,12 +373,12 @@ C.defs('global', [
       if (a.over) return;
       const mine = ending = setTimeout(() => { if (mine === ending && M.transport?.playing) C.exec('transport.stop', {}); }, (to - from + 1) * bar * 15000 / c.s.bpm);
     } },
-  { id: 'score.write', args: { heardAt: 'num?', bar: 'int?', right: 'str?', left: 'str?', notes: 'str?', t: 'int?' }, label: 'WRITE NOTES', icon: 'pencil', writes: ['tracks', 'scenes', 'sections'],
+  { id: 'score.write', args: { heardAt: 'num?', bar: 'int?', right: 'str?', left: 'str?', notes: 'str?', t: 'int?' }, label: 'WRITE NOTES', icon: 'pencil', writes: ['tracks', 'scenes', 'sections', 'automation'],
     tip: 'Write notes for one or both hands from the chosen bar. This replaces those bars and adds more if needed.', words: ['compose', 'melody', 'tune', 'type', 'enter', 'add notes', 'piano', 'both hands', 'left hand', 'right hand', 'bass'],
     spares: ['note.add', 'phrase.put', 'track.select', 'pattern.new', 'pattern.length', 'section.add', 'cell.set'],
     examples: [{ say: 'a bar for both hands', args: { bar: 1, right: 'd5 [g5 f#5] [g5 a5]', left: 'g3 [b3 d4] b3' } }, { say: 'three bars of a tune', args: { bar: 1, right: 'c5 d5 e5 g5 | e5@2 d5@2 | c5@4' } }],
     when: (c, a) => !writing(c.s, a).why, whyNot: (c, a) => writing(c.s, a).why, gen: (c, r) => ({ bar: 1 + Math.floor(r() * 12), right: some(r, ['c5 e5 g5', '[c5 d5] e5 ~', 'c5@3 | d5@3']), ...r() < 0.5 ? { left: 'c3 g3' } : {} }), run: (c, a) => write(c.s, a) },
-  { id: 'score.copy', args: { ...WHERE, to: 'int?', times: 'int?', step: 'int?', into: 'str?', rest: 'bool?' }, label: 'COPY BARS', icon: 'dup', writes: ['tracks', 'scenes', 'sections', 'progs', 'prog'],
+  { id: 'score.copy', args: { ...WHERE, to: 'int?', times: 'int?', step: 'int?', into: 'str?', rest: 'bool?' }, label: 'COPY BARS', icon: 'dup', writes: ['tracks', 'scenes', 'sections', 'progs', 'prog', 'automation'],
     tip: 'Copy one or both hands to another bar. Set step to move each successive copy up or down the scale.', words: ['repeat', 'again', 'duplicate', 'sequence', 'paste', 'strain'], spares: ['cell.repeat', 'section.own', 'pattern.duplicate'],
     examples: [{ say: 'repeat the first eight bars', args: { bars: '1-8' } }, { say: 'copy bar 1 to the left hand in bar 2, an octave lower', args: { bars: '1', to: 2, hand: 'right', into: 'left' } }, { say: 'repeat two bars three times, a scale step lower each time', args: { bars: '1-2', to: 3, times: 3, step: -1, hand: 'right' } }],
     when: (c, a) => !copying(c.s, a).why, whyNot: (c, a) => copying(c.s, a).why, needs: (c, a) => first(c.s, a), gen: (c, r) => ({ bars: '1-2', times: 1 + Math.floor(r() * 2), step: Math.floor(r() * 3) - 1 }),

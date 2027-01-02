@@ -115,16 +115,16 @@ C.defs('mod', [
   { id: 'lfo.glide', args: { k: 'int' }, label: 'LFO GLIDE', short: 'GLIDE', noIcon: 'a slider', requires: ['mod.lfo'],
     tip: 'How rounded the shape is. Of drawn steps and GLIDE S&H: how much of each step glides from the last',
     value: lfoV('glide', { fmt: C.fmt.pct }), gen: (c, r) => ({ k: 0, value: rnd(r, 101) }) },
-  { id: 'lfo.step', place: ['tracks.@track.patch.lfo.$k.steps.$i', 'tracks.@track.kit.@pad.lfo.$k.steps.$i'], args: { i: 'int', k: 'int', value: 'int' }, label: 'A DRAWN STEP', noIcon: 'drawn', when: (c, a) => hasLfo(c, a) && a.i >= 0 && a.i < 32,
+  { id: 'lfo.step', whyNot: (c, a) => hasLfo(c, a) ? 'An LFO has steps 1 to 32' : 'This sound has no such LFO', place: ['tracks.@track.patch.lfo.$k.steps.$i', 'tracks.@track.kit.@pad.lfo.$k.steps.$i'], args: { i: 'int', k: 'int', value: 'int' }, label: 'A DRAWN STEP', noIcon: 'drawn', when: (c, a) => hasLfo(c, a) && a.i >= 0 && a.i < 32,
     tip: 'Draw the steps with the mouse or a finger',
     gen: (c, r) => ({ k: 0, i: rnd(r, 16), value: rnd(r, 201) - 100 }),
     run: (c, a) => { const st = stepsOf(lfoOf(c, a)); if (a.i >= st.length) return []; const v = Math.max(-100, Math.min(100, Math.round(a.value))), drawn = asDrawn(c, a); if (!drawn.length && Array.isArray(lfoOf(c, a).steps) && lfoOf(c, a).steps.length && st[a.i] === v) return []; st[a.i] = v; return drawn.concat([O.set(PP(c).concat('lfo', a.k, 'steps'), st)]); } },
-  { id: 'lfo.steps', args: { k: 'int', n: 'int' }, label: (c, a) => (a.n === 32 ? '32' : '16') + ' STEPS', noIcon: 'its label', when: (c, a) => hasLfo(c, a) && (a.n === 16 || a.n === 32),
+  { id: 'lfo.steps', whyNot: (c, a) => hasLfo(c, a) ? 'An LFO has 16 steps or 32' : 'This sound has no such LFO', args: { k: 'int', n: 'int' }, label: (c, a) => (a.n === 32 ? '32' : '16') + ' STEPS', noIcon: 'its label', when: (c, a) => hasLfo(c, a) && (a.n === 16 || a.n === 32),
     on: (c, a) => stepsOf(lfoOf(c, a)).length === a.n, tip: (c, a) => 'Draw ' + (a.n === 32 ? 'thirty-two' : 'sixteen') + ' steps',
     gen: (c, r) => ({ k: 0, n: r() < 0.5 ? 16 : 32 }),
     run: (c, a) => { const st = stepsOf(lfoOf(c, a)), drawn = asDrawn(c, a); if (!drawn.length && st.length === a.n && (lfoOf(c, a).steps || []).length) return []; const out = Array.from({ length: a.n }, (_, i) => st[Math.floor(i * st.length / a.n)]); return drawn.concat([O.set(PP(c).concat('lfo', a.k, 'steps'), out)]); } },
   { id: 'lfo.rate', args: { k: 'int' }, label: 'LFO RATE', short: 'RATE', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'Free rate, 0.02 Hz to 80 Hz', value: lfoV('rate'), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 128) }) },
-  { id: 'lfo.delay', args: { k: 'int' }, label: 'LFO DELAY', short: 'DELAY', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'How long the LFO takes to come in, once it has begun', value: lfoV('delay', { max: 5000, step: 10, fmt: C.fmt.ms }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 5000) }) },
+  { id: 'lfo.delay', args: { k: 'int' }, label: 'LFO DELAY', short: 'DELAY', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'How long the LFO takes to come in, once it has begun', value: lfoV('delay', { min: 0, max: 5000, step: 10, fmt: C.fmt.ms }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 5000) }) },
   { id: 'lfo.wait', args: { k: 'int' }, label: 'LFO WAIT', short: 'WAIT', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'How long after the note the LFO begins', value: lfoV('wait', { min: 0, max: 5000, def: 0, step: 10, fmt: C.fmt.ms }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 5000) }) },
   { id: 'lfo.phase', args: { k: 'int' }, label: 'LFO PHASE', short: 'PHASE', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'Where in its turn the LFO starts, in degrees', value: lfoV('phase', { min: 0, max: 360, def: 0 }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 361) }) },
   { id: 'lfo.skew', args: { k: 'int' }, label: 'LFO SKEW', short: 'SKEW', noIcon: 'a slider', requires: ['mod.lfo'], tip: "The middle of the turn, earlier or later. A square's width", value: lfoV('skew', { min: -100, max: 100, def: 0, fmt: C.fmt.signed }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 201) - 100 }) },
@@ -149,7 +149,7 @@ C.defs('mod', [
   { id: 'mod.src', args: { k: 'int' }, label: 'ROUTE SOURCE', noIcon: 'a choice', requires: ['mod.route'], tip: (c, a) => 'Route ' + (a.k + 1) + ' source', value: routeV('src', { choices: () => M.MOD_SRCS }), gen: (c, r) => ({ k: rnd(r, 6), value: rnd(r, M.MOD_SRCS.length) }) },
   { id: 'mod.group', args: { k: 'int', value: 'int' }, label: 'ROUTE DESTINATION GROUP', noIcon: 'a choice', requires: ['mod.route'], tip: (c, a) => 'Route ' + (a.k + 1) + ' destination group',
     gen: (c, r) => ({ k: rnd(r, 6), value: rnd(r, GROUPS().length) }), run: (c, a) => { const ds = groupDests(a.value); return ds.length ? [O.set(PP(c).concat('mod', a.k, 'dst'), ds[0])] : []; } },
-  { id: 'mod.dst', place: ['tracks.@track.patch.mod.$k.dst', 'tracks.@track.kit.@pad.mod.$k.dst'], args: { k: 'int', value: 'str' }, label: 'ROUTE DESTINATION', noIcon: 'a choice', when: (c, a) => hasRoute(c, a) && !!(M.destOf && M.destOf(a.value)),
+  { id: 'mod.dst', whyNot: (c, a) => hasRoute(c, a) ? 'There is no ' + a.value + ' to move' : 'This sound has no such route', place: ['tracks.@track.patch.mod.$k.dst', 'tracks.@track.kit.@pad.mod.$k.dst'], args: { k: 'int', value: 'str' }, label: 'ROUTE DESTINATION', noIcon: 'a choice', when: (c, a) => hasRoute(c, a) && !!(M.destOf && M.destOf(a.value)),
     tip: (c, a) => { const d = M.destOf && M.destOf(dstId((patchOf(c).mod || [])[a.k] || {})); return 'Route ' + (a.k + 1) + ' destination'; },
     gen: (c, r) => ({ k: rnd(r, 6), value: M.DESTS[1 + rnd(r, M.DESTS.length - 1)].id }), run: (c, a) => [O.set(PP(c).concat('mod', a.k, 'dst'), a.value)] },
   { id: 'mod.via', args: { k: 'int' }, label: 'ROUTE VIA', short: 'VIA', noIcon: 'a choice', requires: ['mod.route'], tip: (c, a) => 'Scale route ' + (a.k + 1) + ' by a second source, as the wheel scales vibrato',
@@ -157,7 +157,7 @@ C.defs('mod', [
   { id: 'mod.amt', args: { k: 'int' }, label: 'ROUTE AMOUNT', short: 'AMOUNT', noIcon: 'a slider', requires: ['mod.route'],
     tip: (c, a) => { const u = unitOf((patchOf(c).mod || [])[a.k]).unit; return 'Route amount, ' + ({ ct: 'in cents', st: 'in semitones', dB: 'in dB at the top of its source' }[u] || 'positive or negative'); },
     value: routeV('amt', { fmt: (/** @type {number} */ v) => C.fmt.signed(Math.round(v)) }), gen: (c, r) => ({ k: rnd(r, 6), value: rnd(r, 201) - 100 }) },
-  { id: 'mod.add', args: { g: 'int' }, label: 'ADD A ROUTE', icon: 'plus', when: (c, a) => !!GROUPS()[a.g] && freeSlot(c) >= 0,
+  { id: 'mod.add', whyNot: (c, a) => GROUPS()[a.g] ? 'Every route of this sound is taken. Remove one first' : 'There is no such group of sources', args: { g: 'int' }, label: 'ADD A ROUTE', icon: 'plus', when: (c, a) => !!GROUPS()[a.g] && freeSlot(c) >= 0,
     tip: (c, a) => 'Add a route to ' + (GROUPS()[a.g] ? GROUPS()[a.g].name : ''), gen: (c, r) => ({ g: rnd(r, GROUPS().length) }),
     run: (c, a) => {
       const k = freeSlot(c), mod = patchOf(c).mod || [], P = PP(c).concat('mod');
@@ -392,7 +392,7 @@ const okDest = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!
 const anyDest = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ds = M.DESTS.filter(x => x.id !== 'OFF'); return { dst: ds[rnd(r, ds.length)].id, t: rnd(r, c.s.tracks.length) }; };
 C.need('mod.dest', okDest, 'a destination that exists, on a track that does (dst, t)');
 C.defs('global', [
-  { id: 'mod.modulate', args: { dst: 'str', t: 'int', src: 'int?', stay: 'bool?' }, label: (c, a) => 'MODULATE ' + A.destLabel(a.dst, a.t) + '…', icon: 'pMod', when: (c, a) => okDest(c, a) && (patchOfT(a.t != null ? a.t : c.t) || /** @type {Partial<Patch>} */ ({})).mod != null,
+  { id: 'mod.modulate', whyNot: (c, a) => okDest(c, a) ? 'Choose a track with a sound of its own' : 'There is no ' + a.dst + ' to move', args: { dst: 'str', t: 'int', src: 'int?', stay: 'bool?' }, label: (c, a) => 'MODULATE ' + A.destLabel(a.dst, a.t) + '…', icon: 'pMod', when: (c, a) => okDest(c, a) && (patchOfT(a.t != null ? a.t : c.t) || /** @type {Partial<Patch>} */ ({})).mod != null,
     tip: (c, a) => 'Add an LFO route to ' + A.destLabel(a.dst, a.t) + ' and open MOD', gen: anyDest,
     run: (c, a) => {
       const t = a.t != null ? a.t : c.t; if (t !== U.track) A.selectTrack(t);

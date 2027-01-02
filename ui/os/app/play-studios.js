@@ -519,8 +519,7 @@ AA.playState = {
 C.defs('studios', [
   { id: 'play.run', args: { on: 'int?' }, label: () => (PS.run ? 'STOP' : 'PLAY'), icon: () => (PS.run ? 'stop' : 'play'),
     on: () => PS.run,
-    tip: 'Start or stop this studio playing by itself, without the song',
-    when: () => true, gen: () => ({}),
+    tip: 'Start or stop this studio playing by itself, without the song', gen: () => ({}),
     run: (c, a) => {
       PS.run = a.on != null ? !!a.on : !PS.run;
       if (PS.run) {
@@ -529,8 +528,7 @@ C.defs('studios', [
       }
     } },
   { id: 'play.solarChord', args: { dir: 'int?' }, label: 'NEXT CHORD', icon: 'chord',
-    tip: 'Walk the Sun to the next chord in your sequence and hear it',
-    when: () => true, gen: () => ({ dir: 1 }),
+    tip: 'Walk the Sun to the next chord in your sequence and hear it', gen: () => ({ dir: 1 }),
     run: (c, a) => {
       ensurePlayReady('solar');
       const chs = ensureChords(), d = a.dir == null ? 1 : (a.dir >= 0 ? 1 : -1);
@@ -540,7 +538,7 @@ C.defs('studios', [
       playChord(ch);
       Host.say('SUN CHORD: ' + H.name(ch, M.song));
     } },
-  { id: 'play.solarOrbit', args: { t: 'int', radius: 'num?', steps: 'int?' }, label: 'MOVE ORBIT', icon: 'noteOrbit',
+  { id: 'play.solarOrbit', whyNot: c => 'The song has tracks 1 to ' + c.s.tracks.length, args: { t: 'int', radius: 'num?', steps: 'int?' }, label: 'MOVE ORBIT', icon: 'noteOrbit',
     tip: 'Move a planet orbit to adjust pitch register, rhythm density, and room depth',
     when: (c, a) => !!c.s.tracks[a.t | 0], gen: () => ({ t: 0, radius: 0.5, steps: 5 }),
     run: (c, a) => {
@@ -559,8 +557,7 @@ C.defs('studios', [
       return [O.set(['tracks', t, 'sends', 0], sendVal)];
     } },
   { id: 'play.solarCommit', args: {}, label: 'COMMIT TO SONG', icon: 'check',
-    tip: 'Stamp the active planetary orbits as Euclidean patterns in the song',
-    when: () => M.song.tracks.length > 0, gen: () => ({}),
+    tip: 'Stamp the active planetary orbits as Euclidean patterns in the song', gen: () => ({}),
     run: c => {
       syncSolarPlanets();
       const chs = ensureChords(), ch = chs[PS.solar.chordIdx % chs.length], notes = chordMidis(ch, 3);
@@ -583,13 +580,13 @@ C.defs('studios', [
       Host.say('Stamped orbital patterns into ' + ops.length + ' track' + (ops.length === 1 ? '' : 's'));
       return ops;
     } },
-  { id: 'play.gardenTool', args: { tool: 'str' }, label: (c, a) => String(a.tool || 'STONE').toUpperCase(), icon: 'vidFlower',
+  { id: 'play.gardenTool', whyNot: 'The tools are stone, reed, firefly and erase', args: { tool: 'str' }, label: (c, a) => String(a.tool || 'STONE').toUpperCase(), icon: 'vidFlower',
     tip: 'Pick what to place in the Sound Garden: STONE, REED, FIREFLY, or ERASE',
     when: (c, a) => ['STONE', 'REED', 'FIREFLY', 'ERASE'].includes(String(a.tool || '').toUpperCase()),
     on: (c, a) => PS.garden.tool === String(a.tool || '').toUpperCase(),
     gen: () => ({ tool: 'STONE' }),
     run: (c, a) => { PS.garden.tool = String(a.tool || 'STONE').toUpperCase(); } },
-  { id: 'play.gardenWeather', args: { preset: 'str' }, label: (c, a) => String(a.preset || 'DAWN').toUpperCase(), icon: 'vidSunrise',
+  { id: 'play.gardenWeather', whyNot: () => 'The weathers are ' + WEATHERS.map(x => x.id.toLowerCase()).join(', '), args: { preset: 'str' }, label: (c, a) => String(a.preset || 'DAWN').toUpperCase(), icon: 'vidSunrise',
     tip: 'Set the Sound Garden weather, tuning the song key, scale, and tempo',
     when: (c, a) => WEATHERS.some(w => w.id === String(a.preset || '').toUpperCase()),
     on: (c, a) => PS.garden.weather === String(a.preset || '').toUpperCase(),
@@ -601,8 +598,7 @@ C.defs('studios', [
       return [O.set(['key'], w.key), O.set(['scale'], w.scale), O.set(['bpm'], w.bpm)];
     } },
   { id: 'play.gardenClear', args: {}, label: 'REPLANT', icon: 'newdoc',
-    tip: 'Clear the Sound Garden and grow a fresh balanced grove',
-    when: () => true, gen: () => ({}),
+    tip: 'Clear the Sound Garden and grow a fresh balanced grove', gen: () => ({}),
     run: () => {
       PS.garden.plants = [];
       PS.garden.flies = [];
@@ -611,7 +607,7 @@ C.defs('studios', [
       seedGarden();
       Host.say('Replanted a fresh Sound Garden');
     } },
-  { id: 'play.gardenCapture', args: {}, label: 'CAPTURE LOOP', icon: 'rec',
+  { id: 'play.gardenCapture', whyNot: 'Choose a track of notes first', args: {}, label: 'CAPTURE LOOP', icon: 'rec',
     tip: 'Stamp the Sound Garden melody into the selected track pattern',
     when: () => { const tr = M.song.tracks[U.track]; return !!tr && tr.mode !== 4; },
     gen: () => ({}),
@@ -630,7 +626,7 @@ C.defs('studios', [
       Host.say('Captured ' + written.length + ' garden notes to ' + tr.name);
       return [O.set(['tracks', t, 'patterns', pi, 'notes'], written)];
     } },
-  { id: 'play.storySelect', args: { k: 'int' }, label: (c, a) => 'SCENE ' + ((a.k | 0) + 1), icon: 'vidInMix',
+  { id: 'play.storySelect', whyNot: 'The story has pictures 1 to 4', args: { k: 'int' }, label: (c, a) => 'SCENE ' + ((a.k | 0) + 1), icon: 'vidInMix',
     tip: 'Select a Storyboard panel and hear its chord',
     when: (c, a) => (a.k | 0) >= 0 && (a.k | 0) < 4,
     on: (c, a) => PS.story.sel === (a.k | 0),
@@ -644,7 +640,7 @@ C.defs('studios', [
       if (c.s.sections[k]) U.arrange.at = k;
       Host.say('SCENE ' + (k + 1) + ': ' + PS.story.cards[k].title + ' · ' + H.name(ch, M.song));
     } },
-  { id: 'play.storyMood', args: { k: 'int', mood: 'str' }, label: (c, a) => String(a.mood || 'BRIGHTER').toUpperCase(), icon: 'chord',
+  { id: 'play.storyMood', whyNot: 'Choose a picture, and brighter, darker or a twist', args: { k: 'int', mood: 'str' }, label: (c, a) => String(a.mood || 'BRIGHTER').toUpperCase(), icon: 'chord',
     tip: 'Change a Storyboard panel chord: BRIGHTER, DARKER, or TWIST',
     when: (c, a) => (a.k | 0) >= 0 && (a.k | 0) < 4 && ['BRIGHTER', 'DARKER', 'TWIST'].includes(String(a.mood || '').toUpperCase()),
     gen: () => ({ k: 0, mood: 'BRIGHTER' }),
@@ -663,7 +659,7 @@ C.defs('studios', [
       Host.say('SCENE ' + (k + 1) + ' ' + mood + ': ' + H.name(chs[k], M.song));
       return [O.set(['progs'], progs)];
     } },
-  { id: 'play.storyCaption', args: { k: 'int', text: 'str?' }, label: 'EDIT CAPTION', icon: 'pencil',
+  { id: 'play.storyCaption', whyNot: 'The story has pictures 1 to 4', args: { k: 'int', text: 'str?' }, label: 'EDIT CAPTION', icon: 'pencil',
     tip: 'Write a lyric or story cue on this Storyboard panel',
     when: (c, a) => (a.k | 0) >= 0 && (a.k | 0) < 4,
     gen: () => ({ k: 0, text: 'Warm light over the drums' }),
@@ -676,8 +672,7 @@ C.defs('studios', [
       }
     } },
   { id: 'play.storyKeep', args: {}, label: 'WRITE TO SONG', icon: 'check',
-    tip: 'Write all four Storyboard chords and scene names into your song',
-    when: () => true, gen: () => ({}),
+    tip: 'Write all four Storyboard chords and scene names into your song', gen: () => ({}),
     run: c => {
       const progs = c.s.progs && c.s.progs.length ? O.clone(c.s.progs) : [{ name: 'STORY', chords: ensureChords() }];
       while (progs[0].chords.length < 4) progs[0].chords.push(fillChord(progs[0].chords.length));
@@ -696,13 +691,13 @@ C.defs('studios', [
       Host.say('Wrote 4-scene Storyboard into song arrangement');
       return ops;
     } },
-  { id: 'play.pocketMode', args: { mode: 'str' }, label: (c, a) => String(a.mode || 'HARP').toUpperCase(), icon: 'piano',
+  { id: 'play.pocketMode', whyNot: 'It is a harp, a ribbon or pads', args: { mode: 'str' }, label: (c, a) => String(a.mode || 'HARP').toUpperCase(), icon: 'piano',
     tip: 'Switch Pocket Instrument between HARP, RIBBON, and PADS',
     when: (c, a) => ['HARP', 'RIBBON', 'PADS'].includes(String(a.mode || '').toUpperCase()),
     on: (c, a) => PS.pocket.mode === String(a.mode || '').toUpperCase(),
     gen: () => ({ mode: 'HARP' }),
     run: (c, a) => { PS.pocket.mode = String(a.mode || 'HARP').toUpperCase(); PS.pocket.activeIdx = -1; } },
-  { id: 'play.pocketVoice', outside: 'it waits for a song to be made', args: { preset: 'str' }, label: (c, a) => String(a.preset || 'PIANO').toUpperCase(), icon: 'pSound',
+  { id: 'play.pocketVoice', whyNot: c => c.tr && c.tr.mode === 4 ? 'Choose a track of notes first' : 'The voices are ' + POCKET_VOICES.map(v => v.id.toLowerCase()).join(', '), outside: 'it waits for a song to be made', args: { preset: 'str' }, label: (c, a) => String(a.preset || 'PIANO').toUpperCase(), icon: 'pSound',
     tip: 'Load a physically modeled instrument voice onto the active track',
     when: (c, a) => POCKET_VOICES.some(v => v.id === String(a.preset || '').toUpperCase()) && !!c.tr && c.tr.mode !== 4,
     on: (c, a) => PS.pocket.voice === String(a.preset || '').toUpperCase(),
@@ -715,12 +710,12 @@ C.defs('studios', [
       Host.say('VOICE: ' + v.label);
       return null;
     } },
-  { id: 'play.pocketOct', args: { d: 'int' }, label: (c, a) => (a.d < 0 ? 'OCT -' : 'OCT +'), icon: (c, a) => (a.d < 0 ? 'left' : 'right'),
+  { id: 'play.pocketOct', whyNot: 'One octave up or down at a time', args: { d: 'int' }, label: (c, a) => (a.d < 0 ? 'OCT -' : 'OCT +'), icon: (c, a) => (a.d < 0 ? 'left' : 'right'),
     tip: 'Shift the Pocket Instrument range up or down one octave',
     when: (c, a) => Math.abs(a.d | 0) === 1,
     gen: () => ({ d: 1 }),
     run: (c, a) => { PS.pocket.oct = clamp(PS.pocket.oct + (a.d < 0 ? -1 : 1), -2, 2); Host.say('OCTAVE ' + (PS.pocket.oct >= 0 ? '+' : '') + PS.pocket.oct); } },
-  { id: 'play.subwayStop', args: { i: 'int' }, label: (c, a) => (SUBWAY_STATIONS[a.i | 0] || SUBWAY_STATIONS[0]).name, icon: 'chord',
+  { id: 'play.subwayStop', whyNot: 'There is no such station', args: { i: 'int' }, label: (c, a) => (SUBWAY_STATIONS[a.i | 0] || SUBWAY_STATIONS[0]).name, icon: 'chord',
     tip: 'Hear this chord station and add it to your Harmonic Subway route',
     when: (c, a) => !!SUBWAY_STATIONS[a.i | 0], gen: () => ({ i: 0 }),
     run: (c, a) => {
@@ -732,7 +727,7 @@ C.defs('studios', [
       playChord(st.ch);
       Host.say('STOP ' + PS.subway.route.length + ': ' + st.name + ' (' + H.name(st.ch, M.song) + ')');
     } },
-  { id: 'play.subwayLine', args: { line: 'str' }, label: (c, a) => String(a.line || 'GOLD').toUpperCase(), icon: 'chord',
+  { id: 'play.subwayLine', whyNot: 'There is no such line', args: { line: 'str' }, label: (c, a) => String(a.line || 'GOLD').toUpperCase(), icon: 'chord',
     tip: 'Load a signature transit chord progression line onto the Subway map',
     when: (c, a) => SUBWAY_LINES.some(l => l.id === String(a.line || '').toUpperCase()),
     on: (c, a) => PS.subway.line === String(a.line || '').toUpperCase(),
@@ -747,10 +742,9 @@ C.defs('studios', [
       Host.say(ln.label + ': ' + ln.stops.map(s => H.name(SUBWAY_STATIONS[s].ch, M.song)).join(' → '));
     } },
   { id: 'play.subwayClear', args: {}, label: 'CLEAR ROUTE', icon: 'del',
-    tip: 'Clear the plotted Subway chord stops to start a fresh route',
-    when: () => true, gen: () => ({}),
+    tip: 'Clear the plotted Subway chord stops to start a fresh route', gen: () => ({}),
     run: () => { PS.subway.route = []; PS.subway.activeStop = 0; Host.say('Cleared Subway route'); } },
-  { id: 'play.subwayCommit', args: {}, label: 'COMMIT ROUTE', icon: 'check',
+  { id: 'play.subwayCommit', whyNot: 'Go to a station first', args: {}, label: 'COMMIT ROUTE', icon: 'check',
     tip: 'Write the plotted Harmonic Subway stops into your song chord sequence',
     when: () => PS.subway.route.length > 0, gen: () => ({}),
     run: c => {
@@ -760,7 +754,7 @@ C.defs('studios', [
       Host.say('Committed ' + chs.length + '-stop Subway route to song chords');
       return [O.set(['progs'], progs)];
     } },
-  { id: 'play.duetNote', args: { deg: 'int' }, label: (c, a) => 'NOTE ' + ((a.deg | 0) + 1), icon: 'piano',
+  { id: 'play.duetNote', whyNot: 'Choose a note of the two octaves', args: { deg: 'int' }, label: (c, a) => 'NOTE ' + ((a.deg | 0) + 1), icon: 'piano',
     tip: 'Play a scale note into your Call phrase',
     when: (c, a) => (a.deg | 0) >= 0 && (a.deg | 0) <= 12, gen: () => ({ deg: 0 }),
     run: (c, a) => {
@@ -769,15 +763,14 @@ C.defs('studios', [
       PS.duet.call.push({ deg, midi, s: PS.duet.call.length * 1 });
       playNote(U.track, midi, 102, 260);
     } },
-  { id: 'play.duetStyle', args: { style: 'str' }, label: (c, a) => String(a.style || 'ANSWER').toUpperCase(), icon: 'mPOLY',
+  { id: 'play.duetStyle', whyNot: () => 'The styles are ' + DUET_STYLES.join(', ').toLowerCase(), args: { style: 'str' }, label: (c, a) => String(a.style || 'ANSWER').toUpperCase(), icon: 'mPOLY',
     tip: 'Pick how Stellate replies: ECHO, ANSWER, HARMONY, or JAZZ',
     when: (c, a) => DUET_STYLES.includes(String(a.style || '').toUpperCase()),
     on: (c, a) => PS.duet.style === String(a.style || '').toUpperCase(),
     gen: () => ({ style: 'ANSWER' }),
     run: (c, a) => { PS.duet.style = String(a.style || 'ANSWER').toUpperCase(); buildDuetAnswer(); Host.say('DUET STYLE: ' + PS.duet.style); } },
   { id: 'play.duetAnswer', args: {}, label: 'ANSWER ME', icon: 'play',
-    tip: 'Hear Stellate improvise a live musical answer to your Call phrase',
-    when: () => true, gen: () => ({}),
+    tip: 'Hear Stellate improvise a live musical answer to your Call phrase', gen: () => ({}),
     run: () => {
       const ans = buildDuetAnswer();
       const stepMs = Math.round(15000 / (M.song.bpm || 120));
@@ -785,10 +778,9 @@ C.defs('studios', [
       Host.say('Stellate answered in ' + PS.duet.style + ' style (' + ans.length + ' notes)');
     } },
   { id: 'play.duetClear', args: {}, label: 'NEW CALL', icon: 'newdoc',
-    tip: 'Clear your Call phrase to play a fresh idea',
-    when: () => true, gen: () => ({}),
+    tip: 'Clear your Call phrase to play a fresh idea', gen: () => ({}),
     run: () => { PS.duet.call = []; PS.duet.answer = []; Host.say('Ready for a new Call phrase'); } },
-  { id: 'play.duetKeep', args: {}, label: 'KEEP DUET', icon: 'check',
+  { id: 'play.duetKeep', whyNot: 'Choose a track of notes first', args: {}, label: 'KEEP DUET', icon: 'check',
     tip: 'Stamp both your Call and Stellate\'s Answer into the active track pattern',
     when: () => { const tr = M.song.tracks[U.track]; return !!tr && tr.mode !== 4; }, gen: () => ({}),
     run: c => {

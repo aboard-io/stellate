@@ -143,7 +143,7 @@ const slicesNow = () => { const s = M.samples[shownZone()]; return s && Array.is
 // what an operator stores for the chopped zone: an instrument's one recording by its name, a zone of several by its number
 const zoneValue = (/** @type {SampleGroup} */ g, /** @type {number} */ si) => g.idx.length > 1 ? si : D.sampleValue(g);
 C.defs('sample', [
-  { id: 'sample.audition', args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : ''; },
+  { id: 'sample.audition', whyNot: (_c, a) => 'No sample called ' + a.group, args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : 'Hear a sample before you take it'; },
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
   { id: 'sample.use', whyNot: (_c, a) => !groupNamed(a.group || U.sample.sel) ? (a.group ? 'No sample called ' + a.group : 'Choose a sample first') : place(a).tr ? 'An AUDIO track plays takes, not samples' : 'There is no such track', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?', alone: 'bool?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a) + (a.alone ? ', with no other layer' : ''), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
   { id: 'sample.play', whyNot: 'Choose a sample first', args: {}, label: 'PLAY ON THE TRACK', short: 'PLAY', icon: 'play', when: () => !!groupNamed(U.sample.sel), tip: () => 'Put it on ' + target() + ' and play it', gen: () => ({}),
@@ -187,7 +187,7 @@ C.defs('sample', [
         O.set(['tracks',c.t,'patterns',c.p],{...c.pat,len:16,notes}),
         ...(c.tr.host ? [O.set(['tracks', c.t, 'host'], null)] : [])];
     } },
-  { id: 'tape.grab', outside: 'it takes what was heard out of the sound engine', args: { back: 'num', len: 'num' }, label: 'KEEP A PIECE OF THE TAPE', icon: 'rec', tip: 'The last 30 seconds of the mix. Drag across to keep a piece as a sample', when: (c, a) => a.len > 0.05 && a.back > 0, gen: (c, r) => ({ back: 2 + rnd(r, 20), len: 1 + rnd(r, 2) }),
+  { id: 'tape.grab', whyNot: 'Choose a stretch of the tape that is longer than that', outside: 'it takes what was heard out of the sound engine', args: { back: 'num', len: 'num' }, label: 'KEEP A PIECE OF THE TAPE', icon: 'rec', tip: 'The last 30 seconds of the mix. Drag across to keep a piece as a sample', when: (c, a) => a.len > 0.05 && a.back > 0, gen: (c, r) => ({ back: 2 + rnd(r, 20), len: 1 + rnd(r, 2) }),
     run: (c, a) => Promise.resolve(M.grabTape ? M.grabTape(a.back, a.len) : -1).then(i => { if (i >= 0 && M.samples[i]) { U.sample.cat = 'USER'; U.sample.sel = M.samples[i].name; Host.say('Kept ' + a.len.toFixed(1) + ' s as ' + M.samples[i].name); } return null; }) },
 ]);
 // ---- the vintage sample path (section 62): how the operator reads between frames (INTERP), the codec its sample was

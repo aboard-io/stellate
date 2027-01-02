@@ -381,8 +381,7 @@ AA.jam = {
 C.defs('studios', [
   { id: 'jam.join', args: { room: 'str?', mode: 'str?', url: 'str?' }, label: () => J.connected ? 'REJOIN JAM' : 'START JAM', icon: 'pBand',
     on: () => J.connected,
-    tip: 'Start or join a live multiuser OST jam room',
-    when: () => true, gen: () => ({ room: 'STELLATE-1', mode: 'local' }),
+    tip: 'Start or join a live multiuser OST jam room', gen: () => ({ room: 'STELLATE-1', mode: 'local' }),
     run: (c, a) => { join({ room: a.room, mode: a.mode, url: a.url }); } },
   { id: 'jam.leave', args: {}, label: 'LEAVE JAM', icon: 'stop',
     tip: 'Disconnect from the current multiuser jam room',
@@ -397,8 +396,7 @@ C.defs('studios', [
     when: () => J.connected, whyNot: () => 'Join a jam room first', gen: () => ({}),
     run: () => { syncPlay(); } },
   { id: 'jam.name', args: { value: 'str?' }, label: 'SET NAME', icon: 'pencil',
-    tip: 'Set your musician nickname shown to other players in the jam',
-    when: () => true, gen: () => ({ value: 'ALEX' }),
+    tip: 'Set your musician nickname shown to other players in the jam', gen: () => ({ value: 'ALEX' }),
     run: (c, a) => {
       if (a.value != null && String(a.value).trim()) {
         J.name = String(a.value).trim().toUpperCase().slice(0, 14);
@@ -411,12 +409,10 @@ C.defs('studios', [
       });
     } },
   { id: 'jam.offer', outside: 'it speaks to another player', args: {}, label: 'P2P INVITE', icon: 'link',
-    tip: 'Create a serverless WebRTC invite code to jam across the internet',
-    when: () => true, gen: () => ({}),
+    tip: 'Create a serverless WebRTC invite code to jam across the internet', gen: () => ({}),
     run: async () => { await createOffer(); return null; } },
   { id: 'jam.accept', outside: 'it asks a person', args: { code: 'str?' }, label: 'PASTE INVITE', icon: 'import',
-    tip: 'Paste a peer P2P invite or answer code to link directly',
-    when: () => true, gen: () => ({}),
+    tip: 'Paste a peer P2P invite or answer code to link directly', gen: () => ({}),
     run: async (c, a) => {
       if (a.code) { await acceptCode(String(a.code)); return null; }
       if (Host.prompt) Host.prompt({ title: 'PASTE P2P CODE', text: 'Paste a friend\'s invite or answer code:', value: '', max: 8000 }, v => {

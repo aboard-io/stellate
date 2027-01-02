@@ -92,14 +92,14 @@ const voiceOps = (c, a) => {
 const startNo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !STARTS.some(p => p.name === a.name) ? 'One of the chip programs: ' + STARTS.map(p => p.name).join(', ') : window.S88App.songRefuses(c, startOps(c, a.name));
 const voiceNo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !(patchOf(c).ops || [])[a.k] ? 'This sound has no such operator' : window.S88App.songRefuses(c, voiceOps(c, a));
 C.defs('chip', [
-  { id: 'chip.add', args: {}, label: 'ADD A CHIP', short: 'ADD', icon: 'plus', when: c => !hasChip(c), tip: 'Give this sound a chip: macros and chip voices', gen: () => ({}),
+  { id: 'chip.add', whyNot: 'This sound has its chip already', args: {}, label: 'ADD A CHIP', short: 'ADD', icon: 'plus', when: c => !hasChip(c), tip: 'Give this sound a chip: macros and chip voices', gen: () => ({}),
     run: c => { Host.say('A chip for ' + (patchOf(c).name || 'the sound')); return [O.set(CP(c), newChip())]; } },
   { id: 'chip.remove', args: {}, label: 'REMOVE THE CHIP', short: 'REMOVE', icon: 'del', requires: ['chip.on'], needs: needChip, tip: 'Take the chip off: the sound plays as before', gen: () => ({}),
     run: c => { Host.say('The chip is off'); return [O.set(CP(c), undefined)]; } },
   { id: 'chip.start', args: { name: 'str' }, label: (c, a) => a.name || 'A START', icon: 'star', when: (c, a) => !startNo(c, a), whyNot: startNo,
     tip: (c, a) => (STARTS.find(p => p.name === a.name) || { tip: 'A chip program' }).tip, gen: (c, r) => ({ name: STARTS[rnd(r, STARTS.length)].name }),
     run: (c, a) => { Host.say('Chip: ' + a.name); return startOps(c, a.name); } },
-  { id: 'chip.value', args: { key: 'str' }, label: 'A CHIP SETTING', noIcon: 'a field', when: (c, a) => hasChip(c) && !!KEYT[a.key], needs, tip: (c, a) => KEYT[a.key] || 'A chip setting',
+  { id: 'chip.value', whyNot: c => hasChip(c) ? 'A chip has no such setting' : 'Add a chip first', args: { key: 'str' }, label: 'A CHIP SETTING', noIcon: 'a field', when: (c, a) => hasChip(c) && !!KEYT[a.key], needs, tip: (c, a) => KEYT[a.key] || 'Turn one setting of the chip',
     value: { path: (c, a) => CP(c, a.key), min: (c, a) => (KEYR[a.key] || [0])[0], max: (c, a) => (KEYR[a.key] || [0, 1])[1], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (KEYR[a.key] || [0, 1, 0])[2],
  },
     gen: (c, r) => { if (!hasChip(c)) return null; const keys = Object.keys(KEYT), key = keys[rnd(r, keys.length)], [lo, hi] = KEYR[key]; return { key, value: lo + rnd(r, hi - lo + 1) }; } },
@@ -113,31 +113,31 @@ C.defs('chip', [
   { id: 'chip.op', args: { k: 'int', value: 'int?' }, label: 'A CHIP VOICE HERE', short: 'CHIP', icon: 'driver', when: (c, a) => !voiceNo(c, a), whyNot: voiceNo,
     tip: (c, a) => 'Operator ' + OPN[clamp(a.k | 0, 0, 3)] + ' as an old chip channel: pulse, triangle, drawn wave, noise or buzzer', gen: (c, r) => ({ k: rnd(r, 4), value: 1 + rnd(r, 5) }),
     run: (c, a) => { Host.say('Operator ' + OPN[a.k] + ' is a chip ' + VOICES[clamp(a.value == null ? 1 : a.value | 0, 1, 5)]); return voiceOps(c, a); } },
-  { id: 'chip.voice', args: { k: 'int' }, label: 'A CHIP VOICE', noIcon: 'its name', when: (c, a) => hasChip(c) && a.k >= 0 && a.k < 4 && !!(patchOf(c).ops || [])[a.k], needs,
+  { id: 'chip.voice', whyNot: c => hasChip(c) ? 'A chip has voices 1 to 4' : 'Add a chip first', args: { k: 'int' }, label: 'A CHIP VOICE', noIcon: 'its name', when: (c, a) => hasChip(c) && a.k >= 0 && a.k < 4 && !!(patchOf(c).ops || [])[a.k], needs,
     tip: (c, a) => 'Operator ' + OPN[clamp(a.k | 0, 0, 3)] + ' as a chip voice', value: { path: (c, a) => CP(c, 'voice', a.k), min: 0, max: 5, def: 0, opts: VOICES,
       also: (c, a, v) => { const op = /** @type {Partial<Operator>} */ ((patchOf(c).ops || [])[a.k] || {}); return v > 0 && (op.type !== 'OSC' || op.wave !== VWAVE[v]) ? [O.set(PP(c).concat('ops', a.k), Object.assign({}, op, { type: 'OSC', wave: VWAVE[v] }))] : []; } },
     gen: (c, r) => hasChip(c) ? { k: rnd(r, 4), value: rnd(r, 6) } : null },
-  { id: 'chip.bar', args: { mac: 'int', i: 'int', value: 'num' }, label: 'A MACRO TICK', noIcon: 'a bar', when: (c, a) => hasChip(c) && okMac(a) && a.i >= 0 && a.i < macOf(c, a.mac).v.length, needs: c => hasChip(c) ? ['chip.tick', { mac: U.chip.mac | 0, d: 1 }] : needChip(),
+  { id: 'chip.bar', whyNot: c => hasChip(c) ? 'The table has no such step' : 'Add a chip first', args: { mac: 'int', i: 'int', value: 'num' }, label: 'A MACRO TICK', noIcon: 'a bar', when: (c, a) => hasChip(c) && okMac(a) && a.i >= 0 && a.i < macOf(c, a.mac).v.length, needs: c => hasChip(c) ? ['chip.tick', { mac: U.chip.mac | 0, d: 1 }] : needChip(),
     tip: 'Draw the ticks: drag across the bars', gen: (c, r) => { const k = rnd(r, MACS.length), m = macOf(c, k); if (!hasChip(c) || !m.v.length) return null; const [lo, hi] = RANGE(k, m.mode | 0); return { mac: k, i: rnd(r, m.v.length), value: lo + rnd(r, hi - lo + 1) }; },
     run: (c, a) => { const m = macOf(c, a.mac), [lo, hi] = RANGE(a.mac, m.mode | 0), v = clamp(Math.round(a.value), lo, hi); U.chip.mac = a.mac; return m.v[a.i] === v ? [] : [O.set(CP(c, MACS[a.mac], 'v', a.i), v)]; } },
-  { id: 'chip.tick', args: { mac: 'int', d: 'int' }, label: (c, a) => a.d < 0 ? 'DROP A TICK' : 'ADD A TICK', short: (c, a) => a.d < 0 ? '-' : '+', icon: (c, a) => a.d < 0 ? 'del' : 'plus',
+  { id: 'chip.tick', whyNot: c => hasChip(c) ? 'The table is as short, or as long, as it can be' : 'Add a chip first', args: { mac: 'int', d: 'int' }, label: (c, a) => a.d < 0 ? 'DROP A TICK' : 'ADD A TICK', short: (c, a) => a.d < 0 ? '-' : '+', icon: (c, a) => a.d < 0 ? 'del' : 'plus',
     when: (c, a) => hasChip(c) && okMac(a) && (a.d < 0 ? macOf(c, a.mac).v.length > 0 : macOf(c, a.mac).v.length < MAXLEN), needs,
     tip: (c, a) => a.d < 0 ? 'The last tick off the macro' : 'A tick more on the macro, as the last', gen: (c, r) => hasChip(c) ? { mac: rnd(r, MACS.length), d: r() < 0.3 ? -1 : 1 } : null,
     run: (c, a) => { const m = macOf(c, a.mac), n = clamp(m.v.length + (a.d < 0 ? -1 : 1), 0, MAXLEN); U.chip.mac = a.mac;
       return (a.mac >= 5 ? CUBE : [a.mac]).map(q => O.set(CP(c, MACS[q]), resized(Object.assign(mac(), macOf(c, q)), n, q))); } }, // (the cube registers, one path: as long as each other)
-  { id: 'chip.point', args: { mac: 'int', key: 'str' }, label: (c, a) => a.key === 'rel' ? 'RELEASE POINT' : 'LOOP POINT', short: (c, a) => a.key === 'rel' ? 'REL' : 'LOOP', noIcon: 'a field',
+  { id: 'chip.point', whyNot: c => hasChip(c) ? 'The table is empty. Draw it first' : 'Add a chip first', args: { mac: 'int', key: 'str' }, label: (c, a) => a.key === 'rel' ? 'RELEASE POINT' : 'LOOP POINT', short: (c, a) => a.key === 'rel' ? 'REL' : 'LOOP', noIcon: 'a field',
     when: (c, a) => hasChip(c) && okMac(a) && (a.key === 'loop' || a.key === 'rel') && macOf(c, a.mac).v.length > 0, needs: c => hasChip(c) ? ['chip.tick', { mac: U.chip.mac | 0, d: 1 }] : needChip(),
     tip: (c, a) => a.key === 'rel' ? 'Where a held note waits: let go, the macro goes on' : 'Where the macro goes back to at its end',
     value: { path: (c, a) => CP(c, MACS[a.mac], a.key), min: -1, max: (c, a) => macOf(c, a.mac).v.length - 1, def: -1,
       map: (/** @type {number} */ v, /** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => clamp(Math.round(v), -1, macOf(c, a.mac).v.length - 1), fmt: (/** @type {number} */ v) => v < 0 ? 'OFF' : String(v),
       also: (c, a, v) => a.mac >= 5 ? CUBE.filter(q => q !== a.mac && macOf(c, q).v.length).map(q => O.set(CP(c, MACS[q], a.key), clamp(v, -1, macOf(c, q).v.length - 1))) : [] }, // (the cube registers: one loop, one release)
     gen: (c, r) => { const k = rnd(r, MACS.length), n = macOf(c, k).v.length; return hasChip(c) && n ? { mac: k, key: r() < 0.5 ? 'loop' : 'rel', value: rnd(r, n + 1) - 1 } : null; } },
-  { id: 'chip.mode', args: { mac: 'int' }, label: 'MACRO MODE', noIcon: 'its label', when: (c, a) => hasChip(c) && (a.mac === 0 || a.mac === 1), needs,
+  { id: 'chip.mode', whyNot: c => hasChip(c) ? 'Choose the duty or the pitch table' : 'Add a chip first', args: { mac: 'int' }, label: 'MACRO MODE', noIcon: 'its label', when: (c, a) => hasChip(c) && (a.mac === 0 || a.mac === 1), needs,
     tip: (c, a) => a.mac === 1 ? 'Cents added up each tick, or set outright' : 'Semitones over the note, or a fixed note',
     value: { path: (c, a) => CP(c, MACS[a.mac], 'mode'), min: 0, max: 1, def: 0, opts: (c, a) => MODES[a.mac === 1 ? 1 : 0],
       also: (c, a, v) => { const m = macOf(c, a.mac); const [lo, hi] = RANGE(a.mac, v); return m.v.length ? [O.set(CP(c, MACS[a.mac], 'v'), m.v.map((/** @type {number} */ x) => clamp(a.mac === 0 && v ? x + 60 : a.mac === 0 ? x - 60 : x, lo, hi)))] : []; } },
     gen: (c, r) => hasChip(c) ? { mac: rnd(r, 2), value: rnd(r, 2) } : null },
-  { id: 'chip.set', args: { mac: 'int', v: 'list', loop: 'int?', rel: 'int?', mode: 'int?' }, label: 'SET A MACRO', noIcon: 'a script', when: (c, a) => hasChip(c) && okMac(a) && Array.isArray(a.v), needs,
+  { id: 'chip.set', whyNot: c => hasChip(c) ? 'Give it the steps of a table' : 'Add a chip first', args: { mac: 'int', v: 'list', loop: 'int?', rel: 'int?', mode: 'int?' }, label: 'SET A MACRO', noIcon: 'a script', when: (c, a) => hasChip(c) && okMac(a) && Array.isArray(a.v), needs,
     tip: 'A whole macro at once, from a script', gen: (c, r) => hasChip(c) ? { mac: rnd(r, MACS.length), v: [rnd(r, 3), rnd(r, 3)], loop: 0 } : null,
     run: (c, a) => { const v = /** @type {number[]} */ (valuesOf(a.v)), mode = clamp(a.mode | 0, 0, a.mac < 2 ? 1 : 0), [lo, hi] = RANGE(a.mac, mode), n = v.length;
       const pt = (/** @type {any} */ x) => Number.isInteger(x) && x >= 0 && x < n ? x : -1;
@@ -179,10 +179,10 @@ C.defs('chip', [
       const pl = [from.slice()]; for (let k = 1; k < 12; ++k) pl.push(pl[k - 1].map(v => clamp(v + (r() - 0.5) * 40, 0, 127)));
       for (let k = 1; k <= 4; ++k) pl.push(pl[11].map((v, i) => v + (from[i] - v) * k / 5)); // (and back toward where it began, so the loop closes)
       return putTicks(c, pl); } },
-  { id: 'chip.wram', args: { i: 'int', value: 'num' }, label: 'A WAVE RAM STEP', noIcon: 'a bar', when: (c, a) => hasChip(c) && a.i >= 0 && a.i < 32, needs,
+  { id: 'chip.wram', whyNot: c => hasChip(c) ? 'A wave has 32 steps' : 'Add a chip first', args: { i: 'int', value: 'num' }, label: 'A WAVE RAM STEP', noIcon: 'a bar', when: (c, a) => hasChip(c) && a.i >= 0 && a.i < 32, needs,
     tip: 'Draw the wave: 32 steps, 0 to 15', gen: (c, r) => hasChip(c) ? { i: rnd(r, 32), value: rnd(r, 16) } : null,
     run: (c, a) => { const w = waveSel(c), wr = wramOf(c).map((/** @type {number[]} */ x) => x.slice()), v = clamp(Math.round(a.value), 0, 15); while (wr[w].length < 32) wr[w].push(8); if (wr[w][a.i] === v && chipOf(c).wram) return []; wr[w][a.i] = v; return [O.set(CP(c, 'wram'), wr)]; } },
-  { id: 'chip.wave', args: { w: 'int' }, label: (c, a) => a.w >= wramOf(c).length ? 'ADD A WAVE' : 'WAVE ' + (a.w | 0), short: (c, a) => a.w >= wramOf(c).length ? '+' : String(a.w | 0), noIcon: 'its number',
+  { id: 'chip.wave', whyNot: c => hasChip(c) ? 'A chip holds eight waves, one after another' : 'Add a chip first', args: { w: 'int' }, label: (c, a) => a.w >= wramOf(c).length ? 'ADD A WAVE' : 'WAVE ' + (a.w | 0), short: (c, a) => a.w >= wramOf(c).length ? '+' : String(a.w | 0), noIcon: 'its number',
     on: (c, a) => waveSel(c) === a.w, when: (c, a) => hasChip(c) && a.w >= 0 && a.w <= Math.min(7, wramOf(c).length), needs,
     tip: (c, a) => a.w >= wramOf(c).length ? 'A new wave, a copy of the one shown' : 'Show wave ' + (a.w | 0) + ': DUTY picks it a tick',
     gen: (c, r) => hasChip(c) ? { w: rnd(r, Math.min(8, wramOf(c).length + 1)) } : null,

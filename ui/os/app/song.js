@@ -130,7 +130,7 @@ C.defs('global', [
   { id: 'song.swing', args: {}, label: 'SWING', short: 'SWING', noIcon: 'a number', tip: 'Swing. 50% is straight, 66% a triplet shuffle', value: { path: () => ['swing'], fmt: v => v + '%' }, gen: (c, r) => ({ value: 50 + Math.floor(r() * 26) }) },
   { id: 'song.key', args: {}, label: 'KEY', short: 'KEY', noIcon: 'a choice', tip: 'The song key', value: { path: () => ['key'], choices: () => M.NOTE_NAMES }, gen: (c, r) => ({ value: Math.floor(r() * 12) }) },
   { id: 'song.scale', args: {}, label: 'SCALE', noIcon: 'a choice', tip: 'The song scale', value: { path: () => ['scale'], choices: c => M.scaleChoices(c.s.scale), show: v => M.scaleChoices(v).indexOf(v), unshow: i => M.scaleChoices(M.song.scale)[i] }, gen: (c, r) => ({ value: M.SCALE_NAMES[Math.floor(r() * M.SCALE_NAMES.length)] }) },
-  { id: 'song.name', args: {}, label: 'SONG NAME', noIcon: 'text', tip: 'Song name', value: { path: () => ['name'] }, gen: (c, r) => ({ value: 'SONG ' + Math.floor(r() * 99) }) },
+  { id: 'song.name', args: {}, label: 'SONG NAME', noIcon: 'text', tip: 'What the song is called, here and on its file', value: { path: () => ['name'] }, gen: (c, r) => ({ value: 'SONG ' + Math.floor(r() * 99) }) },
   // another song in place of this one: an open, whatever it came from. It is a copy with an id of its own, so that saving it writes over
   // nothing, unless entry says which of your songs it is. fresh: the song of a page that begins, as it is. A song heard before it is chosen (COMPOSE's choices) is no change yet: song.audition puts it
   // where the song is, with the song's own kept aside, and song.auditionEnd keeps it, one undo step, or puts the song back
@@ -147,7 +147,7 @@ C.defs('global', [
   { id: 'song.auditionEnd', args: { keep: 'bool', song: 'obj?' }, label: (c, a) => a.keep ? 'KEEP THIS SONG' : 'PUT THE SONG BACK', noIcon: 'a choice', tip: 'Keep the song you are hearing (or one made from it), or put the one you had back', when: () => !!aside, whyNot: 'No song is being tried', gen: () => ({ keep: false }), walk: 'after song.audition',
     run: (c, a) => { if (a.keep) return choose(a.song || Doc.own()); putBack(); return true; } },
   // undo
-  { id: 'edit.undo', args: {}, whyNot: 'Nothing to undo', label: 'UNDO', icon: 'undo', keys: ['cmd+z'], requires: ['undo'], tip: () => 'Undo' + (Doc.canUndo() ? ' ' + Doc.history[Doc.history.length - 1].label : ''), gen: () => ({}), run: () => { A.undo(); } },
-  { id: 'edit.redo', args: {}, whyNot: 'Nothing to redo', label: 'REDO', icon: 'redo', keys: ['cmd+shift+z'], requires: ['redo'], tip: () => 'Redo' + (Doc.canRedo() ? ' ' + Doc.future[Doc.future.length - 1].label : ''), gen: () => ({}), run: () => { A.redo(); } },
+  { id: 'edit.undo', args: {}, whyNot: 'Nothing to undo', label: 'UNDO', icon: 'undo', keys: ['cmd+z'], requires: ['undo'], tip: () => 'Take back the last thing done:' + (Doc.canUndo() ? ' ' + Doc.history[Doc.history.length - 1].label : ' nothing yet'), gen: () => ({}), run: () => { A.undo(); } },
+  { id: 'edit.redo', args: {}, whyNot: 'Nothing to redo', label: 'REDO', icon: 'redo', keys: ['cmd+shift+z'], requires: ['redo'], tip: () => 'Do again what was taken back:' + (Doc.canRedo() ? ' ' + Doc.future[Doc.future.length - 1].label : ' nothing yet'), gen: () => ({}), run: () => { A.redo(); } },
 ]);
 })();

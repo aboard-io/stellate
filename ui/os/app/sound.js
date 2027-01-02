@@ -188,10 +188,10 @@ const NO_OP = 'This sound has no such operator';
 /** @param {CommandCtx} c @param {CommandArgs} a */
 const envMorphNo = (c, a) => morphMode(opOf(c, a.k)) === 1 ? '' : opOf(c, a.k)?.type === 'TABLE' ? 'Set its MORPH to ENV first' : 'Choose a TABLE operator';
 C.defs('sound', [
-  { id: 'sound.name', args: {}, label: 'SOUND NAME', noIcon: 'text', tip: 'Sound name', value: { path: c => PP(c).concat('name') }, gen: (c, r) => ({ value: 'SOUND ' + rnd(r, 99) }) },
+  { id: 'sound.name', args: {}, label: 'SOUND NAME', noIcon: 'text', tip: 'What this sound is called, here and in your library', value: { path: c => PP(c).concat('name') }, gen: (c, r) => ({ value: 'SOUND ' + rnd(r, 99) }) },
   { id: 'sound.init', args: { kind: 'str?', k: 'int?' }, label: 'INIT', short: 'INIT', icon: 'init', tip: (c, a) => (c.drum ? 'Reset this pad' : 'Reset') + (a.kind ? ' to a plain ' + a.kind : ' to a plain saw') + '. Name a kind to start from another instrument',
     words: ['new sound', 'start again', 'other instrument', 'kind'], examples: [{ say: 'a plain saw', args: {} }, { say: 'a plain singer', args: { kind: 'VOICE' } }], when: (c, a) => !a.kind || AUTHORABLE_OPTYPES().includes(a.kind) && a.kind !== 'OFF', whyNot: (c, a) => 'There is no kind ' + a.kind + '. Choose one of ' + AUTHORABLE_OPTYPES().slice(0, 8).join(', '),
-    gen: () => ({}), run: (c, a) => { const p = A.INIT.patch(); if (a.kind) { const first = p.ops[0], k = clamp(a.k ?? 0, 0, 3); for (const i of new Set([0, k])) p.ops[i] = Object.assign(withKind(D.initOp(), a.kind), { level: first.level }); } if (c.drum) p.note = (patchOf(c) || /** @type {Partial<Patch>} */ ({})).note || 36 + U.pad; Host.say('Init ' + (c.drum ? 'pad ' + (U.pad + 1) : c.tr.name)); return [O.replaceSound(PP(c), p)]; } },
+    gen: () => ({}), run: (c, a) => { const p = A.INIT.patch(); if (a.kind && p.ops) { const first = p.ops[0], k = clamp(a.k ?? 0, 0, 3); for (const i of new Set([0, k])) p.ops[i] = Object.assign(withKind(D.initOp(), a.kind), { level: first.level }); } if (c.drum) p.note = (patchOf(c) || /** @type {Partial<Patch>} */ ({})).note || 36 + U.pad; Host.say('Init ' + (c.drum ? 'pad ' + (U.pad + 1) : c.tr.name)); return [O.replaceSound(PP(c), p)]; } },
   // a whole sound, whatever it is: a patch, a kit, clips, a studio, a rack built from its script. What the track had of the others goes,
   // and it is made the kind of track the sound wants. A patch on a DRUMS track goes on the pad in front, which keeps its note
   { id: 'sound.put', args: { sound: 'obj', name: 'str?', lyric: 'str?', kept: 'obj?', card: 'bool?' }, writes: ['tracks', 'micro', 'tables', 'machine'], label: (c, a) => a.name ? 'LOAD ' + String(a.name).toUpperCase() : 'PUT A SOUND ON THE TRACK', noIcon: 'a script',
@@ -212,12 +212,12 @@ C.defs('sound', [
       }
       return window.S88Hosts.soundOps(c.s, c.t, w).concat(a.name ? set('name', String(a.name).slice(0, 24)) : [], a.kept ? set('kindWas', a.kept) : [],
         a.lyric && !String(c.tr.lyric || '').trim() ? set('lyric', String(a.lyric)) : [], a.card && !(c.s.machine && c.s.machine.gm) ? [O.set(['machine'], { ...(c.s.machine || {}), gm: 1 })] : []); } },
-  { id: 'sound.add', args: {}, label: 'ADD A TRACK SOUND', icon: 'plus', when: c => !!c.tr && ((c.tr.sounds || []).length < (M.MAX_SOUNDS || 15)), tip: 'Add a copy of this sound to the track, then change it: a section can switch back',
+  { id: 'sound.add', whyNot: () => 'A track holds ' + (M.MAX_SOUNDS || 15) + ' more sounds', args: {}, label: 'ADD A TRACK SOUND', icon: 'plus', when: c => !!c.tr && ((c.tr.sounds || []).length < (M.MAX_SOUNDS || 15)), tip: 'Add a copy of this sound to the track, then change it: a section can switch back',
     gen: () => ({}), run: c => E.addSound(c.s, c.t) },
-  { id: 'sound.edit', args: { p: 'int' }, label: (c, a) => { const pr = (c.tr.sounds || [])[a.p - 1]; return pr ? 'EDIT SOUND ' + (a.p + 1) + ' · ' + pr.name : 'EDIT A TRACK SOUND'; }, icon: 'pSound', when: (c, a) => !!(c.tr.sounds || [])[a.p - 1],
+  { id: 'sound.edit', whyNot: c => (c.tr.sounds || []).length ? 'This track has sounds 2 to ' + ((c.tr.sounds || []).length + 1) : 'This track has one sound. Add another first', args: { p: 'int' }, label: (c, a) => { const pr = (c.tr.sounds || [])[a.p - 1]; return pr ? 'EDIT SOUND ' + (a.p + 1) + ' · ' + pr.name : 'EDIT A TRACK SOUND'; }, icon: 'pSound', when: (c, a) => !!(c.tr.sounds || [])[a.p - 1],
     tip: 'Bring this sound to the front to edit it. The song still plays the same',
     gen: (c, r) => { const n = (c.tr.sounds || []).length; return n ? { p: 1 + rnd(r, n) } : null; }, run: (c, a) => E.editSound(c.s, c.t, a.p) },
-  { id: 'sound.remove', args: { p: 'int' }, label: (c, a) => { const pr = (c.tr.sounds || [])[a.p - 1]; return pr ? 'REMOVE SOUND ' + (a.p + 1) + ' · ' + pr.name : 'REMOVE A TRACK SOUND'; }, icon: 'trash', when: (c, a) => !!(c.tr.sounds || [])[a.p - 1],
+  { id: 'sound.remove', whyNot: c => (c.tr.sounds || []).length ? 'This track has sounds 2 to ' + ((c.tr.sounds || []).length + 1) : 'This track has one sound. Add another first', args: { p: 'int' }, label: (c, a) => { const pr = (c.tr.sounds || [])[a.p - 1]; return pr ? 'REMOVE SOUND ' + (a.p + 1) + ' · ' + pr.name : 'REMOVE A TRACK SOUND'; }, icon: 'trash', when: (c, a) => !!(c.tr.sounds || [])[a.p - 1],
     tip: 'Remove this track sound. The sections that chose it keep the sound before',
     gen: (c, r) => { const n = (c.tr.sounds || []).length; return n ? { p: 1 + rnd(r, n) } : null; }, run: (c, a) => E.removeSound(c.s, c.t, a.p) },
   { id: 'sound.keep', outside: 'it keeps something on this computer', args: {}, label: 'SAVE', short: 'SAVE', icon: 'save', tip: 'Save this sound to the library as a user preset', prompt: { title: 'SAVE AS A USER PRESET', text: 'A name for the user preset:', value: c => patchIn(c).name, max: 14 }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
@@ -318,7 +318,7 @@ C.defs('sound', [
   { id: 'op.morphAxis', whyNot: (c, a) => envMorphNo(c, a) || 'The axes are 0, 1 and 2', needs: morphEnvNeeds, args: { k: 'int', value: 'int' }, label: 'MORPH AXIS', short: 'AXIS', noIcon: 'a choice', when: (c, a) => morphMode(opOf(c, a.k)) === 1 && a.value >= 0 && a.value < 3,
     tip: 'Which way through the table the envelope moves', get: (c, a) => morphEnvOf(opOf(c, a.k)).axis, gen: (c, r) => ({ k: rnd(r, 4), value: rnd(r, 3) }),
     run: (c, a) => morphEnvOf(opOf(c, a.k)).axis === a.value ? [] : [O.set(PP(c).concat('ops', a.k, 'morph', 'axis'), AXES[a.value])] },
-  { id: 'machine.dac', args: {}, label: 'DAC', short: 'DAC', noIcon: 'a choice', when: c => !!c.s, needs: () => ['go.sound', {}],
+  { id: 'machine.dac', args: {}, label: 'DAC', short: 'DAC', noIcon: 'a choice', needs: () => ['go.sound', {}],
     tip: 'The song\'s converter, for every track whose own is SONG',
     value: { path: c => c.s.machine ? ['machine', 'dac'] : ['machine'], map: (v, c) => c.s.machine ? v : { dac: v }, show: v => Math.max(0, D.DAC_MODES.indexOf(v || 'CLEAN')), unshow: i => D.DAC_MODES[i] || 'CLEAN', choices: () => D.DAC_MODES },
     gen: (c, r) => ({ value: D.DAC_MODES[rnd(r, 3)] }) },

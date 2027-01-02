@@ -259,7 +259,7 @@ const pluginAt = (tr, a) => plugins(tr).find(p => p.slot === a.slot &&
 
 C.defs('global', [
   {
-    id: 'io.track.arm',
+    id: 'io.track.arm', whyNot: c => 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { t: 'int', value: 'bool|int?', only: 'bool?' },
     label: 'ARM TRACK',
     short: 'ARM',
@@ -275,7 +275,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'io.track.monitor',
+    id: 'io.track.monitor', whyNot: (c, a) => trackOk(c.s, a.t) ? 'It is one of ' + MONITORS.join(', ') : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { t: 'int', value: 'str' },
     label: 'TRACK MONITOR',
     short: 'MON',
@@ -287,7 +287,7 @@ C.defs('global', [
     run: (_c, a) => [O.set(['tracks', a.t, 'monitor'], String(a.value).toUpperCase())],
   },
   {
-    id: 'io.track.inputBus',
+    id: 'io.track.inputBus', whyNot: (c, a) => trackOk(c.s, a.t) ? 'There is no such connection' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { t: 'int', value: 'int' },
     label: 'TRACK INPUT BUS',
     short: 'IN BUS',
@@ -298,7 +298,7 @@ C.defs('global', [
     run: (_c, a) => [O.set(['tracks', a.t, 'inputBus'], a.value)],
   },
   {
-    id: 'io.track.outputBus',
+    id: 'io.track.outputBus', whyNot: (c, a) => trackOk(c.s, a.t) ? 'There is no such connection' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { t: 'int', value: 'int' },
     label: 'TRACK OUTPUT BUS',
     short: 'OUT BUS',
@@ -309,7 +309,7 @@ C.defs('global', [
     run: (_c, a) => [O.set(['tracks', a.t, 'outputBus'], a.value)],
   },
   {
-    id: 'io.track.cueSend',
+    id: 'io.track.cueSend', whyNot: (c, a) => trackOk(c.s, a.t) ? 'There are two headphone mixes' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { t: 'int', cue: 'int', value: 'num' },
     label: 'CUE SEND',
     short: 'CUE',
@@ -326,7 +326,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'io.bus.add',
+    id: 'io.bus.add', whyNot: 'Give it a name, for a way in or a way out',
     args: { dir: 'str', name: 'str', width: 'int?', firstCh: 'int?' },
     label: 'ADD BUS',
     short: 'ADD BUS',
@@ -349,7 +349,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'io.bus.rename',
+    id: 'io.bus.rename', whyNot: 'Give it a name, for a way in or a way out',
     args: { dir: 'str', index: 'int', name: 'str' },
     label: 'RENAME BUS',
     short: 'RENAME BUS',
@@ -365,7 +365,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'io.bus.remove',
+    id: 'io.bus.remove', whyNot: 'The first connection stays. Choose another',
     args: { dir: 'str', index: 'int' },
     label: 'REMOVE BUS',
     short: 'REMOVE BUS',
@@ -387,7 +387,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'io.lowLatency',
+    id: 'io.lowLatency', whyNot: 'It is from 0 to 500 milliseconds',
     args: { limitMs: 'num', active: 'bool|int?' },
     label: 'LOW LATENCY MODE',
     short: 'LOW LAT',
@@ -403,7 +403,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'io.hwInsert.set',
+    id: 'io.hwInsert.set', whyNot: 'Choose where it goes out, and where it comes in',
     args: { sendBus: 'int', returnBus: 'int', latencySamples: 'int?', calibrated: 'bool|int?' },
     label: 'HARDWARE INSERT PING',
     short: 'HW PING',
@@ -450,7 +450,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'io.midi.set',
+    id: 'io.midi.set', whyNot: 'Choose a MIDI port',
     args: { portId: 'str', name: 'str?', isInput: 'bool|int?', enabled: 'bool|int?', clock: 'bool|int?', sync: 'bool|int?', mpe: 'bool|int?', channel: 'int?', offsetMs: 'int?' },
     label: 'MIDI ROUTE',
     short: 'MIDI',
@@ -483,7 +483,6 @@ C.defs('global', [
     short: 'SCAN',
     noIcon: 'a button',
     tip: 'Trigger out-of-process VST3/AU/CLAP scan and refresh registry cache',
-    when: () => true,
     gen: () => null,
     run: (_c, a) => {
       const M = window.S88;
@@ -550,7 +549,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.param',
+    id: 'plugin.param', whyNot: (c, a) => trackOk(c.s, a.t) ? 'The plug-in has no such setting' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, paramId: 'int', value: 'num', name: 'str?' },
     label: 'PLUGIN PARAM',
     short: 'PARAM',
@@ -571,7 +570,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.macro',
+    id: 'plugin.macro', whyNot: (c, a) => trackOk(c.s, a.t) ? 'There are knobs 1 to 8' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, index: 'int', value: 'num' },
     label: 'PLUGIN MACRO',
     short: 'MACRO',
@@ -592,7 +591,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.macroMap',
+    id: 'plugin.macroMap', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose one of the eight knobs, and a setting of the plug-in' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, index: 'int', paramId: 'int', name: 'str?', lo: 'num?', hi: 'num?' },
     label: 'MAP PLUGIN MACRO',
     short: 'MAP',
@@ -623,7 +622,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.freeze',
+    id: 'plugin.freeze', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, frozen: 'bool|int', frozenMediaId: 'int?', frozenHash: 'str?' },
     label: 'FREEZE PLUGIN FOR WEB',
     short: 'FREEZE',
@@ -646,7 +645,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.bypass',
+    id: 'plugin.bypass', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, value: 'bool|int?' },
     label: 'BYPASS PLUGIN',
     short: 'BYPASS',
@@ -664,7 +663,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.state',
+    id: 'plugin.state', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, state: 'str?', stateRef: 'str?', latencySamples: 'int?', frozenHash: 'str?' },
     label: 'PLUGIN STATUS',
     short: 'STATE',
@@ -685,7 +684,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.window',
+    id: 'plugin.window', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: { ...slotArgs, open: 'bool|int?' },
     label: 'PLUGIN WINDOW',
     short: 'WINDOW',
@@ -708,7 +707,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.reload',
+    id: 'plugin.reload', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: slotArgs,
     label: 'RELOAD PLUGIN',
     short: 'RELOAD',
@@ -730,7 +729,7 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.remove',
+    id: 'plugin.remove', whyNot: (c, a) => trackOk(c.s, a.t) ? 'Choose a place on the track' : 'The song has tracks 1 to ' + c.s.tracks.length,
     args: slotArgs,
     label: 'REMOVE PLUGIN',
     short: 'REMOVE',

@@ -284,7 +284,7 @@ C.defs('band', [
     run: (c, a) => change({ crossings: { ...U.slider.crossings, [a.layer]: a.value }, held: without([a.layer]) }),
   },
   {
-    id: 'band.sliderCompare',
+    id: 'band.sliderCompare', whyNot: 'The band is still being read',
     args: { on: 'bool?' },
     label: 'HEAR ORIGINAL',
     icon: 'play',
@@ -374,7 +374,7 @@ C.defs('band', [
     run: (c, a) => change({ seed: a.value }),
   },
   {
-    id: 'band.sliderReset',
+    id: 'band.sliderReset', whyNot: 'Move a slider first',
     args: {},
     label: 'RESET SLIDER',
     icon: 'undo',
@@ -384,7 +384,7 @@ C.defs('band', [
     run: () => change(fresh(), { clean: true }),
   },
   {
-    id: 'band.sliderCommit',
+    id: 'band.sliderCommit', whyNot: 'Move a slider first',
     args: {},
     label: 'KEEP SLIDER RESULT',
     icon: 'save',

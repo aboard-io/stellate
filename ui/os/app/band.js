@@ -213,15 +213,15 @@ function undo() {
 const pickArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const gl = bandApi().genres(); return gl.length ? { name: gl[rnd(r, gl.length)].name } : null; };
 C.defs('band', [
   { id: 'band.seed', args: { value: 'int' }, label: 'THE SEED', noIcon: 'a number', tip: 'The same seed makes the same song', gen: (c, r) => ({ value: 1 + rnd(r, 9999) }), run: (c, a) => { U.band.seed = clamp(a.value | 0, 1, 9999); } },
-  { id: 'band.member', args: { m: 'int' }, label: (c, a) => (bandMembers()[a.m] ? 'LEAVE OUT THE ' : 'BRING IN THE ') + (ROLES[a.m] || ''), short: (c, a) => ROLES[a.m] || '', noIcon: 'a toggle', on: (c, a) => !!bandMembers()[a.m], when: (c, a) => a.m >= 0 && a.m < 4,
+  { id: 'band.member', whyNot: 'The band has four players', args: { m: 'int' }, label: (c, a) => (bandMembers()[a.m] ? 'LEAVE OUT THE ' : 'BRING IN THE ') + (ROLES[a.m] || ''), short: (c, a) => ROLES[a.m] || '', noIcon: 'a toggle', on: (c, a) => !!bandMembers()[a.m], when: (c, a) => a.m >= 0 && a.m < 4,
     tip: 'Who plays in the song NEW SONG makes (one at least)', gen: (c, r) => ({ m: rnd(r, 4) }),
     run: (c, a) => { const ms = bandMembers().slice(); ms[a.m] = ms[a.m] ? 0 : 1; if (ms.some(Boolean)) U.band.members = ms; else Host.say('One member at least'); } },
-  { id: 'band.length', args: { value: 'str' }, label: (c, a) => 'LENGTH: ' + a.value, noIcon: 'a choice', on: (c, a) => bandLength() === a.value, when: (c, a) => LENGTHS.includes(a.value),
+  { id: 'band.length', whyNot: () => 'The lengths are ' + LENGTHS.join(', '), args: { value: 'str' }, label: (c, a) => 'LENGTH: ' + (a.value ?? 'WHOLE'), noIcon: 'a choice', on: (c, a) => bandLength() === a.value, when: (c, a) => LENGTHS.includes(a.value),
     tip: 'How long the new song runs: the peak alone, 32 bars at most, or the whole form', gen: (c, r) => ({ value: LENGTHS[rnd(r, 3)] }), run: (c, a) => { U.band.length = a.value; } },
   { id: 'band.lyric', args: { value: 'str' }, label: 'THE LYRIC', noIcon: 'text', tip: 'What the singer sings, a syllable a note (empty: the style\'s words)', gen: (c, r) => ({ value: ['', 'here we go again', 'sing a song of night'][rnd(r, 3)] }),
     run: (c, a) => { U.band.lyric = String(a.value || '').slice(0, 240); } },
-  { id: 'band.mixAmount', args: { value: 'int' }, label: (c, a) => 'MIX IN ' + a.value + '%', noIcon: 'a choice', on: (c, a) => amount() === a.value, when: (c, a) => AMOUNTS.includes(a.value),
-    tip: (c, a) => 'How far MIX IN pushes this song toward the genre: ' + a.value + '%' + (a.value === 100 ? ', the genre playing it' : ''), gen: (c, r) => ({ value: AMOUNTS[rnd(r, AMOUNTS.length)] }), run: (c, a) => { U.band.amount = a.value; } },
+  { id: 'band.mixAmount', whyNot: () => 'The amounts are ' + AMOUNTS.join(', '), args: { value: 'int' }, label: (c, a) => 'MIX IN ' + (a.value ?? 100) + '%', noIcon: 'a choice', on: (c, a) => amount() === a.value, when: (c, a) => AMOUNTS.includes(a.value),
+    tip: (c, a) => 'How far MIX IN pushes this song toward the genre: ' + (a.value ?? 100) + '%' + (a.value === 100 ? ', the genre playing it' : ''), gen: (c, r) => ({ value: AMOUNTS[rnd(r, AMOUNTS.length)] }), run: (c, a) => { U.band.amount = a.value; } },
 ]);
 // what the page's drawing reads
 // a song made: COMPOSE steps aside for ARRANGE

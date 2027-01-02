@@ -1449,15 +1449,13 @@ const hasActiveSdk = () => !!(AA.sdkBuilder && AA.sdkBuilder.state.active) || !!
 
 C.defs('studios', [
   { id: 'sdk.list', args: {}, label: 'SDK COMPONENTS', icon: 'studyCode',
-    tip: 'List all composable Stellate Studio SDK layout and musical UI components',
-    when: () => true, gen: () => ({}),
+    tip: 'List all composable Stellate Studio SDK layout and musical UI components', gen: () => ({}),
     run: () => {
       const names = COMPONENTS.map(c => c.kind).join(', ');
       Host.say('SDK (' + COMPONENTS.length + '): ' + names);
     } },
   { id: 'sdk.copySpec', args: {}, label: 'LLM SPEC', icon: 'studyCode',
-    tip: 'Copy the live single-page Stellate SDK prompt contract to clipboard for any LLM',
-    when: () => true, gen: () => ({}),
+    tip: 'Copy the live single-page Stellate SDK prompt contract to clipboard for any LLM', gen: () => ({}),
     run: () => {
       const specText = llmSpec();
       state.lastSpecText = specText;

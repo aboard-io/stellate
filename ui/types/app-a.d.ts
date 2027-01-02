@@ -214,7 +214,6 @@ interface TableParts {
   axisName(set: TableSetView, a: number): string;
   fIndex(d: TableDims, i: number, j: number, k: number): number;
   fCoord(d: TableDims, f: number): TablePoint;
-  editable(set: TableSetView, merge?: string): TableSetView;
   corners(d: TableDims, X: number, Y: number, Z: number): Map<number, number>;
   waveAt(set: TableSetView, d: TableDims, X: number, Y: number, Z: number): Float32Array;
   basePos(op: Operator, d: TableDims): TablePoint;
