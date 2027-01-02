@@ -257,6 +257,59 @@ const slotArgs = { t: 'int', slot: 'int', isInstrument: 'bool|int?' };
 const pluginAt = (tr, a) => plugins(tr).find(p => p.slot === a.slot &&
   (a.isInstrument == null || !!p.isInstrument === !!a.isInstrument));
 
+const A = window.S88App, msg = window.S88L10n.t;
+/** why the device cannot be set so, or '' @param {CommandArgs} a */
+const deviceNo = a => {
+  if (a.output == null && a.rate == null && a.buffer == null) return 'Say what to change: output, rate or buffer';
+  if (M.plugin) return a.buffer != null && !(Number(a.buffer) > 0) ? 'In the app a buffer is a number of samples, such as 256' : '';
+  return a.rate != null ? 'A browser chooses the sample rate itself' : a.buffer != null && !['AUTO', 'LIVE', 'SONGS'].includes(String(a.buffer).toUpperCase()) ? 'In a browser the buffer is AUTO, LIVE or SONGS' : '';
+};
+/** why there is no plug-in to do it to, or '' @param {CommandCtx} c @param {CommandArgs} a */
+const pluginNo = (c, a) => !trackOk(c.s, a.t) ? 'There is no such track' : !pluginAt(/** @type {Track} */ (c.s.tracks[a.t]), a) ? 'There is no plug-in in that place' : '';
+/** the plug-ins that are being frozen, by where the host has them (M.pluginAddress) @type {Set<string>} */
+A.freezing = new Set();
+/** why it cannot be frozen, or '' @param {CommandCtx} c @param {CommandArgs} a */
+const freezeNo = (c, a) => {
+  const no = pluginNo(c, a); if (no || !a.frozen || a.frozenMediaId != null) return no;
+  const item = /** @type {ExtPlugin} */ (pluginAt(/** @type {Track} */ (c.s.tracks[a.t]), a));
+  return A.freezing.has(M.pluginAddress(a.t, item)) ? 'It is being frozen already' : !M.hosting && !item.frozenMediaId ? 'A plug-in is frozen in the app, where it runs. Here there is no recording of it' : '';
+};
+/** where a plug-in is now: by its uid, or, in a song from before there were any, still in its place @param {number} t @param {ExtPlugin} was */
+const whereNow = (t, was) => {
+  if (was.uid) return M.findPlugin(was.uid);
+  const tr = M.song.tracks[t], p = tr && pluginAt(tr, was);
+  return p && p.pluginId === was.pluginId ? { t, p, isInst: !!was.isInstrument, slot: was.slot } : null;
+};
+/** @param {Song} s @param {number} t @param {ExtPlugin} was @param {boolean} on @param {number} [media] @param {string} [hash] */
+const frozenOps = (s, t, was, on, media, hash) => {
+  const item = { ...was, preferFreeze: on ? 1 : 0, state: on ? 'Frozen' : 'Live' };
+  if (media != null) item.frozenMediaId = clamp(Math.round(media), 0, 0x7FFFFFFF);
+  if (typeof hash === 'string') item.frozenHash = hash.slice(0, 96);
+  else if (on && (media != null || !item.frozenHash)) item.frozenHash = pluginFreezeHash(s, t, item);
+  return savePlugin(/** @type {Track} */ (s.tracks[t]), t, item);
+};
+/** the host records what a plug-in plays, and the song has it @param {Song} song @param {number} t @param {ExtPlugin} was */
+async function freeze(song, t, was) {
+  const id = M.pluginAddress(t, was);
+  A.freezing.add(id);
+  try {
+    const r = await M.host.freezeSlot(t, was.slot, !!was.isInstrument);
+    if (r?.cancelled) { Host.say(msg('plugins-freeze-cancelled')); return 'cancelled'; }
+    // (the song went on meanwhile: the plug-in may be elsewhere in it, or gone, and the recording with it)
+    const now = r?.ok ? whereNow(t, was) : null;
+    if (!r?.ok || !now) { Host.say(r?.error || msg('plugins-it-could-not-be-frozen')); return false; }
+    const stateRef = r.stateRef || was.stateRef;
+    // (what was frozen is the song as it was then: an edit since makes it out of date)
+    const hash = pluginFreezeHash(song, t, { ...was, ...(stateRef ? { stateRef } : {}) }) || r.frozenHash;
+    if (r.stateRef && now.p.uid && now.p.stateRef === was.stateRef) M.stampPluginStates({ refs: { [now.p.uid]: r.stateRef }, plugins: { [now.p.uid]: now.p.pluginId || '' }, errors: [] });
+    const at = { t: now.t, slot: now.slot, isInstrument: now.isInst }, item = /** @type {ExtPlugin} */ (pluginAt(/** @type {Track} */ (M.song.tracks[at.t]), at));
+    Host.say(msg('plugins-frozen-stem-active-for-web-playback'));
+    return frozenOps(M.song, at.t, item, true, r.frozenMediaId, hash);
+  } finally {
+    A.freezing.delete(id);
+  }
+}
+
 C.defs('global', [
   {
     id: 'io.track.arm',
@@ -403,6 +456,38 @@ C.defs('global', [
     },
   },
   {
+    id: 'io.device', outside: 'it changes the sound of this machine', writes: [],
+    args: { output: 'str?', rate: 'num?', buffer: 'int|str?' },
+    label: 'SOUND DEVICE',
+    short: 'DEVICE',
+    noIcon: 'a choice',
+    words: ['speakers', 'headphones', 'interface', 'sample rate', 'buffer size', 'latency'],
+    tip: 'Where the sound goes out, how many samples a second, and how large its buffer is. It is this machine\'s, whatever song is open',
+    when: (_c, a) => !deviceNo(a),
+    whyNot: (_c, a) => deviceNo(a),
+    noGen: 'It changes the sound of this machine',
+    examples: [{ say: 'the sound of the system again', args: { output: '' } }, { say: 'a small buffer, in a browser', args: { buffer: 'LIVE' } }],
+    run: async (_c, a) => {
+      let id = a.output;
+      if (id) {
+        const all = (M.plugin ? await M.io.devices() : await Host.soundDevices())?.outputs || [];
+        const found = all.find((/** @type {S88Device} */ d) => d.id === id) || all.find((/** @type {S88Device} */ d) => d.name && d.name.toLowerCase() === String(id).toLowerCase());
+        if (!found) { Host.say('There is no output called ' + id + (all.some((/** @type {S88Device} */ d) => d.name) ? '. There are: ' + all.map((/** @type {S88Device} */ d) => d.name).filter(Boolean).join(', ') : '')); return false; }
+        id = found.id;
+      }
+      if (M.plugin) {
+        const r = await M.io.configure({ ...(id != null && { output: id }), ...(a.rate != null && { sampleRate: a.rate }), ...(a.buffer != null && { bufferSize: Number(a.buffer) }) });
+        if (r?.ok === false) { Host.say(r.error || msg('io-could-not-switch-browser-output-device')); return false; }
+        return true;
+      }
+      if (a.buffer != null && !Host.soundBuffer(String(a.buffer).toUpperCase(), A.playing())) { Host.say('The sound has not started. Play something first'); return false; }
+      if (id == null) return true;
+      const ok = await Host.soundOutput(id);
+      Host.say(msg(ok ? 'io-output-device-updated' : 'io-could-not-switch-browser-output-device'));
+      return ok;
+    },
+  },
+  {
     id: 'io.hwInsert.set',
     args: { sendBus: 'int', returnBus: 'int', latencySamples: 'int?', calibrated: 'bool|int?' },
     label: 'HARDWARE INSERT PING',
@@ -477,22 +562,36 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.scan',
+    id: 'plugin.scan', outside: 'it reads the folders where plug-ins are',
     args: { dirs: 'list?' },
     label: 'SCAN PLUGINS',
     short: 'SCAN',
     noIcon: 'a button',
-    tip: 'Trigger out-of-process VST3/AU/CLAP scan and refresh registry cache',
-    when: () => true,
-    gen: () => null,
-    run: (_c, a) => {
-      const M = window.S88;
-      if (M && M.host && typeof M.host.scanPlugins === 'function') {
-        void Promise.resolve(M.host.scanPlugins(Array.isArray(a.dirs) ? a.dirs : [])).then(() => {
-          void window.S88App?.shelves?.again?.();
-        });
-      }
-      return [];
+    tip: 'Look for VST3, AU and CLAP plug-ins on this machine again, and list them in the library',
+    noGen: 'It reads the disk',
+    run: async (_c, a) => {
+      await M.host?.scanPlugins?.(Array.isArray(a.dirs) ? a.dirs : []);
+      await window.S88App?.shelves?.again?.();
+      Host.say(msg('plugins-plugin-scan-complete'));
+      return true;
+    },
+  },
+  {
+    id: 'plugin.trust', outside: 'it tells the host what it may load',
+    args: { allow: 'bool', refs: 'list?' },
+    label: 'LOAD SAVED PLUG-IN SETTINGS',
+    short: 'TRUST',
+    noIcon: 'a button',
+    words: ['approve', 'allow', 'decline', 'saved state'],
+    tip: (_c, a) => a.allow === false ? 'Leave out the settings of plug-ins that came with the song' : 'Let in the settings of plug-ins that came with a song of somebody else. They are kept out until then',
+    when: (_c, a) => a.refs ? a.refs.length > 0 : !!M.pendingStateApproval?.size,
+    whyNot: 'No settings of a plug-in wait to be let in',
+    noGen: 'It needs a song with settings that wait',
+    examples: [{ say: 'let in all that wait', args: { allow: true } }],
+    run: async (_c, a) => {
+      await M.approveOpenedStates?.(!!a.allow, a.refs);
+      Host.say(msg(a.allow ? 'plugins-state-approved' : 'plugins-state-declined-note'));
+      return true;
     },
   },
   {
@@ -623,26 +722,22 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.freeze',
+    id: 'plugin.freeze', outside: 'the host renders the plug-in',
     args: { ...slotArgs, frozen: 'bool|int', frozenMediaId: 'int?', frozenHash: 'str?' },
     label: 'FREEZE PLUGIN FOR WEB',
     short: 'FREEZE',
     noIcon: 'a toggle',
-    tip: 'Freeze or unfreeze a hosted plugin stem for portable Web/WASM playback',
-    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
-    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, frozen: rnd(r, 2) }; },
+    tip: 'Make a recording of a plug-in, which plays where the plug-in is not, as in a browser. Not frozen, it plays live again, and a freeze that is being made stops',
+    when: (c, a) => !freezeNo(c, a),
+    whyNot: (c, a) => freezeNo(c, a),
+    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, frozen: M.hosting ? 0 : rnd(r, 2), ...(!M.hosting && { frozenMediaId: 1 }) }; },
+    examples: [{ say: 'the first plug-in of the first track', args: { t: 0, slot: 0, frozen: true } }],
     run: (c, a) => {
-      const tr = c.s.tracks[a.t];
-      if (!tr) return [];
-      const item = pluginAt(tr, a);
-      if (!item) return [];
-      const on = !!a.frozen;
-      item.preferFreeze = on ? 1 : 0;
-      if (a.frozenMediaId != null) item.frozenMediaId = clamp(Math.round(a.frozenMediaId), 0, 0x7FFFFFFF);
-      if (typeof a.frozenHash === 'string') item.frozenHash = a.frozenHash.slice(0, 96);
-      else if (on) item.frozenHash = pluginFreezeHash(c.s, a.t, item);
-      item.state = on ? 'Frozen' : 'Live';
-      return savePlugin(tr, a.t, item);
+      const tr = /** @type {Track} */ (c.s.tracks[a.t]), item = /** @type {ExtPlugin} */ (pluginAt(tr, a));
+      if (a.frozen && a.frozenMediaId == null && M.hosting) return freeze(c.s, a.t, item);
+      if (!a.frozen && A.freezing.has(M.pluginAddress(a.t, item))) return Promise.resolve(M.host.cancelExport()).then(() => true);
+      if (!a.frozen) Host.say(msg('plugins-switched-back-to-live-plugin'));
+      return frozenOps(c.s, a.t, item, !!a.frozen, a.frozenMediaId, a.frozenHash);
     },
   },
   {
@@ -685,48 +780,39 @@ C.defs('global', [
     },
   },
   {
-    id: 'plugin.window',
+    id: 'plugin.window', outside: 'it opens a window of the plug-in',
     args: { ...slotArgs, open: 'bool|int?' },
     label: 'PLUGIN WINDOW',
     short: 'WINDOW',
     noIcon: 'a button',
     tip: 'Open, focus, or close the floating native plugin editor window',
-    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
-    gen: () => null,
-    run: (_c, a) => {
-      const M = window.S88;
-      const tr = _c.s.tracks[a.t];
-      if (!tr) return [];
-      const p = pluginAt(tr, a);
-      if (!p) return [];
-      const slotId = M.pluginAddress(a.t, p);
-      if (M && M.host) {
-        if (a.open === false || a.open === 0) void M.host.closeEditor?.(slotId);
-        else void M.host.openEditor?.(slotId);
-      }
-      return [];
+    when: (c, a) => !pluginNo(c, a),
+    whyNot: (c, a) => pluginNo(c, a),
+    noGen: 'It opens a window',
+    run: async (c, a) => {
+      const slotId = M.pluginAddress(a.t, /** @type {ExtPlugin} */ (pluginAt(/** @type {Track} */ (c.s.tracks[a.t]), a)));
+      const r = await (a.open === false || a.open === 0 ? M.host?.closeEditor?.(slotId) : M.host?.openEditor?.(slotId));
+      if (r && r.ok === false || !M.host) { Host.say(r?.error || msg('plugins-floating-plugin-windows-run-in-the')); return false; }
+      return true;
     },
   },
   {
-    id: 'plugin.reload',
+    id: 'plugin.reload', outside: 'the host starts the plug-in again',
     args: slotArgs,
     label: 'RELOAD PLUGIN',
     short: 'RELOAD',
     noIcon: 'a button',
-    tip: 'Respawn a crashed plugin worker and restore its saved stateRef',
-    when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
-    gen: () => null,
-    run: (_c, a) => {
-      const M = window.S88;
-      const tr = _c.s.tracks[a.t];
-      if (!tr) return [];
-      const p = pluginAt(tr, a);
-      if (!p) return [];
-      const slotId = M.pluginAddress(a.t, p);
-      if (M && M.host && typeof M.host.reloadPlugin === 'function') {
-        void M.host.reloadPlugin(slotId);
-      }
-      return [];
+    tip: 'Start a plug-in again after a crash, with the settings it had. It is marked live, or still crashed',
+    when: (c, a) => !pluginNo(c, a),
+    whyNot: (c, a) => pluginNo(c, a),
+    noGen: 'It starts a program',
+    run: async (c, a) => {
+      const was = /** @type {ExtPlugin} */ (pluginAt(/** @type {Track} */ (c.s.tracks[a.t]), a));
+      const r = await M.host?.reloadPlugin?.(M.pluginAddress(a.t, was)), ok = !!r && r.ok !== false;
+      Host.say(ok ? msg('plugins-plugin-reloaded') : r?.error || msg('plugins-reload-failed'));
+      const now = whereNow(a.t, was);
+      if (now) C.exec('plugin.state', { t: now.t, slot: now.slot, isInstrument: now.isInst, state: ok ? 'Live' : 'Crashed' });
+      return ok;
     },
   },
   {

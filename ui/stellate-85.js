@@ -50,7 +50,7 @@ function look85() {
   if (playing !== was) buttons(); const loud = !!now && now.peaks.some(v => v > 1e-4); if (playing || playing !== was || loud || S.rang || S.dirty) { S.dirty = false; S.rang = loud; paint(); lights(); }
 }
 const mine = list => !!(list && list.length && String(list[list.length - 1].label).startsWith('S85'));
-function undo(again) { const d = doc(); if (!d || !mine(again ? d.future : d.history)) return; again ? d.redo() : d.undo(); } // (heard())
+function undo(again) { const d = doc(); if (!d || !mine(again ? d.future : d.history)) return; root.S88C.exec(again ? 'edit.redo' : 'edit.undo'); } // (heard())
 function heard() { // the song's document moved: undone, another song opened
   if (!S.box || !S.p || S.rack) return;
   const had = !!S.seen; if (read()) { push(); draw(); } else if (had && !S.seen) { S.p = S.first ? copy(S.first) : D.blank(); settle(); push(); draw(); }

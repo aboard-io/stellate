@@ -314,7 +314,7 @@ function transRow(W, ppb) {
 }
 function transMenu(el, k) {
   const at = ['sections', k, 'transition'], now = () => (S().sections[k] || {}).transition, into = k + 1 < S().sections.length ? secName(k + 1) : '';
-  const hear = () => { const t = now(), end = secStart(k) + secBars(S().sections[k]); U.loop = false; M.start(); if (M.flush) M.flush(); A.transport({ type: 'LOCATE', bar: Math.max(0, Math.floor(end - (t ? lenBars(t) : 1) - 1)) }); };
+  const hear = () => { const t = now(), end = secStart(k) + secBars(S().sections[k]); window.S88C.exec('arrange.locate', { bar: Math.max(0, Math.floor(end - (t ? lenBars(t) : 1) - 1)) }); };
   const box = h('div', { style: { width: 'min(400px, 88vw)', padding: '4px 8px 8px' } });
   const fill = () => { const t = now(); box.replaceChildren(...TR.flatMap(([g1, l]) => [h('h4', { style: { margin: '7px 3px 3px' } }, g1), h('div', { class: 'chips' }, l.map(m => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(!!t && t.mode === m), onclick: () => { act('section.transition', { k, mode: m }); fill(); if (!playing()) hear(); } }, nice(m))))]),
     t && t.mode ? h('div', { style: { display: 'grid', gap: '8px', 'margin-top': '12px' } }, h('div', { style: { display: 'flex', 'align-items': 'center', 'justify-content': 'space-between', gap: '8px' } }, h('b', null, msg('rows-bars')), choice(msg('rows-transition-length'), LEN.map((l, i) => [l, LEN_SAY[i]]), t.length, l => { act('section.txLength', { k, value: M.REMIX_LENGTHS.indexOf(l) }); fill(); })),

@@ -272,28 +272,28 @@ Kept in the browser, by name, and mostly lost to scripts and to the other apps.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Acid and Pulse: play this part | [`loop-studio.js:190`](../ui/loop-studio.js#L190) | todo | goes round `scene.launch` |
-| Acid and Pulse guide: hear a section | [`loop-studio.js:583`](../ui/loop-studio.js#L583) | todo | goes round `section.launch`, widened: round and round |
-| Hear a transition | [`daw-rows.js:317`](../ui/daw-rows.js#L317) | todo | goes round `arrange.locate` |
-| Stellate 85 on a track stops the song | [`track-studio.js:16`](../ui/track-studio.js#L16) | todo | goes round `transport.stop` |
-| Going into another room on the Table stops the song | [`table/page.js:88`](../ui/table/page.js#L88) | todo | goes round `transport.stop` |
-| The same, in the Room | [`room/hud/hud.js:2065`](../ui/room/hud/hud.js#L2065) | todo | goes round `transport.stop` |
-| Decks: the song starts, so the decks stop | [`room-decks.js:74`](../ui/room-decks.js#L74) | todo | goes round `dj.play` |
-| Undo and redo in Acid, Pulse and Loss | [`loop-studio.js:752`](../ui/loop-studio.js#L752) | todo | goes round `edit.undo`, `edit.redo` |
-| Undo and redo in Stellate 85 | [`stellate-85.js:53`](../ui/stellate-85.js#L53) | todo | goes round `edit.undo`, `edit.redo` |
-| Listen to what one effect does, or one band of it | [`kit/fx-face.js:324`](../ui/kit/fx-face.js#L324) | todo | needs one: in the `insert` family |
-| Drone Lab: Stop | [`drone-lab.js:45`](../ui/drone-lab.js#L45) | todo | goes round `drone.stop` |
-| Tape deck: leaving it stops it, and so does Stop | [`sound-workshops.js:134`](../ui/sound-workshops.js#L134) | todo | goes round `radiophonic.stop` |
-| Instrument picker: stop | [`instrument-picker.js:180`](../ui/instrument-picker.js#L180) | todo | goes round `library.hush` |
-| Plug-in: freeze (the sound is made by the page) | [`daw-plugins.js:208`](../ui/daw-plugins.js#L208) | todo | goes round `plugin.freeze`, which only writes the result. It should do the work |
-| Plug-in: stop a freeze | [`daw-plugins.js:361`](../ui/daw-plugins.js#L361) | todo | with the row above |
-| Plug-in: load again after a crash | [`daw-plugins.js:318`](../ui/daw-plugins.js#L318) | todo | goes round `plugin.reload`. The page then writes the result with `plugin.state` |
-| Plug-in: open its window | [`daw-plugins.js:181`](../ui/daw-plugins.js#L181) | todo | goes round `plugin.window` |
-| Plug-in: look for new ones | [`daw-plugins.js:379`](../ui/daw-plugins.js#L379) | todo | goes round `plugin.scan` |
-| Plug-in: let in the settings that came with a song, or not | [`daw-plugins.js:262`](../ui/daw-plugins.js#L262) | todo | needs one: in the `plugin` family |
-| Sound output in a browser | [`room-io.js:114`](../ui/room-io.js#L114) | todo | needs one: in the `io` family |
-| Sound device, rate and buffer in the app | [`room-io.js:122`](../ui/room-io.js#L122) | todo | the same command |
-| Buffer in a browser | [`room-io.js:221`](../ui/room-io.js#L221) | todo | the same. `io.lowLatency` is near |
+| Acid and Pulse: play this part | [`loop-studio.js:190`](../ui/loop-studio.js#L190) | map | `scene.launch` (`loop`) |
+| Acid and Pulse guide: hear a section | [`loop-studio.js:583`](../ui/loop-studio.js#L583) | map | `section.launch` (`only`) |
+| Hear a transition | [`daw-rows.js:317`](../ui/daw-rows.js#L317) | map | `arrange.locate` |
+| Stellate 85 on a track stops the song | [`track-studio.js:16`](../ui/track-studio.js#L16) | map | `transport.stop` |
+| Going into another room on the Table stops the song | [`table/page.js:88`](../ui/table/page.js#L88) | map | `transport.stop` |
+| The same, in the Room | [`room/hud/hud.js:2065`](../ui/room/hud/hud.js#L2065) | map | `transport.stop` |
+| Decks: the song starts, so the decks stop | [`room-decks.js:74`](../ui/room-decks.js#L74) | map | `transport.play`: the decks give way by themselves (`dj.js`) |
+| Undo and redo in Acid, Pulse and Loss | [`loop-studio.js:752`](../ui/loop-studio.js#L752) | map | `edit.undo`, `edit.redo` |
+| Undo and redo in Stellate 85 | [`stellate-85.js:53`](../ui/stellate-85.js#L53) | map | `edit.undo`, `edit.redo` |
+| Listen to what one effect does, or one band of it | [`kit/fx-face.js:324`](../ui/kit/fx-face.js#L324) | map | `insert.listen` |
+| Drone Lab: Stop | [`drone-lab.js:45`](../ui/drone-lab.js#L45) | map | `drone.stop` |
+| Tape deck: leaving it stops it, and so does Stop | [`sound-workshops.js:134`](../ui/sound-workshops.js#L134) | map | `radiophonic.stop` |
+| Instrument picker: stop | [`instrument-picker.js:180`](../ui/instrument-picker.js#L180) | map | `library.hush` |
+| Plug-in: freeze (the sound is made by the page) | [`daw-plugins.js:208`](../ui/daw-plugins.js#L208) | map | `plugin.freeze` |
+| Plug-in: stop a freeze | [`daw-plugins.js:361`](../ui/daw-plugins.js#L361) | map | `plugin.freeze` (`frozen: false`) |
+| Plug-in: load again after a crash | [`daw-plugins.js:318`](../ui/daw-plugins.js#L318) | map | `plugin.reload` |
+| Plug-in: open its window | [`daw-plugins.js:181`](../ui/daw-plugins.js#L181) | map | `plugin.window` |
+| Plug-in: look for new ones | [`daw-plugins.js:379`](../ui/daw-plugins.js#L379) | map | `plugin.scan` |
+| Plug-in: let in the settings that came with a song, or not | [`daw-plugins.js:262`](../ui/daw-plugins.js#L262) | map | `plugin.trust` |
+| Sound output in a browser | [`room-io.js:114`](../ui/room-io.js#L114) | map | `io.device` (`output`) |
+| Sound device, rate and buffer in the app | [`room-io.js:122`](../ui/room-io.js#L122) | map | `io.device` (`output`, `rate`, `buffer`) |
+| Buffer in a browser | [`room-io.js:221`](../ui/room-io.js#L221) | map | `io.device` (`buffer`) |
 
 ## 12. Counted by a check, and done by a command already
 

@@ -6013,6 +6013,14 @@
       "slot",
       "path"
     ],
+    "insert.listen": [
+      "slot",
+      "track",
+      "pad",
+      "bus",
+      "on",
+      "band"
+    ],
     "insert.makeRoom": [
       "track",
       "key",
@@ -6222,6 +6230,11 @@
       "way",
       "index",
       "name"
+    ],
+    "io.device": [
+      "output",
+      "rate",
+      "buffer"
     ],
     "io.hwInsert.ping": [
       "sendBus",
@@ -8239,6 +8252,10 @@
       "latencySamples",
       "frozenHash"
     ],
+    "plugin.trust": [
+      "allow",
+      "refs"
+    ],
     "plugin.window": [
       "track",
       "slot",
@@ -9419,7 +9436,8 @@
     ],
     "scene.launch": [
       "scene",
-      "light"
+      "light",
+      "loop"
     ],
     "scene.newProg": [
       "scene",
@@ -9645,7 +9663,8 @@
       "section"
     ],
     "section.launch": [
-      "section"
+      "section",
+      "only"
     ],
     "section.move": [
       "section",

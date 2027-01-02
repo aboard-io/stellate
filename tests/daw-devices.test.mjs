@@ -61,7 +61,7 @@ function arrange(innerWidth, primary=false, opts={}) {
   const page = glass(['ui/kit/plain.js', 'ui/daw-devices.js', 'ui/daw-playing.js'], {
     innerWidth, S88InstrumentKit:primary ? instruments : undefined, S88: { song: { tracks }, whos: () => tracks.map((_, id) => ({ id })), octave: () => null,
       get looper() { throw new Error('The instrument read the looper'); } },
-    S88App: {}, S88C: {}, S88L10n: locale, S88MusicLabels: { noteName: String },
+    S88App: { notesTake: { on: () => false, counting: () => null, told() {} } }, S88C: {}, S88L10n: locale, S88MusicLabels: { noteName: String },
     S88DawTracks: {}, S88DawMixing: () => ({}), S88DawVoice: { singing: () => U.t === 5, items: () => [] },
     S88DawSinger: { panel: () => [{ id: 'singer' }] },
     S88DawRacks: () => ({

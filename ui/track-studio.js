@@ -13,7 +13,7 @@ function write(state, label, merge = 'drag') { const text = JSON.stringify(state
 const faces = {
   drone: el => root.S88DroneLab.mount(el, { hosted: { t: T, state: () => clone(at().host.state), status: () => { const st = M().status, i = H().partOf(T, 0); return st && i >= 0 ? { meters: st.meters, drone: st.drone && st.drone[i] } : null; } } }),
   builder: el => root.S88MachineBuilderPage.mount(el, { hosted: { t: T, now: () => { const st = M().status, i = H().partOf(T, 0); return (st && i >= 0 && st.fourth && st.fourth[i]) || null; }, touch: (wheel, turn, far) => up.S88C.exec('builder.touch', { t: T, wheel, turn, far }) } }),
-  s85: el => root.S88Stellate85.mount(el, { stopPlayback: () => M().call('stop'), hosted: { state: () => at().host.state.piece, changed: (p, label, merge) => write({ ...clone(at().host.state), piece: p }, label, merge || '') } }),
+  s85: el => root.S88Stellate85.mount(el, { stopPlayback: () => up.S88C.exec('transport.stop'), hosted: { state: () => at().host.state.piece, changed: (p, label, merge) => write({ ...clone(at().host.state), piece: p }, label, merge || '') } }),
   frame: el => framed(el),
 };
 /** a studio with a song of its own: its page, on a kernel; the song read from the state, and written back to it. One put together

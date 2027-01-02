@@ -187,7 +187,7 @@ async function buildLoop(n, what, host, w) {
 
   // ---- playing
   const play = () => { M.start(); if (host.quiet) host.quiet(); endTake(); if (A.playing()) ex('transport.stop'); else { ex('section.launch', { k: index() });} pin(); };
-  const loop = () => { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) { focus(); ex('transport.loop'); } else if (looping()) { ex('transport.play'); } else A.transport({ type: 'LAUNCH_SCENE', i: E.sceneIndex(M.song, sel), k: -1 }); pin(); };
+  const loop = () => { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) { focus(); ex('transport.loop'); } else if (looping()) { ex('transport.play'); } else ex('scene.launch', { i: E.sceneIndex(M.song, sel), loop: true }); pin(); };
   n.play = play;
   const hear = (/** @type {number} */ note) => { if (!A.playing()) ex('keys.hear', { notes: [note], ms: 160 }); };
 
@@ -198,7 +198,7 @@ async function buildLoop(n, what, host, w) {
     edits.set(Doc.history.at(-1), { before, after }); slot = after; sel = M.song.sections[after].scene; endTake(); focus(); return true;
   }
   d.back = (/** @type {boolean} */ redo) => {
-    endTake(); const e = edits.get((redo ? Doc.future : Doc.history).at(-1)); if (redo) A.redo(); else A.undo();
+    endTake(); const e = edits.get((redo ? Doc.future : Doc.history).at(-1)); ex(redo ? 'edit.redo' : 'edit.undo');
     slot = clamp(e ? (redo ? e.after : e.before) : slot, 0, M.song.sections.length - 1); if (e || !M.song.sections.some((/** @type {any} */ x) => x.scene === sel)) sel = M.song.sections[slot].scene; focus();
   };
   n.back = d.back;
@@ -580,7 +580,7 @@ async function buildLoop(n, what, host, w) {
   const startGuide = () => { const free = spec.pads.find((/** @type {any} */ p) => !A.padOff(M.song.tracks[0], p.pad)); if (!free || M.song.tracks[0].mute) return say(msg('loop-studio-unmute-the-drums-first')); if (A.padOff(M.song.tracks[0], pad)) pad = free.pad; tool = 'hit'; toolSeg.set('hit'); pickPart(0); guide = { step: 0, original: index(), copy: null, heard: new Set(), touched: false }; guideCard.hidden = false; guideBtn.hidden = true; d.rev++; guideCard.scrollIntoView({ block: 'nearest' }); };
   const endGuide = () => { guide = null; guideCard.hidden = true; guideBtn.hidden = false; };
   const guideBtn = k.button(spec.guide?.title || '', startGuide, { icon: 'studyMap', title: msg('loop-studio-four-short-steps-on-your-own') });
-  const hearSection = (/** @type {number} */ i) => { M.start(); slot = i; sel = M.song.sections[i].scene; focus(); A.transport({ type: 'SECTION', k: i, i: E.sceneIndex(M.song, sel), audition: true }); pin(); };
+  const hearSection = (/** @type {number} */ i) => { M.start(); slot = i; sel = M.song.sections[i].scene; focus(); ex('section.launch', { k: i, only: true }); pin(); };
   const paintGuide = () => {
     if (!guide) return; const g = guide, st = gs[g.step], tr = M.song.tracks[0], a = g.original, ends = (/** @type {number} */ i) => A.loopSpan(M.song.sections[i], tr.div, patAt(i, 0).len).steps; let hint = g.touched && st.miss ? st.miss : st.ask, ok = false;
     const hits = (/** @type {number} */ i) => { const p = patAt(i, 0); return new Map(p.notes.filter((/** @type {any} */ x) => x.s < E.padLength(p, x.n) && !A.padOff(tr, x.n)).map((/** @type {any} */ x) => [x.n + '/' + x.s, x])); };
@@ -749,7 +749,7 @@ async function buildLoss(n, what, host, w) {
     loopCard.hidden = feedCard.hidden = machineCard.hidden = motion.hidden = insMore.hidden = deckRow.hidden = bar.el.hidden = !from; if (keep) keep.hidden = !from;
     live(n.el, [d.rev, dk, l.level].join(), () => d.sync()); bar.paint();
   };
-  d.back = (/** @type {boolean} */ redo) => { if (redo) A.redo(); else A.undo(); d.rev++; }; n.back = d.back;
+  d.back = (/** @type {boolean} */ redo) => { ex(redo ? 'edit.redo' : 'edit.undo'); d.rev++; }; n.back = d.back;
   const play = () => { M.start(); if (host.quiet) host.quiet(); if (running()) { ex('loss.stopAll'); ex('transport.stop'); } else if (from) ex('section.launch', { k: 0 }); }; n.play = play;
   const bar = topBar(d, { play, playing: running });
   const back = k.button(msg('loop-studio-back-to', { name: cap(what.from || 'acid') }), async () => { await keepNow(); visit(what.from); }, { icon: 'left' });

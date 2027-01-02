@@ -667,5 +667,65 @@ module.exports = (H, assert) => {
       apart(3, 'readSong');
       assert.equal(uids()[0], own);
     },
+
+    'plugin: freeze does the whole work, follows its plug-in, and can be stopped': async () => {
+      const was = { ...M.host }, hosting = M.hosting, ref0 = 'sha256:' + '4'.repeat(64), ref1 = 'sha256:' + '5'.repeat(64);
+      /** @type {((r: object) => void)[]} */ const waiting = [];
+      let cancels = 0;
+      const freezing = Object(win('S88App')).freezing, PF = Object(win('S88PluginFreeze'));
+      const fresh = () => { loadBlank(); assert.notEqual(C.exec('plugin.load', { t: 0, slot: 0, role: 'instrument', plugin: { pluginId: 'mock://synth', name: 'S', format: 'AU', stateRef: ref0 } }), false); };
+      const at = (/** @type {number} */ t) => M.song.tracks[t]?.extPlugins?.[0];
+      const args = { t: 0, slot: 0, frozen: true }, made = { ok: true, frozenMediaId: 77, frozenHash: 'sha256:pcm', stateRef: ref1 };
+      try {
+        fresh(); M.hosting = false;
+        assert.match(Object(C).whyNot('plugin.freeze', args), /in the app/); assert.match(Object(C).whyNot('plugin.freeze', { ...args, slot: 3 }), /no plug-in/);
+        M.hosting = true;
+        Object.assign(M.host, { freezeSlot: () => new Promise(resolve => { waiting.push(resolve); }), cancelExport: async () => { ++cancels; waiting.shift()?.({ ok: false, cancelled: true }); return true; } });
+        // made, and one step to undo
+        const steps = doc.history.length; let run = C.exec('plugin.freeze', args);
+        assert.equal(freezing.size, 1); assert.match(Object(C).whyNot('plugin.freeze', args), /already/); waiting.shift()?.(made); assert.notEqual(await run, false);
+        assert.equal(freezing.size, 0); assert.equal(at(0)?.frozenMediaId, 77); assert.equal(at(0)?.preferFreeze, 1); assert.equal(at(0)?.stateRef, ref1, 'the settings the host froze'); assert.equal(PF.isStale(M.song, 0, at(0)), false);
+        assert.equal(doc.history.length, steps + 1); doc.undo(); assert.ok(!at(0)?.preferFreeze);
+        // moved to another track meanwhile, gone meanwhile, or the notes changed
+        fresh(); run = C.exec('plugin.freeze', args); assert.notEqual(C.exec('track.move', { from: 0, to: 1 }), false); waiting.shift()?.(made); await run; assert.equal(at(1)?.frozenMediaId, 77, 'the recording follows its plug-in'); assert.ok(!at(0));
+        fresh(); run = C.exec('plugin.freeze', args); assert.notEqual(C.exec('plugin.remove', { t: 0, slot: 0 }), false); waiting.shift()?.(made); assert.equal(await run, false); assert.ok(!at(0));
+        fresh(); run = C.exec('plugin.freeze', args); C.exec('track.select', { t: 0 }); assert.notEqual(C.exec('note.add', { notes: [{ s: 0, n: 64, v: 100, l: 4 }] }), false); waiting.shift()?.(made); await run; assert.equal(PF.isStale(M.song, 0, at(0)), true, 'notes written meanwhile leave it out of date');
+        // stopped
+        fresh(); run = C.exec('plugin.freeze', args); await C.exec('plugin.freeze', { ...args, frozen: false }); assert.equal(cancels, 1); await run; assert.ok(!at(0)?.preferFreeze); assert.equal(freezing.size, 0);
+      } finally { Object.assign(M.host, was); M.hosting = hosting; }
+    },
+
+    'plugin: reload, window, scan and the settings that came with a song say how they went': async () => {
+      const was = { ...M.host }, host = Object(M.host), X = Object(M), pending = X.pendingStateApproval;
+      loadBlank();
+      assert.notEqual(C.exec('plugin.load', { t: 0, slot: 0, role: 'instrument', plugin: { pluginId: 'mock://synth', name: 'S', format: 'AU' } }), false);
+      const state = () => Reflect.get(M.song.tracks[0]?.extPlugins[0] || {}, 'state'), at = { t: 0, slot: 0 };
+      try {
+        C.exec('plugin.state', { ...at, state: 'Crashed' }); host.reloadPlugin = async () => ({ ok: false, error: 'NO' });
+        assert.equal(await C.exec('plugin.reload', at), false); assert.equal(state(), 'Crashed');
+        host.reloadPlugin = async () => ({ ok: true }); assert.equal(await C.exec('plugin.reload', at), true); assert.equal(state(), 'Live');
+        host.openEditor = async () => ({ ok: false, error: 'NO WINDOW' }); assert.equal(await C.exec('plugin.window', at), false); assert.equal(Object(win('S88Host')).said.at(-1), 'NO WINDOW');
+        let scanned = null; host.scanPlugins = async (/** @type {string[]} */ dirs) => { scanned = dirs; }; assert.equal(await C.exec('plugin.scan', {}), true); assert.deepEqual(scanned, []);
+        assert.match(Object(C).whyNot('plugin.trust', { allow: true }), /wait/); X.pendingStateApproval = new Set(['sha256:x', 'sha256:y']);
+        await C.exec('plugin.trust', { allow: false, refs: ['sha256:x'] }); assert.deepEqual([...X.pendingStateApproval], ['sha256:y']); await C.exec('plugin.trust', { allow: true }); assert.equal(X.pendingStateApproval.size, 0);
+      } finally { Object.assign(M.host, was); X.pendingStateApproval = pending; X.declinedStateRefs?.delete('sha256:x'); }
+    },
+
+    'io: the sound device of this machine, in the app and in a browser': async () => {
+      const X = Object(M), io = { ...X.io }, app = X.plugin, Host = Object(win('S88Host')), steps = doc.history.length;
+      /** @type {unknown[]} */ const asked = [];
+      let was = {};
+      try {
+        X.plugin = true; X.io.devices = async () => ({ outputs: [{ id: 'd1', name: 'Desk' }] }); X.io.configure = async (/** @type {object} */ c) => { asked.push(c); return { ok: true }; };
+        assert.match(Object(C).whyNot('io.device', {}), /output, rate or buffer/); assert.match(Object(C).whyNot('io.device', { buffer: 'LIVE' }), /samples/);
+        assert.equal(await C.exec('io.device', { output: 'desk', rate: 48000, buffer: 256 }), true); assert.deepEqual(asked, [{ output: 'd1', sampleRate: 48000, bufferSize: 256 }]);
+        assert.equal(await C.exec('io.device', { output: 'Attic' }), false); assert.match(Host.said.at(-1), /Attic.*Desk/); X.io.configure = async () => ({ ok: false, error: 'BUSY' }); assert.equal(await C.exec('io.device', { rate: 96000 }), false);
+        X.plugin = false; asked.length = 0;
+        was = Host.use({ soundDevices: async () => ({ inputs: [], outputs: [{ id: 'b', name: 'Buds' }] }), soundOutput: async (/** @type {string} */ id) => { asked.push(id); return true; }, soundBuffer: (/** @type {string} */ w) => { asked.push(w); return true; } });
+        assert.match(Object(C).whyNot('io.device', { rate: 48000 }), /browser/); assert.match(Object(C).whyNot('io.device', { buffer: 64 }), /AUTO, LIVE or SONGS/);
+        assert.equal(await C.exec('io.device', { buffer: 'live', output: 'Buds' }), true); assert.equal(await C.exec('io.device', { output: '' }), true); assert.deepEqual(asked, ['LIVE', 'b', '']);
+        assert.equal(doc.history.length, steps, 'no part of the song');
+      } finally { X.plugin = app; Object.assign(X.io, io); Host.use(was); }
+    },
   };
 };

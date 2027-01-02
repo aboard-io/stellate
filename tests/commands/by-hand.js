@@ -169,5 +169,28 @@ module.exports = (H, assert) => {
       assert(C.exec('words.open', { k, t }) !== false); assert.deepStrictEqual(asked, [[t, true, k]]); assert.strictEqual(M.song.tracks[t].cur, p); assert.strictEqual(Doc.canUndo(), steps); assert.match(C.whyNot('words.open', { k: 999, t }), /no such section/);
     } finally { W.openLyric = was; }
   };
+  // ---- what plays
+  T['play: a scene goes round though the song has it, and a section is heard alone'] = () => {
+    const went = [], was = A.transport; A.transport = ev => { went.push(ev); };
+    try { C.exec('scene.launch', { i: 0, loop: true }); C.exec('scene.launch', { i: 0 }); C.exec('section.launch', { k: 0, only: true }); C.exec('section.launch', { k: 0 }); } finally { A.transport = was; }
+    assert.deepStrictEqual(went.map(e => [e.type, e.k, !!e.audition]), [['LAUNCH_SCENE', -1, false], ['LAUNCH_SCENE', undefined, false], ['SECTION', 0, true], ['SECTION', 0, false]]);
+  };
+  T['play: one effect, or a band of it, is listened to'] = async () => {
+    const t = poly(), was = M.call; C.exec('insert.add', { t, type: 'FILTERLAB' }); const slot = M.song.tracks[t].inserts.findIndex(x => x.type === 'FILTERLAB'); assert(slot >= 0);
+    const asked = []; M.call = async (...a) => { if (a[0] !== 'insertListen') return was(...a); asked.push(a.slice(1)); return true; };
+    try {
+      assert.match(C.whyNot('insert.listen', { t, slot: 14 }), /No insert/); assert.match(C.whyNot('insert.listen', { g: 99, slot: 0 }), /Choose a track/);
+      assert.strictEqual(await C.exec('insert.listen', { t, slot }), true); await C.exec('insert.listen', { t, slot, band: 1 }); await C.exec('insert.listen', { t, slot, on: false }); assert.deepStrictEqual(asked, [[t, slot, 0, 1], [t, slot, 0, 3], [t, slot, 0, 0]]);
+      M.call = async () => false; assert.strictEqual(await C.exec('insert.listen', { t, slot }), false, 'an engine that cannot');
+    } finally { M.call = was; }
+  };
+  T['play: the decks give way when the song starts'] = async () => {
+    const D = A.dj, playing = A.playing; let on = false; const tell = () => { for (const f of [...M.statusTo]) f(M.status); };
+    for (const k of [0, 1]) D.load(k, 'HOUSE'); assert(await pass(() => D.ready())); A.playing = () => on;
+    try {
+      C.exec('dj.play', { deck: 0 }); C.exec('dj.play', { deck: 1 }); tell(); assert(D.deck(0).playing && D.deck(1).playing); on = true; tell(); assert(!D.deck(0).playing && !D.deck(1).playing);
+      C.exec('dj.play', { deck: 0 }); tell(); assert(D.deck(0).playing, 'started over a song that plays, it goes on');
+    } finally { A.playing = playing; D.release(); }
+  };
   return T;
 };

@@ -688,7 +688,7 @@ interface S88AppApi {
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
   /** the DJ decks (os/app/dj.js) */
   dj: { deck(k: number): DjDeckView; xf(): number; apart(): { tempo: number, beat: number, bar: number, ms: number }; xfBeats(): number; set(k: number, o: Record<string, unknown>): void; setXf(x: number): void;
-    load(k: number, genre: string, seed?: number): Promise<void>; stopAll(): void; release(): void; reopen(): void; ready(): boolean; useClock(f: (() => number) | null): void; genres(): string[]; EQ_MIN: number; EQ_MAX: number;
+    load(k: number, genre: string, seed?: number): Promise<void>; release(): void; reopen(): void; ready(): boolean; useClock(f: (() => number) | null): void; genres(): string[]; EQ_MIN: number; EQ_MAX: number;
     /** THE BLEND's move (a path through crossfade, bass and highs), where its walk is, the mixer's place now; the walk stepped on to the page's ms */
     blend(): { path: CubePath | null, at: number[] | null, now: number[] }; blendTick(ms: number): void };
   roomDj(): { ready: boolean, progress: number[], controls: string[], ok: boolean, hint: string };

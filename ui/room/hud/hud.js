@@ -2063,10 +2063,7 @@ function make(rawOpts) {
       }
     } else if (cell.kind === 'room') {
       sound?.play('paper', 0, 0.9);
-      if (cell.command === 'room.use' && (host?.playing?.() || root.S88?.status?.playing)) {
-        if (root.S88?.stop) root.S88.stop();
-        else host?.play?.();
-      }
+      if (cell.command === 'room.use' && (host?.playing?.() || root.S88?.status?.playing)) run('transport.stop');
       closeRing();
       cancelPlacement();
       ui.drag = null;

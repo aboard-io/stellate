@@ -334,6 +334,8 @@ const eqOps = (c, a, eq) => a.pad != null ? padOps(c.s, a.t, a.pad, st => { st.e
 const eqName = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.g != null ? (busAt(c.s, a.g) || {}).name || 'the bus' : a.pad != null ? A.padName(c.s.tracks[a.t], a.pad) : a.t != null ? (c.s.tracks[a.t] || c.tr).name : 'the master';
 /** ops that set some of the master's settings: a song with no master settings gets them all @param {Song} s @param {any} some @returns {Op[]} */
 A.mixOps = (s, some) => s.mix ? Object.keys(some).map(k => O.set(['mix', k], some[k])) : [O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), some))];
+/** why an effect cannot be listened to, or '' @param {CommandCtx} c @param {CommandArgs} a */
+const listenNo = (c, a) => a.on === false ? '' : !A.insOwner(c, { ...a, t: a.t ?? c.t }) ? 'Choose a track, bus, master (-1), or drum pad' : !A.insList(c.s, { ...a, t: a.t ?? c.t })[a.slot] ? 'No insert in that slot' : a.band != null && !(a.band >= 0 && a.band < 16) ? 'A band is counted from 0' : '';
 C.defs('mix', [
   // ---- a track's strip
   { id: 'track.out', args: { t: 'int' }, label: 'OUTPUT', short: 'OUT', icon: 'mixRoute', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' goes to ' + outName(c.s, ((c.s.tracks[a.t] || {}).out || 0) | 0),
@@ -420,6 +422,15 @@ C.defs('mix', [
     run: (c, a) => { A.selectTrack(a.t); A.selectPad(a.pad,true); } },
   { id: 'pad.reset', args: { pad: 'int', t: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'RESET THE PAD STRIP', icon: 'init', when: (c, a) => okPad(c, a) && !!((c.s.tracks[a.t].kit || [])[a.pad] || {}).strip, tip: (c, a) => 'Put ' + A.padName(c.s.tracks[a.t], a.pad) + "'s strip back as it came (it plays into the kit as ever)",
     gen: (c, r) => { const x = padGen(c, r); return x && (c.s.tracks[x.t].kit || [])[x.pad].strip ? x : null; }, run: (c, a) => [O.set(['tracks', a.t, 'kit', a.pad, 'strip'], undefined)] },
+  { id: 'insert.listen', outside: 'it is heard', writes: [], args: { slot: 'int', t: 'int?', pad: 'int?', g: 'int?', on: 'bool?', band: 'int?' }, label: 'HEAR THE DIFFERENCE', short: 'LISTEN', icon: 'speaker', words: ['solo a band', 'delta', 'what it does'],
+    when: (c, a) => !listenNo(c, a), whyNot: listenNo, tip: (_c, a) => a.on === false ? 'Hear the sound as it is again' : a.band != null ? 'Hear one band of this effect alone' : 'Hear only what this effect changes. The song is not changed',
+    gen: (c, r) => { const x = insArgsGen(c, r); return x && Object.assign(x, { on: r() < 0.5 }); }, examples: [{ say: 'what the first effect of the first track does', args: { t: 0, slot: 0 } }, { say: 'and the sound as it is again', args: { t: 0, slot: 0, on: false } }],
+    run: async (_c, a) => {
+      const how = a.on === false ? 0 : 1 + (a.band == null ? 0 : 1 + a.band), { slot, t = U.track, g, pad } = a;
+      if (await M.call('insertListen', ...(g === -1 ? [0, slot, 3, how] : g != null ? [g, slot, 1, how] : pad != null ? [t, pad, 2, how, slot] : [t, slot, 0, how])) === true) return true;
+      if (how) Host.say(window.S88L10n.t('fxface-listen-unavailable'));
+      return false;
+    } },
   // ---- the KEY of a COMPRESSOR or NOISE GATE (section 35), and a VOCODER's (section 37: the track it speaks with)
   { id: 'insert.key', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label:(c,a)=>A.keyLabel(c.s,insAt(c,a)), icon:'mixSidechain', when: (c, a) => A.insOwner(c, a) && A.hasKey(insAt(c, a)),
     words: ['sidechain', 'hears', 'duck', 'trigger', 'key'],

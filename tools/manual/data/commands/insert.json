@@ -125,6 +125,19 @@
     "effects-rack"
    ]
   },
+  "insert.listen": {
+   "about": "Lets you hear only what an insert changes, or one band of it. The song is not changed.",
+   "args": {
+    "on": "`false` gives you the whole sound again.",
+    "band": "One band of an insert that has several, from 0. Without it, all that the insert changes."
+   },
+   "errors": "`insert.listen` is refused where there is no insert.",
+   "example": "insert.add track=1 type=\"LIMITLAB\"\ninsert.listen track=1 slot=0\ninsert.listen track=1 slot=0 on=false",
+   "see": [
+    "insert.key",
+    "insert.bypass"
+   ]
+  },
   "insert.key": {
    "about": "Chooses the sound that controls an insert, such as the kick drum that makes a compressor turn the bass down.",
    "args": {

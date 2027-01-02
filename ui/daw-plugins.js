@@ -14,8 +14,6 @@ const paramCache = new Map();
 /** @typedef {{ U: { t: number }; act: (id: string, args?: object, merge?: string) => void; say: (text: string) => void; enter?: (where: string) => void }} PluginG */
 /** @type {{ t: number; slot: number; index: number; isInstrument: boolean; slotId: string } | null} */
 let learning = null;
-/** @type {Set<string>} */
-const freezingSlots = new Set();
 
 document.head.append(h('style', null, `
 .hp-list { display: flex; flex-direction: column; gap: 8px }
@@ -177,10 +175,7 @@ const renderParamList = (g, t, p, box, filterText) => {
 };
 
 /** @param {PluginG} g @param {number} t @param {HostedPlugin} p */
-async function openEditor(g, t, p) {
-  const r = await M.host?.openEditor?.(M.pluginAddress(t, p));
-  if (!r?.ok) g.say(r?.error || msg('plugins-floating-plugin-windows-run-in-the'));
-}
+const openEditor = (g, t, p) => g.act('plugin.window', { t, slot: p.slot, isInstrument: !!p.isInstrument });
 /** @param {PluginG} g @param {number} t @param {HostedPlugin} p */
 const renderCard = (g, t, p) => {
   const { act, say } = g;
@@ -193,41 +188,7 @@ const renderCard = (g, t, p) => {
   const held = isStateHeld(p);
   const declined = isStateDeclined(p);
   const stale = isStaleFreeze(t, p);
-  const isFreezing = freezingSlots.has(slotId);
-  /** where the plug-in is now: by its uid, or, in a song from before there were any, still in its place */
-  const here = () => {
-    if (p.uid) return M.findPlugin(p.uid);
-    const tr = S()?.tracks?.[t], q = p.isInstrument ? tr?.extPlugins?.find(x => x.isInstrument && x.slot === p.slot) : tr?.inserts?.[p.slot]?.ext;
-    return q && q.pluginId === p.pluginId ? { t, p: q, isInst: !!p.isInstrument, slot: p.slot } : null;
-  };
-  const doFreeze = async () => {
-    const from = here(), song = S();
-    if (!from || freezingSlots.has(slotId)) return;
-    freezingSlots.add(slotId);
-    try {
-      const r = M.host?.freezeSlot ? await M.host.freezeSlot(from.t, from.slot, from.isInst) : await M.host?.freezeTrack?.(from.t);
-      if (r && r.cancelled) return say(msg('plugins-freeze-cancelled'));
-      if (!r || !r.ok) return say((r && r.error) || msg('plugins-it-could-not-be-frozen'));
-      // (the song went on meanwhile: the plug-in may be elsewhere in it, or gone, and the stem with it)
-      const now = here();
-      if (!now) return say(msg('plugins-it-could-not-be-frozen'));
-      const stateRef = r.stateRef || from.p.stateRef;
-      const ins = from.isInst ? null : song.tracks[from.t]?.inserts?.[from.slot];
-      // (what was frozen is the song as it was then: an edit since makes it out of date)
-      const hash = M.pluginFreezeHash?.(song, from.t, { ...from.p, slot: from.slot, ...(ins ? { bypass: !ins.on } : {}), ...(stateRef ? { stateRef } : {}) }) || r.frozenHash;
-      if (r.stateRef && now.p.uid && now.p.stateRef === from.p.stateRef)
-        M.stampPluginStates?.({ refs: { [now.p.uid]: r.stateRef }, plugins: { [now.p.uid]: now.p.pluginId || '' } });
-      act('plugin.freeze', {
-        t: now.t, slot: now.slot, isInstrument: now.isInst,
-        frozen: true,
-        ...(r.frozenMediaId != null ? { frozenMediaId: r.frozenMediaId } : {}),
-        ...(hash ? { frozenHash: hash } : {}),
-      });
-      say(msg('plugins-frozen-stem-active-for-web-playback'));
-    } finally {
-      freezingSlots.delete(slotId);
-    }
-  };
+  const isFreezing = !!window.S88App?.freezing?.has(slotId);
   if (!M.hosting) {
     return h('div', { class: 'hp-card', 'data-plugin-slot': slotId },
       h('div', { class: 'hp-head' },
@@ -258,26 +219,17 @@ const renderCard = (g, t, p) => {
     held ? h('div', { class: 'hp-actions' },
       h('button', {
         type: 'button', class: 'pl-b', 'data-k': 'hp-trust-allow',
-        onclick: async () => {
-          await M.approveOpenedStates?.(true);
-          say(msg('plugins-state-approved'));
-        },
+        onclick: () => act('plugin.trust', { allow: true }),
       }, msg('plugins-state-allow')),
       h('button', {
         type: 'button', class: 'pl-b pl-q', 'data-k': 'hp-trust-decline',
-        onclick: async () => {
-          await M.approveOpenedStates?.(false);
-          say(msg('plugins-state-declined-note'));
-        },
+        onclick: () => act('plugin.trust', { allow: false }),
       }, msg('plugins-state-decline'))) : null,
     declined ? h('p', { class: 'hp-stale-note' }, msg('plugins-state-declined-note')) : null,
     declined ? h('div', { class: 'hp-actions' },
       h('button', {
         type: 'button', class: 'pl-b', 'data-k': 'hp-trust-allow',
-        onclick: async () => {
-          await M.approveOpenedStates?.(true, p.stateRef ? [p.stateRef] : []);
-          say(msg('plugins-state-approved'));
-        },
+        onclick: () => act('plugin.trust', { allow: true, refs: p.stateRef ? [p.stateRef] : [] }),
       }, msg('plugins-state-allow'))) : null,
     h('div', { class: 'hp-macros' },
       Array.from({ length: 8 }, (_, i) => {
@@ -314,11 +266,7 @@ const renderCard = (g, t, p) => {
             type: 'button',
             class: 'pl-b hp-reload',
             'data-k': 'hp-reload-' + p.slot,
-            onclick: async () => {
-              const r = M.host?.reloadPlugin ? await M.host.reloadPlugin(slotId) : { ok: true };
-              act('plugin.state', { ...target, state: r && r.ok !== false ? 'Live' : 'Crashed' });
-              say(r && r.ok !== false ? msg('plugins-plugin-reloaded') : (r && r.error) || msg('plugins-reload-failed'));
-            },
+            onclick: () => act('plugin.reload', target),
           }, msg('plugins-reload'))
         : null,
       h('button', {
@@ -345,26 +293,19 @@ const renderCard = (g, t, p) => {
         class: 'pl-b' + (p.preferFreeze ? ' on' : ''),
         'data-k': 'hp-freeze-' + p.slot,
         disabled: isFreezing,
-        onclick: async () => {
-          if (p.preferFreeze) {
-            act('plugin.freeze', { ...target, frozen: false });
-            say(msg('plugins-switched-back-to-live-plugin'));
-            return;
-          }
-          await doFreeze();
-        },
+        onclick: () => act('plugin.freeze', { ...target, frozen: !p.preferFreeze }),
       }, isFreezing ? msg('plugins-freezing') : (p.preferFreeze ? msg('plugins-unfreeze') : msg('plugins-freeze-for-web'))),
       isFreezing ? h('button', {
         type: 'button',
         class: 'pl-b pl-q',
         'data-k': 'hp-freeze-cancel-' + p.slot,
-        onclick: () => { void M.host?.cancelExport?.(); },
+        onclick: () => act('plugin.freeze', { ...target, frozen: false }),
       }, msg('plugins-cancel')) : null,
       stale && p.preferFreeze && !isFreezing ? h('button', {
         type: 'button',
         class: 'pl-b',
         'data-k': 'hp-refreeze-' + p.slot,
-        onclick: () => doFreeze(),
+        onclick: () => act('plugin.freeze', { ...target, frozen: true }),
       }, msg('plugins-refreeze')) : null,
       h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.bypass', target) }, p.bypass ? msg('plugins-enable') : msg('plugins-bypass')),
       h('button', {
@@ -372,13 +313,6 @@ const renderCard = (g, t, p) => {
         onclick: () => act('plugin.remove', target),
       }, msg('app-remove'))),
     paramsPanel);
-};
-
-/** @param {{ say: (text: string) => void }} g */
-const runRescan = async g => {
-  await M.host?.scanPlugins?.();
-  await window.S88App?.shelves?.again?.();
-  g.say(msg('plugins-plugin-scan-complete'));
 };
 
 /**
@@ -390,7 +324,7 @@ const runRescan = async g => {
 const openPicker = async (el, g, t, cell) => {
   const listed = M.host?.listPlugins ? await M.host.listPlugins() : [];
   const effects = Array.isArray(listed) ? listed.filter(x => !x.blacklisted && !x.isInstrument) : [];
-  const rescan = M.plugin ? [{ label: msg('plugins-scan-clap-au-vst3-folders'), go: () => runRescan(g) }] : [];
+  const rescan = M.plugin ? [{ label: msg('plugins-scan-clap-au-vst3-folders'), go: () => g.act('plugin.scan') }] : [];
   const items = effects.length
     ? [
         ...effects.map(x => ({
@@ -424,7 +358,7 @@ const buildModule = g => {
         plugins.length ? plugins.map(p => renderCard(g, t, p)) : h('p', { class: 'hp-empty' }, msg('plugins-host-native-clap-au-or-vst3')),
         M.hosting ? h('div', { class: 'hp-actions' },
           h('button', { type: 'button', class: 'pl-b', 'data-k': 'hp-add', onclick: (/** @type {Event} */ e) => openPicker(e.currentTarget instanceof Element ? e.currentTarget : null, g, t) }, msg('plugins-add-plugin')),
-          M.plugin ? h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'hp-rescan', onclick: () => runRescan(g) }, msg('plugins-scan-clap-au-vst3-folders')) : null,
+          M.plugin ? h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'hp-rescan', onclick: () => g.act('plugin.scan') }, msg('plugins-scan-clap-au-vst3-folders')) : null,
           g.enter ? h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => g.enter?.('room:io') }, msg('plugins-i-o-patchbay')) : null) : null),
     }],
   }];

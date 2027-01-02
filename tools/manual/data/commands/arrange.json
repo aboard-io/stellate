@@ -40,7 +40,8 @@
   "scene.launch": {
    "about": "Plays a scene. During playback the change comes at the start of a bar.",
    "args": {
-    "light": "`true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is."
+    "light": "`true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is.",
+    "loop": "`true` plays the scene round and round, even where the song has a section of it."
    },
    "example": "scene.launch scene=0",
    "see": [
@@ -197,7 +198,10 @@
    "see": [
     "scene.launch",
     "arrange.locate"
-   ]
+   ],
+   "args": {
+    "only": "`true` lets you hear the section and leaves your place in the song as it is, so that you can compare two sections."
+   }
   },
   "section.pc": {
    "about": "Changes the sound of a track when a section starts. The track keeps that sound until another section changes it.",

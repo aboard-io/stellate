@@ -84,10 +84,7 @@ function mount(el, host) {
     if (id === 'room.use') {
       if (typeof args.preset === 'string' && args.preset) { begun = args.preset; begunIn = M.song.id; }
       releaseKeys();
-      if (host?.playing?.() || M.status?.playing) {
-        if (M.stop) M.stop();
-        else host?.play?.();
-      }
+      if (host?.playing?.() || M.status?.playing) C.exec('transport.stop');
       room?.clearFraming?.();
       hud?.closeRing?.();
       for (const sl of (hud?.openPlates?.() || []).slice()) hud?.closePlate?.(sl);
